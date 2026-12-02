@@ -229,7 +229,7 @@ function meleeSwing(){
  /* Árbol cercano en la dirección del hachazo. */
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9;
  for(let ty=pty-2;ty<=pty+2;ty++)for(let tx=ptx-2;tx<=ptx+2;tx++){
-  if(tx<0||ty<0||tx>=MW||ty>=MH)continue;if(!TREE_TILES.includes(M[ty][tx]))continue;
+  if(tx<0||ty<0||tx>=MW||ty>=MH)continue;if(!TREE_TILES.includes(M[ty][tx])||M[ty][tx]===33)continue; /* el cactus (33) no se tala */
   const bx=tx*T+16,by=ty*T+30,dx=bx-P.x,dy=by-P.y,d=Math.hypot(dx,dy);
   if(d>AXE_RANGE+14)continue;
   let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
@@ -237,6 +237,7 @@ function meleeSwing(){
  if(bt)chopTree(bt[0],bt[1]);
 }
 function chopTree(tx,ty){
+ if(M[ty][tx]===33)return; /* el cactus no se tala */
  const k=treeKey(tx,ty);let st=treeState[k];
  if(!st){st=treeState[k]={hits:0,need:5+Math.floor(hs(tx,ty,77)*6),shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]}}
  if(st.falling||st.dead)return;
@@ -254,7 +255,9 @@ function chopTree(tx,ty){
 function fellTree(tx,ty,st){
  st.dead=true;st.falling=false;st.regrowAt=playT+180;
  const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
- M[ty][tx]=(BM&&BM[ty]&&(BM[ty][tx]===0||BM[ty][tx]===5))?6:0;paintTile(tx,ty);
+ const soil0=groundSoil(tx,ty);const cnt={};let bestG=soil0==='sand'?32:soil0==='swamp'?41:0,bestN=0;
+ for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(i===tx&&j===ty)continue;const n=M[j]&&M[j][i];if([0,1,6,7,13,20,32,41].includes(n)){cnt[n]=(cnt[n]||0)+1;if(cnt[n]>bestN){bestN=cnt[n];bestG=n}}}
+ M[ty][tx]=bestG;paintTile(tx,ty);
  logPiles.push({x:tx*T+16,y:ty*T+30,n:4+Math.floor(hs(tx,ty,99)*2),sp});
  toast('Árbol talado · E para recoger troncos');
 }
@@ -267,11 +270,23 @@ function treeTick(dt){
    if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
 }
+function itemFeed(id,n){
+ try{const feed=$('itemFeed');if(!feed)return;
+  const row=document.createElement('div');row.className='feed-row';
+  const cv=document.createElement('canvas');cv.width=64;cv.height=40;
+  if(id==='money'){cv.width=16;cv.height=16;drawMiniIcon(cv,'money')}else drawShopIcon(cv,id);
+  const tx=document.createElement('span');
+  tx.textContent=(id==='log'?'TRONCOS DE MADERA':id==='ammo'?'BALAS':id==='money'?'DINERO':id==='key'?'LLAVE DE COBRE':hbItem(id).n)+' x'+n;
+  row.appendChild(cv);row.appendChild(tx);feed.appendChild(row);
+  while(feed.children.length>5)feed.removeChild(feed.firstChild);
+  setTimeout(()=>{if(row.parentNode)row.parentNode.removeChild(row)},3500);
+ }catch(e){}
+}
 function tryPickupLogs(){
  if(!P||inCave)return false;
  for(let i=0;i<logPiles.length;i++){const lp=logPiles[i];
   if(Math.hypot(P.x-lp.x,P.y-lp.y)<44){
-   if(invCanAdd('log')){invAdd('log',lp.n);logPiles.splice(i,1);P.useT=.3;P.useKind='pick';sCoin();toast('+'+lp.n+' troncos');return true}
+   if(invCanAdd('log')){invAdd('log',lp.n);logPiles.splice(i,1);P.useT=.3;P.useKind='pick';sCoin();itemFeed('log',lp.n);return true}
    showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}}
  return false;
 }

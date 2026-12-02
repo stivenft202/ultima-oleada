@@ -633,13 +633,7 @@ function buildMap(seed){
     arena de desierto y suelo de pantano en sendero (1); NO toca asfalto,
     agua, puentes ni edificios: el camino los rodea o los usa. */
  const walkFrom=(x0,y0,tx,ty)=>{let x=x0,y=y0,g=0;while((x!==tx||y!==ty)&&g++<1500){if(M[y]&&M[y][x]!==undefined){const t=M[y][x];if(t===0||t===32||t===41)M[y][x]=1}const dx=Math.sign(tx-x),dy=Math.sign(ty-y);if(rnd()<0.7){if(dx)x+=dx;else y+=dy}else{if(dy)y+=dy;else x+=dx}x=Math.max(1,Math.min(MW-2,x));y=Math.max(1,Math.min(MH-2,y))}};
- walkFrom(spawnTX,spawnTY,320,320);walkFrom(320,320,320,110); /* espina norte: spawn→bosque→bosque norte */
- walkFrom(spawnTX,spawnTY,130,320); /* spawn→jungla */
- walkFrom(130,320,112,b1y);walkFrom(112,b1y,150,130); /* jungla→puente→desierto */
- walkFrom(spawnTX,spawnTY,450,400); /* spawn→lago */
- walkFrom(450,400,b3x,b3y);walkFrom(b3x,b3y,480,250); /* lago→puente→pantano */
- walkFrom(320,320,450,400); /* bosque→lago */
- walkFrom(130,320,320,320); /* jungla→bosque */
+ /* Sin senderos de tierra: las columnas cafés se veían como baldosas largas (orden de Stiven 2026-12-02). */
  /* Spawn despejado (11x11): se conserva la arena (20) y el mar (19). */
  for(let j=spawnTY-5;j<=spawnTY+5;j++)for(let i=spawnTX-5;i<=spawnTX+5;i++)if(M[j]&&M[j][i]!==undefined&&M[j][i]!==19&&M[j][i]!==20)M[j][i]=0;
 
