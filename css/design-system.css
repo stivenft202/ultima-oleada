@@ -150,3 +150,20 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #diffEasy,#diffNormal,#diffHard{width:11.2cqw}
 #densMinus,#densPlus,#resMinus,#resPlus,#wxMinus,#wxPlus{width:7.2cqw}
 #distUniforme,#distPersonaje{width:13.6cqw}
+#styleguide{padding:var(--sp-4)}
+#styleguide h1,#styleguide h2{line-height:1.35}
+.sg-grid{align-items:start}
+.sg-section{min-width:0;overflow:hidden}
+#styleguide .btn{min-width:14.4cqw}
+#styleguide .bar{width:100%;max-width:28.8cqw;margin-bottom:var(--sp-2)}
+#sg-hpb{width:72%;background:linear-gradient(180deg,var(--hp-red),var(--danger))}
+#sg-stb{width:54%;background:linear-gradient(180deg,var(--gold-light),var(--stamina-gold))}
+#styleguide .label{color:var(--ink);text-shadow:none;line-height:1.8}
+#styleguide .hb-tip-title,#styleguide .hb-tip-desc{display:block}
+#styleguide .hb-tip-desc{margin-top:var(--sp-1)}
+#styleguide .slot .slot-num{top:auto;bottom:var(--sp-1)}
+.sg-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.2cqw,1fr));gap:var(--sp-2)}
+.sg-icons>div{min-width:0;font-size:var(--fs-8);line-height:1.6;word-break:break-word}
+.sg-icons canvas{width:100%;height:auto}
+#styleguide .toast{display:inline-block;background:var(--gold);color:var(--ink);text-shadow:none;border:var(--bw-2) solid var(--brown-500);padding:var(--sp-2) var(--sp-3);line-height:1.6}
+.sg-icons canvas{width:var(--icon-64)}
