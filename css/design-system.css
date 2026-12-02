@@ -86,6 +86,14 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charStats{font-family:var(--font-pixel);font-size:var(--fs-12);line-height:1.6}
 #invCtx button,#charCtx button{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:none}
 #invCtx button:hover,#charCtx button:hover{background:var(--gold);color:var(--ink)}
+#discardPop{min-width:calc(10.5 * var(--u));padding:var(--sp-2);gap:var(--sp-1)}
+#discardPopOk,#discardPopCancel,#discardPopUnequip{min-width:0;width:100%;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2);line-height:1.2}
+#discardPopX{min-width:0;width:calc(1.6 * var(--u));height:calc(1.6 * var(--u));font-size:var(--fs-12)}
+#discardPopQtyRow .opt-btn{min-width:0;width:calc(2 * var(--u));padding:var(--sp-1)}
+#invCtx,#charCtx{min-width:calc(9 * var(--u))}
+#invCtx button,#charCtx button{padding:calc(.35 * var(--u)) calc(.7 * var(--u))}
+#charStats{line-height:1.35}
+#charStats div{padding:calc(.24 * var(--u)) 0}
 /* Tienda migrada a pergamino, conservando su layout fijo */
 #shop .sh-wrap{background:var(--overlay)}
 #shop .sh-wrap::after{background:linear-gradient(180deg,var(--parchment-dark),var(--brown-500));border-top:var(--bw-4) solid var(--gold-dark)}
@@ -179,6 +187,8 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charStats{margin-top:var(--sp-3);background:none;border:none;box-shadow:none;padding:0;font-size:var(--fs-12)}
 #charStats div{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);padding:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-1)}
 #charStats b{color:var(--gold-light)}
+#charStats{line-height:1.15}
+#charStats div{padding:calc(.12 * var(--u)) var(--sp-2);margin-bottom:calc(.18 * var(--u))}
 /* 5. El cartelito de la barra rápida va por encima del inventario */
 #hbTip{z-index:45}
 /* 6. HUD del arma un poco más pequeño y nítido; reserva pegada al icono */
