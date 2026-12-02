@@ -310,7 +310,14 @@ function render(){
  /* Árboles con orden de profundidad: se dibujan por su Y base junto
     a las entidades; detrás del árbol, la copa oculta al personaje. */
  const trees=collectTrees(cx,cy);let tri=0;
- const drawTree=(tr)=>{X.drawImage(treeSprite(tr.sp),Math.round(tr.x-80-cx),Math.round(tr.y-160-cy))};
+ const drawTree=(tr)=>{const st=treeState[tr.tx+','+tr.ty];const spr=treeSprite(tr.sp);
+  if(st&&st.falling){X.save();X.translate(Math.round(tr.x-cx),Math.round(tr.y-cy));X.rotate(st.dir*st.ang);X.drawImage(spr,-80,-160);X.restore();return}
+  const sh=st&&st.shake>0?Math.round(Math.sin(performance.now()/28)*st.shake*6):0;
+  X.drawImage(spr,Math.round(tr.x-80-cx)+sh,Math.round(tr.y-160-cy))};
+ for(const lg of leafGround){const lx=Math.round(lg.x-cx),ly=Math.round(lg.y-cy);if(lx<-8||ly<-8||lx>VW+8||ly>VH+8)continue;X.globalAlpha=Math.min(1,lg.l);X.fillStyle=lg.c;X.fillRect(lx,ly,3,2);X.globalAlpha=1}
+ for(const lp of logPiles){const lx=Math.round(lp.x-cx),ly=Math.round(lp.y-cy);if(lx<-40||ly<-40||lx>VW+40||ly>VH+40)continue;const wc=TREE_WOOD[lp.sp]||'#6b4423';
+  X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(lx,ly+4,20,4,0,0,6.3);X.fill();
+  for(let i=0;i<lp.n;i++){const ox=(i%3-1)*13,oy=(i<3?0:-6);X.fillStyle=wc;X.fillRect(lx+ox-7,ly+oy-3,14,6);X.fillStyle='#e8d8b0';X.fillRect(lx+ox-9,ly+oy-4,4,8);X.fillStyle=wc;X.fillRect(lx+ox-8,ly+oy-1,2,2)}}
  for(const e of E){while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
   while(tri<trees.length&&trees[tri].y<=e.y){drawTree(trees[tri]);tri++}
   const sx=Math.round(e.x-cx),sy=Math.round(e.y-cy);
@@ -368,7 +375,7 @@ function render(){
     solo se redibujan cuando cambia el arma o el tipo. Mismos valores que antes. */
  $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';
  if(_hudWicon!==P.wi){_hudWicon=P.wi;if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
- _hudT('wname',P.wi===4?'SIN ARMA':WP[P.wi].n);
+ _hudT('wname',(hotbar[activeHand]&&hotbar[activeHand].id==='axe')?'HACHA':P.wi===4?'SIN ARMA':WP[P.wi].n);
  if(P.wi===4){_hudT('wammoMag','—');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);$('wammoIco').style.display=''}

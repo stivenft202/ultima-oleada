@@ -2086,7 +2086,7 @@ function collectTrees(cx,cy){
  const out=[];
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const t=M[ty][tx];if(!TREE_TILES.includes(t))continue;
-  out.push({x:tx*T+16,y:ty*T+32,sp:t===30?'platano':treeSpecies(t,tx,ty)})}
+  out.push({x:tx*T+16,y:ty*T+32,tx,ty,sp:t===30?'platano':treeSpecies(t,tx,ty)})}
  return out.sort((a,b)=>a.y-b.y)}
 function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
  if(t===3){R2(mc,x+8,y+26,16,3,'rgba(0,0,0,.28)');R2(mc,x+13,y+18,6,11,'#4b3321');R2(mc,x+13,y+18,2,11,'#6a4a2a');disc(mc,x+16,y+12,12,'#1f3520');disc(mc,x+13,y+9,7,'#2c4a28');disc(mc,x+19,y+10,6,'#2c4a28');disc(mc,x+13,y+7,5,'#3a5a30');disc(mc,x+18,y+6,4,'#4a6a3a')}

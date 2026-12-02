@@ -80,7 +80,7 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('t
    findBiomeSpawn(biome) (la añade la fase de la ciudad en world.js).
    Respaldo: si findBiomeSpawn falta o no encuentra baldosa caminable,
    se empieza en la playa sur de siempre. Sin biome (o 'playa'), igual. */
-function newGame(seed,biome,mode){gameMode=mode||'oleadas';startBiomeKey=biome||'aleatorio';buildMap(seed);Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}P={x:sx*T+16,y:sy*T+16,hp:100,st:100,ammo:0,rl:0,cd:0,dir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:[1,0,0,0,1],mag:[12,0,0,0,0],res:[48,0,0,0,0],arm:0,lamp:0,boots:0,upg:{dmg:[0,0,0,0,0],mag:[0,0,0,0,0],rel:[0,0,0,0,0]},dashCd:0,dashT:0,dashX:0,dashY:1,keys:{},dead:false,dying:false,dismembered:false};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;surfaceState=null;$('godMode').hidden=true;gameMin=420;weather='sunny';wxT=wxInterval();Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:gameMode==='supervivencia'?'med':'pistol',n:1};if(gameMode==='supervivencia'){P.own=[0,0,0,0,0];P.mag=[0,0,0,0,0];P.res=[0,0,0,0,0]}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;st='play';placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();toast('DÍA 1')}else startWave(1);$('wrap').focus();setMenuMusic();syncGodBadge()}
+function newGame(seed,biome,mode){gameMode=mode||'oleadas';startBiomeKey=biome||'aleatorio';buildMap(seed);Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}P={x:sx*T+16,y:sy*T+16,hp:100,st:100,ammo:0,rl:0,cd:0,dir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:[1,0,0,0,1],mag:[12,0,0,0,0],res:[48,0,0,0,0],arm:0,lamp:0,boots:0,upg:{dmg:[0,0,0,0,0],mag:[0,0,0,0,0],rel:[0,0,0,0,0]},dashCd:0,dashT:0,dashX:0,dashY:1,keys:{},dead:false,dying:false,dismembered:false};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;surfaceState=null;$('godMode').hidden=true;gameMin=420;weather='sunny';wxT=wxInterval();Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:gameMode==='supervivencia'?'med':'pistol',n:1};if(gameMode==='supervivencia')inv[1]={id:'axe',n:1};if(gameMode==='supervivencia'){P.own=[0,0,0,0,0];P.mag=[0,0,0,0,0];P.res=[0,0,0,0,0]}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;st='play';placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();toast('DÍA 1')}else startWave(1);$('wrap').focus();setMenuMusic();syncGodBadge()}
 /* ---------- OLEADAS (dificultad Normal: crece de forma constante) ---------- */
 /* Oleada n trae 6+n*4 zombis (10, 14, 18...), aparecen más rápido y más
    juntos cuanto más alta es la oleada; los corredores e hinchados son
@@ -204,3 +204,74 @@ const mv=(e,dx,dy)=>{if(!blk(e.x+dx,e.y+dy)){e.x+=dx;e.y+=dy;return 1}return 0};
    supervelocidad; el resto del juego sigue con mv como siempre. */
 function mvSteps(e,dx,dy){const d=Math.max(Math.abs(dx),Math.abs(dy));const n=Math.max(1,Math.ceil(d/16));let ok=0;for(let i=0;i<n;i++){if(mv(e,dx/n,dy/n))ok=1;else break}return ok}
 const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+/* ---------- TALA DE ÁRBOLES (supervivencia) ----------
+   Solo los árboles tocados guardan estado; el resto no gasta nada.
+   5-10 taladas por árbol (determinista por tile), temblor y hojitas
+   por talada, caída inclinándose lejos del jugador, pila de 4-5
+   troncos recogible con E, y rebrote lejos de pantalla. */
+const AXE_DMG=18,AXE_RATE=.55,AXE_RANGE=58;
+let treeState={},logPiles=[],leafGround=[],playT=0;
+const TREE_LEAF={roble:'#3f7a34',pino:'#2c5a34',palmera:'#4a9a44',sauce:'#6aa84a',ceiba:'#3a7a3a',abedul:'#7ab84a',cipres:'#3a6a44',saguaro:'#5a9a5a',mezquite:'#7a9a4a',datilera:'#5aa84a',alamo:'#6ab84a',caoba:'#2f6a30',bambu:'#7ac84a',manglar:'#3a7a44',jacaranda:'#8a6ac8',platano:'#5ab84a'};
+const TREE_WOOD={roble:'#6b4423',pino:'#5a3a20',palmera:'#a8804a',sauce:'#8a6a3a',ceiba:'#7a4a2a',abedul:'#d8cfc0',cipres:'#6a4a30',saguaro:'#5a9a5a',mezquite:'#6a4a2a',datilera:'#a8804a',alamo:'#c9b896',caoba:'#7a2f1a',bambu:'#b8c86a',manglar:'#5a3a2a',jacaranda:'#8a6a4a',platano:'#a8804a'};
+function treeKey(tx,ty){return tx+','+ty}
+function meleeSwing(){
+ if(!P||P.cd>0||P.rl>0||P.dead)return;P.cd=AXE_RATE;P.useT=.3;P.useKind='axe';sPunch();
+ /* Enemigo en el arco del hachazo. */
+ let best=null,bd=1e9;
+ for(const z of Z){if(z.dead)continue;const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);
+  if(d<AXE_RANGE+ZT[z.t].r){let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+   if(da<Math.PI/3&&d<bd){bd=d;best=z}}}
+ if(best){best.hp-=AXE_DMG;best.f=.1;best.lastW=4;sGrowlHurt();dmgNum(best.x,best.y-12,AXE_DMG,best);
+  best.kx+=Math.cos(aim)*130;best.ky+=Math.sin(aim)*130;
+  blood(best.x,best.y-12,Math.cos(aim)*60,Math.sin(aim)*60,7);sHit();
+  if(best.hp<=0){best.dead=1;best.kb={vx:Math.cos(aim)*130,vy:Math.sin(aim)*130}}else tryDismemberZombie(best,4,false);
+  return}
+ /* Árbol cercano en la dirección del hachazo. */
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9;
+ for(let ty=pty-2;ty<=pty+2;ty++)for(let tx=ptx-2;tx<=ptx+2;tx++){
+  if(tx<0||ty<0||tx>=MW||ty>=MH)continue;if(!TREE_TILES.includes(M[ty][tx]))continue;
+  const bx=tx*T+16,by=ty*T+30,dx=bx-P.x,dy=by-P.y,d=Math.hypot(dx,dy);
+  if(d>AXE_RANGE+14)continue;
+  let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+  if(da<1.2&&d<btd){btd=d;bt=[tx,ty]}}
+ if(bt)chopTree(bt[0],bt[1]);
+}
+function chopTree(tx,ty){
+ const k=treeKey(tx,ty);let st=treeState[k];
+ if(!st){st=treeState[k]={hits:0,need:5+Math.floor(hs(tx,ty,77)*6),shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]}}
+ if(st.falling||st.dead)return;
+ st.hits++;st.shake=.3;nz(.07,.18,700);tn(120,.08,'sine',.2,60);
+ const sp=M[ty][tx]===30?'platano':treeSpecies(M[ty][tx],tx,ty);
+ const bx=tx*T+16,by=ty*T+30,lc=TREE_LEAF[sp]||'#4a8a3a';
+ for(let i=0;i<5;i++)Pa.push({x:bx+rr(-14,14),y:by-rr(30,70),vx:rr(-24,24),vy:rr(18,42),l:rr(.7,1.3),c:lc,s:2});
+ /* Hojitas en el suelo: pocas por árbol, las viejas desaparecen. */
+ leafGround.push({x:bx+rr(-18,18),y:by+rr(-4,8),c:lc,l:9,tx,ty});
+ const mine=leafGround.filter(l=>l.tx===tx&&l.ty===ty);
+ if(mine.length>5)leafGround.splice(leafGround.indexOf(mine[0]),1);
+ if(leafGround.length>140)leafGround.splice(0,leafGround.length-140);
+ if(st.hits>=st.need){st.falling=true;st.ang=0;st.dir=P.x<bx?1:-1;tn(70,.5,'sawtooth',.12,40)}
+}
+function fellTree(tx,ty,st){
+ st.dead=true;st.falling=false;st.regrowAt=playT+180;
+ const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
+ M[ty][tx]=(BM&&BM[ty]&&(BM[ty][tx]===0||BM[ty][tx]===5))?6:0;paintTile(tx,ty);
+ logPiles.push({x:tx*T+16,y:ty*T+30,n:4+Math.floor(hs(tx,ty,99)*2),sp});
+ toast('Árbol talado · E para recoger troncos');
+}
+function treeTick(dt){
+ playT+=dt;
+ for(const k in treeState){const st=treeState[k];const[tx,ty]=k.split(',').map(Number);
+  if(st.shake>0)st.shake-=dt;
+  if(st.falling){st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45)fellTree(tx,ty,st)}
+  else if(st.dead&&playT>=st.regrowAt){
+   if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
+ for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
+}
+function tryPickupLogs(){
+ if(!P||inCave)return false;
+ for(let i=0;i<logPiles.length;i++){const lp=logPiles[i];
+  if(Math.hypot(P.x-lp.x,P.y-lp.y)<44){
+   if(invCanAdd('log')){invAdd('log',lp.n);logPiles.splice(i,1);P.useT=.3;P.useKind='pick';sCoin();toast('+'+lp.n+' troncos');return true}
+   showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}}
+ return false;
+}

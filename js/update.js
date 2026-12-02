@@ -28,7 +28,7 @@ function upd(dt){
   if(Pa.length<350*fxQ){const dtx=Math.floor(P.x/T),dty=Math.floor(P.y/T),dbm=(BM[dty]&&BM[dty][dtx]!==undefined)?BM[dty][dtx]:-1;const dc=dbm===0?'#d9c08a':dbm===3?'#5a7a3a':dbm===4?'#6a7a4a':dbm===5?'#e0c080':dbm===6?'#5a6a4a':'#a8906a';for(let i=0;i<(run?3:2);i++)Pa.push({x:P.x+rr(-4,4),y:P.y+rr(-2,2),vx:rr(-14,14)-ix*20,vy:rr(-16,-4),l:rr(.25,.45),c:dc,s:2})}}}
  if(streakT>0){streakT-=dt;if(streakT<=0)streak=0}
  for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];d.l-=dt;d.y-=18*dt;if(d.l<=0)Dm.splice(i,1)}
- updateSignPos();
+ updateSignPos();treeTick(dt);
  const px=P.x-camX,py=P.y-12-camY;
  if(dev==='kb')aim=Math.atan2(my-py,mx-px);else if(Math.hypot(PD.rx,PD.ry)>.3)aim=Math.atan2(PD.ry,PD.rx);else if(moving&&!PD.rx&&!PD.ry&&dev==='pad')aim=Math.atan2(iy,ix);
  P.dir=d4(Math.cos(aim),Math.sin(aim));P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.rl>0){P.rl-=dt;if(P.rl<=0){P.rl=0;const w=WP[P.wi];if(godMode)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,P.res[P.wi]);P.ammo+=take;P.res[P.wi]-=take}}}

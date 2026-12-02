@@ -135,7 +135,7 @@ const INTERACTABLES={
  85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sCoin();showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
 };
-function tryInteract(){
+function tryInteract(){if(tryPickupLogs())return;
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
   const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;

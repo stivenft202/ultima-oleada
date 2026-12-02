@@ -12,16 +12,16 @@ const HBW=['pistol','esc','smg','rif','fist']; /* ids de armas por índice (wi) 
 const hbWi=id=>HBW.indexOf(id);
 const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif';
 const hbIsWep=id=>isWeaponId(id);
-const isToolId=id=>id==='lamp';
+const isToolId=id=>id==='lamp'||id==='axe';
 const isHandId=id=>isWeaponId(id)||isToolId(id);
 const hbStackable=id=>id==='med'||id==='med2'||id==='coffee';
-const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm';
-const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};return SHOP.find(s=>s.id===id)};
+const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm'||id==='axe';
+const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
-const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm'];
-function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
-function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n};syncInv();return true}
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log'];
+function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
+function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n};syncInv();return true}
 function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
 function syncInv(){
  if(!invHas('arm'))eqArmor=false;if(!invHas('boots'))eqBoots=false;
@@ -139,8 +139,8 @@ function renderChar(){$('charName').textContent=CHARS[charIdx].n.toUpperCase();d
  const slots=[{k:'casco',label:'CASCO',id:null},{k:'chaleco',label:'CHALECO',id:eqArmor?'arm':null,own:invHas('arm')},{k:'piernas',label:'PIERNAS',id:null},{k:'calzado',label:'CALZADO',id:eqBoots?'boots':null,own:invHas('boots')},{k:'hand0',label:'MANO IZQ',id:hotbar[0]&&hotbar[0].id,hand:0},{k:'hand1',label:'MANO DER',id:hotbar[1]&&hotbar[1].id,hand:1},{k:'amuleto',label:'AMULETO',id:null,wide:true}];
  const g=$('charEquip');g.innerHTML='';
  slots.forEach(sl=>{const d=document.createElement('div');d.className='char-slot'+(sl.wide?' wide':'')+(sl.id?'':' empty');d.dataset.key=sl.k;d.setAttribute('aria-label',sl.label);if(sl.id){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,sl.id)}else if(sl.hand!==undefined){const cv=document.createElement('canvas');cv.width=64;cv.height=40;cv.className='hand-ico';d.appendChild(cv);drawHandIcon(cv,sl.hand)}g.appendChild(d)});
- const wname=P.wi===4?'SIN ARMA':WP[P.wi].n;
- $('charStats').innerHTML='<div><span>Vida</span><b>'+Math.ceil(P.hp)+' / 100</b></div><div><span>Estamina</span><b>'+Math.ceil(P.st)+' / 100</b></div><div><span>Arma</span><b>'+wname+(P.wi===4?'':' · Daño '+effDmg(P.wi))+'</b></div><div><span>Casco</span><b>sin equipar</b></div><div><span>Chaleco</span><b>'+(P.arm?'ARMADURA · -25% daño':'sin equipar')+'</b></div><div><span>Piernas</span><b>sin equipar</b></div><div><span>Calzado</span><b>'+(P.boots?'BOTAS · +10% vel. · -30% gasto':'sin equipar')+'</b></div><div><span>Amuleto</span><b>sin equipar</b></div><div><span>'+(gameMode==='supervivencia'?'Día':'Oleada')+'</span><b>'+(gameMode==='supervivencia'?survDay:wave)+'</b></div><div><span>Abatidos</span><b>'+kills+'</b></div><div><span>Dinero</span><b>$'+money+'</b></div>'}
+ const wname=(hotbar[activeHand]&&hotbar[activeHand].id==='axe')?'HACHA':P.wi===4?'SIN ARMA':WP[P.wi].n;
+ $('charStats').innerHTML='<div><span>Vida</span><b>'+Math.ceil(P.hp)+' / 100</b></div><div><span>Estamina</span><b>'+Math.ceil(P.st)+' / 100</b></div><div><span>Arma</span><b>'+wname+(wname==='HACHA'?' · Daño 18':P.wi===4?'':' · Daño '+effDmg(P.wi))+'</b></div><div><span>Casco</span><b>sin equipar</b></div><div><span>Chaleco</span><b>'+(P.arm?'ARMADURA · -25% daño':'sin equipar')+'</b></div><div><span>Piernas</span><b>sin equipar</b></div><div><span>Calzado</span><b>'+(P.boots?'BOTAS · +10% vel. · -30% gasto':'sin equipar')+'</b></div><div><span>Amuleto</span><b>sin equipar</b></div><div><span>'+(gameMode==='supervivencia'?'Día':'Oleada')+'</span><b>'+(gameMode==='supervivencia'?survDay:wave)+'</b></div><div><span>Abatidos</span><b>'+kills+'</b></div><div><span>Dinero</span><b>$'+money+'</b></div>'}
 $('charTabEquipo').onclick=()=>{charSub='equipo';renderChar()};
 $('charTabStats').onclick=()=>{charSub='stats';renderChar()};
 $('charEquip').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const k=s.dataset.key;
