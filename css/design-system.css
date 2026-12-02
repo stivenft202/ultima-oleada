@@ -197,6 +197,14 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charStats b{color:var(--gold-light)}
 #charStats{line-height:1.15}
 #charStats div{padding:calc(.12 * var(--u)) var(--sp-2);margin-bottom:calc(.18 * var(--u))}
+/* Selector de modo en la pantalla de inicio */
+.mode-row{display:flex;gap:var(--sp-4);justify-content:center}
+.mode-opt{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);cursor:pointer}
+.mode-opt span{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink)}
+.mode-opt canvas{width:calc(15 * var(--u));height:calc(15 * var(--u));image-rendering:pixelated;border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-pixel)}
+.mode-opt.sel span{color:var(--gold-dark)}
+.mode-opt.sel canvas{border-color:var(--gold);box-shadow:0 0 0 var(--bw-2) var(--gold),var(--shadow-pixel)}
+#dres.surv{font-family:var(--font-pixel);font-size:var(--fs-24);color:var(--gold-dark)}
 /* Barra DIOS superior: botones pequeños con clic, sin teclas F */
 #godBar{position:absolute;top:calc(1 * var(--u));left:50%;transform:translateX(-50%);z-index:16;pointer-events:auto}
 #godBar[hidden]{display:none}

@@ -374,7 +374,7 @@ function render(){
  else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);$('wammoIco').style.display=''}
  const dc=$('dashCd');_hudT('dashCd',P.dashCd<=0?'DASH LISTO':'DASH '+Math.ceil(P.dashCd*10)/10+'s');dc.style.color=P.dashCd<=0?'#7ab83a':'#8a8a8a';_hudH('dashCd',godMode);/* v2026-11-24: sin dash en modo DIOS, el indicador se oculta */
  _hudH('streak',streak<3);_hudT('streak','RACHA x'+streak);
- _hudT('wv','Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));
+ _hudT('wv',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));
  _hudH('hotbar',st!=='play'&&st!=='inventory');if(st!=='play'&&st!=='inventory')_hudH('hbTip',true);
  _hudH('clock',!clockVisible);_hudT('clockT',fmtTime());
  const _ck=(gameMin>=360&&gameMin<1080)?'sun':'moon';if(_hudClock!==_ck){_hudClock=_ck;drawMiniIcon($('clockIco'),_ck)}

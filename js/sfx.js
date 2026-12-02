@@ -36,7 +36,7 @@ function playAU(k,v){try{const pool=AU[k];if(!pool||!pool.length||mute)return;co
 /* Para todos los sonidos reales en curso (gruñidos, gritos): al morir y
    volver al menú principal no debe seguir oyéndose a los zombis. */
 function stopAllAU(){try{for(const k in AU)for(const a of AU[k]){a.pause();a.currentTime=0}}catch(e){}}
-function playShot(wi){if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else sShot()}
+function playShot(wi){if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else if(wi===3)playAU('rifleShot',SHOT_VOL);else sShot()}
 function playReload(wi){if(wi===0)playAU('pistolReload');else if(wi===1)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()}
 let noAmmoLast=0;
 function playNoAmmo(){try{const now=Date.now();if(now-noAmmoLast<500)return;noAmmoLast=now;playAU('noAmmo')}catch(e){}}

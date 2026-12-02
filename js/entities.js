@@ -106,7 +106,7 @@ function updDead(dt){
   for(let i=Sp.length-1;i>=0;i--){const s2=Sp[i];s2.l-=dt;s2.x+=s2.vx*dt;s2.y+=s2.vy*dt;if(s2.l<=0||sol(s2.x,s2.y))Sp.splice(i,1)}
   for(let i=Pa.length-1;i>=0;i--){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=.94;p.vy*=.94;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=.96;p.vy*=.96;p.s+=12*dt}else{p.vx*=.93;p.vy*=.93}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c);Pa.splice(i,1)}}
   for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];d.l-=dt;d.y-=18*dt;if(d.l<=0)Dm.splice(i,1)}updateLimbs(dt);reap();
-  if(st==='dying'&&deathT>=deathDelay){st='dead';updateRec();$('dres').textContent='Abatidos: '+kills;$('dead').hidden=false}
+  if(st==='dying'&&deathT>=deathDelay){st='dead';updateRec();{const dr=$('dres');if(gameMode==='supervivencia'){dr.textContent='¡HAS SOBREVIVIDO '+survDay+(survDay===1?' DÍA!':' DÍAS!');dr.classList.add('surv');$('recDead').hidden=true}else{dr.textContent='Abatidos: '+kills;dr.classList.remove('surv');$('recDead').hidden=false}}$('dead').hidden=false}
 }
 /* ---------- RÉCORDS ---------- */
 function loadRec(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_records');if(s){const o=JSON.parse(s);if(o){rec.bestWave=o.bestWave|0;rec.bestKills=o.bestKills|0;rec.bestMoney=o.bestMoney|0}}}}catch(e){}}
