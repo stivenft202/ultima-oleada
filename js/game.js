@@ -215,7 +215,7 @@ const TREE_LEAF={roble:'#3f7a34',pino:'#2c5a34',palmera:'#4a9a44',sauce:'#6aa84a
 const TREE_WOOD={roble:'#6b4423',pino:'#5a3a20',palmera:'#a8804a',sauce:'#8a6a3a',ceiba:'#7a4a2a',abedul:'#d8cfc0',cipres:'#6a4a30',saguaro:'#5a9a5a',mezquite:'#6a4a2a',datilera:'#a8804a',alamo:'#c9b896',caoba:'#7a2f1a',bambu:'#b8c86a',manglar:'#5a3a2a',jacaranda:'#8a6a4a',platano:'#a8804a'};
 function treeKey(tx,ty){return tx+','+ty}
 function meleeSwing(){
- if(!P||P.cd>0||P.rl>0||P.dead)return;P.cd=AXE_RATE;P.useT=.3;P.useKind='axe';sPunch();
+ if(!P||P.cd>0||P.rl>0||P.dead)return;P.cd=AXE_RATE;P.useT=.3;P.useKind='axe';
  /* Enemigo en el arco del hachazo. */
  let best=null,bd=1e9;
  for(const z of Z){if(z.dead)continue;const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);
@@ -240,7 +240,7 @@ function chopTree(tx,ty){
  const k=treeKey(tx,ty);let st=treeState[k];
  if(!st){st=treeState[k]={hits:0,need:5+Math.floor(hs(tx,ty,77)*6),shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]}}
  if(st.falling||st.dead)return;
- st.hits++;st.shake=.3;nz(.07,.18,700);tn(120,.08,'sine',.2,60);
+ st.hits++;st.shake=.3;playAU('talar'+(1+Math.floor(Math.random()*4)));
  const sp=M[ty][tx]===30?'platano':treeSpecies(M[ty][tx],tx,ty);
  const bx=tx*T+16,by=ty*T+30,lc=TREE_LEAF[sp]||'#4a8a3a';
  for(let i=0;i<5;i++)Pa.push({x:bx+rr(-14,14),y:by-rr(30,70),vx:rr(-24,24),vy:rr(18,42),l:rr(.7,1.3),c:lc,s:2});
