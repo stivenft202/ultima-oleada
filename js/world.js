@@ -1389,7 +1389,7 @@ function buildMap(seed){
     los dibuja como mezquite). */
  scatter(35,22,(x,y)=>M[y][x]===32&&!nearTile(x,y,22)&&!nearTile(x,y,33)&&!inCityRect(x,y));
  scatter(30,5,(x,y)=>M[y][x]===32&&!nearRuin(x,y)&&!inCityRect(x,y));
- scatter(20,13,(x,y)=>M[y][x]===32&&!inCityRect(x,y));
+ /* Sin parches de tierra (13) en el desierto: se veían como baldosas cafés (orden de Stiven 2026-12-02). */
  /* Jungla (densa): palmeras, árboles frondosos, plataneras y bambú. */
  scatter(80,21,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
  scatter(70,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);

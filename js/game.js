@@ -279,7 +279,8 @@ function itemFeed(id,n){
   tx.textContent=(id==='log'?'TRONCOS DE MADERA':id==='ammo'?'BALAS':id==='money'?'DINERO':id==='key'?'LLAVE DE COBRE':hbItem(id).n)+' x'+n;
   row.appendChild(cv);row.appendChild(tx);feed.appendChild(row);
   while(feed.children.length>5)feed.removeChild(feed.firstChild);
-  setTimeout(()=>{if(row.parentNode)row.parentNode.removeChild(row)},3500);
+  requestAnimationFrame(()=>{row.classList.add('show')});
+  setTimeout(()=>{row.classList.remove('show');setTimeout(()=>{if(row.parentNode)row.parentNode.removeChild(row)},400)},4000);
  }catch(e){}
 }
 function tryPickupLogs(){

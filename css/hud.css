@@ -15,7 +15,8 @@
 #wammo canvas{width:calc(2.1 * var(--u));height:calc(2.1 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated;flex-shrink:0}
 #dashCd{font-size:var(--fs-8)}
 #itemFeed{display:flex;flex-direction:column;gap:calc(.45 * var(--u));margin-top:calc(1.4 * var(--u))}
-.feed-row{display:flex;align-items:center;gap:calc(.5 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:var(--ts-ui)}
+.feed-row{display:flex;align-items:center;gap:calc(.5 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:var(--ts-ui);opacity:0;transition:opacity .35s ease}
+.feed-row.show{opacity:1}
 .feed-row canvas{width:calc(3.2 * var(--u));height:calc(2 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated;flex-shrink:0}
 #streak{color:var(--warning)}
 #godMode{position:absolute;bottom:calc(1 * var(--u));left:calc(1.5 * var(--u));font-size:var(--fs-16);color:var(--gold);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.2 * var(--u)) solid var(--gold);padding:calc(.5 * var(--u)) calc(.8 * var(--u));z-index:15;text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900);box-shadow:0 calc(.3 * var(--u)) color-mix(in srgb,var(--brown-900) 67%,transparent),inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 13%,transparent)}

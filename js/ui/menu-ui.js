@@ -57,16 +57,20 @@ cv.addEventListener('mousemove',e=>{dev='kb';const r=cv.getBoundingClientRect();
 cv.addEventListener('mousedown',e=>{dev='kb';if(e.button===0&&st==='play')md=1});cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',()=>{md=0});addEventListener('blur',()=>{md=0});
 cv.addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();const d=e.deltaY>0?1:-1;hbSelect((sel+d+HB_N)%HB_N)},{passive:false});/* Tarjetas de modo (pixel art dibujado con código, no capturas). */
+const MODE_IMG={};
+function modeImg(key,src){if(MODE_IMG[key])return MODE_IMG[key];const im=new Image();im.onload=()=>drawModeCards();im.src=src;MODE_IMG[key]=im;return im}
 function drawModeCards(){
  const px=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const zombie=(g,x,y,s,c)=>{px(g,x,y,8*s,8*s,c);px(g,x+1*s,y+2*s,2*s,2*s,'#c8283c');px(g,x+5*s,y+2*s,2*s,2*s,'#c8283c');px(g,x,y+8*s,8*s,10*s,'#3a4030');px(g,x-3*s,y+9*s,3*s,2*s,c);px(g,x+8*s,y+9*s,3*s,2*s,c);px(g,x+1*s,y+18*s,2*s,6*s,'#2a2a24');px(g,x+5*s,y+18*s,2*s,6*s,'#2a2a24')};
  try{
   const c1=$('modeWavesCv');if(c1&&c1.getContext){const g=c1.getContext('2d');
+   const mw=modeImg('waves','assets/images/mode-waves.webp');if(mw.complete&&mw.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(mw,0,0,96,96)}else{
    px(g,0,0,96,96,'#1a2438');px(g,74,8,12,12,'#f0e6c8');px(g,0,66,96,30,'#24301e');
    for(let i=0;i<7;i++)zombie(g,4+i*13,34+((i*7)%5),.7,'#5a7a3a');
    zombie(g,10,48,1.4,'#7a9a4a');zombie(g,42,52,1.5,'#8fa87a');zombie(g,72,46,1.3,'#6a8a42');
-   px(g,0,90,96,6,'#141c10');}
+   px(g,0,90,96,6,'#141c10');}}
   const c2=$('modeSurvCv');if(c2&&c2.getContext){const g=c2.getContext('2d');
+   const ms=modeImg('surv','assets/images/mode-surv.webp');if(ms.complete&&ms.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(ms,0,0,96,96)}else{
    px(g,0,0,96,96,'#a8d8f0');px(g,8,8,14,14,'#ffd166');px(g,0,58,96,38,'#5a8a3a');px(g,0,58,96,4,'#7ab84a');
    px(g,76,26,6,34,'#6b4423');px(g,66,10,26,22,'#2f5a30');px(g,70,6,18,10,'#3a6a38');
    px(g,6,34,5,26,'#6b4423');px(g,0,20,18,18,'#2f5a30');
@@ -75,6 +79,6 @@ function drawModeCards(){
    /* personaje */
    px(g,30,44,10,10,'#d9a878');px(g,30,42,10,4,'#4a2f14');px(g,32,48,2,2,'#1a0d05');px(g,37,48,2,2,'#1a0d05');
    px(g,29,54,12,12,'#4a7ab8');px(g,25,55,4,9,'#4a7ab8');px(g,41,55,4,9,'#4a7ab8');px(g,25,63,4,3,'#d9a878');px(g,41,63,4,3,'#d9a878');
-   px(g,30,66,4,14,'#3a3340');px(g,36,66,4,14,'#3a3340');px(g,29,80,5,3,'#1a0d05');px(g,36,80,5,3,'#1a0d05');}
+   px(g,30,66,4,14,'#3a3340');px(g,36,66,4,14,'#3a3340');px(g,29,80,5,3,'#1a0d05');px(g,36,80,5,3,'#1a0d05');}}
  }catch(e){}
 }
