@@ -198,13 +198,14 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charStats{line-height:1.15}
 #charStats div{padding:calc(.12 * var(--u)) var(--sp-2);margin-bottom:calc(.18 * var(--u))}
 /* Barra DIOS superior: botones pequeños con clic, sin teclas F */
-#godBar{position:absolute;top:calc(1 * var(--u));left:50%;transform:translateX(-50%);z-index:16}
+#godBar{position:absolute;top:calc(1 * var(--u));left:50%;transform:translateX(-50%);z-index:16;pointer-events:auto}
 #godBar[hidden]{display:none}
-#godBarGrid{display:grid;grid-template-columns:repeat(5,calc(3.4 * var(--u)));gap:calc(.35 * var(--u))}
-.god-btn{width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
-.god-btn:hover{border-color:var(--gold)}
+#godBarGrid{display:grid;grid-template-columns:repeat(5,calc(4.4 * var(--u)));gap:calc(.4 * var(--u))}
+.god-btn{width:calc(4.4 * var(--u));height:calc(3.8 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
+.god-btn:hover{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink)}
+.god-btn:active{background:var(--gold-dark);color:var(--ink)}
 .god-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink);border-color:var(--gold-dark)}
-#godBar.collapsed #godBarGrid{grid-template-columns:calc(3.4 * var(--u))}
+#godBar.collapsed #godBarGrid{grid-template-columns:calc(4.4 * var(--u))}
 #godBar.collapsed .god-btn:not([data-god="0"]){display:none}
 #godBarTip{position:absolute;top:calc(100% + calc(.5 * var(--u)));left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel);padding:var(--sp-1) var(--sp-2);font-family:var(--font-desc);font-size:var(--fs-12);white-space:nowrap;pointer-events:none;text-shadow:none}
 /* Rueda del clima y panel de hora pequeños: se ve el terreno alrededor */
