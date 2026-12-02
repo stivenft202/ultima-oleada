@@ -33,6 +33,9 @@ function initAU(){try{if(typeof Audio==='undefined')return;for(const k in SND){A
    entre sonidos. Antes los sonidos reales no respetaban el volumen: ahora
    todos los efectos usan el deslizador de efectos (vol). */
 function playAU(k,v){try{const pool=AU[k];if(!pool||!pool.length||mute)return;const a=pool[AUp[k]%pool.length];AUp[k]++;a.volume=vol*(v===undefined?1:v);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+/* Para todos los sonidos reales en curso (gruñidos, gritos): al morir y
+   volver al menú principal no debe seguir oyéndose a los zombis. */
+function stopAllAU(){try{for(const k in AU)for(const a of AU[k]){a.pause();a.currentTime=0}}catch(e){}}
 function playShot(wi){if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else sShot()}
 function playReload(wi){if(wi===0)playAU('pistolReload');else if(wi===1)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()}
 let noAmmoLast=0;

@@ -20,8 +20,8 @@ $('btnHelpBack').onclick=()=>{if(helpFrom==='pause')backToPause();else{$('help')
 $('btnResetKeys').onclick=()=>{if(ctrlTab==='pad'){PAD_BIND={...PAD_BIND_DEFAULT};savePadKeys();capturingPad=null;renderCtrlList();toast('Mando restablecido')}else{BIND={...BIND_DEFAULT};saveKeys();rebuildKm();capturing=null;renderCtrlList();toast('Teclas restablecidas')}};
 $('btnControlsBack').onclick=()=>{capturing=null;if(ctrlFrom==='pause')backToPause();else{$('controls').hidden=true;$('menu').hidden=false}};
 $('btnOptionsBack').onclick=()=>{if(optFrom==='pause')backToPause();else{$('options').hidden=true;$('menu').hidden=false}};
-$('btnMainMenu').onclick=()=>{st='menu';$('pause').hidden=$('controls').hidden=$('options').hidden=$('help').hidden=true;$('menu').hidden=false;renderCharSel();setMenuMusic();syncGodBadge()};
-$('btnDeadMenu').onclick=()=>{st='menu';$('dead').hidden=true;$('menu').hidden=false;renderCharSel();renderRec();setMenuMusic();syncGodBadge()};
+$('btnMainMenu').onclick=()=>{stopAllAU();st='menu';$('pause').hidden=$('controls').hidden=$('options').hidden=$('help').hidden=true;$('menu').hidden=false;renderCharSel();setMenuMusic();syncGodBadge()};
+$('btnDeadMenu').onclick=()=>{stopAllAU();st='menu';$('dead').hidden=true;$('menu').hidden=false;renderCharSel();renderRec();setMenuMusic();syncGodBadge()};
 $('btnMenuExit').onclick=()=>{st='exit';$('menu').hidden=true;$('exit').hidden=false;try{window.close()}catch(e){}};
 $('btnExit').onclick=()=>{st='exit';$('pause').hidden=$('controls').hidden=$('options').hidden=true;$('exit').hidden=false;try{window.close()}catch(e){}};
 $('volSlider').addEventListener('input',e=>setVol(e.target.value/100));

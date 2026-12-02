@@ -7,7 +7,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .desc,.hb-tip-desc,#invTip .hb-tip-desc,.shop-card .ds,.book-page,.opt-row[data-tip]:hover::after,#sign,#godMenu .god-use{font-family:var(--font-desc)}
 /* Botones */
 .btn,.b,.menu-btn,.opt-btn,.key-btn,.ctrl-tab,.time-q,.time-ok,.time-cancel,.wx-btn,#invBtns button,#charSubTabs button,#discardPopOk,#discardPopCancel{font-family:var(--font-pixel);font-size:var(--fs-16);line-height:1.25;white-space:nowrap;min-width:19.2cqw;padding:var(--sp-3) var(--sp-4);color:var(--ink);background:linear-gradient(180deg,var(--gold-light),var(--gold) 55%,var(--gold-dark));border:var(--bw-2) solid var(--brown-500);border-radius:var(--r-0);box-shadow:var(--shadow-pixel);text-shadow:none;cursor:pointer}
-.btn:hover,.b:hover,.menu-btn:hover,.opt-btn:hover,.key-btn:hover,.ctrl-tab:hover,.time-q:hover,.time-ok:hover,.time-cancel:hover,.wx-btn:hover,#invBtns button:hover,#charSubTabs button:hover{filter:brightness(1.08);transform:translateY(calc(var(--sp-1) * -1))}
+.btn:hover,.b:hover,.menu-btn:hover,.opt-btn:hover,.key-btn:hover,.ctrl-tab:hover,.time-q:hover,.time-ok:hover,.time-cancel:hover,.wx-btn:hover,#invBtns button:hover,#charSubTabs button:hover{filter:brightness(1.08)}
 .btn:active,.b:active,.menu-btn:active,.opt-btn:active,.key-btn:active,.ctrl-tab:active,.time-q:active,.time-ok:active,.time-cancel:active,.wx-btn:active,#invBtns button:active,#charSubTabs button:active{filter:brightness(.92);transform:translateY(var(--sp-1));box-shadow:var(--shadow-inset)}
 .btn:focus-visible,.b:focus-visible,.menu-btn:focus-visible,.opt-btn:focus-visible,.key-btn:focus-visible,.ctrl-tab:focus-visible,.slot:focus-visible,.inv-slot:focus-visible,.char-slot:focus-visible,.shop-card:focus-visible{outline:var(--bw-4) solid var(--gold-dark);outline-offset:var(--sp-1)}
 .btn:disabled,.b:disabled,.menu-btn:disabled,.opt-btn:disabled,.btn.disabled{cursor:not-allowed;filter:grayscale(.7) brightness(.82);transform:none}
@@ -167,3 +167,22 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .sg-icons canvas{width:100%;height:auto}
 #styleguide .toast{display:inline-block;background:var(--gold);color:var(--ink);text-shadow:none;border:var(--bw-2) solid var(--brown-500);padding:var(--sp-2) var(--sp-3);line-height:1.6}
 .sg-icons canvas{width:var(--icon-64)}
+
+/* Correcciones 2026-12-02 (capturas de Stiven) */
+/* 1. Ventanas del menú principal a pantalla completa: sin terreno ni HUD detrás */
+#options,#controls,#help,#biome{inset:0}
+/* 3. Cartelito propio del juego para Ordenar/Agrupar (sin tooltip de Windows) */
+#invTools button{position:relative}
+#invTools button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + var(--sp-2));transform:translateX(-50%);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel);padding:var(--sp-1) var(--sp-2);font-family:var(--font-desc);font-size:var(--fs-12);white-space:nowrap;z-index:45;pointer-events:none;text-shadow:none}
+/* 4. STATS: recuadro bajado y centrado, filas café oscuro con letra crema */
+#charRight{display:flex;flex-direction:column}
+#charStats{margin-top:var(--sp-3);background:none;border:none;box-shadow:none;padding:0;font-size:var(--fs-12)}
+#charStats div{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);padding:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-1)}
+#charStats b{color:var(--gold-light)}
+/* 5. El cartelito de la barra rápida va por encima del inventario */
+#hbTip{z-index:45}
+/* 6. HUD del arma un poco más pequeño y nítido; reserva pegada al icono */
+#am canvas{width:5cqw;height:3.125cqw}
+#wammo{gap:.25cqw}
+#wammo canvas{width:1.25cqw;height:1.25cqw}
+#wammoRes{margin-left:.1cqw}

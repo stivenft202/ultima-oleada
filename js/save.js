@@ -14,7 +14,7 @@ function saveGame(){try{if(!P)return false;const d={v:1,nextWave:wave+1,money:mo
    en este estado) y el panel opaco tapa el mapa, como el menú de pausa. */
 function openSaveScreen(){st='save';$('shop').hidden=true;$('saveConfirm').hidden=true;$('save').hidden=false;syncGodBadge();$('wrap').focus()}
 function openShopFromSave(){st='shop';$('save').hidden=true;$('saveConfirm').hidden=true;shMsgClear();renderShop();$('shop').hidden=false;$('wrap').focus();syncGodBadge()}
-function goToMenuFromSave(){st='menu';$('save').hidden=true;$('saveConfirm').hidden=true;$('shop').hidden=true;renderCharSel();renderRec();$('menu').hidden=false;setMenuMusic();syncGodBadge()}
+function goToMenuFromSave(){stopAllAU();st='menu';$('save').hidden=true;$('saveConfirm').hidden=true;$('shop').hidden=true;renderCharSel();renderRec();$('menu').hidden=false;setMenuMusic();syncGodBadge()}
 function syncContinueBtn(){const b=$('btnContinue');if(b)b.hidden=!hasSave()}
 $('btnSaveGame').onclick=()=>{saveGame();toast('PROGRESO GUARDADO');openShopFromSave()};
 $('btnNoSave').onclick=()=>{openShopFromSave()};

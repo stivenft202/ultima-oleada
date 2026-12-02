@@ -530,8 +530,11 @@ function buildMap(seed){
  /* Cada puente cubre TODO el ancho del agua en su columna/fila (el río
     varía de ancho con el relleno de huecos; un puente de 2 tiles fijos
     dejaría agua a un lado y no se podría cruzar). */
- const placeBridgeV=(x)=>{let y0=1e9,y1=-1;for(let y=1;y<MH-1;y++)if(M[y][x]===37){if(y<y0)y0=y;if(y>y1)y1=y}for(let y=y0;y<=y1;y++)M[y][x]=38};
- const placeBridgeH=(y)=>{let x0=1e9,x1=-1;for(let x=1;x<MW-1;x++)if(M[y][x]===43){if(x<x0)x0=x;if(x>x1)x1=x}for(let x=x0;x<=x1;x++)M[y][x]=38};
+ /* Solo los tramos continuos de agua se vuelven puente: convertir toda la
+    columna entre el primer y el último tile de agua dejaba tablones sobre
+    tierra firme (franja vertical de madera en el desierto). */
+ const placeBridgeV=(x)=>{for(let y=1;y<MH-1;y++)if(M[y][x]===37)M[y][x]=38};
+ const placeBridgeH=(y)=>{for(let x=1;x<MW-1;x++)if(M[y][x]===43)M[y][x]=38};
  placeBridgeV(112); /* camino a jungla/desierto */
  placeBridgeV(60); /* costa oeste */
  const b3y=LAKE.cy-LAKE.ry-20;let b3x=LAKE.cx;
