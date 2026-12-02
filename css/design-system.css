@@ -197,6 +197,27 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charStats b{color:var(--gold-light)}
 #charStats{line-height:1.15}
 #charStats div{padding:calc(.12 * var(--u)) var(--sp-2);margin-bottom:calc(.18 * var(--u))}
+/* Barra DIOS superior: botones pequeños con clic, sin teclas F */
+#godBar{position:absolute;top:calc(1 * var(--u));left:50%;transform:translateX(-50%);z-index:16}
+#godBar[hidden]{display:none}
+#godBarGrid{display:grid;grid-template-columns:repeat(5,calc(3.4 * var(--u)));gap:calc(.35 * var(--u))}
+.god-btn{width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
+.god-btn:hover{border-color:var(--gold)}
+.god-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink);border-color:var(--gold-dark)}
+#godBar.collapsed #godBarGrid{grid-template-columns:calc(3.4 * var(--u))}
+#godBar.collapsed .god-btn:not([data-god="0"]){display:none}
+#godBarTip{position:absolute;top:calc(100% + calc(.5 * var(--u)));left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel);padding:var(--sp-1) var(--sp-2);font-family:var(--font-desc);font-size:var(--fs-12);white-space:nowrap;pointer-events:none;text-shadow:none}
+/* Rueda del clima y panel de hora pequeños: se ve el terreno alrededor */
+#wxWheel.ov{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(30 * var(--u));padding:var(--sp-3);gap:var(--sp-2)}
+.wx-wheel{width:calc(20 * var(--u));height:calc(16 * var(--u))}
+.wx-btn{min-width:0;width:calc(9 * var(--u));padding:calc(.5 * var(--u)) calc(.8 * var(--u));font-size:var(--fs-12)}
+.wx-btn canvas{width:calc(3 * var(--u));height:calc(3 * var(--u))}
+#timePanel.ov{width:calc(30 * var(--u));padding:var(--sp-3);gap:var(--sp-2)}
+.time-box{font-size:var(--fs-32);padding:calc(.5 * var(--u)) calc(1 * var(--u));min-width:calc(7 * var(--u))}
+.time-colon{font-size:var(--fs-32);margin-top:calc(4.4 * var(--u))}
+.time-arrow{width:calc(4.6 * var(--u));height:calc(3 * var(--u))}
+.time-ok,.time-cancel{min-width:0;flex:1;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2)}
+.time-actions{width:100%}
 /* 5. El cartelito de la barra rápida va por encima del inventario */
 #hbTip{z-index:45}
 /* 6. HUD del arma un poco más pequeño y nítido; reserva pegada al icono */

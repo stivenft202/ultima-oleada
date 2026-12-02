@@ -1,7 +1,7 @@
 /* design-system.js — Sistema de diseño: PALETTE, ICON_CATALOG, hoja viva #styleguide y validador de depuración.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* Sistema de diseño: espejo JS de tokens.css, catálogo de iconos,
-   validador de depuración y hoja viva (#styleguide o F2). */
+   validador de depuración y hoja viva (#styleguide). */
 const PALETTE={parchment:'#efe0bd',parchmentLight:'#fdf6e0',parchmentDark:'#cdae72',gold:'#ffd166',goldLight:'#ffe9a0',goldDark:'#b8862b',brown900:'#1a0d05',brown700:'#3a2410',brown500:'#6b4423',brown300:'#8a6a3a',cream:'#fff3d0',ink:'#4a2f14',hpRed:'#c8283c',staminaGold:'#d9b13b',success:'#2f7a3a',warning:'#e8742c',disabled:'#8a8a82',steel:'#4a7ab8',steelDark:'#2a4a6a',metal:'#5a5a62',metalLight:'#9a9aa6',skin:'#d9a878',skinDark:'#a8763a',overlay:'rgba(26,13,5,.72)'};
 const ICON_CATALOG=[
  {id:'pistol',size:'64x40',method:'base64+canvas'},{id:'esc',size:'64x40',method:'base64+canvas'},{id:'smg',size:'64x40',method:'base64+canvas'},{id:'rif',size:'64x40',method:'base64+canvas'},
@@ -27,4 +27,4 @@ function dsBuildStyleguide(){if(document.getElementById('styleguide'))return;con
 function dsToggleStyleguide(force){dsBuildStyleguide();const r=document.getElementById('styleguide');if(!r)return;const show=typeof force==='boolean'?force:r.hidden;r.hidden=!show;if(show)dsValidate()}
 dsBuildStyleguide();dsEnhance(document);const dsObs=typeof MutationObserver!=='undefined'?new MutationObserver(m=>m.forEach(x=>x.addedNodes&&x.addedNodes.forEach(n=>{if(n.nodeType===1)dsEnhance(n)}))):null;if(dsObs)dsObs.observe(document.getElementById('wrap')||document.body,{childList:true,subtree:true});
 if(typeof location!=='undefined'&&(location.hash==='#styleguide'||/[?&]debug\b/.test(location.search)))dsToggleStyleguide(true);
-if(typeof addEventListener==='function')addEventListener('hashchange',()=>{if(location.hash==='#styleguide')dsToggleStyleguide(true)});if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.code==='F2'){e.preventDefault();dsToggleStyleguide()}});
+if(typeof addEventListener==='function')addEventListener('hashchange',()=>{if(location.hash==='#styleguide')dsToggleStyleguide(true)});if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{});

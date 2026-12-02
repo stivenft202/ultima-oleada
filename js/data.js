@@ -146,19 +146,19 @@ function tryInteract(){
 }
 
 const GAME_VERSION='2026.11.30';
-/* Comandos del modo DIOS (F6). Al crear un comando nuevo, se añade aquí. */
+/* Comandos del modo DIOS: barra superior de botones con clic (sin teclas F). */
 const GOD_CMDS=[
  ['Caps Lock','Activa o desactiva el modo DIOS'],
- ['FIN','Termina la oleada al instante'],
- ['Re-Pág','Suma $100'],
- ['Av-Pág','Resta $100'],
- ['F4','Abre o cierra este menú de comandos'],
- ['F7','Explota todos los zombis en un radio mediano'],
- ['F8','Genera un objeto de cada tipo sobre el personaje'],
- ['F9','Apaga o enciende las horas y los zombis'],
- ['F10','Cambia la supervelocidad'],
- ['F3','Abre el modificador de reloj'],
- ['F12','Abre la rueda del clima'],
+ ['0','Muestra u oculta la barra DIOS'],
+ ['1','Termina la oleada al instante'],
+ ['2','Suma $1000'],
+ ['3','Explota todos los zombis'],
+ ['4','Genera un objeto de cada tipo sobre el personaje'],
+ ['5','Apaga o enciende las horas y los zombis'],
+ ['6','Cambia la supervelocidad'],
+ ['7','Abre el modificador de reloj'],
+ ['8','Abre la rueda del clima'],
+ ['9','Resta $1000'],
 ];
 function renderGodMenu(){const el=$('godList');if(!el)return;el.innerHTML=GOD_CMDS.map(c=>'<div class="god-row"><span class="god-key">'+c[0]+'</span><span class="god-use">'+c[1]+'</span></div>').join('')}
 let signT=null,signAnchor=null;

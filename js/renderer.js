@@ -250,13 +250,18 @@ function collectTufts(cx,cy){
    const wx=tx*T+4+hsU(tx,ty,920+k*7)*24,wy=ty*T+13+hsU(tx,ty,921+k*7)*16;
    let pal=kind==='reed'?TG_REED:kind==='dry'?TG_DRY:bm===3?TG_JUNGLE:bm===4?TG_FOREST:TG_MEADOW;
    if(kind==='grass'&&bm===0){const dx=wx-islandCX,dy=wy-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-46)pal=TG_DRY}
-   let h=pal.h*(.75+hsU(tx,ty,922+k*7)*.5),bend=0,alpha=1,bd2=1e12,bdx=0;
+   let h=pal.h*(.75+hsU(tx,ty,922+k*7)*.5),bend=0,bd2=1e12,bdx=0;
    for(const e of ents){const dx=wx-e.x,dy=wy-e.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
-   if(bd2<1156){const d=Math.sqrt(bd2)||1,f=1-d/34;bend=(bdx/d)*f*8;alpha=.28+.72*Math.min(1,d/30);h*=.55+.45*Math.min(1,d/26)}
-   out.push({x:wx,y:wy,h:h,pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,bend:bend,alpha:alpha,gust:gust,t:t,seed:tx*131+ty*17+k});
-   if(out.length>=380)return out.sort((a,b)=>a.y-b.y);
+   /* Cerca de una entidad la mata solo se dobla un poco: la altura y la
+      opacidad NO cambian (antes se achataba y al alejarse "crecía"). */
+   if(bd2<1156){const d=Math.sqrt(bd2)||1,f=1-d/34;bend=(bdx/d)*f*6}
+   out.push({x:wx,y:wy,h:h,pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,bend:bend,alpha:1,gust:gust,t:t,seed:tx*131+ty*17+k,pr:hsU(tx,ty,930+k*7)});
   }
  }
+ /* Tope estable: si sobran matas se quedan las de menor prioridad hash
+    (la misma mata entra o no entra siempre igual, sin popping al mover
+    la cámara); luego se ordenan por Y para dibujar. */
+ if(out.length>380){out.sort((a,b)=>a.pr-b.pr);out.length=380}
  return out.sort((a,b)=>a.y-b.y);
 }
 function drawTuft(u,cx,cy){
