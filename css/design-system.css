@@ -90,6 +90,14 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #discardPopOk,#discardPopCancel,#discardPopUnequip{min-width:0;width:100%;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2);line-height:1.2}
 #discardPopX{min-width:0;width:calc(1.6 * var(--u));height:calc(1.6 * var(--u));font-size:var(--fs-12)}
 #discardPopQtyRow .opt-btn{min-width:0;width:calc(2 * var(--u));padding:var(--sp-1)}
+#discardPop{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel)}
+#discardPopName{color:var(--gold)}
+#discardPopOk,#discardPopCancel,#discardPopUnequip{background:none;color:var(--cream);border:none;box-shadow:none;text-align:left}
+#discardPopOk:hover,#discardPopCancel:hover,#discardPopUnequip:hover,#discardPopOk.sel,#discardPopCancel.sel{background:var(--gold);color:var(--ink)}
+#discardPopX{background:linear-gradient(180deg,var(--brown-500),var(--ink));color:var(--cream);border:var(--bw-2) solid var(--gold-dark)}
+#discardPopX:hover,#discardPopX:focus-visible{background:var(--gold);color:var(--ink)}
+#discardPopQtyRow .opt-btn{background:none;color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:none}
+#discardPopQtyRow .opt-btn:hover{background:var(--gold);color:var(--ink)}
 #invCtx,#charCtx{min-width:calc(9 * var(--u))}
 #invCtx button,#charCtx button{padding:calc(.35 * var(--u)) calc(.7 * var(--u))}
 #charStats{line-height:1.35}
