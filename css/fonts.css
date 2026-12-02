@@ -1,0 +1,5 @@
+/* Fuentes del sistema de diseño: ambas incrustadas en base64 por build.js.
+   Press Start 2P = fuente pixel de HUD, títulos, botones y etiquetas.
+   Oswald = condensada limpia solo para descripciones y textos largos. */
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/press-start-2p.ttf) format('truetype')}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:200 700;font-display:swap;src:url(../assets/fonts/oswald-sub.ttf) format('truetype')}

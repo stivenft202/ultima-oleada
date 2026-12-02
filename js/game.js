@@ -1,0 +1,190 @@
+/* game.js — Flujo de partida, tienda entre oleadas, música del menú y ambiente de cueva.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+function boom(z){blood(z.x,z.y-10,0,0,50,1);stamp(z.x,z.y,30,'#6e0c18');stamp(z.x,z.y,16,'#2a0a0a');shake=12;sBoom();flashLight(z.x,z.y-12,120);
+ if(!godMode&&Math.hypot(P.x-z.x,P.y-z.y)<60){P.hp-=35*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.3;hurtFx(z.x,z.y)}
+ for(const o of Z)if(o!==z&&!o.dead&&Math.hypot(o.x-z.x,o.y-z.y)<60){sGrowlHurt();o.hp-=100;o.f=.15;if(o.hp<=0){o.dead=1;o.kb={vx:(o.x-z.x)*4,vy:(o.y-z.y)*4}}}}
+function explodeZombie(z){if(z.dead)return;z.dead=1;z.hp=0;
+ for(let i=0;i<Math.round(22*fxQ);i++){const a=rr(0,6.28),s=rr(30,160);Pa.push({x:z.x,y:z.y-12,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:rr(.3,.7),c:['#ffd166','#e8742c','#c0283a','#ff9a3a'][i%4],s:rr(3,6),k:'f'})}
+ for(let i=0;i<Math.round(12*fxQ);i++)Pa.push({x:z.x+rr(-14,14),y:z.y-12+rr(-10,10),vx:rr(-15,15),vy:rr(-40,-15),l:rr(.8,1.6),c:['#5a5a5a','#7a7a7a','#3a3a3a','#8a8a8a'][i%4],s:rr(4,7),k:'s'});
+ blood(z.x,z.y-10,0,0,30,1);stamp(z.x,z.y,22,'#8a1020');shake=12;sBoom();flashLight(z.x,z.y-12,110);
+ if(!godMode&&!P.dead&&!P.dying&&Math.hypot(P.x-z.x,P.y-z.y)<70){P.hp-=30*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.3;hurtFx(z.x,z.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}
+ for(const o of Z){if(o!==z&&!o.dead&&Math.hypot(o.x-z.x,o.y-z.y)<70){sGrowlHurt();const d=Math.hypot(o.x-z.x,o.y-z.y);o.hp-=120;o.f=.15;if(o.hp<=0){o.dead=1;o.lastW=1;o.kb={vx:(o.x-z.x)*3,vy:(o.y-z.y)*3}}else if(d<40)tryDismemberZombie(o,1,true);else tryDismemberZombie(o,1,false)}}}
+/* El JEFE tira 3 o 4 bolas naranjas grandes cada 3-6 s: a veces en radial
+   (en círculo, todas las direcciones) y a veces dirigidas al jugador. */
+function bossVolley(z){const n=3+(Math.random()<.5?1:0),radial=Math.random()<.5;sSpit();
+ if(radial){for(let i=0;i<n;i++){const a=i/n*6.283185307+rr(-.2,.2);Bo.push({x:z.x,y:z.y-20,vx:Math.cos(a)*240,vy:Math.sin(a)*240,l:3})}}
+ else{const a0=Math.atan2((P.y-12)-z.y,P.x-z.x);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.18;Bo.push({x:z.x,y:z.y-20,vx:Math.cos(a)*240,vy:Math.sin(a)*240,l:3})}}}
+function burstOrange(o){for(let i=0;i<Math.round(8*fxQ);i++){const a=rr(0,6.28),s=rr(20,90);Pa.push({x:o.x,y:o.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:rr(.2,.45),c:['#ffd166','#e8742c','#ff9a3a'][i%3],s:rr(2,4),k:'f'})}flashLight(o.x,o.y,70)}
+function reap(){let again=1;while(again){again=0;for(let i=Z.length-1;i>=0;i--){const z=Z[i];if(z.dead&&!z.done){z.done=1;kill(z,z.kb||{vx:0,vy:0});if(z.t===2){boom(z);again=1}}}Z=Z.filter(z=>!z.done)}}
+let st='menu',dev='kb',gore=true,P,Z,Bu,Pa,kills=0,spawnT=0,shake=0,camX=0,camY=0,aim=0,mx=VW/2,my=VH/2,md=0,tt,wave=0,waveTotal=0,waveSpawned=0,money=0;
+let godMode=false;
+/* Secuencia de muerte: deathT tiempo desde la muerte, deathDelay 3 s
+   (desmembramiento) o 5 s (otras causas) hasta que sale el aviso. */
+let deathT=0,deathDelay=0;
+/* Supervelocidades del MODO DIOS (v2026-11-24): F10 cicla APAGADO → FAST →
+   ULTRA → EXTREME → APAGADO. Solo en modo DIOS y en partida (st='play').
+   Se resetea al apagar el modo DIOS y al empezar partida nueva; no se
+   guarda (es herramienta de depuración, como el modo DIOS). FAST 500 px/s
+   (~3x correr), ULTRA 1200 (~7x), EXTREME 2500 (~15x, demasiado rápida
+   a propósito, para cruzar entre biomas y buscar bugs). */
+const SUPER_SPEEDS=[0,500,1200,2500];
+const SUPER_SPEED_NAMES=['NORMAL','FAST','ULTRA','EXTREME'];
+let superSpeed=0;
+function cycleSuperSpeed(){superSpeed=(superSpeed+1)%SUPER_SPEEDS.length;syncSpeedBadge();toast('VELOCIDAD: '+SUPER_SPEED_NAMES[superSpeed])}
+function syncSpeedBadge(){try{const el=$('speedMode');if(!el)return;const show=godMode&&superSpeed>0;el.hidden=!show;if(show)el.textContent='VELOCIDAD: '+SUPER_SPEED_NAMES[superSpeed]}catch(e){}}
+function toggleGodMode(){godMode=!godMode;if(!godMode){superSpeed=0;calmMode=false}if(godMode&&P){P.dashT=0;P.dashCd=0}syncGodBadge();toast(godMode?'MODO DIOS ACTIVADO':'MODO DIOS DESACTIVADO')}
+/* F9 en modo DIOS: desactiva las horas y los zombis (para inspeccionar
+   el mapa tranquilo); al volver a pulsarlo, las horas y los zombis
+   regresan. Se resetea al apagar el modo DIOS y en partida nueva. */
+let calmMode=false;
+let godPrevSt='play';
+function toggleCalmMode(){calmMode=!calmMode;if(calmMode){Z=[];Sp=[];Bo=[];hordeQueue=[];waveSpawned=0;spawnT=0}toast(calmMode?'HORAS Y ZOMBIS DESACTIVADOS':'HORAS Y ZOMBIS ACTIVADOS')}
+/* ---------- SONIDO DE CLIC (GUI) Y MÚSICA DEL MENÚ (v2026-11-21e) ---------- */
+/* Clic: sonido real de Freesound ("Click" de complex_waveform, id 213148).
+   Suena al pulsar cualquier botón de cualquier menú (delegado en el
+   documento). Los clics del terreno no son botones, así que no suenan. */
+function sClick(){playAU('click')}
+/* Música del menú: "Sci-Fi Survival Dreamscape" de onderwish (Freesound
+   id 468407), 40 s en bucle, solo en el menú principal. Respeta el
+   volumen general, el botón de música de OPCIONES y la tecla M. */
+const MENU_MUSIC='assets/audio/menu-music.mp3';
+/* Ambiente de cueva: grabación real de Freesound ("Golden Dome Cave
+   Ambience" de tim.kahn, CC BY-NC 4.0), bucle de 60 s sin corte audible. */
+const CAVE_AMB='assets/audio/cave-ambience.mp3';
+let caveAmb=null;
+function setCaveAmbience(){try{if(typeof Audio==='undefined')return;if(!caveAmb){caveAmb=new Audio(CAVE_AMB);caveAmb.loop=true;caveAmb.preload='auto'}caveAmb.volume=0.6*volAmb;const want=(typeof inCave!=='undefined'&&inCave)&&!mute;if(want){if(caveAmb.paused){const p=caveAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!caveAmb.paused)caveAmb.pause()}catch(e){}}
+let menuMusic=null;
+function setMenuMusic(){try{if(typeof Audio==='undefined')return;if(!menuMusic){menuMusic=new Audio(MENU_MUSIC);menuMusic.loop=true;menuMusic.preload='auto'}menuMusic.volume=0.5*volMusic;const want=st==='menu'&&musicOn&&!mute;if(want){if(menuMusic.paused){const p=menuMusic.play();if(p&&p.catch)p.catch(()=>{})}}else if(!menuMusic.paused)menuMusic.pause()}catch(e){}}
+/* Insignia GOD MODE: en la tienda va sobre el hueco octagonal de la imagen;
+   fuera de la tienda, en su sitio habitual (abajo a la izquierda). */
+function syncGodBadge(){try{const inShop=st==='shop';$('godMode').hidden=!godMode||inShop;$('shGod').style.display=(godMode&&inShop)?'flex':'none';syncSpeedBadge()}catch(e){}}
+function finishWave(){waveSpawned=waveTotal;hordeQueue.length=0;for(const z of Z){if(!z.dead){z.hp=0;z.dead=1}}reap();waveClear()}
+/* DIOS F8: un objeto de cada tipo (sin armas ni munición) sobre el personaje. */
+function godSpawnItems(){if(!P)return;const kinds=['hp','med2','arm','lamp','boots','coffee'];kinds.forEach((k,i)=>Pk.push({x:P.x+(i-2.5)*26,y:P.y-42,kind:k}));toast('Objetos generados')}
+/* DIOS F7: explota todos los zombis en un radio mediano, a la vez. */
+function godBlast(){if(!P)return;let n=0;for(const z of Z){if(z.dead)continue;const d=Math.hypot(z.x-P.x,z.y-P.y);if(d>200)continue;n++;z.hp=0;z.dead=1;z.kb={vx:(z.x-P.x)*2,vy:(z.y-P.y)*2};blood(z.x,z.y-12,(z.x-P.x)*2,(z.y-P.y)*2,14);for(let i=0;i<10;i++)Pa.push({x:z.x,y:z.y-12,vx:rr(-160,160),vy:rr(-180,40),l:rr(.25,.5),c:['#ffb03a','#ff7a2a','#ffe9a0'][i%3],s:3});flashLight(z.x,z.y-12,90)}if(n){shake=Math.max(shake,6);reap()}toast(n?n+' zombis explotados':'Sin zombis cerca')}
+let Pk=[],Sp=[],Bo=[],Dm=[],streak=0,streakT=0,rec={bestWave:0,bestKills:0,bestMoney:0},tileHp={};
+const K={l:0,r:0,u:0,d:0,sh:0},PD={x:0,y:0,rx:0,ry:0,fire:0,run:0,rl:0,start:0,connected:false,id:'',prev:{},navDir:'',navT:0,focusEl:null};
+const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',1800)};
+/* Pantalla de bioma (v2026-11-23e): biome es el id del bioma elegido
+   ('playa','desierto','ciudad','jungla','bosque','pantano','lago'). Si
+   es distinto de la playa, el jugador empieza en ese bioma: lo busca
+   findBiomeSpawn(biome) (la añade la fase de la ciudad en world.js).
+   Respaldo: si findBiomeSpawn falta o no encuentra baldosa caminable,
+   se empieza en la playa sur de siempre. Sin biome (o 'playa'), igual. */
+function newGame(seed,biome){startBiomeKey=biome||'aleatorio';buildMap(seed);Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}P={x:sx*T+16,y:sy*T+16,hp:100,st:100,ammo:0,rl:0,cd:0,dir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:[1,0,0,0,1],mag:[12,0,0,0,0],res:[48,0,0,0,0],arm:0,lamp:0,boots:0,upg:{dmg:[0,0,0,0,0],mag:[0,0,0,0,0],rel:[0,0,0,0,0]},dashCd:0,dashT:0,dashX:0,dashY:1,keys:{},dead:false,dying:false,dismembered:false};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;surfaceState=null;$('godMode').hidden=true;gameMin=420;weather='sunny';wxT=wxInterval();Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:'pistol',n:1};hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();startWave(1);$('wrap').focus();setMenuMusic();syncGodBadge()}
+/* ---------- OLEADAS (dificultad Normal: crece de forma constante) ---------- */
+/* Oleada n trae 6+n*4 zombis (10, 14, 18...), aparecen más rápido y más
+   juntos cuanto más alta es la oleada; los corredores e hinchados son
+   más frecuentes y todos son un poco más rápidos. */
+/* Cajas originales: se reponen en cada oleada. La cantidad la escala el
+   ajuste de recursos (resCount): solo se colocan las primeras N de cada
+   lista y las demás se retiran del mapa, para que el ajuste valga también
+   en la oleada 1 (buildMap las coloca todas al generar el mapa). */
+function placeCrates(){const n=resCount(CRATES.length);CRATES.forEach(([x,y],i)=>{if(i<n){delete tileHp[x+','+y];if(M[y][x]!==4){M[y][x]=4;paintTile(x,y)}}else if(M[y][x]===4){M[y][x]=0;paintTile(x,y)}})}
+function placeMetalCrates(){const n=resCount(METAL_CRATES.length);METAL_CRATES.forEach(([x,y],i)=>{if(i<n){delete tileHp[x+','+y];if(M[y][x]!==10){M[y][x]=10;paintTile(x,y)}}else if(M[y][x]===10){M[y][x]=0;paintTile(x,y)}})}
+function placeCardboard(){const n=resCount(CARDBOARD_CRATES.length);CARDBOARD_CRATES.forEach(([x,y],i)=>{if(i<n){delete tileHp[x+','+y];if(M[y][x]!==17){M[y][x]=17;paintTile(x,y)}}else if(M[y][x]===17){M[y][x]=0;paintTile(x,y)}})}
+function placeMilitary(){const n=resCount(MILITARY_CRATES.length);MILITARY_CRATES.forEach(([x,y],i)=>{if(i<n){delete tileHp[x+','+y];if(M[y][x]!==18){M[y][x]=18;paintTile(x,y)}}else if(M[y][x]===18){M[y][x]=0;paintTile(x,y)}})}
+function placeBarrels(){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]===9){M[y][x]=0;paintTile(x,y)}
+ const want=Math.max(1,Math.round(4*resQty/5));let n=0,g=0;while(n<want&&g++<80){const x=1+(rnd()*(MW-2)|0),y=1+(rnd()*(MH-2)|0);if(M[y][x]===0&&Math.hypot(x-spawnTX,y-spawnTY)>4&&!nearRuin(x,y)){M[y][x]=9;paintTile(x,y);n++}}}
+function randSpawnPoint(){/* Muestreo LOCAL: ángulo + distancia 300-900 px desde
+   el jugador. El mapa es 600x600: elegir un tile al azar de todo el mapa
+   casi nunca caía cerca (0,8% por intento) y el respaldo devolvía tiles
+   a miles de px (el zombi tardaba ~10 min en llegar y la oleada no se
+   limpiaba). Ahora el zombi nace siempre a 300-900 px del jugador. */
+ for(let i=0;i<40;i++){const a=rnd()*6.283185307,d=300+rnd()*600;
+  const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
+  const tx=Math.floor(x/T),ty=Math.floor(y/T);
+  if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)continue;
+  if(!WALK_T.includes(M[ty][tx]))continue;
+  if(blk(x,y))continue;
+  return[x,y]}
+ /* Respaldo: el tile caminable más cercano a >300 px (anillos en espiral,
+    no un tile al azar del mapa entero). */
+ for(let r=10;r<40;r++)for(let k=0;k<24;k++){const a=k/24*6.283185307;
+  const x=P.x+Math.cos(a)*r*T,y=P.y+Math.sin(a)*r*T;
+  const tx=Math.floor(x/T),ty=Math.floor(y/T);
+  if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)continue;
+  if(!WALK_T.includes(M[ty][tx]))continue;
+  if(blk(x,y))continue;
+  return[x,y]}
+ return null}
+function farSpawn(){const p=randSpawnPoint();return p||[spawnTX*T+16,spawnTY*T+16]}
+/* ---------- DISTRIBUCIÓN DE ZOMBIS (v2026-11-24, Parte B) ---------- */
+/* 'personaje': el spawn local actual (300-900 px del jugador).
+   'uniforme': un bioma al azar (pradera incluida, id 0) y un punto al
+     azar dentro de su círculo (BIOMES de world.js); las hordas se
+     reparten por todo el mapa.
+   'ciudad': 70% dentro del rectángulo de la ciudad (CITY_RECT, el
+     mismo de findBiomeSpawn) y 30% repartida por los demás biomas
+   (fuera de la ciudad).
+   El JEFE sigue con farSpawn (cerca del jugador), sin tocar. */
+function sampleBiomePoint(noCity){for(let i=0;i<40;i++){const bid=(rnd()*6)|0;let tx,ty;if(bid===0){tx=1+((rnd()*(MW-2))|0);ty=1+((rnd()*(MH-2))|0)}else{const b=BIOMES[bid-1],a=rnd()*6.283185307,r=Math.sqrt(rnd())*b.r;tx=Math.floor(b.cx+Math.cos(a)*r);ty=Math.floor(b.cy+Math.sin(a)*r)}if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)continue;if(noCity&&tx>=CITY_RECT.x0&&tx<=CITY_RECT.x1&&ty>=CITY_RECT.y0&&ty<=CITY_RECT.y1)continue;if(!WALK_T.includes(M[ty][tx]))continue;if(blk(tx*T+16,ty*T+16))continue;return[tx*T+16,ty*T+16]}return null}
+function sampleCityPoint(){for(let i=0;i<40;i++){const tx=CITY_RECT.x0+((rnd()*(CITY_RECT.x1-CITY_RECT.x0+1))|0),ty=CITY_RECT.y0+((rnd()*(CITY_RECT.y1-CITY_RECT.y0+1))|0);if(!WALK_T.includes(M[ty][tx]))continue;if(blk(tx*T+16,ty*T+16))continue;return[tx*T+16,ty*T+16]}return null}
+function distSpawnPoint(){if(zombieDist==='personaje')return randSpawnPoint();return sampleBiomePoint(false)||randSpawnPoint()}
+function startWave(n){wave=n;waveTotal=Math.max(1,Math.round((6+n*4)*DIFF[diff].wv*densityMult(n)));waveSpawned=0;hordeQueue=[];spawnT=.5;st='play';placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();
+ if(n%5===0){waveTotal+=1;waveSpawned=1;const bp=farSpawn(),c=ZT[5];Z.push({x:bp[0],y:bp[1],t:5,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1])*(1+Math.min(wave*.02,.25)),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0});toast('¡JEFE! · OLEADA '+n)}else toast('OLEADA '+n)}
+function waveClear(){const b=25+wave*5;money+=b;updateRec();openSaveScreen()}
+/* ---------- HORDAS EN GRUPOS (v2026-11-24b) ---------- */
+/* Los zombis ya no salen de uno en uno: salen en GRUPOS de 8-12 juntos
+   en el mismo punto (a 30-80 px del centro del grupo), un grupo por
+   tanda, cada vez más seguido cuanto más alta es la oleada. El tope de
+   vivos en pantalla es 120: si se llega al tope, los que faltan esperan
+   en hordeQueue (COLA) y salen a medida que el jugador mata. waveSpawned
+   solo avanza cuando el zombi se genera de verdad (nunca al encolarlo),
+   así el contador del HUD y el fin de oleada siguen correctos.
+   AUTOAJUSTE: si los FPS bajan de 45 sostenidos 2 s, el tope baja 20
+   (mín. 40); si vuelven a 55+ sostenidos 5 s, el tope sube 20 (máx. 120).
+   El JEFE sigue solo con farSpawn (startWave) y la densidad sigue
+   mandando el TOTAL por oleada (waveTotal, sin tocar). */
+const HORDE_MIN=8,HORDE_MAX=12;
+const HORDE_CAP_BASE=120,HORDE_CAP_MIN=40,HORDE_CAP_STEP=20;
+const HORDE_FPS_LOW=45,HORDE_FPS_OK=55;
+let hordeQueue=[],hordeCap=HORDE_CAP_BASE;
+let hordeFpsT=0,hordeFpsN=0,hordeFpsLowT=0,hordeFpsOkT=0;
+function hordeFpsTick(dt){hordeFpsT+=dt;hordeFpsN++;
+ if(hordeFpsT>=1){const fps=hordeFpsN/hordeFpsT;hordeFpsT=0;hordeFpsN=0;fxQ=fps>=55?1:fps>=40?.65:.4;/* Fase 6: presupuesto de partículas según FPS */
+  if(fps<HORDE_FPS_LOW){hordeFpsLowT++;hordeFpsOkT=0;
+   if(hordeFpsLowT>=2){hordeCap=Math.max(HORDE_CAP_MIN,hordeCap-HORDE_CAP_STEP);hordeFpsLowT=0}}
+  else if(fps>=HORDE_FPS_OK){hordeFpsOkT++;hordeFpsLowT=0;
+   if(hordeFpsOkT>=5){hordeCap=Math.min(HORDE_CAP_BASE,hordeCap+HORDE_CAP_STEP);hordeFpsOkT=0}}
+  else{hordeFpsLowT=0;hordeFpsOkT=0}}}
+/* Tamaño del grupo: 8-12, salvo el último grupo de la oleada, que toma
+   el resto. Se evita dejar un resto de 1-7 o de 13-15 (el grupo anterior
+   se ajusta para dejar 8, 12 o 16 al último); solo una oleada entera de
+   13-15 zombis (p. ej. oleada 2 con densidad 10: 14) sale como un único
+   grupo de 13-15, porque no se puede partir en grupos de 8-12. */
+function hordeGroupSize(rem){if(rem<=HORDE_MAX)return rem;
+ let s=HORDE_MIN+((rnd()*5)|0);const left=rem-s;
+ if(left>0&&left<HORDE_MIN)s=rem-HORDE_MIN;
+ else if(left>=13&&left<=15){if(rem>=20&&rem<=24)s=rem-12;else s=rem-16}
+ if(s<HORDE_MIN)s=rem;return s}
+/* Punto de un miembro del grupo: 30-80 px del centro, en tile
+   caminable y sin bloque; si no hay sitio, el centro del grupo. */
+function hordeMemberPoint(cx,cy){for(let i=0;i<8;i++){const a=rnd()*6.283185307,d=30+rnd()*50;
+  const x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;
+  const tx=Math.floor(x/T),ty=Math.floor(y/T);
+  if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)continue;
+  if(!WALK_T.includes(M[ty][tx]))continue;
+  if(blk(x,y))continue;return[x,y]}return[cx,cy]}
+/* Forma un grupo: elige UN punto con distSpawnPoint (respeta la
+   distribución actual) y encola sus miembros. Devuelve cuántos encoló. */
+function enqueueHordeGroup(){const rem=waveTotal-waveSpawned-hordeQueue.length;
+ if(rem<=0)return 0;const pt=distSpawnPoint();if(!pt)return 0;
+ const n=hordeGroupSize(rem);
+ for(let i=0;i<n;i++){const m=hordeMemberPoint(pt[0],pt[1]);hordeQueue.push({x:m[0],y:m[1]})}
+ return n}
+/* Saca de la cola mientras haya hueco bajo el tope. Solo aquí avanza
+   waveSpawned: el zombi cuenta cuando nace de verdad. */
+function drainHordeQueue(){while(hordeQueue.length&&Z.length<hordeCap){
+ const j=hordeQueue.shift();if(spawnZAt(j.x,j.y))waveSpawned++}}
+function spawnZAt(x,y){const q=rnd(),rC=Math.min(.22+wave*.02,.35),bC=rC+Math.min(.16+wave*.015,.28),tC=bC+(wave>=3?Math.min(.04+(wave-3)*.02,.12):0),sC=tC+(wave>=1?Math.min(.03+(wave-1)*.015,.10):0),eC=sC+(wave>=2?Math.min(.05+(wave-2)*.015,.12):0),t=q<rC?1:q<bC?2:q<tC?3:q<sC?4:q<eC?6:0,c=ZT[t];Z.push({x,y,t,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1])*(1+Math.min(wave*.02,.25)),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:rnd()<.5?-1:1,g:rr(2,8),lc:rr(0,1.5),lg:0,slow:0,sc:rr(1,2),dm:{arm:0,leg:0,head:0},lastW:0});return true}
+function spawnZ(){for(let i=0;i<30;i++){const pt=distSpawnPoint();if(!pt)continue;return spawnZAt(pt[0],pt[1])}return false}
+const blk=(x,y)=>sol(x-6,y-5)||sol(x+6,y-5)||sol(x-6,y+2)||sol(x+6,y+2);
+const mv=(e,dx,dy)=>{if(!blk(e.x+dx,e.y+dy)){e.x+=dx;e.y+=dy;return 1}return 0};
+/* Mover en pasos de máx 16 px: mv solo comprueba el DESTINO, y a 2500 px/s
+   un paso es de ~42 px (60 fps) — sin subdividir, se saltaría por encima
+   de una pared de 1 tile (32 px). Solo lo usa el movimiento a
+   supervelocidad; el resto del juego sigue con mv como siempre. */
+function mvSteps(e,dx,dy){const d=Math.max(Math.abs(dx),Math.abs(dy));const n=Math.max(1,Math.ceil(d/16));let ok=0;for(let i=0;i<n;i++){if(mv(e,dx/n,dy/n))ok=1;else break}return ok}
+const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);

@@ -1,0 +1,159 @@
+/* data.js — Estado y datos: armas, dificultad, opciones y preferencias guardadas.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* ---------- ESTADO ---------- */
+/* m=dinero al matar. Tipos: 0 normal, 1 corredor, 2 hinchado,
+   3 tanque, 4 escupidor, 5 jefe. */
+const ZT=[{hp:60,sp:[30,46],dmg:12,r:9,m:10},{hp:35,sp:[95,120],dmg:22,r:8,m:20},{hp:80,sp:[36,46],dmg:0,r:11,m:25},{hp:220,sp:[20,28],dmg:30,r:13,m:45},{hp:50,sp:[34,44],dmg:0,r:9,m:30},{hp:900,sp:[55,70],dmg:35,r:16,m:200},{hp:40,sp:[55,75],dmg:0,r:11,m:25}];
+/* ---------- ARMAS ---------- */
+/* n=nombre, dmg=daño por bala/perdigón, mag=cargador, spd=velocidad bala,
+   rate=segundos entre disparos, spread=dispersión, pel=perdigones,
+   rel=segundos de recarga, res=reserva inicial, price=precio en tienda,
+   pierce=cuántos zombis extra perfora la bala (rifle). */
+const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48},{n:'ESCOPETA',dmg:22,mag:6,spd:520,rate:.7,spread:.16,pel:6,rel:1.4,res:12,price:150},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2},{n:'PUÑO',dmg:12,mag:0,spd:0,rate:.45,spread:0,pel:0,rel:0,res:0}];
+const WICON=['pistol','esc','smg','rif','fist'];
+/* Mejoras de armas (3 niveles cada una). dmg:+25%/nivel, mag:+50%/nivel, rel:-20%/nivel. */
+const UPG=[{key:'dmg',n:'DAÑO',d:'+25% de daño por nivel',costs:[80,150,250]},{key:'mag',n:'CARGADOR',d:'+50% de balas por nivel',costs:[60,120,200]},{key:'rel',n:'RECARGA',d:'-20% de tiempo por nivel',costs:[60,120,200]}];
+function effMag(wi){return Math.round(WP[wi].mag*(1+0.5*(P&&P.upg?P.upg.mag[wi]:0)))}
+function effDmg(wi){return WP[wi].dmg*(1+0.25*(P&&P.upg?P.upg.dmg[wi]:0))}
+function effRel(wi){return WP[wi].rel*(1-0.2*(P&&P.upg?P.upg.rel[wi]:0))}
+/* Dificultad: multiplica velocidad, daño y vida de zombis y tamaño de oleada. */
+const DIFF={FACIL:{sp:.8,dmg:.7,hp:.8,wv:.8},NORMAL:{sp:1,dmg:1,hp:1,wv:1},DIFICIL:{sp:1.25,dmg:1.3,hp:1.2,wv:1.25}};
+let diff='NORMAL';
+/* Volumen (0-1): vol = efectos de sonido, volMusic = música del menú; volAmb = sonido de ambiente (lluvia, tormenta, cueva). Ambos se guardan en localStorage y se cargan al abrir. */
+let vol=.9,volMusic=.9,volAmb=.9,musicOn=true,ambG=null,ambOG=null,rainG=null;
+function setMusic(on){musicOn=on;const b=$('musicBtn');if(b){b.textContent=on?'ENCENDIDA':'APAGADA';b.classList.toggle('on',on)}setMenuMusic()}
+function setVol(v){vol=Math.max(0,Math.min(1,v));if(out)out.gain.value=mute?0:vol;const s=$('volSlider'),l=$('volLabel');if(s)s.value=Math.round(vol*100);if(l)l.textContent=Math.round(vol*100)+'%';saveVolPrefs()}
+function setVolMusic(v){volMusic=Math.max(0,Math.min(1,v));if(outMusic)outMusic.gain.value=mute?0:volMusic;const s=$('volMusicSlider'),l=$('volMusicLabel');if(s)s.value=Math.round(volMusic*100);if(l)l.textContent=Math.round(volMusic*100)+'%';saveVolPrefs();setMenuMusic()}
+function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;const s=$('volAmbSlider'),l=$('volAmbLabel');if(s)s.value=Math.round(volAmb*100);if(l)l.textContent=Math.round(volAmb*100)+'%';saveVolPrefs();if(typeof setCaveAmbience==='function')setCaveAmbience()}
+function saveVolPrefs(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_vol',String(vol));localStorage.setItem('ultima_oleada_volMusic',String(volMusic));localStorage.setItem('ultima_oleada_volAmb',String(volAmb))}}catch(e){}}
+function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_vol');if(s!==null){const v=parseFloat(s);if(isFinite(v))vol=Math.max(0,Math.min(1,v))}const m=localStorage.getItem('ultima_oleada_volMusic');if(m!==null){const v=parseFloat(m);if(isFinite(v))volMusic=Math.max(0,Math.min(1,v))}const a=localStorage.getItem('ultima_oleada_volAmb');if(a!==null){const v=parseFloat(a);if(isFinite(v))volAmb=Math.max(0,Math.min(1,v))}}}catch(e){}}
+/* Sonido de lluvia en bucle (bajo, en segundo plano; va con la música). */
+function setRainSound(){if(!AC||!rainG)return;rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.09:0}
+function setClockVisible(v){clockVisible=v;$('clock').hidden=!v;try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_clock',v?'1':'0')}catch(e){}const b=$('clockBtn');if(b){b.textContent=v?'VISIBLE':'OCULTO';b.classList.toggle('on',v)}}
+/* Tab: muestra u oculta TODA la interfaz en partida (barras, arma,
+   contadores, reloj, barra rápida y distintivos), no solo el reloj. */
+let uiVisible=true;
+function setUiVisible(v){uiVisible=v;try{const c=$('wrap').classList;if(v)c.remove('ui-hidden');else c.add('ui-hidden')}catch(e){}}
+function loadClockPref(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_clock');if(s!==null)clockVisible=s==='1'}}catch(e){}}
+function setDiff(d,silent){diff=d;const map={FACIL:'diffEasy',NORMAL:'diffNormal',DIFICIL:'diffHard'};['diffEasy','diffNormal','diffHard'].forEach(id=>{const b=$(id);if(b)b.classList.toggle('on',id===map[d])});if(!silent)toast('Dificultad: '+d)}
+/* ---------- OPCIONES NUEVAS (v2026-11-24, Parte B) ---------- */
+/* Solo se aplican al iniciar una NUEVA partida: en pausa se muestran
+   deshabilitadas (las bloquea setNewOptsLocked, desde openOptions).
+   Se guardan en localStorage con el mismo patrón que saveVolPrefs. */
+let hordeDensity=10;    /* 1-50, 10 = lo actual */
+let resQty=5;           /* 1-10, 5 = lo actual */
+let dynWx=3;            /* 1-5, 3 = lo actual */
+let zombieDist='uniforme'; /* 'uniforme' | 'personaje' */
+let newOptsLocked=false;
+const DIST_OPTS=['uniforme','personaje'];
+/* Rectángulo de la ciudad en tiles (el mismo que usan findBiomeSpawn y
+   buildMap en world.js: x 200-450, y 50-200). Se duplica aquí como
+   constante para no tocar world.js. */
+const CITY_RECT={x0:200,x1:450,y0:50,y1:200};
+function saveNewOpts(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_hordeDensity',String(hordeDensity));localStorage.setItem('ultima_oleada_resQty',String(resQty));localStorage.setItem('ultima_oleada_dynWx',String(dynWx));localStorage.setItem('ultima_oleada_zombieDist',zombieDist)}}catch(e){}}
+function loadNewOpts(){try{if(typeof localStorage!=='undefined'){const d=parseInt(localStorage.getItem('ultima_oleada_hordeDensity'),10);if(isFinite(d))hordeDensity=Math.max(1,Math.min(50,d));const r=parseInt(localStorage.getItem('ultima_oleada_resQty'),10);if(isFinite(r))resQty=Math.max(1,Math.min(10,r));const w=parseInt(localStorage.getItem('ultima_oleada_dynWx'),10);if(isFinite(w))dynWx=Math.max(1,Math.min(5,w));const s=localStorage.getItem('ultima_oleada_zombieDist');if(DIST_OPTS.includes(s))zombieDist=s}}catch(e){}}
+function setHordeDensity(v){if(newOptsLocked)return;hordeDensity=Math.max(1,Math.min(50,Math.round(v)||10));saveNewOpts();syncNewOptsUI()}
+function setResQty(v){if(newOptsLocked)return;resQty=Math.max(1,Math.min(10,Math.round(v)||5));saveNewOpts();syncNewOptsUI()}
+function setDynWx(v){if(newOptsLocked)return;dynWx=Math.max(1,Math.min(5,Math.round(v)||3));saveNewOpts();syncNewOptsUI()}
+function setZombieDist(v){if(newOptsLocked)return;if(!DIST_OPTS.includes(v))return;zombieDist=v;saveNewOpts();syncNewOptsUI()}
+/* Refresca etiquetas, botones y bloqueo de los 4 ajustes nuevos. */
+function syncNewOptsUI(){const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};set('densLabel',String(hordeDensity));set('resLabel',String(resQty));set('wxLabel',String(dynWx));const dm={uniforme:'distUniforme',personaje:'distPersonaje'};DIST_OPTS.forEach(k=>{const b=$(dm[k]);if(b)b.classList.toggle('on',k===zombieDist)});const dis=newOptsLocked;['densMinus','densPlus','resMinus','resPlus','wxMinus','wxPlus','distUniforme','distPersonaje'].forEach(id=>{const b=$(id);if(b)b.disabled=dis});['optRowDens','optRowRes','optRowWx','optRowDist'].forEach(id=>{const r=$(id);if(r)r.classList.toggle('disabled',dis)});const n=$('optNewNote');if(n)n.hidden=!dis}
+function setNewOptsLocked(v){newOptsLocked=!!v;syncNewOptsUI()}
+/* ---------- FÓRMULA DE DENSIDAD DE HORDAS ---------- */
+/* waveTotal base = (6+n*4) * DIFF.wv. La densidad multiplica ese total:
+     mult(n) = (d/10) ^ (1 + 0.12*(n-1))
+   d=10 → mult=1 siempre (comportamiento actual).
+   d=50 → mult(1)=5 (oleada 1: 50 zombis en Normal), y el exponente hace
+     que la diferencia se amplíe con las oleadas: mult(5)≈10.8 (281),
+     mult(10)≈28.4 (1308). Crecimiento exponencial en n, no fijo.
+   d=1  → mult(1)=0.1 (oleada 1: 1 zombi); el mínimo de 1 zombi por
+     oleada (en startWave) evita oleadas vacías en densidades bajas. */
+function densityMult(n){return Math.pow(hordeDensity/10,1+0.12*(n-1))}
+/* Cantidad de recursos: en 5 se coloca toda la lista; en 1, el 20%;
+   en 10, el doble (limitado al total de la lista). Mínimo 1. */
+function resCount(total){return Math.max(1,Math.min(total,Math.round(total*resQty/5)))}
+/* ---------- TIENDA ---------- */
+/* w=índice del arma en WP (solo para armas); el resto son consumibles. */
+const SHOP=[{id:'esc',n:'ESCOPETA',d:'6 perdigones · cerca y fuerte',p:150,w:1,cat:'wpn'},{id:'smg',n:'SUBFUSIL',d:'muy rápido · 30 balas',p:200,w:2,cat:'wpn'},{id:'rif',n:'RIFLE',d:'mucho daño · perfora zombis',p:250,w:3,cat:'wpn'},{id:'ammo',n:'MUNICIÓN',d:'+2 cargadores del arma actual',p:20,cat:'ammo'},{id:'med',n:'BOTIQUÍN',d:'Cura 50 de vida',p:40,cat:'heal'},{id:'med2',n:'BOTIQUÍN COMPLETO',d:'Cura toda la vida',p:70,cat:'heal'},{id:'arm',n:'ARMADURA',d:'-25% de daño recibido',p:100,cat:'arm'},{id:'lamp',n:'LINTERNA',d:'Alumbra más de noche y en la cueva',p:80,cat:'gear'},{id:'boots',n:'BOTAS DE EXPLORADOR',d:'Correr gasta 30% menos y va 10% más rápido',p:120,cat:'gear'},{id:'coffee',n:'TERMO DE CAFÉ',d:'Rellena la estamina al instante',p:30,cat:'gear'}];
+/* --- COFRES (sistema dinámico) ---
+   Tipos de cofre y botines como DATOS: para añadir un cofre nuevo se
+   añade una entrada a CHEST_TYPES y, si hace falta, botines a
+   CHEST_LOOT. Nada de lógica manual por cofre. */
+const CHEST_LOOT=[
+ {id:'dinero20',name:'$20',w:14,give:()=>{money+=20}},
+ {id:'dinero50',name:'$50',w:10,give:()=>{money+=50}},
+ {id:'dinero100',name:'$100',w:5,give:()=>{money+=100}},
+ {id:'balas_pistola',name:'balas de pistola',w:12,give:()=>{P.res[0]+=12}},
+ {id:'balas_escopeta',name:'cartuchos de escopeta',w:8,give:()=>{P.res[1]+=6}},
+ {id:'balas_subfusil',name:'balas de subfusil',w:8,give:()=>{P.res[2]+=20}},
+ {id:'balas_rifle',name:'balas de rifle',w:6,give:()=>{P.res[3]+=8}},
+ {id:'botiquin',name:'botiquín (+40 vida)',w:9,give:()=>{P.hp=Math.min(100,P.hp+40)}},
+ {id:'botiquin_total',name:'botiquín total',w:3,give:()=>{P.hp=100}},
+ {id:'armadura',name:'armadura',w:4,give:()=>{P.arm=1}},
+ {id:'gema',name:'gema ($75)',w:5,give:()=>{money+=75}},
+ {id:'tesoro',name:'tesoro ($200)',w:2,give:()=>{money+=200}},
+];
+const CHEST_TYPES={
+ madera:{name:'Cofre de madera',key:'llave_cobre',keyName:'llave de cobre',rolls:[1,3]},
+};
+function rollChestLoot(typeId){
+ const ct=CHEST_TYPES[typeId]||CHEST_TYPES.madera;
+ const n=ct.rolls[0]+((rnd()*(ct.rolls[1]-ct.rolls[0]+1))|0);
+ const total=CHEST_LOOT.reduce((a,l)=>a+l.w,0);const out=[];
+ for(let i=0;i<n;i++){let r=rnd()*total;for(const l of CHEST_LOOT){r-=l.w;if(r<=0){out.push(l);break}}}
+ return out;
+}
+/* Objetos interactuables por tile: registro dinámico, se añaden objetos nuevos aquí */
+const INTERACTABLES={
+ 86:{use(i,j){
+   const ct=CHEST_TYPES.madera;
+   if(!P.keys||!P.keys[ct.key]){showSign('Cerrado: necesitas la '+ct.keyName,i*T+16,j*T);return}
+   P.keys[ct.key]=0;P.useT=.6;P.useKind='chest';M[j][i]=87;paintTile(i,j);
+   const loot=rollChestLoot('madera');const names=[];
+   for(const l of loot){l.give();names.push(l.name)}
+   sCoin();showSign('Cofre: '+names.join(', '),i*T+16,j*T);
+ }},
+ 87:{use(i,j){showSign('Cofre vacío',i*T+16,j*T)}},
+ 88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sCoin();showSign('Llave de cobre',i*T+16,j*T)}},
+ 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sCoin();showSign('Cristal: $15',i*T+16,j*T)}},
+ 84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
+};
+function tryInteract(){
+ const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
+ for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
+  const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;
+  const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);
+  if(d<bd){bd=d;best=[i,j,t]}
+ }
+ if(best)INTERACTABLES[best[2]].use(best[0],best[1]);
+}
+
+const GAME_VERSION='2026.11.30';
+/* Comandos del modo DIOS (F6). Al crear un comando nuevo, se añade aquí. */
+const GOD_CMDS=[
+ ['Caps Lock','Activa o desactiva el modo DIOS'],
+ ['FIN','Termina la oleada al instante'],
+ ['Re-Pág','Suma $100'],
+ ['Av-Pág','Resta $100'],
+ ['F4','Abre o cierra este menú de comandos'],
+ ['F7','Explota todos los zombis en un radio mediano'],
+ ['F8','Genera un objeto de cada tipo sobre el personaje'],
+ ['F9','Apaga o enciende las horas y los zombis'],
+ ['F10','Cambia la supervelocidad'],
+ ['F11','Abre el modificador de reloj'],
+ ['F12','Abre la rueda del clima'],
+];
+function renderGodMenu(){const el=$('godList');if(!el)return;el.innerHTML=GOD_CMDS.map(c=>'<div class="god-row"><span class="god-key">'+c[0]+'</span><span class="god-use">'+c[1]+'</span></div>').join('')}
+let signT=null,signAnchor=null;
+function showSign(text,wx,wy){
+ const el=$('sign');if(!el){toast(text);return}
+ el.textContent=text;signAnchor=(typeof wx==='number')?[wx,wy]:null;
+ el.classList.add('show');updateSignPos();
+ if(signT)clearTimeout(signT);
+ signT=setTimeout(()=>{el.classList.remove('show');signAnchor=null},4200);
+}
+function updateSignPos(){
+ const el=$('sign');if(!el||!signAnchor||!el.classList.contains('show'))return;
+ el.style.left=((signAnchor[0]-camX)/VW*100)+'%';
+ el.style.top=((signAnchor[1]-camY)/VH*100)+'%';
+}

@@ -1,0 +1,29 @@
+.menu-btn{display:block;width:30cqw;background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);color:var(--brown-700);border:.25cqw solid var(--brown-300);padding:1.2cqw 2cqw;font:inherit;font-size:var(--fs-16);cursor:pointer;box-shadow:inset 0 .25cqw 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 -.25cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 .4cqw color-mix(in srgb,var(--brown-900) 53%,transparent);margin:.5cqw 0;text-shadow:none}
+.menu-btn:hover{filter:brightness(1.15);transform:translateY(-.15cqw)}
+.menu-btn:active{filter:brightness(.85);transform:translateY(.15cqw);box-shadow:inset 0 .25cqw .5cqw color-mix(in srgb,var(--brown-900) 53%,transparent),0 .15cqw color-mix(in srgb,var(--brown-900) 53%,transparent)}
+.opt-row{display:flex;align-items:center;gap:1cqw;font-size:var(--fs-16)}
+.opt-row input[type=range]{width:22cqw}
+.opt-row .opt-btn{background:linear-gradient(180deg,var(--gold-light),var(--stamina-gold) 45%,var(--brown-300));color:var(--brown-700);border:.2cqw solid var(--brown-300);padding:.8cqw 1.2cqw;font:inherit;font-size:var(--fs-12);cursor:pointer;box-shadow:inset 0 .2cqw 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 -.2cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 .3cqw color-mix(in srgb,var(--brown-900) 53%,transparent);text-shadow:none}
+.opt-row .opt-btn:hover{filter:brightness(1.15)}
+.opt-row .opt-btn:active{filter:brightness(.85);transform:translateY(.1cqw)}
+.opt-row .opt-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold) 45%,var(--stamina-gold));box-shadow:inset 0 .2cqw 0 color-mix(in srgb,var(--parchment-light) 67%,transparent),inset 0 -.2cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 0 .8cqw color-mix(in srgb,var(--gold) 53%,transparent),0 .3cqw color-mix(in srgb,var(--brown-900) 53%,transparent)}
+/* Tooltip de ayuda de los ajustes nuevos (v2026-11-24): solo aparece al
+   pasar el mouse por encima de la fila; el texto vive en data-tip.
+   La última fila lo muestra hacia arriba para no salirse del overlay. */
+.opt-row[data-tip]{position:relative}
+.opt-row[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + .6cqw);z-index:5;width:36cqw;background:color-mix(in srgb,var(--cream) 96%,transparent);color:var(--brown-700);border:.2cqw solid var(--brown-300);padding:1cqw;font-size:var(--fs-12);line-height:1.5;text-align:left;pointer-events:none;box-shadow:0 .4cqw 1cqw color-mix(in srgb,var(--brown-900) 80%,transparent)}
+.opt-row.tip-up[data-tip]:hover::after{top:auto;bottom:calc(100% + .6cqw)}
+/* Ajustes nuevos bloqueados a mitad de partida (opciones desde la pausa). */
+.opt-row.disabled{opacity:.55}
+.opt-row .opt-btn:disabled{cursor:not-allowed;filter:grayscale(.6) brightness(.8)}
+.opt-row .opt-btn:disabled:hover{filter:grayscale(.6) brightness(.8)}
+.ov{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8cqw,color-mix(in srgb,var(--brown-900) 13%,transparent) 8cqw 8.3cqw),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brown-900) 13%,transparent) 0 .2cqw,transparent .2cqw 4cqw),linear-gradient(180deg,color-mix(in srgb,var(--ink) 95%,transparent),color-mix(in srgb,var(--brown-900) 96%,transparent));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;text-align:center;pointer-events:auto;padding:2cqw;line-height:1.7}
+.ov h1{font-size:var(--fs-32);margin:0;color:var(--gold);text-shadow:.3cqw .3cqw 0 var(--brown-900),0 0 1.2cqw color-mix(in srgb,var(--gold) 33%,transparent)}
+.ov small{font-size:var(--fs-12);opacity:.85}
+.b{background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);color:var(--brown-700);border:.25cqw solid var(--brown-300);padding:1.1cqw 2cqw;font:inherit;font-size:var(--fs-16);cursor:pointer;box-shadow:inset 0 .25cqw 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 -.25cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 .4cqw color-mix(in srgb,var(--brown-900) 53%,transparent);text-shadow:none}
+.b:hover{filter:brightness(1.15);transform:translateY(-.15cqw)}
+.b:active{filter:brightness(.85);transform:translateY(.15cqw);box-shadow:inset 0 .25cqw .5cqw color-mix(in srgb,var(--brown-900) 53%,transparent),0 .15cqw color-mix(in srgb,var(--brown-900) 53%,transparent)}
+.shb-item canvas,.slot canvas,#am canvas,.tr canvas,#shInfo canvas,#wammo canvas{background:transparent}
+/* ---------- MENÚ 9 — PERGAMINO CLARO Y CAFÉ · TIENDA 8 — MADERA OSCURA Y DORADO (v2026-11-21c) ---------- */
+/* El fondo de los overlays nunca se queda corto: si el contenido es más alto que la pantalla, se desplaza dentro del overlay y el fondo lo cubre todo. */
+.ov{overflow-y:auto}

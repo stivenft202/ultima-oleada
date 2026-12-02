@@ -1,0 +1,50 @@
+/* REGLAS DE DISEÑO — ÚLTIMA OLEADA (sistema único, 2026-12-01)
+   1) La fuente de verdad visual es el INVENTARIO: pergamino crema, borde
+      dorado, ranuras marrón oscuro, botones dorados y título en cinta marrón.
+   2) Ningún color, fuente o tamaño nuevo fuera de estos tokens. Si falta
+      algo, se agrega aquí y a la hoja viva (#styleguide) antes de usarlo.
+   3) Tipografía: Press Start 2P (pixel) para HUD, títulos, botones,
+      etiquetas y títulos de tooltip; Oswald solo para descripciones y
+      textos largos secundarios (incluido el cartel del cofre).
+   4) Todo menú reutiliza .btn/.panel/.slot/.bar/.tooltip/.list-item/.modal.
+      Los botones nunca parten el texto en dos líneas y ningún menú invade
+      la zona segura de la hotbar ni genera scroll de página.
+   5) Sprites nuevos: solo PALETTE, contorno --brown-900, luz arriba-izquierda,
+      sin anti-aliasing ni degradados suaves. */
+:root{
+/* Paleta UI cerrada: 24 colores. Los alias de estado/rareza reutilizan
+   estos valores; no introducen colores nuevos. */
+--parchment:#efe0bd;--parchment-light:#fdf6e0;--parchment-dark:#cdae72;
+--gold:#ffd166;--gold-light:#ffe9a0;--gold-dark:#b8862b;
+--brown-900:#1a0d05;--brown-700:#3a2410;--brown-500:#6b4423;--brown-300:#8a6a3a;
+--cream:#fff3d0;--ink:#4a2f14;
+--hp-red:#c8283c;--stamina-gold:#d9b13b;--success:#2f7a3a;--warning:#e8742c;--disabled:#8a8a82;
+--steel:#4a7ab8;--steel-dark:#2a4a6a;--metal:#5a5a62;--metal-light:#9a9aa6;
+--skin:#d9a878;--skin-dark:#a8763a;--overlay:rgba(26,13,5,.72);
+--danger:var(--hp-red);--rarity-common:var(--disabled);--rarity-rare:var(--steel);--rarity-legendary:var(--gold);
+/* Alias históricos: apuntan a la paleta cerrada. */
+--gold-deep:var(--gold-dark);--gold-border:var(--gold-dark);--gold-text:var(--gold-dark);
+--parchment-2:var(--parchment);--parchment-3:var(--parchment-dark);--parchment-mid:var(--parchment-dark);--parchment-text:var(--cream);--parchment-ink:var(--parchment);
+--coffee:var(--brown-700);--coffee-dark:var(--brown-900);--wood:var(--brown-700);--wood-mid:var(--brown-700);--wood-light:var(--brown-500);--title-brown:var(--ink);--shop-bg:var(--brown-900);--border-brown:var(--brown-300);--brown-mid:var(--brown-500);
+--text-light:var(--cream);--text-shop:var(--cream);--stamina-2:var(--stamina-gold);--orange:var(--warning);--canvas-bg:var(--brown-900);
+--black:var(--brown-900);--shadow:var(--brown-900);--shadow-soft:var(--brown-900);--shadow-strong:var(--brown-900);
+--highlight:var(--cream);--highlight-soft:var(--cream);--highlight-strong:var(--cream);--stripe:var(--brown-900);--stripe-strong:var(--brown-900);
+/* Espaciado: base 4 px a 1000 px de ancho = .4cqw. Solo múltiplos. */
+--sp-1:.4cqw;--sp-2:.8cqw;--sp-3:1.2cqw;--sp-4:1.6cqw;--sp-6:2.4cqw;--sp-8:3.2cqw;
+--gap-xs:var(--sp-1);--gap-sm:var(--sp-2);--gap-md:var(--sp-4);--gap-lg:var(--sp-6);--gap-ov:var(--sp-3);--pad-ov:var(--sp-8);
+/* Escala tipográfica cerrada: 8, 12, 16, 24, 32 y 48 px a 1000 px. */
+--fs-8:.8cqw;--fs-12:1.2cqw;--fs-16:1.6cqw;--fs-24:2.4cqw;--fs-32:3.2cqw;--fs-48:4.8cqw;
+--fs-display:var(--fs-48);--fs-h1:var(--fs-32);--fs-h2:var(--fs-24);--fs-lg:var(--fs-24);--fs-btn:var(--fs-16);--fs-body:var(--fs-16);--fs-sm:var(--fs-12);--fs-xs:var(--fs-8);
+--font-pixel:'Press Start 2P',monospace;--font-desc:'Oswald','Arial Narrow',sans-serif;
+/* Bordes, radios y una sola sombra dura pixel (sin blur). */
+--bw-2:.2cqw;--bw-4:.4cqw;--bw-thin:var(--bw-2);--bw-md:var(--bw-2);--bw-btn:var(--bw-2);--bw-frame:var(--bw-4);--bw-book:var(--bw-4);
+--r-0:0;--r-sm:var(--sp-1);--r-md:var(--sp-1);--r-btn:var(--r-0);--r-round:50%;
+--shadow-pixel:0 var(--sp-1) 0 var(--brown-900);--shadow-inset:inset 0 var(--sp-1) 0 var(--brown-900);
+--ts-none:none;--ts-dark:var(--sp-1) var(--sp-1) 0 var(--brown-900);--ts-dark-sm:var(--sp-1) var(--sp-1) 0 var(--brown-900);--ts-dark-xs:var(--sp-1) var(--sp-1) 0 var(--brown-900);--ts-ui:var(--sp-1) var(--sp-1) 0 var(--brown-900);--ts-title:var(--sp-1) var(--sp-1) 0 var(--brown-900);--ts-light:none;
+--sh-btn:var(--shadow-pixel);--sh-btn-sm:var(--shadow-pixel);--sh-btn-on:var(--shadow-pixel);--sh-sel:0 0 0 var(--bw-2) var(--gold);--sh-frame:inset 0 0 0 var(--bw-4) var(--gold-dark);--sh-panel:var(--shadow-pixel);--sh-inset-dark:var(--shadow-inset);--sh-active:var(--shadow-inset);
+/* Ranuras e iconos estándar (48, 64 y 96 px; iconos 16, 32 y 64). */
+--slot-48:4.8cqw;--slot-64:6.4cqw;--slot-96:9.6cqw;--icon-16:1.6cqw;--icon-32:3.2cqw;--icon-64:6.4cqw;
+/* Zonas seguras y capas. */
+--safe-top:var(--sp-8);--safe-bottom:9.6cqw;--safe-side:var(--sp-8);
+--z-msg:5;--z-hud:15;--z-tip:16;--z-ghost:20;--z-pop:22;--z-toast:30;--z-overlay:40;--z-styleguide:80;
+}

@@ -1,0 +1,205 @@
+/* ui/inventory-ui.js — Inventario, barra rápida, descarte y pestaña Personaje.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* ---------- INVENTARIO 4x4 + MANOS + BARRA RÁPIDA ---------- */
+/* El inventario guarda los objetos (16 ranuras). La barra inferior solo
+   guarda accesos rápidos: las ranuras 1 y 2 son las manos (solo armas y
+   herramientas como la linterna) y las 3-6 son accesos a consumibles.
+   El puño ya no vive en la barra: sin arma equipada se golpea igual. */
+const HB_N=6,INV_N=16;
+let hotbar=Array(HB_N).fill(null),inv=Array(INV_N).fill(null),sel=1,activeHand=1;
+let eqArmor=false,eqBoots=false,invTab='inventario',charSub='equipo',charCtxKey=null;
+const HBW=['pistol','esc','smg','rif','fist']; /* ids de armas por índice (wi) */
+const hbWi=id=>HBW.indexOf(id);
+const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif';
+const hbIsWep=id=>isWeaponId(id);
+const isToolId=id=>id==='lamp';
+const isHandId=id=>isWeaponId(id)||isToolId(id);
+const hbStackable=id=>id==='med'||id==='med2'||id==='coffee';
+const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm';
+const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};return SHOP.find(s=>s.id===id)};
+function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
+function invHas(id){return invCount(id)>0}
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm'];
+function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
+function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n};syncInv();return true}
+function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
+function syncInv(){
+ if(!invHas('arm'))eqArmor=false;if(!invHas('boots'))eqBoots=false;
+ if(P){for(let wi=0;wi<4;wi++)P.own[wi]=invHas(HBW[wi])?1:0;P.own[4]=1;P.arm=eqArmor?1:0;P.boots=eqBoots?1:0}
+ for(let i=0;i<HB_N;i++){const s=hotbar[i];if(!s)continue;if(invCount(s.id)<=0){hotbar[i]=null;continue}if(i<2&&!isHandId(s.id)){hotbar[i]=null;continue}if(i>=2&&isHandId(s.id)){hotbar[i]=null;continue}s.n=hbStackable(s.id)?invCount(s.id):1}
+ syncWeapon();if(P)P.lamp=(hotbar[0]&&hotbar[0].id==='lamp')||(hotbar[1]&&hotbar[1].id==='lamp')?1:0;
+ renderHotbar();if(invOpen)renderInventory();
+}
+function syncWeapon(){if(!P)return;const h=hotbar[activeHand];const wi=h&&isWeaponId(h.id)?hbWi(h.id):4;if(P.wi!==wi){P.mag[P.wi]=P.ammo;P.wi=wi;P.ammo=wi===4?0:P.mag[wi];P.rl=0}}
+function hbCanAdd(id){return invCanAdd(id)}
+function hbAdd(id){const ok=invAdd(id);return ok}
+function equipToHand(id,hand){if(!isHandId(id)||!invHas(id))return false;const other=1-hand;if(hotbar[other]&&hotbar[other].id===id)hotbar[other]=null;hotbar[hand]={id,n:1};activeHand=hand;sel=hand;syncInv();return true}
+function equipHandAuto(id){let hand=activeHand;if(hotbar[hand]&&hotbar[hand].id!==id&&!hotbar[1-hand])hand=1-hand;return equipToHand(id,hand)}
+function isEquipableId(id){return isHandId(id)||id==='arm'||id==='boots'||hbStackable(id)}
+function equipQuickAuto(id){if(!hbStackable(id)||!invHas(id))return false;let slot=hotbar.findIndex((s,i)=>i>=2&&s&&s.id===id);if(slot<0)slot=hotbar.findIndex((s,i)=>i>=2&&!s);if(slot<0){sErr();toast('Barra rápida llena');return false}hotbar[slot]={id,n:invCount(id)};sel=slot;syncInv();return true}
+function equipFromInventory(id){if(!invHas(id)||!isEquipableId(id))return false;if(isHandId(id)){const ok=equipHandAuto(id);if(ok)toast(hbItem(id).n+' equipada');return ok}if(id==='arm'){eqArmor=true;syncInv();toast('Coraza equipada');return true}if(id==='boots'){eqBoots=true;syncInv();toast('Botas equipadas');return true}if(hbStackable(id)){const ok=equipQuickAuto(id);if(ok)toast(hbItem(id).n+' en la barra rápida');return ok}return false}
+function hbSelect(i){if(i<0||i>=HB_N)return;sel=i;if(i<2){activeHand=i;syncWeapon()}renderHotbar()}
+function hbSlotOfWeapon(wi){return hotbar.findIndex(s=>s&&s.id===HBW[wi])}
+function useItem(id){
+ if(isWeaponId(id)||isToolId(id)){if(equipHandAuto(id))toast(hbItem(id).n+(id==='lamp'?' equipada':' equipada'));return}
+ if(id==='med'||id==='med2'){
+  if(invCount(id)<=0)return;
+  if(P.hp>=100){sErr();toast('Salud al máximo');return}
+  if(id==='med')P.hp=Math.min(100,P.hp+50);else P.hp=100;
+  invRemove(id,1);P.useT=.5;P.useKind='med';toast(hbItem(id).n+' usado');sRel();return}
+ if(id==='coffee'){
+  if(invCount(id)<=0)return;
+  if(P.st>=100){sErr();toast('Estamina al máximo');return}
+  P.st=100;invRemove(id,1);P.useT=.5;P.useKind='pick';toast('Termo de café usado');sRel();return}
+ if(id==='arm'){eqArmor=true;syncInv();toast('Coraza equipada');return}
+ if(id==='boots'){eqBoots=true;syncInv();toast('Botas equipadas');return}
+}
+function hbUse(i){if(i<2){hbSelect(i);return}const s=hotbar[i];if(!s)return;sel=i;useItem(s.id);renderHotbar()}
+function renderHotbar(){const hb=$('hotbar');if(!hb)return;hb.innerHTML='';hotbar.forEach((s,i)=>{const d=document.createElement('div');d.className='slot'+(i<2?' hand':'')+(i===activeHand&&i<2?' active-hand':'')+(s?'':' empty')+(i===sel?' sel':'');d.dataset.slot=i;const ar=document.createElement('div');ar.className='sel-arrow';d.appendChild(ar);const nm=document.createElement('span');nm.className='slot-num';nm.textContent=String(i+1);d.appendChild(nm);if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='hb-count';ct.textContent='x'+s.n;d.appendChild(ct)}}hb.appendChild(d)})}
+function handTip(i){return i===0?'MANO IZQUIERDA: DISPONIBLE PARA EQUIPAR':'MANO DE DERECHA: DISPONIBLE PARA EQUIPAR'}
+$('hotbar').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot,sl=hotbar[i];const tip=$('hbTip');if(sl){const it=hbItem(sl.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(sl.n>1?' x'+sl.n:'')+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';tip.hidden=false}else if(i<2){tip.innerHTML='<span class="hb-tip-title"><b>'+handTip(i)+'</b></span>';tip.hidden=false}else tip.hidden=true});
+$('hotbar').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.slot'):null;if(to!==s)$('hbTip').hidden=true});
+/* ---------- PANEL DE INVENTARIO ---------- */
+let invOpen=false,invPrevSt='play',invHover=-1,invSel=-1,invCtxIdx=-1;
+function drawTabIcon(cv,tab){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,64);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ if(tab==='personaje'){R(22,7,20,19,PALETTE.skin);R(22,7,20,6,PALETTE.brown700);R(22,7,6,19,PALETTE.skin);R(27,16,3,3,PALETTE.brown900);R(35,16,3,3,PALETTE.brown900);R(29,22,6,2,PALETTE.brown300);R(14,28,36,22,PALETTE.steelDark);R(14,28,11,22,PALETTE.steel);R(40,28,10,22,PALETTE.steelDark);R(14,48,36,4,PALETTE.brown700);R(17,52,12,9,PALETTE.steelDark);R(35,52,12,9,PALETTE.steelDark);R(8,29,6,16,PALETTE.skin);R(50,29,6,16,PALETTE.skin)}
+ else if(tab==='inventario'){R(18,18,28,38,PALETTE.brown300);R(20,20,24,34,PALETTE.goldDark);R(20,20,24,7,PALETTE.staminaGold);R(26,10,12,8,PALETTE.brown300);R(28,12,8,3,PALETTE.staminaGold);R(25,34,14,14,PALETTE.staminaGold);R(25,34,14,3,PALETTE.gold);R(29,40,6,4,PALETTE.brown300);R(13,26,5,20,PALETTE.brown300);R(46,26,5,20,PALETTE.brown300);R(20,52,24,4,PALETTE.brown300)}
+ else if(tab==='coleccionables'){c.fillStyle=PALETTE.staminaGold;c.beginPath();c.moveTo(32,6);c.lineTo(39,24);c.lineTo(58,25);c.lineTo(43,37);c.lineTo(48,56);c.lineTo(32,45);c.lineTo(16,56);c.lineTo(21,37);c.lineTo(6,25);c.lineTo(25,24);c.closePath();c.fill();c.fillStyle=PALETTE.gold;c.beginPath();c.moveTo(32,12);c.lineTo(37,25);c.lineTo(50,26);c.lineTo(40,34);c.lineTo(43,47);c.lineTo(32,39);c.lineTo(21,47);c.lineTo(24,34);c.lineTo(14,26);c.lineTo(27,25);c.closePath();c.fill();R(29,18,5,5,PALETTE.goldLight)}
+ else{c.save();c.translate(32,32);c.rotate(-.7);R(-22,-20,30,11,PALETTE.disabled);R(-22,-20,30,3,PALETTE.parchment);R(-22,-12,6,6,PALETTE.metal);R(-3,-9,7,34,PALETTE.brown500);R(-3,-9,3,34,PALETTE.skinDark);c.restore();R(34,42,22,6,PALETTE.metal);R(38,48,14,4,PALETTE.steelDark);R(40,52,10,4,PALETTE.brown700)}}
+function renderInventory(){
+ const g=$('invGrid');if(!g)return;g.innerHTML='';
+ inv.forEach((s,i)=>{const d=document.createElement('div');d.className='inv-slot'+(s?'':' empty')+(i===invHover?' hover':'');d.dataset.inv=i;if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x'+s.n;d.appendChild(ct)}}g.appendChild(d)});
+ updateInvPreview();if(invTab==='personaje')renderChar();
+}
+function updateInvPreview(){const pv=$('invPreviewCv');if(!pv)return;const c=pv.getContext('2d');const W=pv.width,H=pv.height;c.clearRect(0,0,W,H);c.fillStyle=PALETTE.parchmentDark;c.fillRect(0,0,W,H);const s=invSel>=0?inv[invSel]:null;if(s&&!(typeof drawItemArt==='function'&&drawItemArt(pv,s.id,true))){const tmp=document.createElement('canvas');tmp.width=64;tmp.height=40;drawShopIcon(tmp,s.id);c.imageSmoothingEnabled=false;c.drawImage(tmp,0,0,W,H)}}
+function setInvHover(i){invHover=i;if(document.querySelectorAll)document.querySelectorAll('.inv-slot').forEach((el,j)=>el.classList.toggle('hover',j===i));updateInvPreview()}
+function invTipShow(i,el){const s=inv[i];const tip=$('invTip');if(!s){tip.hidden=true;return}const it=hbItem(s.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';const invEl=$('inventory'),ir=invEl.getBoundingClientRect(),r=el.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false}
+function openInventory(){if(st!=='play'&&st!=='shop')return;invPrevSt=st;st='inventory';invOpen=true;md=0;closeDiscard();if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{const cv=b.querySelector('canvas');if(cv)drawTabIcon(cv,b.dataset.tab)});drawToolIcons();setInvTab(invTab);$('inventory').hidden=false;$('hotbar').hidden=false}
+function closeInventory(){if(!invOpen)return;invOpen=false;$('inventory').hidden=true;$('invTip').hidden=true;$('invCtx').hidden=true;$('charCtx').hidden=true;hbGhostHide();dragId=null;st=invPrevSt||'play';$('wrap').focus()}
+function invUseSlot(i){const s=inv[i];if(!s)return;invSel=i;useItem(s.id);if(!inv[i])invSel=-1;renderInventory()}
+function invGroup(i){const s=inv[i];if(!s)return;const id=s.id;let total=0;inv.forEach((x,j)=>{if(x&&x.id===id){total+=x.n;if(j!==i)inv[j]=null}});inv[i]={id,n:total};syncInv();toast(hbItem(id).n+' agrupado x'+total)}
+function sortInv(){const items=inv.filter(Boolean);inv=items.concat(Array(INV_N-items.length).fill(null));invSel=items.length?0:-1;syncInv();toast('Inventario ordenado')}
+function groupInvAll(){const seen={};inv.forEach((s,i)=>{if(!s)return;if(seen[s.id]!==undefined){inv[seen[s.id]].n+=s.n;inv[i]=null}else seen[s.id]=i});syncInv();toast('Items agrupados')}
+function drawToolIcons(){const sc=$('invSortBtn')&&$('invSortBtn').querySelector('canvas');if(sc){const c=sc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(6,8,24,7);c.fillRect(6,20,17,7);c.fillRect(6,32,10,7);c.beginPath();c.moveTo(33,6);c.lineTo(44,6);c.lineTo(38.5,20);c.closePath();c.fill();c.beginPath();c.moveTo(33,42);c.lineTo(44,42);c.lineTo(38.5,28);c.closePath();c.fill()}const gc=$('invGroupBtn')&&$('invGroupBtn').querySelector('canvas');if(gc){const c=gc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(5,27,17,17);c.fillRect(26,27,17,17);c.fillRect(15,5,17,17);c.fillStyle=PALETTE.gold;c.fillRect(20,10,7,7);c.fillRect(10,32,7,7);c.fillRect(31,32,7,7)}}
+$('invSortBtn').onclick=sortInv;
+$('invGroupBtn').onclick=groupInvAll;
+$('invClose').onclick=closeInventory;
+$('invGrid').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(inv[i]){invSel=i;invTipShow(i,s)}else $('invTip').hidden=true;setInvHover(i)});
+$('invGrid').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.inv-slot'):null;if(to!==s){$('invTip').hidden=true;setInvHover(-1)}});
+$('invUseBtn').onclick=()=>{if(invSel>=0)invUseSlot(invSel)};
+$('invDropBtn').onclick=()=>{if(invSel>=0)openDiscardInv(invSel)};
+$('invCtxEquip').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCtxIdx]){invSel=invCtxIdx;equipFromInventory(inv[invCtxIdx].id);renderInventory()}};
+$('invCtxDrop').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)openDiscardInv(invCtxIdx)};
+$('invCtxGroup').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)invGroup(invCtxIdx)};
+if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{b.addEventListener('mouseover',e=>{const tip=$('invTip');const names={personaje:'PERSONAJE',inventario:'INVENTARIO',coleccionables:'COLECCIONABLES',crafting:'CRAFTING'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.tab]+'</b></span>';const ir=$('inventory').getBoundingClientRect(),r=b.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false});b.addEventListener('mouseout',()=>{$('invTip').hidden=true});b.addEventListener('click',()=>{if(b.dataset.tab==='personaje'||b.dataset.tab==='inventario')setInvTab(b.dataset.tab);else toast('Próximamente')})});
+function setInvTab(t){invTab=t;if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('invMain').hidden=t!=='inventario';$('invSide').hidden=t!=='inventario';$('charView').hidden=t!=='personaje';if(t==='personaje')renderChar();else renderInventory()}
+function drawBigChar(){const cv=$('charCv');if(!cv)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,540);c.translate(180,540);c.scale(1.32,1.04);c.translate(-180,-540);const ch=CHARS[charIdx];const U=3;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*U,y*U,w*U,h*U)};const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0]*U,pts[0][1]*U);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]*U,pts[i][1]*U);c.closePath();c.fill()};
+ const skin=ch.skin,skinL=shade(skin,.22),skinD=shade(skin,-.3),shirt=ch.shirt,shirtL=shade(shirt,.28),shirtD=shade(shirt,-.35),shirtO=shade(shirt,-.55),pants=ch.pants,pantsL=shade(pants,.28),pantsD=shade(pants,-.35),hair=ch.hair,hairL=shade(hair,.3),hairD=shade(hair,-.35);
+ /* sombra suave bajo los pies */
+ c.fillStyle='rgba(74,47,20,.18)';c.beginPath();c.ellipse(180,512,86,13,0,0,Math.PI*2);c.fill();
+ /* piernas con bolsillos cargo y dobladillo */
+ R(41,104,17,58,pantsD);R(62,104,17,58,pantsD);R(43,106,13,54,pants);R(64,106,13,54,pants);R(45,108,3,48,pantsL);R(66,108,3,48,pantsL);
+ R(40,122,8,15,pantsD);R(72,122,8,15,pantsD);R(41,124,6,3,pantsL);R(73,124,6,3,pantsL);
+ R(41,155,17,6,pantsD);R(62,155,17,6,pantsD);R(43,155,13,2,pantsL);R(64,155,13,2,pantsL);
+ const bootC=eqBoots?PALETTE.brown500:PALETTE.brown700,bootL=eqBoots?PALETTE.skinDark:PALETTE.brown500,bootD=eqBoots?PALETTE.ink:PALETTE.brown900;
+ R(39,160,20,9,bootD);R(61,160,20,9,bootD);R(39,160,20,4,bootC);R(61,160,20,4,bootC);R(37,167,23,5,bootC);R(60,167,23,5,bootC);R(37,171,23,3,PALETTE.brown900);R(60,171,23,3,PALETTE.brown900);R(44,162,8,2,bootD);R(68,162,8,2,bootD);R(44,165,8,2,bootD);R(68,165,8,2,bootD);
+ /* brazos: manga enrollada, antebrazo y mano */
+ R(30,68,12,34,shirtD);R(78,68,12,34,shirtD);R(31,70,9,30,shirt);R(80,70,9,30,shirt);R(30,96,12,6,shirtL);R(78,96,12,6,shirtL);
+ R(31,102,9,24,skinD);R(80,102,9,24,skinD);R(32,103,7,22,skin);R(81,103,7,22,skin);R(31,125,9,10,skin);R(80,125,9,10,skin);R(33,131,1,4,skinD);R(36,131,1,4,skinD);R(83,131,1,4,skinD);R(86,131,1,4,skinD);
+ /* torso con cuello, botones, bolsillos y pliegues */
+ P([[40,64],[80,64],[78,108],[42,108]],shirtD);P([[42,66],[78,66],[76,106],[44,106]],shirt);R(42,66,12,40,shirtL);R(68,66,8,40,shirtD);
+ P([[54,64],[66,64],[60,76]],skin);P([[52,64],[58,64],[60,76],[54,70]],shirtD);P([[68,64],[62,64],[60,76],[66,70]],shirtD);
+ R(59,79,2,2,shirtO);R(59,87,2,2,shirtO);R(59,95,2,2,shirtO);R(59,102,2,2,shirtO);
+ R(45,82,10,9,shirtD);R(65,82,10,9,shirtD);R(46,83,8,2,shirtL);R(66,83,8,2,shirtL);
+ R(50,92,2,12,shirtD);R(70,92,2,12,shirtD);
+ R(41,106,38,6,PALETTE.brown700);R(57,107,6,4,PALETTE.staminaGold);R(59,108,2,2,PALETTE.brown300);
+ if(eqArmor){P([[39,62],[81,62],[79,108],[41,108]],PALETTE.steelDark);P([[41,64],[79,64],[77,106],[43,106]],PALETTE.steelDark);R(41,64,13,42,PALETTE.steel);R(68,64,9,42,PALETTE.steelDark);R(41,79,36,3,PALETTE.steelDark);R(41,93,36,3,PALETTE.steelDark);R(59,64,2,42,PALETTE.steelDark);R(34,62,12,13,PALETTE.steelDark);R(74,62,12,13,PALETTE.steelDark);R(34,62,12,3,PALETTE.steel);R(74,62,12,3,PALETTE.steel);R(41,104,36,3,PALETTE.steelDark)}
+ /* cuello y cabeza */
+ R(54,52,12,13,skinD);R(55,52,10,11,skin);
+ R(42,36,4,10,skin);R(74,36,4,10,skinD);
+ P([[45,24],[75,24],[76,48],[70,58],[50,58],[44,48]],skinD);P([[47,26],[73,26],[74,47],[69,56],[51,56],[46,47]],skin);R(47,26,10,28,skinL);R(67,26,6,28,skinD);
+ R(50,38,6,4,PALETTE.parchmentLight);R(64,38,6,4,PALETTE.parchmentLight);R(52,39,3,3,PALETTE.brown900);R(66,39,3,3,PALETTE.brown900);R(49,35,8,2,hairD);R(63,35,8,2,hairD);R(59,42,2,6,skinD);R(56,51,8,2,PALETTE.brown300);
+ /* pelo según estilo, con volumen y mechones */
+ if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
+ else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[76,70],[71,70],[72,28],[48,28],[49,70],[44,70]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,66],[72,66],[72,27],[48,27],[48,66],[46,66]],hair);R(46,17,10,3,hairL);R(46,30,3,30,hairL);R(71,30,3,30,hairD)}
+ else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
+ else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}}
+function drawHandIcon(cv,side){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};const skin=PALETTE.skin,skinD=PALETTE.skinDark,out=PALETTE.ink;
+ /* palma con dedos; el pulgar va del lado de la mano */
+ R(24,16,16,18,out);R(25,17,14,16,skin);R(25,17,5,16,PALETTE.skin);
+ R(24,6,4,12,out);R(25,7,2,10,skin);R(29,4,4,14,out);R(30,5,2,12,skin);R(34,5,4,13,out);R(35,6,2,11,skin);R(38,8,3,10,out);R(39,9,1,8,skin);
+ if(side===0){R(18,20,6,10,out);R(19,21,4,8,skin)}else{R(40,20,6,10,out);R(41,21,4,8,skin)}
+ R(27,26,10,2,skinD)}
+function renderChar(){$('charName').textContent=CHARS[charIdx].n.toUpperCase();drawBigChar();
+ $('charTabEquipo').classList.toggle('active',charSub==='equipo');$('charTabStats').classList.toggle('active',charSub==='stats');
+ $('charEquip').hidden=charSub!=='equipo';$('charStats').hidden=charSub!=='stats';
+ const slots=[{k:'casco',label:'CASCO',id:null},{k:'coraza',label:'CORAZA',id:eqArmor?'arm':null,own:invHas('arm')},{k:'cinturon',label:'CINTURÓN',id:null},{k:'accesorio',label:'ACCESORIO',id:null},{k:'hand0',label:'MANO IZQUIERDA',id:hotbar[0]&&hotbar[0].id,hand:0},{k:'hand1',label:'MANO DERECHA',id:hotbar[1]&&hotbar[1].id,hand:1},{k:'botas',label:'BOTAS',id:eqBoots?'boots':null,own:invHas('boots'),wide:true}];
+ const g=$('charEquip');g.innerHTML='';
+ slots.forEach(sl=>{const d=document.createElement('div');d.className='char-slot'+(sl.wide?' wide':'')+(sl.id?'':' empty');d.dataset.key=sl.k;d.setAttribute('aria-label',sl.label);if(sl.id){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,sl.id)}else if(sl.hand!==undefined){const cv=document.createElement('canvas');cv.width=64;cv.height=40;cv.className='hand-ico';d.appendChild(cv);drawHandIcon(cv,sl.hand)}g.appendChild(d)});
+ const wname=P.wi===4?'SIN ARMA':WP[P.wi].n;
+ $('charStats').innerHTML='<div><span>Vida</span><b>'+Math.ceil(P.hp)+' / 100</b></div><div><span>Estamina</span><b>'+Math.ceil(P.st)+' / 100</b></div><div><span>Arma</span><b>'+wname+(P.wi===4?'':' · Daño '+effDmg(P.wi))+'</b></div><div><span>Coraza</span><b>'+(P.arm?'equipada (-25% daño)':'sin equipar')+'</b></div><div><span>Botas</span><b>'+(P.boots?'equipadas':'sin equipar')+'</b></div><div><span>Oleada</span><b>'+wave+'</b></div><div><span>Abatidos</span><b>'+kills+'</b></div><div><span>Dinero</span><b>$'+money+'</b></div>'}
+$('charTabEquipo').onclick=()=>{charSub='equipo';renderChar()};
+$('charTabStats').onclick=()=>{charSub='stats';renderChar()};
+$('charEquip').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const k=s.dataset.key;
+ if(k==='coraza'&&invHas('arm')){eqArmor=!eqArmor;syncInv();toast(eqArmor?'Coraza equipada':'Coraza desequipada')}
+ else if(k==='botas'&&invHas('boots')){eqBoots=!eqBoots;syncInv();toast(eqBoots?'Botas equipadas':'Botas desequipadas')}
+ else if(k==='casco'||k==='cinturon'||k==='accesorio')toast('Ranura vacía por ahora')});
+function charSlotItem(k){if(k==='hand0')return hotbar[0]&&hotbar[0].id;if(k==='hand1')return hotbar[1]&&hotbar[1].id;if(k==='coraza')return eqArmor?'arm':null;if(k==='botas')return eqBoots?'boots':null;return null}
+$('charEquip').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.char-slot');const tip=$('invTip');if(!s){tip.hidden=true;return}const id=charSlotItem(s.dataset.key);if(!id){tip.hidden=true;return}const it=hbItem(id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';const ir=$('inventory').getBoundingClientRect(),r=s.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false});
+$('charEquip').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.char-slot'):null;if(to!==s)$('invTip').hidden=true});
+$('charEquip').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const k=s.dataset.key;const has=(k==='hand0'&&hotbar[0])||(k==='hand1'&&hotbar[1])||(k==='coraza'&&eqArmor)||(k==='botas'&&eqBoots);if(!has)return;charCtxKey=k;const ctx=$('charCtx'),ir=$('inventory').getBoundingClientRect(),r=s.getBoundingClientRect();ctx.style.left=(r.left-ir.left+r.width/2)+'px';ctx.style.top=(r.top-ir.top)+'px';ctx.hidden=false});
+$('charCtxCancel').onclick=()=>{$('charCtx').hidden=true};
+$('charCtxUnequip').onclick=()=>{$('charCtx').hidden=true;if(charCtxKey==='hand0')hotbar[0]=null;else if(charCtxKey==='hand1')hotbar[1]=null;else if(charCtxKey==='coraza')eqArmor=false;else if(charCtxKey==='botas')eqBoots=false;charCtxKey=null;syncInv();toast('Desequipado')};
+/* ---------- ARRASTRE (inventario <-> barra) ---------- */
+let dragId=null,dragFromType=null,dragFromIdx=-1,dragX=0,dragY=0,dragMoved=false;
+function hbGhostShow(x,y){const g=$('hbGhost');if(!dragId){g.hidden=true;return}if(!g.firstChild||g.dataset.id!==dragId){g.innerHTML='';const cv=document.createElement('canvas');cv.width=64;cv.height=40;g.appendChild(cv);drawShopIcon(cv,dragId);g.dataset.id=dragId}const r=$('wrap').getBoundingClientRect();g.style.left=(x-r.left)+'px';g.style.top=(y-r.top)+'px';g.hidden=false}
+function hbGhostHide(){$('hbGhost').hidden=true;$('hbGhost').innerHTML='';$('hbGhost').dataset.id=''}
+function canPlaceQuick(id,slot){if(slot<2)return isHandId(id);return !isHandId(id)}
+function dropOnQuick(slot){
+ if(!dragId)return;
+ if(!canPlaceQuick(dragId,slot)){sErr();toast(slot<2?'Solo armas y herramientas en las manos':'Equípalo en una mano');return}
+ const old=hotbar[slot]?hotbar[slot].id:null;
+ if(old===dragId){dragId=null;hbGhostHide();return}
+ if(dragFromType==='hb'&&dragFromIdx>=0&&dragFromIdx!==slot){
+  const fromId=hotbar[dragFromIdx]?hotbar[dragFromIdx].id:null;
+  if(old&&!canPlaceQuick(old,dragFromIdx)){sErr();toast('No cabe en esa ranura');return}
+  hotbar[slot]={id:dragId,n:1};hotbar[dragFromIdx]=old?{id:old,n:1}:null;dragId=null;hbGhostHide();syncInv();return;
+ }
+ hotbar[slot]={id:dragId,n:1};syncInv();
+ if(old){dragId=old;dragFromType='carry';dragFromIdx=-1;dragMoved=true;hbGhostShow(dragX,dragY)}
+ else{dragId=null;hbGhostHide()}
+}
+$('invGrid').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;dragId=inv[i].id;dragFromType='inv';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;invSel=i;e.preventDefault()});
+$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;invCtxIdx=i;invSel=i;const ctx=$('invCtx');$('invCtxEquip').style.display=isEquipableId(inv[i].id)?'':'none';const ir=$('inventory').getBoundingClientRect();ctx.style.left=(e.clientX-ir.left)+'px';ctx.style.top=(e.clientY-ir.top)+'px';ctx.hidden=false});
+$('hotbar').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot;if(dragId&&dragFromType==='carry'){dropOnQuick(i);e.preventDefault();return}if(!hotbar[i])return;dragId=hotbar[i].id;dragFromType='hb';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;e.preventDefault()});
+addEventListener('mousemove',e=>{if(!dragId||dragFromType==='carry')return;if(Math.hypot(e.clientX-dragX,e.clientY-dragY)>6){dragMoved=true;hbGhostShow(e.clientX,e.clientY)}else hbGhostHide()});
+addEventListener('mousemove',e=>{if(dragId&&dragFromType==='carry')hbGhostShow(e.clientX,e.clientY)});
+addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhostHide();const slotEl=e.target.closest&&e.target.closest('.slot');const invEl=e.target.closest&&e.target.closest('.inv-slot');
+ if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
+ else if(invEl&&dragFromType==='hb'){hotbar[dragFromIdx]=null;syncInv();dragId=null}
+ else if(!dragMoved){if(dragFromType==='inv')invUseSlot(dragFromIdx);else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
+ else dragId=null;
+ dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
+addEventListener('contextmenu',e=>{if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
+/* ---------- DESCARTAR OBJETOS ---------- */
+let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb';
+function discardItem(){if(discardSlot<0)return null;return discardSource==='inv'?inv[discardSlot]:hotbar[discardSlot]}
+function discardMax(){const s=discardItem();return s?s.n:0}
+function discardPlace(){const pop=$('discardPop');const host=discardSource==='inv'?$('invGrid'):$('hotbar');const slotEl=host&&host.children[discardSlot];const w=$('wrap').getBoundingClientRect();const r=slotEl&&slotEl.getBoundingClientRect?slotEl.getBoundingClientRect():{left:w.left+w.width/2,top:w.top+w.height,width:0,height:0};const cx=r.left-w.left+r.width/2;const pw=pop.offsetWidth||0,ww=w.width||640;pop.style.left=Math.max(pw/2+4,Math.min(ww-pw/2-4,cx))+'px';pop.style.top=(r.top-w.top-6)+'px'}
+function openDiscard(i){const s=hotbar[i];if(!s)return;discardSource='hb';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('hbTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function openDiscardInv(i){const s=inv[i];if(!s)return;discardSource='inv';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('invTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function closeDiscard(){discardSlot=-1;discardOpen=false;$('discardPop').hidden=true}
+function discardQtySet(n){discardQty=Math.max(1,Math.min(discardMax(),n));$('discardPopQty').textContent=''+discardQty}
+function discardConfirm(){const s=discardItem();if(!s){closeDiscard();return}const id=s.id;if(discardSource==='inv'){s.n-=discardQty;if(s.n<=0)inv[discardSlot]=null;syncInv()}else{invRemove(id,discardQty)}closeDiscard();renderHotbar();if(invOpen)renderInventory()}
+$('discardPopMinus').onclick=()=>discardQtySet(discardQty-1);
+$('discardPopPlus').onclick=()=>discardQtySet(discardQty+1);
+$('discardPopOk').onclick=discardConfirm;
+$('discardPopCancel').onclick=closeDiscard;
+$('discardPopX').onclick=closeDiscard;
+function discardSel(btn){$('discardPopOk').classList.toggle('sel',btn==='ok');$('discardPopCancel').classList.toggle('sel',btn==='cancel')}
+$('discardPopOk').addEventListener('mouseenter',()=>discardSel('ok'));
+$('discardPopCancel').addEventListener('mouseenter',()=>discardSel('cancel'));
+$('discardPopOk').addEventListener('focus',()=>discardSel('ok'));
+$('discardPopCancel').addEventListener('focus',()=>discardSel('cancel'));
+$('hotbar').addEventListener('contextmenu',e=>{e.preventDefault();if(dragId)return;const s=e.target.closest&&e.target.closest('.slot');if(!s)return;openDiscard(+s.dataset.slot)});
+addEventListener('mousedown',e=>{if(discardOpen){const pop=$('discardPop');if(pop.contains&&!pop.contains(e.target))closeDiscard()}if(invOpen){const ctx=$('invCtx');if(ctx&&!ctx.hidden&&!ctx.contains(e.target))ctx.hidden=true}});

@@ -1,0 +1,263 @@
+.sh-wrap{display:flex;gap:1.5cqw;align-items:flex-start;justify-content:center;width:100%}
+#shBought{width:13cqw;flex-shrink:0;text-align:left}
+.shb-title{font-size:var(--fs-8);color:var(--gold);margin-bottom:.8cqw}
+#shBoughtList{display:flex;flex-direction:column;gap:.5cqw;max-height:30cqw;overflow-y:auto}
+.shb-item{display:flex;align-items:center;gap:.5cqw;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));padding:.4cqw .5cqw;border:.15cqw solid var(--brown-900);box-shadow:inset 0 .15cqw 0 color-mix(in srgb,var(--parchment-light) 13%,transparent);font-size:var(--fs-8)}
+.shb-item canvas{width:3.5cqw;height:2.2cqw;image-rendering:crisp-edges;image-rendering:pixelated;flex-shrink:0}
+.shb-empty{font-size:var(--fs-8);opacity:.6}
+#shMsg{position:absolute;left:50%;transform:translateX(-50%);bottom:2.5cqw;font-size:var(--fs-12);color:var(--gold-light);background:linear-gradient(180deg,var(--ink),var(--brown-900));border:.25cqw solid var(--gold-dark);padding:.7cqw 1.4cqw;text-align:center;z-index:5;white-space:nowrap;border-radius:.4cqw;box-shadow:0 .4cqw color-mix(in srgb,var(--brown-900) 67%,transparent),inset 0 .2cqw 0 color-mix(in srgb,var(--parchment-light) 13%,transparent);text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+#shMsg:empty{display:none}
+#shInfo{display:inline-flex;align-items:center;gap:.5cqw}
+#shInfo canvas{width:1.7cqw;height:1.7cqw;image-rendering:crisp-edges;image-rendering:pixelated;flex-shrink:0}
+.shop-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:.6cqw;width:100%;max-width:64cqw}
+.shop-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:.15cqw;padding:.4cqw .4cqw 1.1cqw;border:.25cqw solid var(--brown-900);cursor:pointer;font:inherit;color:var(--parchment-light);text-shadow:.15cqw .15cqw 0 var(--brown-900);box-shadow:inset 0 .2cqw 0 color-mix(in srgb,var(--parchment-light) 20%,transparent),inset 0 -.2cqw 0 color-mix(in srgb,var(--brown-900) 27%,transparent),0 .4cqw color-mix(in srgb,var(--brown-900) 53%,transparent);width:15cqw;flex-shrink:0}
+.shop-card:hover{filter:brightness(1.12);border-color:var(--gold);transform:translateY(-.15cqw)}
+.shop-card:active{filter:brightness(.9);transform:translateY(.1cqw)}
+.shop-card .nm{font-size:var(--fs-8);line-height:1.3}
+.shop-card .ds{font-size:var(--fs-8);line-height:1.3;opacity:.92}
+.shop-card canvas{width:8cqw;height:5cqw;image-rendering:crisp-edges;image-rendering:pixelated;background:transparent}
+.shop-card .pr{position:absolute;right:.4cqw;bottom:.35cqw;background:linear-gradient(180deg,var(--brown-500),var(--brown-700));padding:.2cqw .45cqw;font-size:var(--fs-8);color:var(--gold);border:.1cqw solid var(--gold)}
+.shop-card.wpn,.shop-card.ammo,.shop-card.heal,.shop-card.arm,.shop-card.upg{background:linear-gradient(180deg,var(--skin-dark) 0%,var(--brown-300) 45%,var(--ink) 100%)}
+.sh-upg-title{font-size:var(--fs-12);color:var(--gold);margin-top:.2cqw}
+#shop.ov{padding:0}
+#shop h1{font-size:var(--fs-24);margin:0;color:var(--gold);text-shadow:.25cqw .25cqw 0 var(--brown-900),-.12cqw -.12cqw 0 var(--brown-900),.12cqw -.12cqw 0 var(--brown-900),-.12cqw .12cqw 0 var(--brown-900)}
+.shop-card.poor{filter:brightness(.82) saturate(.85)}
+.shop-card.owned{filter:brightness(.8) saturate(.7)}
+.shop-card:disabled{cursor:default}
+#shop.ov{padding:.8cqw 1.2cqw;background:repeating-linear-gradient(90deg,transparent 0 8cqw,color-mix(in srgb,var(--brown-900) 19%,transparent) 8cqw 8.3cqw),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brown-900) 19%,transparent) 0 .2cqw,transparent .2cqw 4cqw),repeating-linear-gradient(90deg,color-mix(in srgb,var(--parchment-light) 2%,transparent) 0 .2cqw,transparent .2cqw 2cqw),linear-gradient(180deg,var(--ink) 0%,var(--brown-700) 45%,var(--brown-900) 100%);box-shadow:inset 0 0 0 .3cqw var(--gold),inset 0 0 0 .45cqw var(--brown-900),inset 0 0 3cqw color-mix(in srgb,var(--brown-900) 53%,transparent)}
+#shop h1{font-size:var(--fs-24);color:var(--gold);text-shadow:.3cqw .3cqw 0 var(--brown-900),0 0 1.6cqw color-mix(in srgb,var(--gold) 60%,transparent)}
+#shop #shInfo{color:var(--gold-light);font-size:var(--fs-12);text-shadow:.15cqw .15cqw 0 var(--brown-900),-.1cqw -.1cqw 0 var(--brown-900),.1cqw -.1cqw 0 var(--brown-900),-.1cqw .1cqw 0 var(--brown-900)}
+#shop .shb-title{color:var(--gold);font-size:var(--fs-8);text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+#shop .shop-grid{max-width:none}
+#shop .shop-card{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:1cqw;align-items:center;width:100%;height:3.55cqw;padding:0 .5cqw;background:transparent;border:none;box-shadow:none;cursor:pointer}
+#shop .shop-card:hover{background:color-mix(in srgb,var(--gold) 14%,transparent);border:none;box-shadow:none}
+#shop .shop-card canvas{grid-column:1;grid-row:1/3;width:3.2cqw;height:2cqw;background:linear-gradient(180deg,var(--cream),var(--parchment));border:.15cqw solid var(--gold-dark);border-radius:.3cqw}
+#shop .shop-card .nm{grid-column:2;grid-row:1;text-align:left;font-size:var(--fs-12)}
+#shop .shop-card .ds{grid-column:2;grid-row:2;text-align:left;font-size:var(--fs-8)}
+#shop .shop-card .pr{position:static;grid-column:3;grid-row:1/3;align-self:center;background:transparent;border:none;color:var(--gold);font-size:var(--fs-16);padding:0;text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+#shop .b{padding:.7cqw 3cqw;font-size:var(--fs-16);background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);color:var(--brown-700);border-color:var(--brown-300);text-shadow:none;box-shadow:inset 0 .25cqw 0 color-mix(in srgb,var(--parchment-light) 67%,transparent),inset 0 -.25cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 .4cqw color-mix(in srgb,var(--brown-900) 53%,transparent),0 0 1cqw color-mix(in srgb,var(--gold) 27%,transparent)}
+#shop .sh-upg-title{position:absolute;left:68.5cqw;top:40.8cqw;width:27cqw;height:1.6cqw;display:flex;align-items:center;justify-content:center;margin:0;color:var(--gold);font-size:var(--fs-8);text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+/* ---------- TIENDA CON IMAGEN DE FONDO (v2026-11-21d, cambio de plan) ---------- */
+/* Fondo real Tienda 8 (JPEG embebido en base64); los textos y las filas del juego van encima, alineados con las zonas vacías de la imagen. La imagen es 3:1 y se estira a 16:9 (background-size:100% 100%): las zonas quedan en su sitio, pero las calaveras y los adornos se ven un poco más altos que en la imagen original. */
+#shop .sh-wrap{display:block;position:absolute;inset:0}
+#shop .sh-title{position:absolute;left:29cqw;top:4.3cqw;width:42cqw;display:flex;flex-direction:column;align-items:center;gap:.25cqw;text-align:center;line-height:1.35}
+#shop .sh-title>*{margin:0}
+#shop #shBought{color:var(--gold-light);font-size:var(--fs-8);text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+#shop #shBoughtList{color:var(--parchment)}
+#shop #shItems{position:absolute;left:4.8cqw;top:14.7cqw;width:90.7cqw;display:flex;flex-direction:column;gap:1.55cqw}
+#shop #shUpg{position:absolute;left:4.5cqw;top:43.8cqw;width:91cqw;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1cqw}
+#shop .shop-card.mini{display:flex;flex-direction:row;align-items:center;gap:.6cqw;height:1.6cqw;padding:0 .6cqw;background:transparent;border:none;box-shadow:none}
+#shop .shop-card.mini canvas{order:-1;width:1.6cqw;height:1cqw;background:linear-gradient(180deg,var(--cream),var(--parchment));border:.1cqw solid var(--gold-dark);border-radius:.2cqw;flex-shrink:0}
+#shop .shop-card.mini .nm{font-size:var(--fs-8);white-space:nowrap}
+#shop .shop-card.mini .ds{display:none}
+#shop .shop-card.mini .pr{position:static;background:transparent;border:none;color:var(--gold);font-size:var(--fs-8);padding:0;text-shadow:.1cqw .1cqw 0 var(--brown-900)}
+#shop #nextWave{position:absolute;left:38.8cqw;top:48.1cqw;width:22.5cqw;height:4.9cqw;background:transparent;border:none;box-shadow:none;color:var(--brown-700);text-shadow:none;font-size:var(--fs-16);padding:0;display:flex;align-items:center;justify-content:center}
+#shop #shMsg{top:45.9cqw;bottom:auto}
+/* ---------- TIENDA ALTA FIEL A LA REFERENCIA + SIN ESTANQUES (v2026-11-21e) ---------- */
+/* Panel alto 56x112cqw con el fondo real Tienda 8 (JPEG embebido, 1120x2240,
+   proporción 1:2 exacta del panel). La tienda hace scroll vertical dentro del
+   overlay (#shop.ov tiene overflow-y:auto); el fondo va en .sh-wrap para que
+   acompañe al scroll. Esta sección va AL FINAL para ganarle a las reglas
+   v21c/v21d: en la v21d el JPEG no se veía porque la regla v21c (más abajo en
+   el archivo) lo tapaba con su gradiente. Zonas medidas en la imagen
+   (1120x2240 px, 0.05 cqw/px): placa 8.0-15.0 cqw; filas 21.1/28.8/36.5/44.2/
+   51.9/59.6/67.3 cqw (alto 5.85, hueco icono 4.3-10.7 cqw); filas pequeñas
+   83.5/88.6/93.6 cqw; botón 100.8-104.9 cqw (x 17.3-38.9); octógono
+   100.5-106.3 cqw (x 2.8-9.5). */
+#shop.ov{padding:0;background:var(--brown-900);box-shadow:none}
+#shop .sh-wrap{display:block;position:relative;inset:auto;width:56cqw;height:112cqw;margin:0 auto;background-size:100% 100%;background-repeat:no-repeat;background-position:center top}
+#shop .sh-title{position:static;display:block;width:auto}
+#shop .sh-title>*{margin:0}
+#shop h1{position:absolute;left:14.2cqw;top:8.2cqw;width:27.4cqw;text-align:center;font-size:var(--fs-48);letter-spacing:.2cqw;margin:0;background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 35%,var(--stamina-gold) 65%,var(--brown-300) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--stamina-gold);text-shadow:0 .2cqw 0 var(--brown-700),0 0 .8cqw color-mix(in srgb,var(--brown-900) 60%,transparent)}
+#shop #shInfo{position:absolute;left:14.2cqw;top:15.9cqw;width:27.4cqw;display:block;text-align:center;color:var(--gold);font-size:var(--fs-16);text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+#shop #shInfo canvas{width:1.6cqw;height:1.6cqw;vertical-align:-.3cqw}
+#shop #shBought{position:absolute;left:14.2cqw;top:18.4cqw;width:27.4cqw;display:block;text-align:center;color:var(--gold-light);font-size:var(--fs-16);text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+#shop .shb-title{font-size:var(--fs-16);color:var(--gold)}
+#shop #shBoughtList{display:inline;color:var(--parchment)}
+#shop #shItems{position:absolute;left:4.3cqw;top:21.1cqw;width:47.4cqw;display:block}
+#shop #shItems .shop-card{display:grid;grid-template-columns:6.4cqw 1fr auto;grid-template-rows:auto auto;column-gap:1.2cqw;align-items:center;width:47.4cqw;height:5.8cqw;margin:0 0 1.9cqw;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;overflow:hidden}
+#shop #shItems .shop-card:hover{filter:brightness(1.15);background:color-mix(in srgb,var(--gold) 12%,transparent);transform:none}
+#shop #shItems .shop-card canvas{grid-column:1;grid-row:1/3;justify-self:center;width:5.6cqw;height:5.6cqw;background:linear-gradient(180deg,var(--cream),var(--parchment));border:.18cqw solid var(--gold-dark);border-radius:.5cqw;image-rendering:crisp-edges;image-rendering:pixelated}
+#shop #shItems .shop-card .nm{grid-column:2;grid-row:1;text-align:left;font-size:var(--fs-24);color:var(--parchment-light);text-shadow:.12cqw .12cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shItems .shop-card .ds{grid-column:2;grid-row:2;text-align:left;font-size:var(--fs-16);color:var(--parchment);text-shadow:.1cqw .1cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shItems .shop-card .pr{grid-column:3;grid-row:1/3;align-self:center;position:static;background:transparent;border:0;color:var(--gold);font-size:var(--fs-24);padding:0;text-shadow:.15cqw .15cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shMsg{top:76.5cqw;bottom:auto;left:11.9cqw;transform:none;width:32.2cqw;font-size:var(--fs-16);white-space:normal}
+#shop .sh-upg-title{position:absolute;left:4.5cqw;top:81.6cqw;width:47.1cqw;height:1.8cqw;display:flex;align-items:center;justify-content:center;margin:0;color:var(--gold);font-size:var(--fs-16);text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+#shop #shUpg{position:absolute;left:4.5cqw;top:83.5cqw;width:47.1cqw;display:block}
+#shop #shUpg .shop-card{display:flex;align-items:center;width:47.1cqw;height:2.9cqw;margin:0 0 2.2cqw;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;overflow:hidden}
+#shop #shUpg .shop-card:hover{filter:brightness(1.15);background:color-mix(in srgb,var(--gold) 12%,transparent);transform:none}
+#shop #shUpg .shop-card canvas{order:0;width:2.6cqw;height:2.6cqw;background:linear-gradient(180deg,var(--cream),var(--parchment));border:.15cqw solid var(--gold-dark);border-radius:.4cqw;margin:0 1.2cqw 0 .5cqw;flex:none;image-rendering:crisp-edges;image-rendering:pixelated}
+#shop #shUpg .shop-card .nm{order:1;font-size:var(--fs-16);color:var(--parchment-light);text-shadow:.1cqw .1cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shUpg .shop-card .ds{display:none}
+#shop #shUpg .shop-card .pr{order:2;margin-left:auto;position:static;background:transparent;border:0;color:var(--gold);font-size:var(--fs-24);padding:0;text-shadow:.12cqw .12cqw 0 var(--brown-900);white-space:nowrap}
+#shop #nextWave{position:absolute;left:15cqw;top:100.8cqw;width:26cqw;height:4.1cqw;background:transparent;border:0;box-shadow:none;color:var(--brown-700);text-shadow:0 .1cqw 0 var(--gold-light);font-size:var(--fs-16);padding:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#shop #nextWave:hover{filter:brightness(1.12)}
+#shop #shGod{position:absolute;left:2.8cqw;top:100.5cqw;width:6.7cqw;height:5.8cqw;align-items:center;justify-content:center;text-align:center;color:var(--gold);font-size:var(--fs-12);line-height:1.4;font-weight:700;text-shadow:.1cqw .1cqw 0 var(--brown-900);background:color-mix(in srgb,var(--brown-900) 53%,transparent);border:.15cqw solid var(--stamina-gold);border-radius:.6cqw;pointer-events:none}/* ---------- TIENDA FIEL A LA REFERENCIA (Fase G) ---------- */
+/* Panel horizontal 86.6x56.25 cqw (proporción 1.540 = referencia tienda.webp).
+   Medidas en docs/TIENDA_ESPEC.md (1 px referencia = 0.0684 cqw).
+   El panel NO se encoge (flex-shrink:0) y el overlay empieza arriba con scroll
+   (Problema 1: antes el flex centrado lo aplastaba a la mitad). Fondo nuevo
+   horizontal (1600x1032, sin placa, sin filas, sin botón). Fuentes Anton +
+   Oswald incrustadas (fonts.css). Esta sección va AL FINAL para ganarle a las
+   reglas v21c/v21d/v21e. */
+#shop.ov{padding:0;background:var(--brown-900);box-shadow:none;justify-content:flex-start;align-items:center}
+/* Barra de desplazamiento in-game: la del navegador (clara) no pegaba con la
+   tienda. Pulgar dorado profundo --gold-deep (var(--gold-dark)) y pista de madera
+   oscura --shop-bg (var(--brown-900)), el fondo del overlay. Mismo scrollbar-color
+   que #controls .ctrl-grid (menus.css). Chrome 121+ lo aplica. Desde
+   v2026-11-22d la barra va en el contenedor interior (.sh-scroll), no en
+   el overlay: el marco queda fijo y solo los items hacen scroll. */
+#shop .sh-scroll{scrollbar-color:var(--gold-dark) var(--brown-900)}
+#shop .sh-wrap{display:flex;flex-direction:column;align-items:center;width:100%;height:auto;margin:0;background:none;flex-shrink:0}
+/* v21i: el panel muestra solo la parte superior del JPEG (y0-880, sin las esquinas doradas inferiores, que empezaban en y890): shop-top.jpg, 86.6x47.95 cqw. Debajo de 47.95 cqw asoma la tira de madera (ver sección v21i al final). */
+#shop .sh-panel{position:relative;width:86.6cqw;height:56.25cqw;flex-shrink:0;background-image:url("../assets/images/shop-top.jpg");background-size:86.6cqw 47.95cqw;background-repeat:no-repeat;background-position:center top}
+/* Título sobre MADERA OSCURA (NO placa dorada): Anton, degradado + contorno oscuro */
+#shop .sh-title{position:absolute;left:0;top:3.9cqw;width:86.6cqw;display:block;text-align:center}
+#shop h1{position:static;left:auto;top:auto;width:auto;text-align:center;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-48);letter-spacing:.1cqw;line-height:1;margin:0;background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 30%,var(--stamina-gold) 60%,var(--gold-dark) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold);-webkit-text-stroke:.35cqw var(--brown-900);text-shadow:none}
+/* Info y TUS COMPRAS centrados, sin solaparse (Problema: se encimaban) */
+#shop #shInfo{position:absolute;left:0;top:15.6cqw;width:86.6cqw;display:block;text-align:center;color:var(--gold-light);font-family:var(--font-desc);font-weight:600;font-size:var(--fs-24);line-height:1;text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+/* Icono de billetes antes de la cantidad: en la v21e se ocultaba (display:none);
+   ahora se ve pegado a la cantidad, como el icono del HUD (#mnIco). Tamaño
+   acorde al encabezado (Oswald 2.4cqw) y centrado en la línea de base. */
+#shop #shInfo canvas{display:inline-block;width:2.2cqw;height:2.2cqw;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:middle;margin:0 .2cqw}
+#shop #shBought{position:absolute;left:0;top:19cqw;width:86.6cqw;display:block;text-align:center;color:var(--parchment);font-family:var(--font-desc);font-weight:600;font-size:var(--fs-24);line-height:1;text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+#shop .shb-title{font-size:var(--fs-24);color:var(--gold)}
+#shop #shBoughtList{display:inline;color:var(--parchment)}
+/* Filas del panel: 6 filas, 4.79 cqw de alto, paso 5.57 cqw, hueco 0.79 cqw */
+#shop #shItems{position:absolute;left:13cqw;top:22.2cqw;width:58.6cqw;display:flex;flex-direction:column;gap:.79cqw}
+/* Fila de producto (misma para #shItems, #shArmor y #shUpg): fondo marrón oscuro
+   var(--brown-700) con borde dorado, icono sin chip de pergamino (transparente: las armas
+   se ven sobre el marrón; los botiquines dibujan su propio cuadro blanco),
+   nombre + descripción a la izquierda, precio dorado grande a la derecha.
+   La fila cabe con icono + nombre + precio (Problema 4: los precios se cortaban). */
+#shop #shItems .shop-card,#shop #shArmor .shop-card,#shop #shUpg .shop-card{display:grid;grid-template-columns:11.1cqw 1fr auto;grid-template-rows:auto auto;column-gap:1.2cqw;align-items:center;width:58.6cqw;height:4.79cqw;margin:0;padding:0 2.5cqw 0 0;background:linear-gradient(180deg,var(--ink) 0%,var(--brown-700) 50%,var(--brown-700) 100%);border:.15cqw solid var(--gold-dark);border-radius:.3cqw;box-shadow:inset 0 .15cqw 0 color-mix(in srgb,var(--parchment-light) 13%,transparent),0 .3cqw color-mix(in srgb,var(--brown-900) 53%,transparent);cursor:pointer;overflow:hidden}
+#shop #shItems .shop-card:hover,#shop #shArmor .shop-card:hover,#shop #shUpg .shop-card:hover{filter:brightness(1.15);background:linear-gradient(180deg,var(--ink) 0%,var(--ink) 50%,var(--brown-700) 100%);transform:none}
+#shop #shItems .shop-card canvas,#shop #shArmor .shop-card canvas,#shop #shUpg .shop-card canvas{grid-column:1;grid-row:1/3;justify-self:center;width:7.2cqw;height:4.5cqw;margin:0;background:transparent;border:0;border-radius:0;image-rendering:crisp-edges;image-rendering:pixelated}
+#shop #shItems .shop-card .nm,#shop #shArmor .shop-card .nm,#shop #shUpg .shop-card .nm{grid-column:2;grid-row:1;text-align:left;font-family:var(--font-desc);font-weight:600;font-size:var(--fs-24);color:var(--parchment-light);text-shadow:.12cqw .12cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shItems .shop-card .ds,#shop #shArmor .shop-card .ds,#shop #shUpg .shop-card .ds{display:block;grid-column:2;grid-row:2;text-align:left;font-family:var(--font-desc);font-weight:500;font-size:var(--fs-12);color:var(--skin);text-shadow:.1cqw .1cqw 0 var(--brown-900);white-space:nowrap}
+#shop #shItems .shop-card .pr,#shop #shArmor .shop-card .pr,#shop #shUpg .shop-card .pr{grid-column:3;grid-row:1/3;align-self:center;position:static;background:transparent;border:0;color:var(--gold-light);font-family:var(--font-desc);font-weight:700;font-size:var(--fs-24);padding:0;margin-left:0;text-shadow:.15cqw .15cqw 0 var(--brown-900);white-space:nowrap}
+/* GOD MODE: insignia arriba a la derecha del panel (pedido de Stiven
+   2026-11-22: abajo a la derecha tapaba la fila 6, BOTIQUÍN COMPLETO).
+   Misma columna que antes (left 71.5cqw, a la derecha de las filas); solo
+   cambia la altura. No tapa el título (centrado), las calaveras (a la
+   altura del título, más abajo) ni el letrero #shNoMoney (centrado). */
+#shop #shGod{position:absolute;left:71.5cqw;top:2cqw;width:10.7cqw;height:4.79cqw;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--parchment-dark);font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);line-height:1.2;text-shadow:.1cqw .1cqw 0 var(--brown-900);background:var(--brown-300);border:.15cqw solid var(--gold-dark);border-radius:.6cqw;pointer-events:none}
+/* Debajo del panel (D1): ARMADURA + mejoras + botón, con scroll vertical */
+#shop .sh-below{width:58.6cqw;align-self:flex-start;margin:1.5cqw 0 2cqw 19.7cqw;flex-shrink:0}
+#shop #shArmor{display:flex;flex-direction:column;gap:.79cqw}
+#shop .sh-upg-title{position:static;left:auto;top:auto;width:auto;height:auto;display:block;text-align:center;margin:1.2cqw 0 .8cqw;color:var(--gold);font-family:var(--font-desc);font-weight:600;font-size:var(--fs-24);text-shadow:.12cqw .12cqw 0 var(--brown-900)}
+#shop #shUpg{position:static;left:auto;top:auto;width:58.6cqw;display:flex;flex-direction:column;gap:.79cqw}
+#shop #nextWave{position:static;left:auto;top:auto;width:100%;height:auto;margin-top:1.5cqw;background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);border:.25cqw solid var(--brown-300);box-shadow:inset 0 .25cqw 0 color-mix(in srgb,var(--parchment-light) 67%,transparent),inset 0 -.25cqw 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 .4cqw color-mix(in srgb,var(--brown-900) 53%,transparent);color:var(--brown-700);text-shadow:0 .1cqw 0 var(--gold-light);font-family:var(--font-desc);font-weight:700;font-size:var(--fs-24);padding:1.1cqw 2cqw;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#shop #nextWave:hover{filter:brightness(1.12)}
+#shop #shMsg{position:static;left:auto;top:auto;bottom:auto;transform:none;width:auto;margin-top:1cqw;font-family:var(--font-desc);font-weight:500;font-size:var(--fs-16);white-space:normal}
+/* Letrero rojo de dinero insuficiente (pedido de Stiven 2026-11-22): va ARRIBA
+   de la tienda, por encima del título TIENDA, dentro del panel (.sh-panel es
+   position:relative). Rojo fuerte con contorno oscuro, como los demás avisos
+   del juego. Se muestra 2 segundos desde buyShop/buyUpg (shNoMoneyShow) y se
+   oculta solo; el mensaje de abajo (#shMsg) no se toca. z-index 31: va POR
+   ENCIMA del brindis transitorio («¡OLEADA N LIMPIA!», z-index 30, 1,8 s),
+   que si no se encimaba con el letrero y el texto quedaba ilegible. */
+#shop #shNoMoney{position:absolute;left:50%;top:.6cqw;transform:translateX(-50%);z-index:31;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-24);letter-spacing:.12em;color:var(--hp-red);background:linear-gradient(180deg,var(--ink),var(--brown-900));border:.25cqw solid var(--hp-red);border-radius:.4cqw;padding:.35cqw 1.4cqw;text-align:center;white-space:nowrap;box-shadow:0 .4cqw color-mix(in srgb,var(--brown-900) 67%,transparent),inset 0 .2cqw 0 color-mix(in srgb,var(--parchment-light) 13%,transparent);text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+#shop #shNoMoney[hidden]{display:none}
+/* ---------- FASE H: ajustes finos de la tienda contra la referencia ---------- */
+/* Título: Oswald 11 cqw + tracking 0.9 cqw → ancho ~41.8% del panel y alto
+   ~15.7% (la referencia: 41.5% y 15.7%; con 1.3 cqw quedaba 6% demasiado
+   ancho). Parche oscuro detrás del título: la madera de la referencia es más
+   oscura justo en esa zona. */
+#shop .sh-title{top:4.2cqw;background:radial-gradient(ellipse 42% 80% at 50% 50%,color-mix(in srgb,var(--brown-900) 55%,transparent),color-mix(in srgb,var(--brown-900) 0%,transparent) 70%)}
+#shop h1{font-size:var(--fs-48);letter-spacing:.9cqw}
+/* Info 0.5 cqw más arriba (los glifos quedaban ~5 px bajos) + tracking .05em
+   (la línea es ~11% más estrecha que la referencia a igual altura). */
+#shop #shInfo{top:15.1cqw;letter-spacing:.05em}
+/* TUS COMPRAS: encabezado mayor y con tracking (la referencia lo tiene más ancho:
+   avance ~0.91 em/letra contra 0.59 de Oswald). La lista no cambia. */
+#shop .shb-title{font-size:var(--fs-24);letter-spacing:.08em}
+/* Filas: nombre 0.7 cqw más a la izquierda (como la referencia). Filas de alto
+   EXPLÍCITO (2.75 + 1.75 cqw = 4.5 cqw < 4.79 de la fila, sin hueco): con
+   1fr/1fr el canvas grande (6.5 cqw) estiraba las filas a 6.5 cqw y la
+   descripción quedaba fuera de la tarjeta y se recortaba (overflow:hidden).
+   Con alto explícito el canvas no empuja nada. */
+#shop #shItems .shop-card,#shop #shArmor .shop-card,#shop #shUpg .shop-card{grid-template-rows:2.75cqw 1.75cqw;row-gap:0;column-gap:.5cqw}
+/* Iconos 1.44x (canvas 10.4x6.5 cqw): el dibujo pasa de ~0.7x a ~0.9-1.0x de la
+   referencia. El canvas desborda la fila y se recorta (overflow:hidden);
+   align-self:center lo centra en la tarjeta para que el dibujo (banda central
+   del canvas) quede centrado en la fila. */
+#shop #shItems .shop-card canvas,#shop #shArmor .shop-card canvas,#shop #shUpg .shop-card canvas{width:10.4cqw;height:6.5cqw;align-self:center}
+/* Nombres con tracking .14em y peso 700 (de ~0.77x a ~0.98x del ancho de la
+   referencia; Oswald 600 es más estrecha que la sans de la referencia);
+   precios con tracking .05em (el borde derecho ya estaba a 1 px). */
+#shop #shItems .shop-card .nm,#shop #shArmor .shop-card .nm,#shop #shUpg .shop-card .nm{letter-spacing:.14em;font-weight:700}
+#shop #shItems .shop-card .pr,#shop #shArmor .shop-card .pr,#shop #shUpg .shop-card .pr{letter-spacing:.05em}
+/* El brindis no tapa el título: mientras la tienda está abierta, el toast va
+   arriba del todo (banda libre sobre el título), en una sola línea. */
+#wrap:has(#shop:not([hidden])) #toast{top:1%;bottom:auto;white-space:nowrap;text-shadow:.15cqw .15cqw 0 var(--brown-900)}
+/* ---------- v2026-11-21i: MARCO COMPLETO + HOTBAR OCULTA EN LA TIENDA ---------- */
+/* El marco de madera se acababa tras la fila 6: ARMADURA, mejoras y el botón
+   quedaban sobre el fondo oscuro del overlay. Ahora la madera cubre TODA la
+   tienda, con la misma imagen de fondo (recortes del JPEG original, sin
+   regenerar nada, misma escala 18.35 px/cqw):
+   - .sh-panel muestra solo la parte superior del JPEG (y0-880, sin las
+     esquinas doradas inferiores, que empezaban en y890): shop-top.jpg,
+     86.6x47.95 cqw, arriba (regla Fase G, editada). Debajo de 47.95 cqw
+     asoma la tira de madera.
+   - .sh-wrap lleva la tira de madera (shop-wood-strip.jpg: y404-738, 3
+     tablones enteros cortados en las juntas oscuras, sin huesos ni dorado)
+     repetida en vertical (repeat-y), 86.6 cqw de ancho, centrada, con
+     desplazamiento 3.5 cqw para que las juntas de los tablones coincidan con
+     las de la imagen superior en la costura (47.95 cqw). La tira incluye los
+     bordes laterales del marco, así que estos continúan hacia abajo.
+   - .sh-wrap::after es el borde inferior del marco (shop-bottom.jpg:
+     y890-1032, esquinas doradas inferiores + borde + margen oscuro),
+     86.6x7.74 cqw, centrado, tras el último contenido.
+   La estructura D1 no cambia: los items de abajo siguen debajo de las 6
+   filas, con scroll vertical. */
+/* Tira de madera repetida en vertical cubriendo todo el .sh-wrap (también
+   detrás del panel, donde la tapa su propia imagen). */
+#shop .sh-wrap{background:url("../assets/images/shop-wood-strip.jpg") center 3.5cqw/86.6cqw auto repeat-y}
+/* Borde inferior del marco, tras el último contenido */
+#shop .sh-wrap::after{content:'';width:86.6cqw;height:7.74cqw;flex-shrink:0;background:url("../assets/images/shop-bottom.jpg") 0 0/100% 100% no-repeat}
+/* La barra de ranuras NO se ve dentro de la tienda: render() no corre en el
+   estado shop (main.js: solo play/dying/dead/timepanel/wxwheel), así que el
+   _hudH('hotbar',st!=='play') de renderer.js nunca se ejecuta y la barra
+   (z-index:15) quedaba encima del botón SIGUIENTE OLEADA. Esta regla la
+   oculta de verdad (display:none: sin layout ni clics) mientras la tienda
+   está abierta, y vuelve sola al cerrarla. Mismo patrón :has() que el toast. */
+#wrap:has(#shop:not([hidden])) #hotbar{display:none}
+/* ---------- v2026-11-22d: MARCO FIJO, SOLO LOS ITEMS HACEN SCROLL ---------- */
+/* Pedido de Stiven 2026-11-22: el marco, el fondo, la palabra TIENDA y las
+   decoraciones de arriba quedan FIJOS; solo el interior de items hace
+   scroll, y la barra va al final del ancho de los items (no en el borde
+   derecho de la pantalla). Antes toda la tienda hacía scroll en el overlay
+   (#shop.ov con overflow-y:auto) y la barra quedaba en el extremo derecho.
+   Estructura: el overlay ya no hace scroll (overflow:hidden) y el marco
+   (.sh-wrap) mide exactamente la ventana (56.25 cqw de alto). El panel
+   (.sh-panel, 56.25 cqw) es el marco fijo: arriba van título, decoraciones,
+   #shInfo, TUS COMPRAS y el letrero #shNoMoney; el área interior
+   (.sh-scroll, de 22.2 a 48.5 cqw) lleva TODOS los items (#shItems, #shArmor,
+   #shUpg y SIGUIENTE OLEADA al final, como manda D1) con su propio scroll.
+   v2026-11-22e: SIGUIENTE OLEADA ya NO va dentro del scroll (pedido de
+   Stiven: el botón debe verse siempre, fijo abajo). El botón es hijo directo
+   de .sh-panel, absoluto, con su parte inferior a 7.75 cqw del borde inferior
+   (justo encima del borde inferior del marco, de 7.74 cqw): su alto medido es
+   6.68 cqw, así que ocupa de 41.82 a 48.5 cqw. El área de scroll se achica a
+   18.62 cqw de alto (de 22.2 a 40.82 cqw) para que los items no se deslicen
+   por debajo del botón fijo; queda 1 cqw de hueco entre el área y el botón.
+   Consecuencia inherente: se ven ~3,3 filas a la vez en vez de ~4,7.
+   La barra queda justo a la derecha de la columna de items (58.6 cqw):
+   el contenedor mide 60.2 cqw (58.6 de items + 1.6 de barra) y empieza en
+   13 cqw dentro del panel, igual que las filas. El borde inferior del marco
+   (.sh-wrap::after, shop-bottom.jpg) va fijo abajo, absoluto, tras el área
+   de scroll: nada se esconde detrás de él. El fondo de madera (tira
+   repeat-y del .sh-wrap) sigue detrás del área que hace scroll. */
+#shop.ov{overflow:hidden}
+#shop .sh-wrap{height:56.25cqw}
+#shop .sh-wrap::after{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+#shop .sh-scroll{position:absolute;left:13cqw;top:22.2cqw;width:60.2cqw;height:18.62cqw;overflow-y:auto}
+#shop .sh-scroll #shItems{position:static;left:auto;top:auto;width:58.6cqw}
+#shop .sh-scroll .sh-below{margin:1.5cqw 0 2cqw}
+/* v2026-11-22e: SIGUIENTE OLEADA fijo abajo, fuera del scroll. Mismo aspecto
+   dorado que antes (la regla de la línea 150 pone el degradado, la fuente y
+   el padding); aquí solo se fija su posición: misma columna que las filas
+   (left 13cqw, ancho 58.6cqw), con la parte inferior justo encima del borde
+   inferior del marco (bottom 7.75cqw). Sin margin-top: no va en el flujo. */
+#shop #nextWave{position:absolute;left:13cqw;bottom:7.75cqw;width:58.6cqw;margin:0}

@@ -1,0 +1,17 @@
+/* ui/item-art.js — Arte de ítems (assets/items/) compartido por inventario, barra y tienda.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* Arte de objetos (hoja pixel art aprobada por Stiven 2026-12-01): la misma
+   imagen sirve como icono en ranuras y como imagen grande en el inventario. */
+const ITEM_ART_SRC={
+ pistol:'assets/items/pistol.webp',esc:'assets/items/esc.webp',
+ smg:'assets/items/smg.webp',rif:'assets/items/rif.webp',
+ ammo0:'assets/items/ammo0.webp',ammo1:'assets/items/ammo1.webp',
+ ammo2:'assets/items/ammo2.webp',ammo3:'assets/items/ammo3.webp',
+ med:'assets/items/med.webp',med2:'assets/items/med2.webp',
+ arm:'assets/items/arm.webp',lamp:'assets/items/lamp.webp',
+ boots:'assets/items/boots.webp',coffee:'assets/items/coffee.webp',
+ key:'assets/items/key.webp'};
+const ITEM_ART={};
+function artId(id){if(id==='ammo')return 'ammo'+((typeof P!=='undefined'&&P&&typeof upgWi==='function')?upgWi():0);return id}
+function drawItemArt(cv,id,big){const img=ITEM_ART[artId(id)];if(!img||!img.complete||!img.naturalWidth)return false;const c=cv.getContext('2d');const W=cv.width,H=cv.height;c.clearRect(0,0,W,H);c.imageSmoothingEnabled=!big;const s=Math.min((W-4)/img.naturalWidth,(H-4)/img.naturalHeight);const w=img.naturalWidth*s,h=img.naturalHeight*s;c.drawImage(img,(W-w)/2,(H-h)/2,w,h);return true}
+if(typeof Image!=='undefined')Object.keys(ITEM_ART_SRC).forEach(k=>{const im=new Image();im.onload=()=>{try{renderHotbar()}catch(e){}try{if(invOpen)renderInventory()}catch(e){}try{if(st==='shop')renderShop()}catch(e){}};im.src=ITEM_ART_SRC[k];ITEM_ART[k]=im});

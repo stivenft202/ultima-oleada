@@ -1,0 +1,2646 @@
+/* world.js — Mapa procedural: biomas, lago, río, arroyo, cueva y tiles. Define buildMap y el terreno que lee el render.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* ---------- MAPA (isla procedural) ---------- */
+/* Tiles: 0 hierba, 1 sendero, 2 (sin uso: edificios retirados, ahora
+   ruinas 25-27), 3 árbol clásico (sin uso: sustituido por selva),
+   4 caja madera, 5 roca, 6 arbusto, 7 flores, 8 (sin uso: estanque
+   eliminado), 9 barril, 10 caja metal, 11 asfalto (calles de la ciudad),
+   12 losa de piedra agrietada, 13 tierra, 14 coche, 15 furgoneta,
+   16 escombros, 17 caja cartón, 18 caja militar, 19 mar, 20 arena/playa,
+   21 palmera, 22 árbol frondoso, 23 pino (bosque), 25 muro de
+   piedra (ruina), 26 columna rota, 27 estatua, 28 faro, 29 casco de
+   naufragio, 30 platanera, 31 bambú, 32 arena de desierto, 33 cactus,
+   34 semáforo, 35 contenedor, 36 edificio en ruinas (ciudad),
+   37 río (agua), 38 puente, 39 cascada (agua), 40 agua de pantano
+   (morada), 41 suelo de pantano, 42 árbol de pantano, 43 lago y arroyo
+   (agua), 44 hormigón/acera (suelo de la ciudad, caminable),
+   45 valla de madera, 46 valla de metal, 47 valla de ladrillo,
+   48 caminito de piedra, 49 baldosa de plaza, 50 baldosa agrietada,
+   51 farola, 52 banca, 53 jardinera, 54 alcantarilla, 55 charco,
+   56 coche quemado, 57 coche volcado, 58 huerto (cultivos, caminable),
+   59 tierra arada (caminable), 60 montón de basura (caminable),
+   61 camión (2 tiles, sólido), 62 autobús (2 tiles, sólido),
+   63 taxi (sólido), 64 cartel publicitario (sólido),
+   65 boca de incendios / hidrante (sólido). El 24 NO se usa (la Ronda 19
+   lo prohíbe: ese tile fue eliminado) y el 8 tampoco se usa.
+   Los tiles 37/39/40/43 (agua) NO son caminables: solo se cruzan por los
+   puentes (38) o rodeándolos; el flood fill garantiza que nada quede
+   aislado por el agua.
+   OJO: el mar (19) y la arena (20) NO se pintan por tiles: el mar es UNA
+   sola masa azul con forma suave (ver islandR/coastPath/paintSeaAndIsland)
+   y la arena es una banda suave junto a la costa. La rejilla de tiles
+   solo existe por dentro, para colisiones y para colocar objetos. */
+let M=[],mapSeed=7,spawnTX=42,spawnTY=32,landTiles=[];
+let inCave=false,surfaceState=null,caveEntrance=null,caveFading=false;
+/* Faro, naufragio y vida ambiental (se rellenan en buildMap). */
+let lighthouse=null,shipwreck=null,crabs=[],fishSpots=[],butterflies=[],fireflies=[],birds=[];
+/* ---------- MAR: UNA sola masa, forma suave e irregular ---------- */
+/* El mar NO se genera por tiles: es una sola superficie azul. La isla
+   se define por una forma suave: el radio de la costa según el ángulo
+   (elipse + suma de senos con fases de la semilla: irregular, no
+   simétrica, sin esquinas cuadradas). Un tile es tierra si su centro
+   queda dentro de la forma, arena si está en la banda de playa y mar
+   si queda fuera. */
+const SAND_W=36;
+let islandCX=1344,islandCY=1024,coastRx=1152,coastRy=832,coastW=[[2,.05,0],[3,.04,2],[5,.03,4]],coastPts=[];
+function islandR(a){const c=Math.cos(a),s=Math.sin(a);let r=1/Math.sqrt((c*c)/(coastRx*coastRx)+(s*s)/(coastRy*coastRy));for(const w of coastW)r*=1+w[1]*Math.sin(w[0]*a+w[2]);return r}
+function coastPath(c,off){const N=96;c.beginPath();for(let i=0;i<=N;i++){const a=i/N*6.283185307,r=islandR(a)+off,x=islandCX+Math.cos(a)*r,y=islandCY+Math.sin(a)*r;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath()}
+let CRATES=[],METAL_CRATES=[],CARDBOARD_CRATES=[],MILITARY_CRATES=[];
+const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89];
+/* --- TILES NUEVOS DE LA CIUDAD (v2026-11-23e) --- */
+/* 45 valla de madera, 46 valla de metal, 47 valla de ladrillo (sólidas);
+   48 caminito de piedra, 49 baldosa de plaza, 50 baldosa agrietada
+   (caminables); 51 farola, 52 banca, 53 jardinera (sólidos);
+   54 alcantarilla y 55 charco (caminables); 56 coche quemado y 57 coche
+   volcado (sólidos, en la calle). El 24 sigue PROHIBIDO y el 8 también.
+   --- REVISIÓN v2026-11-24b (menos simétrica, ciudad más grande) ---
+   58 huerto, 59 tierra arada, 60 montón de basura (caminables: se
+   pisan como los escombros 16); 61 camión, 62 autobús (2 tiles, como
+   la furgoneta 15), 63 taxi, 64 cartel, 65 hidrante (sólidos). */
+const FENCE_T=[45,46,47],PATH_T=[48,49,50];
+/* hsU(x,y,s): como hs() pero con los bits ALTOS del hash. Los 10 bits
+   bajos de hs() están sesgados sobre la rejilla de la ciudad (se
+   acumulan en 0, .2, .5 y .7, medido en 21.901 tiles); los repartos
+   70/15/15 de baldosas y vallas usan hsU para que salgan de verdad. */ 
+const hsU=(x,y,s)=>{let h=(x*374761393+y*668265263+s*982451653)>>>0;h=((h^(h>>>13))*1274126177)>>>0;return((h>>>10)&1023)/1023};
+/* Fase 1 (2026-11-30): ruido suave determinista para el arte del mundo.
+   vnoise interpola hsU en una rejilla entera (x,y ya vienen escalados),
+   así los tonos del suelo forman manchas orgánicas y no un damero.
+   tallPatch decide dónde crece la hierba alta: la MISMA función pinta la
+   base oscura en el chunk (paintGround) y coloca las briznas dinámicas
+   (renderer.collectTufts), para que ambas capas coincidan. Sin rnd():
+   el pintado nunca debe desplazar el flujo de rnd() de buildMap. */
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+ const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ const a=hsU(xi,yi,s),b=hsU(xi+1,yi,s),c=hsU(xi,yi+1,s),d=hsU(xi+1,yi+1,s);
+ return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+/* Fase 2 (2026-11-30): perfil de mundo por semilla + personaje + bioma
+   inicial. Solo cambia microdetalles (densidad vegetal, patrón de
+   paleta, huellas, vida ambiental y clima probable); la distribución
+   grande de biomas, el lago, el río y los puentes no se mueven. El
+   perfil se deriva con hsU (nunca rnd(): el pintado y el perfil no
+   deben desplazar el flujo de rnd() de buildMap). */
+let startBiomeKey='playa',worldProfile=null;
+/* Inicio totalmente aleatorio: baldosa caminable con espacio alrededor,
+   determinista por semilla (misma semilla, mismo punto). */
+function randomSpawn(){
+ for(let i=0;i<400;i++){
+  const x=20+Math.floor(hsU(mapSeed%100000+i*17,3+i,91)*(MW-40));
+  const y=20+Math.floor(hsU(mapSeed%100000+i*29,7+i,93)*(MH-40));
+  const t=M[y]&&M[y][x];if(t===undefined||t===80||!WALK_T.includes(t))continue;
+  let open=0;for(let j=y-2;j<=y+2;j++)for(let k=x-2;k<=x+2;k++){const tt=M[j]&&M[j][k];if(tt!==undefined&&WALK_T.includes(tt))open++}
+  if(open>=14)return[x,y];
+ }
+ return[spawnTX,spawnTY];
+}
+function makeWorldProfile(){
+ const ci=(typeof charIdx==='number')?charIdx:0;
+ const bk=startBiomeKey==='jungla'?3:startBiomeKey==='bosque'?4:startBiomeKey==='aleatorio'?1:0;
+ const ph=(s)=>hsU((mapSeed%100000)+ci*7919+bk*104729,ci*131+bk*17+(((mapSeed/1000)|0)%997),s);
+ const jit=(ph(9)-.5)*.06;
+ const climate=bk===3?[.34+jit,.56-jit,.10]:bk===4?[.40+jit,.34,.26-jit]:[.62+jit,.28-jit,.10];
+ const cs=climate[0]+climate[1]+climate[2];
+ return{salt:1000+((ph(1)*900)|0),startBM:bk,
+  tuftBias:(bk===3?-.05:bk===4?-.02:.02)+(ph(2)-.5)*.04,
+  paletteShift:(ph(3)*3)|0,
+  extraFlowers:Math.round((bk===4?30:bk===3?10:20)+ph(4)*30+(ci===1?15:0)),
+  extraBushes:Math.round((bk===3?40:bk===4?30:10)+ph(5)*30+(ci===3?15:0)),
+  extraRocks:Math.round(5+ph(6)*10+(ci===2?8:0)),
+  climate:[climate[0]/cs,climate[1]/cs,climate[2]/cs],
+  ambient:{crabs:bk===0?16:12,fish:8+((ph(7)*6)|0),
+   butterflies:Math.round(18+ph(8)*12+(bk===3?6:0)+(ci===1?6:0)),
+   fireflies:Math.round(22+ph(10)*14+(bk!==0?6:0)+(ci===4?8:0)),
+   birds:Math.round(8+ph(11)*6+(bk!==0?4:0))}}}
+function tallPatch(tx,ty){const b=vnoise(tx/5,ty/5,910)*.65+vnoise(tx/2.3,ty/2.3,911)*.35;return Math.max(0,Math.min(1,b+(worldProfile?worldProfile.tuftBias:0)))}
+/* Tono base de la hierba por bioma con manchas suaves (antes: 4 tonos al
+   azar por baldosa, que se leía como damero). Mismos verdes de pradera;
+   jungla más rica y oscura, bosque más profundo. */
+function grassBaseCol(tx,ty){const bm=BM?BM[ty*MW+tx]:0;
+ const pal=bm===3?['#2e4426','#35502a','#283c22','#3a552c']:bm===4?['#37452c','#3e4f2e','#313f28','#43552f']:['#3b4a2e','#42552f','#33402a','#46582e'];
+ const ps=201+(worldProfile?worldProfile.paletteShift*17:0);
+ const v=vnoise(tx/5.5,ty/5.5,ps)*.82+hs(tx,ty,ps)*.18;
+ return pal[Math.min(3,(v*4)|0)]}
+/* --- BIOMAS A NIVEL SUPERIOR (v2026-11-23e) --- */
+/* BIOMES, LAKE, BM y biomeAt vivían dentro de buildMap; ahora son de
+   nivel superior para que findBiomeSpawn (pantalla de bioma) pueda
+   buscar una baldosa dentro de cada bioma con cualquier semilla.
+   0 pradera, 1 desierto, 2 ciudad, 3 jungla, 4 bosque, 5 pantano. */
+const BIOMES=[{id:1,cx:150,cy:130,r:110},{id:4,cx:320,cy:110,r:120},{id:3,cx:130,cy:320,r:110},{id:4,cx:320,cy:320,r:115},{id:5,cx:480,cy:250,r:100}];
+const LAKE={cx:450,cy:400,rx:45,ry:30};
+/* --- LAGO, ARROYO Y POZAS: FORMAS SUAVES POR ÁNGULO (v2026-11-24b) --- */
+/* Como la costa del mar (islandR/coastPath): el agua se define por una
+   forma suave, NO por baldosas. El radio según el ángulo polar es una
+   elipse + suma de senos con fases fijas: irregular y asimétrica, sin
+   esquinas cuadradas. La MISMA función genera las baldosas de agua y
+   el path del borde, así que el borde sigue exactamente la forma del
+   agua. Determinista por semilla: el lago usa fases fijas y las pozas
+   derivan sus fases de hs() (nunca rnd() en la forma ni en el pintado:
+   un rnd() aquí desplazaría el flujo de rnd() y cambiaría la ciudad,
+   que se genera después). */
+const lakeW=[[2,.10,0.7],[3,.07,2.1],[5,.05,4.0]];
+const lakeWobMax=1+lakeW[0][1]+lakeW[1][1]+lakeW[2][1];
+function lakeWob(a){let w=1;for(const q of lakeW)w+=q[1]*Math.sin(q[0]*a+q[2]);return w}
+/* Radio del lago en px, ángulo polar a (como islandR). */
+function lakeR(a){const c=Math.cos(a),s=Math.sin(a);return lakeWob(a)/Math.sqrt((c*c)/(LAKE.rx*LAKE.rx*T*T)+(s*s)/(LAKE.ry*LAKE.ry*T*T))}
+/* Path suave del lago, desplazado `off` px hacia fuera por el rayo
+   (como coastPath). Las tres funciones TRAZAN en el path actual, sin
+   beginPath: el que llama lo hace antes, así se pueden combinar
+   varios subpaths en un solo clip (p. ej. rectángulo menos lago). */
+function lakePath(c,off){const N=96;for(let i=0;i<=N;i++){const a=i/N*6.283185307,r=lakeR(a)+off,x=LAKE.cx*T+Math.cos(a)*r,y=LAKE.cy*T+Math.sin(a)*r;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath()}
+/* ¿El centro de la baldosa (tx,ty) queda dentro de la forma del lago?
+   Es el mismo test que genera las baldosas 43 del lago. El ángulo es el
+   POLAR (atan2 de dx,dy en px), igual que lakePath/lakeR: con el ángulo
+   elíptico (dx/rx,dy/ry) el wobble se evaluaba en otro ángulo y la forma
+   de M discrepaba del path hasta ~100 px (anillo tapado en el NE). */
+function lakeIn(tx,ty){const dx=(tx+0.5-LAKE.cx)*T,dy=(ty+0.5-LAKE.cy)*T;return Math.hypot(dx,dy)<lakeR(Math.atan2(dy,dx))}
+/* Pozas moradas del pantano: {cx,cy,r,w} en baldosas (centro en
+   coordenadas de baldosa, w como lakeW). Se rellenan en buildMap. */
+let swampPools=[];
+function poolWob(p,a){let w=1;for(const q of p.w)w+=q[1]*Math.sin(q[0]*a+q[2]);return w}
+function poolR(p,a){return poolWob(p,a)*p.r*T}
+function poolPath(c,p,off){const N=48;for(let i=0;i<=N;i++){const a=i/N*6.283185307,r=poolR(p,a)+off,x=p.cx*T+Math.cos(a)*r,y=p.cy*T+Math.sin(a)*r;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath()}
+function poolIn(p,tx,ty){const dx=(tx+0.5-p.cx)/p.r,dy=(ty+0.5-p.cy)/p.r;return Math.hypot(dx,dy)<poolWob(p,Math.atan2(dy,dx))}
+/* Arroyo: filas de baldosas 43 [y,x0,x1] (se rellenan en buildMap).
+   streamPoly traza la banda suave que las cubre: bordes izquierdo y
+   derecho por fila, suavizados con media móvil de 3 y ensanchados
+   MARGEN baldosa para que ninguna baldosa de agua quede fuera; `off`
+   ensancha la banda (anillo de arena). La banda se prolonga MARGEN
+   por arriba (manantial) y por abajo (desembocadura en el lago). */
+let streamRows=[];
+const STREAM_MARGIN=0.7;
+function streamPoly(c,off){
+ const n=streamRows.length;if(!n)return;
+ const m=STREAM_MARGIN*T+off;
+ const lx=[],rx=[];
+ for(let i=0;i<n;i++){const r=streamRows[i];lx.push(r[1]*T-m);rx.push((r[2]+1)*T+m)}
+ const sm=(a,i)=>i<=0?(a[0]+a[1])/2:i>=a.length-1?(a[a.length-2]+a[a.length-1])/2:(a[i-1]+a[i]+a[i+1])/3;
+ const y0=streamRows[0][0]*T-m,y1=(streamRows[n-1][0]+1)*T+m;
+ c.moveTo(sm(lx,0),y0);
+ for(let i=1;i<n;i++)c.lineTo(sm(lx,i),streamRows[i][0]*T);
+ c.lineTo(sm(lx,n-1),y1);
+ for(let i=n-1;i>=0;i--)c.lineTo(sm(rx,i),streamRows[i][0]*T);
+ c.lineTo(sm(rx,0),y0);
+ c.closePath();
+}
+/* ¿La baldosa (tx,ty) está pegada a la orilla del lago / del arroyo /
+   de una poza? Se usa en paintTileDraw para recortar las baldosas de
+   tierra a FUERA de la forma suave (con su anillo): ningún cuadrado
+   de hierba o pantano tapa el borde ni muerde el agua. El test es
+   barato: primero la caja, luego la distancia al contorno. */
+function lakeNear(tx,ty){
+ if(tx<LAKE.cx-LAKE.rx*lakeWobMax-3||tx>LAKE.cx+LAKE.rx*lakeWobMax+3||ty<LAKE.cy-LAKE.ry*lakeWobMax-3||ty>LAKE.cy+LAKE.ry*lakeWobMax+3)return false;
+ const dx=(tx+0.5-LAKE.cx)*T,dy=(ty+0.5-LAKE.cy)*T;
+ return Math.abs(Math.hypot(dx,dy)-lakeR(Math.atan2(dy,dx)))<96}
+function streamNear(tx,ty){
+ if(!streamRows.length)return false;
+ const y0=streamRows[0][0];
+ for(let j=Math.max(0,ty-1-y0);j<=Math.min(streamRows.length-1,ty+1-y0);j++){const r=streamRows[j];if(tx>=r[1]-2&&tx<=r[2]+2)return true}
+ return false}
+/* --- RÍO COMO FORMA SUAVE (2026-11-30, pedido de Stiven) ---
+   Como el mar y el lago: el río es UNA masa continua con curvas, no
+   baldosas sueltas. La línea central y el ancho varían con senos de
+   fases por semilla (asimétrico: la orilla norte y la sur no se
+   espejan). La MISMA forma genera las baldosas 37 (riverIn) y dibuja
+   el agua (riverPoly), así el borde sigue exactamente el agua. */
+const RIVER_BANK_W=10;
+function riverCenterY(px){const t=(px/T-45)/185;return (300+Math.sin(t*3.1+mapSeed%7)*14+Math.sin(t*7.3+mapSeed%11)*5+Math.sin(t*13.7+mapSeed%5)*2.2)*T}
+function riverHalfW(px){const t=(px/T-45)/185;return 34+10*Math.sin(t*4.3+mapSeed%9)+6*Math.sin(t*9.1+mapSeed%3)}
+function riverTop(px){const t=(px/T-45)/185;return riverCenterY(px)-riverHalfW(px)*(1+0.25*Math.sin(t*6.1+mapSeed%4))}
+function riverBot(px){const t=(px/T-45)/185;return riverCenterY(px)+riverHalfW(px)*(1-0.25*Math.sin(t*5.3+mapSeed%6))}
+function riverY(x){return Math.round(riverCenterY(x*T)/T)}
+/* Baldosa del río: la banda de agua toca el rectángulo de la baldosa
+   (no solo su centro), para que la cadena sea continua y ninguna
+   baldosa pisada tenga agua dibujada encima. */
+function riverIn(tx,ty){const px=(tx+.5)*T;return px>=24*T&&px<=234*T&&(ty+1)*T>riverTop(px)&&ty*T<riverBot(px)}
+function riverNear(tx,ty){const px=(tx+.5)*T,py=(ty+.5)*T;return px>=20*T&&px<=240*T&&Math.abs(py-riverCenterY(px))<riverHalfW(px)+72}
+/* Traza el contorno del río en el path actual (sin beginPath), con el
+   extremo este redondeado (nacimiento en la jungla) y el oeste abierto
+   hacia el mar. `off` ensancha el contorno (orilla). */
+function riverPoly(c,off){
+ const x0=22*T,x1=234*T,step=12;
+ c.moveTo(x0,riverTop(x0)-off);
+ for(let px=x0+step;px<=x1;px+=step)c.lineTo(px,riverTop(px)-off);
+ const cy1=riverCenterY(x1),r1=riverHalfW(x1)+off;
+ for(let a=-Math.PI/2;a<=Math.PI/2;a+=Math.PI/8)c.lineTo(x1+Math.cos(a)*r1*.7,cy1+Math.sin(a)*r1);
+ for(let px=x1;px>=x0;px-=step)c.lineTo(px,riverBot(px)+off);
+ c.closePath();
+}
+function poolsNear(tx,ty){
+ const out=[];
+ for(const p of swampPools){
+  const pw=1+p.w[0][1]+p.w[1][1];
+  if(tx<p.cx-p.r*pw-3||tx>p.cx+p.r*pw+3||ty<p.cy-p.r*pw-3||ty>p.cy+p.r*pw+3)continue;
+  const dx=(tx+0.5-p.cx)/p.r,dy=(ty+0.5-p.cy)/p.r;
+  if(Math.abs(Math.hypot(dx,dy)-poolWob(p,Math.atan2(dy,dx)))<0.8)out.push(p)}
+ return out}
+let BM=null;
+/* Corrección 2026-11-30 (captura de Stiven): el ruido por baldosa de
+   hs() salpicaba arena de desierto en mosaico sobre la hierba, también
+   fuera del radio del bioma. Ahora el ruido es suave (vnoise, manchas
+   orgánicas) y un bioma solo influye dentro de su radio: los bordes
+   quedan curvos y continuos, sin motas de otro bioma. */
+const biomeAt=(x,y)=>{let best=0,bv=0;for(const b of BIOMES){const d=Math.hypot(x-b.cx,y-b.cy);const base=Math.max(0,1-d/b.r);if(base<=0)continue;const inf=base+(vnoise(x/6,y/6,777+b.id)-0.5)*0.35*Math.min(1,base*2);if(inf>bv){bv=inf;best=b.id}}return bv>0.05?best:0};
+/* findBiomeSpawn(id): baldosa de aparición dentro de un bioma, para la
+   pantalla de selección de bioma (newGame(seed,biome) la usa).
+   'playa' devuelve el spawn actual; los demás, una baldosa BUSCADA
+   (no un punto fijo): caminable (WALK_T), sin bloqueo en las 4 esquinas
+   del jugador (como blk, sin usar P) y con un área 3x3 caminable
+   alrededor. 'lago' devuelve una baldosa caminable de orilla adyacente
+   a agua 43 (su 3x3 puede incluir agua: la orilla bordea el lago por
+   definición, así que se exigen >=6 tiles caminables en el 3x3 y el
+   resto agua 43). Si no encuentra nada, null (el que llama usa la
+   playa como respaldo). Determinista por semilla (sin rnd()). */
+function findBiomeSpawn(id){
+ if(id==='playa')return[spawnTX,spawnTY];
+ if(!BM||!M.length)return null;
+ const bid={desierto:1,jungla:3,bosque:4,pantano:5}[id]||0;
+ const isLake=id==='lago';
+ if(!isLake&&!bid)return null;
+ const clear3=(tx,ty)=>{for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(!M[j]||!WALK_T.includes(M[j][i]))return false}return true};
+ const clear3Lake=(tx,ty)=>{let w=0;for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){const t=M[j]&&M[j][i];if(WALK_T.includes(t))w++;else if(t!==43)return false}return w>=6};
+ const unblocked=(tx,ty)=>{const cx=tx*T+16,cy=ty*T+16;return!sol(cx-6,cy-5)&&!sol(cx+6,cy-5)&&!sol(cx-6,cy+2)&&!sol(cx+6,cy+2)};
+ const ok=(tx,ty)=>{
+  if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
+  if(!WALK_T.includes(M[ty][tx]))return false;
+  if(isLake){
+   if(tx<LAKE.cx-LAKE.rx-6||tx>LAKE.cx+LAKE.rx+6||ty<LAKE.cy-LAKE.ry-6||ty>LAKE.cy+LAKE.ry+6)return false;
+   let shore=false;for(const d of [[1,0],[-1,0],[0,1],[0,-1]])if(M[ty+d[1]]&&M[ty+d[1]][tx+d[0]]===43)shore=true;
+   if(!shore)return false;
+   return clear3Lake(tx,ty)&&unblocked(tx,ty);
+  }
+  if(BM[ty*MW+tx]!==bid)return false;
+  /* Dentro del bioma de verdad, no en una mota de ruido de BM lejos
+     del centro: a menos de un radio del centro del bioma. La ciudad,
+     además, dentro de la zona construida (x200-450, y50-200). */
+  if(!BIOMES.some(q=>q.id===bid&&Math.hypot(tx-q.cx,ty-q.cy)<=q.r))return false;
+  /* Y ningún otro bioma aparece dentro de la zona construida: la
+     ciudad ampliada (v2026-11-24b rev) se mete en la influencia del
+     desierto por el oeste y del pantano por el sureste, y sin esto el
+     spawn del desierto caía en una calle de hormigón (semillas 1 y 7:
+     (219,153) y (200,138), ambas en 44). */
+  return clear3(tx,ty)&&unblocked(tx,ty)};
+ const found=[];
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(ok(x,y))found.push([x,y]);
+ if(!found.length)return null;
+ return found[((mapSeed*2654435761)>>>0)%found.length];
+}
+/* --- ORIENTACIÓN DE EDIFICIOS (rediseño v2026-11-24b RED2) --- */
+/* `M` es una rejilla de enteros y no cabe la orientación, así que va en
+   mapas paralelos claveados por el ancla (esquina superior-izquierda)
+   del edificio: facing ('N','S','E','W': el lado al que mira la
+   fachada), pisos forzados (casas bajas: 2) y negocio forzado (kiosco
+   de gasolinera, supermercado). Se rellenan en buildMap al colocar
+   cada edificio y se VACÍAN al empezar cada buildMap (si no, una
+   semilla heredaría la orientación de la anterior). `cityBlocks`
+   expone las manzanas (tipo e interior) para medir y verificar. */
+let bFacing=new Map(),bFloors=new Map(),bShop=new Map(),cityBlocks=[];
+/* buildingInfo(ax,ay): variante visual de un edificio desde su ancla
+   (esquina superior-izquierda): pisos 2-5, destruido, negocio, color,
+   techo, huella (ancho/alto en tiles) y facing (el lado al que mira).
+   La usan paintObject(36) y las pruebas, para que el dibujo y la
+   medida digan lo mismo. Si el ancla no está en los mapas (edificio
+   recortado por el reparador de bolsillos), facing='S' y los pisos y
+   el negocio salen del hash, como antes. */
+function buildingInfo(ax,ay){
+ let bw=0;while(M[ay]&&M[ay][ax+bw]===36)bw++;
+ let bh=0;while(M[ay+bh]&&M[ay+bh][ax]===36)bh++;
+ const fr=hs(ax,ay,73);
+ const key=ax+','+ay;
+ const forced=bFloors.has(key);
+ const floors=forced?bFloors.get(key):(fr<0.12?2:fr<0.38?3:fr<0.7?4:5);
+ const ruined=hs(ax,ay,74)>0.62;
+ const shop=bShop.has(key)?bShop.get(key):(forced?false:(!ruined&&hs(ax,ay,75)>0.72));
+ return{bw,bh,floors,ruined,shop,facing:bFacing.has(key)?bFacing.get(key):'S',
+  wall:['#8a8a82','#9a5a3a','#b08a4a','#5a6a7a','#6a7a5a','#a06a5a','#7a7a72'][(hs(ax,ay,71)*7)|0],
+  roof:['#5a5a55','#6a4a35','#4a4a48'][(hs(ax,ay,72)*3)|0],
+  roofKind:(hs(ax,ay,76)*3)|0,
+  signCol:['#c02828','#2a5a8a','#d9b13b','#2c6a3a','#7a3a8a'][(hs(ax,ay,77)*5)|0]};
+}
+/* --- CALLES Y SUELOS (v2026-11-23d) --- */
+/* Un tile es "calzada" si forma parte de la calle: asfalto, losa o
+   escombro sobre asfalto, coche, furgoneta, camión, autobús o taxi
+   (los vehículos van sobre asfalto y no deben cortar la racha de la
+   calle). El semáforo (34) NO cuenta: está sobre la acera, y si
+   contara alargaría la racha de la calle y la línea central daría un
+   salto en esa columna. */
+const isRoadT=t=>t===11||t===12||t===14||t===15||t===16||t===61||t===62||t===63||(t>=66&&t<=72)||t===77;
+/* Manzanas piloto del kit modular: solo unas pocas manzanas de la
+   ciudad llevan el arte nuevo (edificios con más detalle, vehículos
+   y objetos cenitales). El resto de la ciudad queda como estaba. */
+function inPilotBlock(x,y){for(const b of cityBlocks)if(b.pilot&&x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)return true;return false}
+function pilotBlockType(x,y){for(const b of cityBlocks)if(b.pilot&&x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)return b.type;return null}
+/* Longitud de la racha de calzada que pasa por (tx,ty) en cada eje
+   (con tope de 40 por lado: basta para distinguir una calle larga
+   de su propio ancho, sin recorrer la calle entera). */
+function roadRun(tx,ty){
+ let h=1,v=1;
+ for(let k=1;k<=40&&isRoadT(M[ty][tx-k]);k++)h++;
+ for(let k=1;k<=40&&isRoadT(M[ty][tx+k]);k++)h++;
+ for(let k=1;k<=40&&M[ty-k]&&isRoadT(M[ty-k][tx]);k++)v++;
+ for(let k=1;k<=40&&M[ty+k]&&isRoadT(M[ty+k][tx]);k++)v++;
+ return[h,v];
+}
+/* Orientación de la calle que pasa por (tx,ty): 'H' si va de oriente
+   a occidente, 'V' si va de sur a norte, null si es un cruce (ambas
+   rachas largas) o si no hay calle. Una calle horizontal tiene una
+   racha horizontal larga y una vertical de solo 2-3 tiles (su ancho). */
+function streetOrient(tx,ty){
+ if(!M[ty]||!isRoadT(M[ty][tx]))return null;
+ const r=roadRun(tx,ty);
+ if(r[0]>r[1]+2)return 'H';
+ if(r[1]>r[0]+2)return 'V';
+ return null;
+}
+/* Suelo que corresponde a cada tile de objeto: el objeto se asienta
+   sobre el suelo DE SU BIOMA, nunca sobre hierba prestada. Devuelve
+   'grass' | 'sand' | 'swamp' | 'concrete' | 'asphalt' | 'dirt'. */
+function groundSoil(tx,ty){
+ const t=M[ty][tx];
+ if(t===33||t===13)return 'sand'; /* cactus y tierra del desierto */
+ if(t===42)return 'swamp'; /* árbol de pantano */
+ if(t===11)return 'asphalt'; /* asfalto */
+ if(t===44||t===34||t===35||t===36)return 'concrete'; /* ciudad */
+ if(t===45||t===46||t===47||t===51||t===52||t===53)return 'concrete'; /* vallas, farola, banca y jardinera: en la ciudad */
+ if(t===64||t===65)return 'concrete'; /* cartel e hidrante: en la acera */
+ if(t===60)return 'concrete'; /* montón de basura: sobre hormigón */
+ if(t===58||t===59)return 'dirt'; /* huerto y tierra arada: tierra de cultivo */
+ if(t===48)return 'path'; /* caminito de piedra */
+ if(t===49)return 'plaza'; /* baldosa de plaza */
+ if(t===50)return 'cracked'; /* baldosa agrietada */
+ if(t===54){ /* alcantarilla: asfalto si está en la calle, hormigón si está en la acera */
+  let rn=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const n=M[ty+d[1]]&&M[ty+d[1]][tx+d[0]];if(isRoadT(n))rn++}
+  return rn>0?'asphalt':'concrete'}
+ if(t===55)return 'concrete'; /* charco sobre el hormigón */
+ if(t===56||t===57)return 'asphalt'; /* coches quemado/volcado, en la calle */
+ if(t===61||t===62||t===63)return 'asphalt'; /* camión, autobús y taxi, en la calle */
+ if((t>=66&&t<=72)||t===77)return 'asphalt'; /* vehículos piloto, en la calle */
+ if(t>=73&&t<=76)return 'concrete'; /* objetos piloto, en la acera */
+ if(t===14||t===15)return 'asphalt'; /* coches y furgonetas, en la calle */
+ if(t===12||t===16){
+  /* Losa/escombro: hormigón si está rodeado de ciudad, asfalto si
+     está rodeado de calle, tierra en cualquier otro sitio. */
+  let rn=0,cn=0;
+  for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const n=M[ty+d[1]]&&M[ty+d[1]][tx+d[0]];
+   if(isRoadT(n))rn++;else if(n===44||n===35||n===36||n===48||n===49||n===50)cn++;
+  }
+  if(cn>rn)return 'concrete';
+  if(rn>0)return 'asphalt';
+  return 'dirt';
+ }
+ if(t===21||t===22||t===23||t===30||t===31||t===33||t===42){
+  /* Árbol: el suelo es el de su bioma (arena en el desierto y la
+     playa, pantano en el pantano), nunca un cuadrado de hierba. */
+  const bm=BM?BM[ty*MW+tx]:0;
+  if(bm===1)return 'sand';
+  if(bm===5)return 'swamp';
+  let s=0,w=0;
+  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
+   if(i===tx&&j===ty)continue;
+   const n=M[j]&&M[j][i];
+   if(n===20||n===32||n===33||n===13)s++;
+   else if(n===40||n===41||n===42)w++;
+  }
+  if(s>=2)return 'sand';
+  if(w>=2)return 'swamp';
+  return 'grass';
+ }
+ if(t===5){
+  /* Roca: arena si está rodeada de desierto, pantano si está rodeada
+     de pantano, hormigón si está en la ciudad, hierba en el resto
+     (las rocas de pradera y bosque). */
+  let s=0,w=0,c=0;
+  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
+   if(i===tx&&j===ty)continue;
+   const n=M[j]&&M[j][i];
+   if(n===32||n===33||n===13)s++;
+   else if(n===41||n===42||n===40)w++;
+   else if(n===44||n===35||n===36||n===48||n===49||n===50)c++;
+  }
+  if(s>=2)return 'sand';
+  if(w>=2)return 'swamp';
+  if(c>=2)return 'concrete';
+  return 'grass';
+ }
+ return 'grass';
+}
+function nearSand(x,y){for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]===20)return true;return false}
+/* ¿El tile está pegado a una ruina (muro, columna o estatua)? Las cajas,
+   barriles y rocas NO van ahí: taponarían la puerta de una ruina y su
+   interior quedaría sellado (la Ronda 15 lo prohíbe). */
+function nearRuin(x,y){for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]]&&M[y+d[1]][x+d[0]];if(t===25||t===26||t===27||t===36)return true}return false}
+function buildMap(seed){
+ mapSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;
+ rs=mapSeed;MW=600;MH=600;worldProfile=makeWorldProfile();
+ M=[];for(let y=0;y<MH;y++)M[y]=new Array(MW).fill(19);
+ bFacing.clear();bFloors.clear();bShop.clear();cityBlocks=[];
+ landTiles=[];streamRows=[];swampPools=[];
+ const cx=MW/2,cy=MH/2;
+ /* Isla: forma SUAVE por ángulo (elipse + senos de la semilla). La costa
+    es una curva irregular; el mar es una sola masa, no tiles. */
+ islandCX=MW*T/2;islandCY=MH*T/2;coastRx=(MW/2-40)*T;coastRy=(MH/2-40)*T;
+ coastW=[[2,.05,rnd()*6.28],[3,.04,rnd()*6.28],[5,.03,rnd()*6.28]];
+ coastPts=[];for(let i=0;i<720;i++){const a=i/720*6.283185307;coastPts.push([islandCX+Math.cos(a)*islandR(a),islandCY+Math.sin(a)*islandR(a)])}
+ /* Tierra y arena por forma suave. */
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+  const dx=x*T+16-islandCX,dy=y*T+16-islandCY,r=Math.hypot(dx,dy),R=islandR(Math.atan2(dy,dx));
+  if(r<R-SAND_W)M[y][x]=0;else if(r<R)M[y][x]=20}
+ /* Spawn en la playa sur: se BUSCA la arena con pradera encima y un
+    corredor despejado de tierra a ambos lados. La playa se curva y el
+    mar quedaba a 3-5 tiles al este del spawn, bloqueando balas,
+    escupitajos y el dash (los tests y el juego necesitan espacio libre
+    al este). Se exige >=6 tiles libres al este y >=4 al oeste. */
+ spawnTX=300;spawnTY=MH-2;
+ let bestSpawn=null,bestScore=-1;
+ for(let y=MH-2;y>=MH-80;y--)for(let x=250;x<=350;x++){
+  if(M[y][x]!==20||!M[y-1]||M[y-1][x]!==0)continue;
+  let east=0;for(let k=1;k<=8;k++){const t=M[y][x+k];if(t===20||t===0)east++;else break}
+  let west=0;for(let k=1;k<=8;k++){const t=M[y][x-k];if(t===20||t===0)west++;else break}
+  if(east<6||west<4)continue;
+  const score=east*2+west-Math.abs(x-300)*0.1-(MH-2-y)*0.05;
+  if(score>bestScore){bestScore=score;bestSpawn=[x,y]}}
+ if(bestSpawn){spawnTX=bestSpawn[0];spawnTY=bestSpawn[1]}
+ else{/* último recurso: la arena más baja con hierba encima, cerca de x=300 */
+  let spawnY=-1;
+  for(let y=MH-2;y>=MH-80&&spawnY<0;y--)for(let x=250;x<=350;x++){if(M[y][x]===20&&M[y-1]&&M[y-1][x]===0){spawnY=y;break}}
+  if(spawnY>0){spawnTY=spawnY;let bestD=1e9;for(let x=250;x<=350;x++)if(M[spawnTY][x]===20&&M[spawnTY-1]&&M[spawnTY-1][x]===0){const d=Math.abs(x-300);if(d<bestD){bestD=d;spawnTX=x}}}}
+ /* --- BIOMAS (campos de influencia + ruido: bordes orgánicos) --- */
+ /* 0 pradera (fondo), 1 desierto, 2 ciudad, 3 jungla, 4 bosque,
+    5 pantano. El lago y el río son agua, no un bioma de suelo.
+    Centros elegidos para ~60 s caminando entre centros adyacentes. */
+ BM=new Uint8Array(MW*MH); /* BIOMES, LAKE y biomeAt son de nivel superior (v2026-11-23e): los usa findBiomeSpawn. */
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(M[y][x]===0)BM[y*MW+x]=biomeAt(x,y);
+ /* Suavizado de bordes (2026-11-30): una baldosa de desierto/pantano
+    sin mayoría de vecinas de su bioma vuelve a pradera, para que no
+    queden puntas ni motas de arena sueltas en la hierba. */
+ {const BMs=new Uint8Array(BM);
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(b!==1&&b!==5)continue;
+   let cnt=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
+   if(cnt<5)BMs[y*MW+x]=0}
+  BM=BMs}
+ /* Zona construida de la ciudad (la usa también la fase de calles y
+    findBiomeSpawn). La ciudad NUNCA es desierto ni pantano: el bioma
+    desierto se solapa con el oeste de la ciudad y antes pintaba arena
+    (32) y cactus (33) dentro de ella (v2026-11-24b). */
+ const cityX0=200,cityX1=450,cityY0=50,cityY1=200;
+ /* Suelo por bioma: desierto = arena de desierto, pantano = suelo de
+    pantano; ciudad, jungla, bosque y pradera quedan en hierba (la ciudad
+    pone su asfalto en la fase de calles). */
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(b===1)M[y][x]=32;else if(b===5)M[y][x]=41}
+ /* --- LAGO (agua 43, forma suave por ángulo, v2026-11-24b) --- */
+ /* El mismo lakeIn() que dibuja el borde (lakePath): la forma es una
+    elipse irregular y asimétrica (senos por ángulo), no una elipse
+    simétrica con ruido por baldosa. */
+ const lkRx=Math.ceil(LAKE.rx*lakeWobMax)+2,lkRy=Math.ceil(LAKE.ry*lakeWobMax)+2;
+ for(let y=LAKE.cy-lkRy;y<=LAKE.cy+lkRy;y++)for(let x=LAKE.cx-lkRx;x<=LAKE.cx+lkRx;x++){
+  if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
+  if(lakeIn(x,y)&&M[y][x]!==19)M[y][x]=43}
+ /* --- ARROYO con cascada (desde el norte hasta el lago, agua 43) --- */
+ let streamX=LAKE.cx,prevSX=null;
+ const streamTopY=LAKE.cy-LAKE.ry-60,streamPath=[];
+ for(let y=streamTopY;y<=LAKE.cy-LAKE.ry+1;y++){
+  streamX+=((hs(streamX,y,890)-0.5)*4)|0;
+  streamX=Math.max(LAKE.cx-8,Math.min(LAKE.cx+8,streamX));
+  streamPath.push([streamX,y]);
+  /* Rellenar el hueco horizontal con la fila anterior: si el arroyo se
+     desplaza >1 tile entre filas, quedaba hierba en medio y el arroyo
+     se cortaba en tramos (no llegaba al lago). */
+  const x0=prevSX===null?streamX-1:Math.min(prevSX,streamX)-1,x1=prevSX===null?streamX:Math.max(prevSX,streamX);
+  streamRows.push([y,x0,x1]); /* fila del arroyo, para su banda suave */
+  for(let xx=x0;xx<=x1;xx++)if(xx>=1&&xx<MW-1&&y>=1&&y<MH-1&&M[y][xx]!==19)M[y][xx]=43;
+  prevSX=streamX;
+ }
+ /* Cascada donde el arroyo cae al lago (borde norte del lago). */
+ const wf=streamPath[streamPath.length-1];
+ if(M[wf[1]]&&M[wf[1]][wf[0]]===43)M[wf[1]][wf[0]]=39;
+ /* --- RÍO con cascada (jungla → costa oeste, agua 37) ---
+    Forma suave (riverIn/riverPoly): las baldosas salen de la misma
+    curva que dibuja el agua, con ancho variable y orillas asimétricas. */
+ const riverStartX=230;
+ for(let x=24;x<=234;x++){
+  const cy2=riverY(x);
+  for(let yy=cy2-4;yy<=cy2+4;yy++)if(yy>=1&&yy<MH-1&&M[yy][x]!==19&&riverIn(x,yy))M[yy][x]=37;
+ }
+ /* Cascada en el nacimiento del río (jungla): la baldosa de agua de
+    esa columna más cercana al centro de la banda. */
+ {const wfC=riverCenterY(riverStartX*T);let wfY=-1,wfD=1e9;
+  for(let yy=1;yy<MH-1;yy++)if(M[yy][riverStartX]===37){const d=Math.abs(yy*T+16-wfC);if(d<wfD){wfD=d;wfY=yy}}
+  if(wfY>0)M[wfY][riverStartX]=39}
+ /* --- PUENTES (38, caminables) sobre el río y el arroyo --- */
+ /* Cada puente cubre TODO el ancho del agua en su columna/fila (el río
+    varía de ancho con el relleno de huecos; un puente de 2 tiles fijos
+    dejaría agua a un lado y no se podría cruzar). */
+ const placeBridgeV=(x)=>{let y0=1e9,y1=-1;for(let y=1;y<MH-1;y++)if(M[y][x]===37){if(y<y0)y0=y;if(y>y1)y1=y}for(let y=y0;y<=y1;y++)M[y][x]=38};
+ const placeBridgeH=(y)=>{let x0=1e9,x1=-1;for(let x=1;x<MW-1;x++)if(M[y][x]===43){if(x<x0)x0=x;if(x>x1)x1=x}for(let x=x0;x<=x1;x++)M[y][x]=38};
+ placeBridgeV(112); /* camino a jungla/desierto */
+ placeBridgeV(60); /* costa oeste */
+ const b3y=LAKE.cy-LAKE.ry-20;let b3x=LAKE.cx;
+ for(const p of streamPath)if(p[1]===b3y){b3x=p[0];break}
+ placeBridgeH(b3y); /* camino este, sobre el arroyo */
+ const b1y=riverY(112);
+ /* --- CHARCAS DEL PANTANO (agua morada 40, manchas irregulares) --- */
+ let pools=0,pg=0;
+ while(pools<8&&pg++<200){
+  const px=400+(rnd()*160|0),py=170+(rnd()*160|0);
+  if(px<2||py<2||px>=MW-2||py>=MH-2)continue;
+  if(BM[py*MW+px]!==5||M[py][px]!==41)continue;
+  const pr=2+(rnd()*3|0);
+  /* Forma de la poza: senos por ángulo con fases de hs() (nunca rnd():
+     el flujo de rnd() debe seguir intacto para la ciudad). La misma
+     poolIn() genera las baldosas y dibuja el borde (poolPath). */
+  const pd={cx:px+0.5,cy:py+0.5,r:pr,w:[[2,.10+hs(px,py,901)*.08,hs(px,py,902)*6.283],[3,.07+hs(px,py,903)*.06,hs(px,py,904)*6.283]]};
+  swampPools.push(pd);
+  const prM=Math.ceil(pr*1.35)+1;
+  for(let j=py-prM;j<=py+prM;j++)for(let i=px-prM;i<=px+prM;i++){
+   if(i<1||j<1||i>=MW-1||j>=MH-1)continue;
+   if(poolIn(pd,i,j)&&M[j][i]===41)M[j][i]=40}
+  pools++}
+ /* --- CIUDAD EN RUINAS (arriba): red de calles con MANZANAS (v2026-11-24b) --- */
+ /* Referencias: plano de Manhattan (Commissioners' Plan, 1811) — calles y
+    avenidas forman manzanas (la manzana es la unidad básica); las avenidas
+    son más anchas y están más separadas que las calles; una avenida
+    diagonal (Broadway) rompe la cuadrícula. Generación procedural: la red
+    sale de la semilla (espaciamiento irregular, anchos 2-3), y las manzanas
+    son los rectángulos entre calles. Los edificios se alinean al borde de
+    la manzana, con acera entre la calle y la fachada. Nada de rejilla
+    regular ni simétrica. */
+ if(false){ /* CIUDAD ELIMINADA (2026-11-25): ya no se genera; su zona es bosque norte. */
+ /* Avenidas principales (3 de ancho), posición con semilla. */
+ const aveY=96+((rnd()*9)|0),aveX=316+((rnd()*9)|0);
+ /* Hueco entre calles (revisión v2026-11-24b): casi siempre 14-24 (H)
+    o 16-28 (V), pero un 30% de las veces MUCHO mayor (30-45): así
+    salen manzanas pequeñas, medianas y GRANDES, no todas parecidas.
+    El hueco se mide desde el final de la calle anterior, así que la
+    manzana entre dos calles mide hueco-1 (H) o hueco-ancho (V). */
+ const gapH=()=>rnd()<0.30?30+((rnd()*16)|0):14+((rnd()*11)|0);
+ const gapV=()=>rnd()<0.30?30+((rnd()*16)|0):16+((rnd()*13)|0);
+ /* Ancho de calle (revisión v2026-11-24b): no todas iguales. 15% de
+    callejuelas de 1 tile, 60% de 2 (lo normal), 15% de 3 y 10% de
+    avenidas anchas de 4. Las avenidas principales siguen en 3. */
+ const wSt=()=>{const r=rnd();return r<0.15?1:r<0.75?2:r<0.9?3:4};
+ /* Posiciones de las calles (separación irregular con semilla). */
+ const hY=[aveY],hW=[3];
+ {let y=aveY;while(true){const g=gapH(),w=wSt(),ny=y-g;if(ny<cityY0+4)break;hY.unshift(ny);hW.unshift(w);y=ny}}
+ {let y=aveY+2;while(true){const g=gapH(),w=wSt(),ny=y+g;if(ny+w-1>cityY1-4)break;hY.push(ny);hW.push(w);y=ny+w-1}}
+ const vX=[aveX],vW=[3];
+ {let x=aveX;while(true){const g=gapV(),w=wSt(),nx=x-g;if(nx<cityX0+4)break;vX.unshift(nx);vW.unshift(w);x=nx}}
+ {let x=aveX+2;while(true){const g=gapV(),w=wSt(),nx=x+g;if(nx+w-1>cityX1-4)break;vX.push(nx);vW.push(w);x=nx+w-1}}
+ /* Fondos de saco (revisión v2026-11-24b): una calle H y una V (nunca
+    una avenida) no cruzan toda la ciudad: terminan a ciegas a mitad
+    de camino, contra las manzanas. Se eligen por semilla. */
+ /* Nunca una avenida: el índice de la avenida en hY/vX es el de aveY/aveX
+    (los bucles usan unshift, así que la avenida NO está en el índice 0:
+    antes este filtro fallaba y en la semilla 1 la avenida N-S quedaba
+    truncada en y91). Se elige entre las demás calles. */
+ const aveHi=hY.indexOf(aveY),aveVi=vX.indexOf(aveX);
+ const hCands=hY.map((v,i)=>i).filter(i=>i!==aveHi);
+ const deadHi=hCands.length?hCands[(rnd()*hCands.length)|0]:-1;
+ const deadHend=deadHi>=0?(rnd()<0.5?'E':'W'):null;
+ const vCands=vX.map((v,i)=>i).filter(i=>i!==aveVi);
+ const deadVi=vCands.length?vCands[(rnd()*vCands.length)|0]:-1;
+ const deadVend=deadVi>=0?(rnd()<0.5?'S':'N'):null;
+ const streets=[];
+ for(let i=0;i<hY.length;i++){
+  let x0=cityX0+2,x1=cityX1-2;
+  if(i===deadHi){
+   const cut=cityX0+2+((0.55+rnd()*0.25)*(cityX1-cityX0-4)|0);
+   if(deadHend==='E')x1=cut;else x0=cityX1-2-((0.55+rnd()*0.25)*(cityX1-cityX0-4)|0);
+  }
+  streets.push({x0:x0,y0:hY[i],x1:x1,y1:hY[i]+hW[i]-1});
+ }
+ for(let i=0;i<vX.length;i++){
+  let y0=cityY0+2,y1=cityY1-2;
+  if(i===deadVi){
+   if(deadVend==='S')y1=cityY0+2+((0.55+rnd()*0.25)*(cityY1-cityY0-4)|0);
+   else y0=cityY1-2-((0.55+rnd()*0.25)*(cityY1-cityY0-4)|0);
+  }
+  streets.push({x0:vX[i],y0:y0,x1:vX[i]+vW[i]-1,y1:y1});
+ }
+ for(const s of streets)for(let y=s.y0;y<=s.y1;y++)for(let x=s.x0;x<=s.x1;x++){if(M[y]&&M[y][x]!==19&&M[y][x]!==37&&M[y][x]!==43)M[y][x]=11}
+ /* Avenida diagonal (Broadway): del noroeste al sureste, en escalera de
+    2 baldosas de ancho. Rompe la cuadrícula y crea cruces singulares.
+    No lleva línea central (streetOrient la ve como cruce). */
+ for(let x=cityX0+15;x<=cityX1-15;x++){
+  const y=Math.round(cityY0+5+(x-(cityX0+15))*((cityY1-5)-(cityY0+5))/((cityX1-15)-(cityX0+15)));
+  for(let k=0;k<2;k++){const yy=y+k;if(M[yy]&&M[yy][x]!==19&&M[yy][x]!==37&&M[yy][x]!==43)M[yy][x]=11}
+ }
+ }
+ /* --- SENDEROS curvos de tierra (desde el spawn hacia los biomas) --- */
+ /* walkFrom: camina de (x0,y0) a (tx,ty) con quiebros; convierte hierba,
+    arena de desierto y suelo de pantano en sendero (1); NO toca asfalto,
+    agua, puentes ni edificios: el camino los rodea o los usa. */
+ const walkFrom=(x0,y0,tx,ty)=>{let x=x0,y=y0,g=0;while((x!==tx||y!==ty)&&g++<1500){if(M[y]&&M[y][x]!==undefined){const t=M[y][x];if(t===0||t===32||t===41)M[y][x]=1}const dx=Math.sign(tx-x),dy=Math.sign(ty-y);if(rnd()<0.7){if(dx)x+=dx;else y+=dy}else{if(dy)y+=dy;else x+=dx}x=Math.max(1,Math.min(MW-2,x));y=Math.max(1,Math.min(MH-2,y))}};
+ walkFrom(spawnTX,spawnTY,320,320);walkFrom(320,320,320,110); /* espina norte: spawn→bosque→bosque norte */
+ walkFrom(spawnTX,spawnTY,130,320); /* spawn→jungla */
+ walkFrom(130,320,112,b1y);walkFrom(112,b1y,150,130); /* jungla→puente→desierto */
+ walkFrom(spawnTX,spawnTY,450,400); /* spawn→lago */
+ walkFrom(450,400,b3x,b3y);walkFrom(b3x,b3y,480,250); /* lago→puente→pantano */
+ walkFrom(320,320,450,400); /* bosque→lago */
+ walkFrom(130,320,320,320); /* jungla→bosque */
+ /* Spawn despejado (11x11): se conserva la arena (20) y el mar (19). */
+ for(let j=spawnTY-5;j<=spawnTY+5;j++)for(let i=spawnTX-5;i<=spawnTX+5;i++)if(M[j]&&M[j][i]!==undefined&&M[j][i]!==19&&M[j][i]!==20)M[j][i]=0;
+
+ if(false){ /* CIUDAD ELIMINADA: lotes, edificios, vehículos y mobiliario urbanos fuera. */
+ /* --- LOTES BALDÍOS (maleza): se eligen ANTES de construir, para
+    que el relleno de manzanas los respete (antes se elegían después y
+    con las manzanas llenas ya no quedaba sitio para ellos). --- */
+ const weedLots=[];
+ let wl=0,wlg=0;
+ while(wl<4&&wlg++<200){
+  const lw=3+(rnd()*3|0),lh=3+(rnd()*2|0);
+  const lx=cityX0+3+(rnd()*(cityX1-cityX0-6-lw)|0),ly=cityY0+3+(rnd()*(cityY1-cityY0-6-lh)|0);
+  let ok=true;
+  for(let j=ly;j<ly+lh&&ok;j++)for(let i=lx;i<lx+lw&&ok;i++)if(!M[j]||M[j][i]!==0)ok=false;
+  if(!ok)continue;
+  weedLots.push([lx,ly,lw,lh]);wl++;
+ }
+ const inWeedLot=(x,y)=>{for(const l of weedLots)if(x>=l[0]&&x<l[0]+l[2]&&y>=l[1]&&y<l[1]+l[3])return true;return false};
+ /* --- PLAZAS (2): rectángulos despejados dentro de las manzanas, que
+    luego se pavimentan con baldosas de plaza (49) y se amueblan con
+    bancas, jardineras y farolas. --- */
+ const plazaRects=[];
+ let plg=0;
+ while(plazaRects.length<2&&plg++<200){
+  const pw=7+(rnd()*4|0),ph=5+(rnd()*3|0);
+  const px=cityX0+3+(rnd()*(cityX1-cityX0-6-pw)|0),py=cityY0+3+(rnd()*(cityY1-cityY0-6-ph)|0);
+  let ok=true;
+  for(let j=py;j<py+ph&&ok;j++)for(let i=px;i<px+pw&&ok;i++)if(!M[j]||M[j][i]!==0)ok=false;
+  if(!ok)continue;
+  if(inWeedLot(px,py)||inWeedLot(px+pw-1,py+ph-1)||inWeedLot(px+pw-1,py)||inWeedLot(px,py+ph-1))continue;
+  let ov=false;
+  for(const q of plazaRects)if(px<q[0]+q[2]&&px+pw>q[0]&&py<q[1]+q[3]&&py+ph>q[1])ov=true;
+  if(ov)continue;
+  plazaRects.push([px,py,pw,ph]);
+ }
+ const inPlaza=(x,y)=>{for(const q of plazaRects)if(x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3])return true;return false};
+ /* --- EDIFICIOS EN RUINAS (36): manzanas con tipo (RED2) --- */
+ /* Cada manzana (entre calles) tiene UN tipo y se rellena según él:
+    'perimetro'/'perimetro3'/'casas' llevan edificios SOLO en el
+    perímetro (1 fila, mirando a la calle) con el interior libre;
+    las demás son lotes (vacío, ruinas, granja, basura, parque,
+    gasolinera, fábrica, supermercado). Los huecos entre edificios
+    forman callejones peatonales que conectan con las calles.
+    rectFree acepta también sendero (1): un edificio puede cubrir el
+    sendero que pasaba por ahí; el sendero sigue llegando a la calle. */
+ /* Manzanas: los huecos entre calles (bandas derivadas de hY/vX, no fijas).
+    Cada manzana se rellena con edificios ALINEADOS en su borde: los
+    edificios de un borde comparten la fachada (que da a la calle) y
+    hay 1-2 baldosas de callejón entre edificios. El retranqueo de 1
+    baldosa (acera) deja la acera entre la calle y la fachada. La
+    diagonal y los lotes baldíos/plazas se respetan (rectFree solo
+    acepta hierba/sendero y nunca un lote o una plaza). */
+ const xBands=[];{let prev=cityX0+2;for(let i=0;i<vX.length;i++){const x0=vX[i],x1=x0+vW[i]-1;if(x0-1>=prev)xBands.push([prev,x0-1]);prev=x1+1}if(cityX1-2>=prev)xBands.push([prev,cityX1-2])}
+ const yBands=[];{let prev=cityY0+2;for(let i=0;i<hY.length;i++){const y0=hY[i],y1=y0+hW[i]-1;if(y0-1>=prev)yBands.push([prev,y0-1]);prev=y1+1}if(cityY1-2>=prev)yBands.push([prev,cityY1-2])}
+ /* --- MANZANAS CON TIPO DE LOTE (revisión v2026-11-24b) --- */
+ /* No todas las manzanas llevan edificios en el perímetro: por
+    semilla, ~42% son 'perimetro', ~12% 'casas', ~8% 'perimetro3',
+    ~8% baldías ('vacio'), ~7% con ruinas, ~7% con huerto ('granja'),
+    ~6% con basura, ~4% parque natural y ~2% cada uno gasolinera,
+    fábrica y supermercado (1 por ciudad, por garantía y tope). Las
+    manzanas pequeñas (menos de 7x6) siempre son de edificios: un
+    huerto o unas ruinas no caben en 3 baldosas.
+    lotTypeAt(x,y) dice el tipo de la manzana que contiene el tile
+    (o null si está en una calle o en el margen). */
+ const blocks=[];
+ for(const yb of yBands)for(const xb of xBands){
+  const w=xb[1]-xb[0]+1,h=yb[1]-yb[0]+1;
+  /* Tierra de la manzana (hierba/sendero): la ciudad llega hasta el
+     mar por el noreste y hay manzanas que son casi todo agua. Una
+     manzana con menos de la mitad de tierra no lleva lote visible
+     (el huerto o la basura no tendrían dónde pintarse) y se queda en
+     edificios (lo poco que se construya es lo que cabe en tierra). */
+  let land=0;
+  for(let y=yb[0];y<=yb[1];y++)for(let x=xb[0];x<=xb[1];x++)if(M[y]&&(M[y][x]===0||M[y][x]===1))land++;
+  /* RED2: el tipo base es 'perimetro' (edificios SOLO en el borde de
+     la manzana, mirando a la calle; interior libre). 'casas' son casas
+     bajas en perímetro; 'perimetro3' deja una cara sin edificios. Los
+     tipos raros (gasolinera, fabrica, supermercado) salen ~1 por
+     ciudad por el reparto y la garantía los fuerza a 1 exacto; el
+     parque, 1-2. Las manzanas pequeñas (menos de 7x6) siempre son
+     'perimetro': un huerto o unas ruinas no caben en 3 baldosas. */
+  let type='perimetro';
+  if(w>=7&&h>=6&&land>=0.5*w*h){
+   const r=hsU(xb[0],yb[0],201);
+   type=r<0.42?'perimetro':r<0.54?'casas':r<0.62?'perimetro3':r<0.70?'vacio':r<0.77?'ruinas':r<0.84?'granja':r<0.90?'basura':r<0.94?'parque':r<0.96?'gasolinera':r<0.98?'fabrica':'supermercado';
+   /* Los tipos raros exigen tierra de verdad (una gasolinera no cabe
+      en una manzana que es mitad mar): si la manzana tiene menos del
+      60% de tierra, el tipo raro se degrada a 'perimetro' (la
+      garantía de abajo elige otra manzana que sí quepa). */
+   if((type==='gasolinera'||type==='fabrica'||type==='supermercado'||type==='parque')&&land<0.6*w*h)type='perimetro';
+  }
+  blocks.push({x0:xb[0],x1:xb[1],y0:yb[0],y1:yb[1],type:type,land:land});
+ }
+ /* Garantías RED2: los comunes (vacio, ruinas, granja, basura, casas,
+    perimetro3) al menos 2 por ciudad; los raros (gasolinera, fabrica,
+    supermercado, parque) al menos 1. Los raros exigen tamaño mínimo
+    (una gasolinera no cabe en 7x6) y se convierten desde 'perimetro'
+    (la manzana de edificios con MÁS TIERRA que quepa: una manzana
+    casi toda de mar no vale). */
+ const needSize={gasolinera:[12,10],fabrica:[14,12],supermercado:[14,10],parque:[10,8]};
+ const convBest=(want,minN)=>{
+  let n=blocks.filter(b=>b.type===want).length;
+  while(n<minN){
+   let best=null,bestL=-1;
+   const ms=needSize[want];
+   for(const b of blocks){if(b.type!=='perimetro')continue;if((b.x1-b.x0+1)<(ms?ms[0]:7)||(b.y1-b.y0+1)<(ms?ms[1]:6))continue;if(ms&&b.land<0.6*(b.x1-b.x0+1)*(b.y1-b.y0+1))continue;if(b.land>bestL){bestL=b.land;best=b}}
+   if(!best)break;
+   best.type=want;n++;
+  }
+ };
+ for(const want of ['vacio','ruinas','granja','basura','casas','perimetro3'])convBest(want,2);
+ for(const want of ['gasolinera','fabrica','supermercado','parque'])convBest(want,1);
+ /* Topes RED2: 1 gasolinera, 1 fábrica y 1 supermercado por ciudad
+    (realismo) y 2 parques como mucho; las sobrantes del reparto
+    vuelven a 'perimetro'. */
+ const capType=(want,max)=>{let n=blocks.filter(b=>b.type===want).length;for(const b of blocks){if(n<=max)break;if(b.type===want){b.type='perimetro';n--}}};
+ capType('gasolinera',1);capType('fabrica',1);capType('supermercado',1);capType('parque',2);
+ cityBlocks=blocks;
+ /* PILOTO KIT MODULAR: unas pocas manzanas (una de casas y dos de
+    edificios, las de más tierra) llevan el arte nuevo para que
+    Stiven lo pruebe sin cambiar toda la ciudad. */
+ {const byLand=(a,b)=>b.land-a.land;
+  const pick=[];
+  const casasB=blocks.filter(b=>b.type==='casas').sort(byLand);
+  const edifB=blocks.filter(b=>b.type==='perimetro'||b.type==='perimetro3').sort(byLand);
+  for(const b of casasB){if(pick.length>=2)break;pick.push(b)}
+  for(const b of edifB){if(pick.length>=5)break;pick.push(b)}
+  for(const b of blocks){if(pick.length>=5)break;if(!pick.includes(b))pick.push(b)}
+  for(const b of pick)b.pilot=true;}
+ const lotTypeAt=(x,y)=>{for(const b of blocks)if(x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)return b.type;return null};
+ /* Callejuelas interiores (revisión v2026-11-24b): en las 2 manzanas
+    de perimetro MÁS GRANDES, una callejuela de 1 tile parte la
+    manzana por la mitad y une las dos calles de sus extremos (una
+    horizontal y una vertical). Se pinta ANTES de construir: rectFree
+    solo acepta hierba/sendero, así que el asfalto no se construye y
+    la callejuela queda libre. En el rediseño RED2 la callejuela parte
+    el INTERIOR (plaza/parque), no los edificios: los edificios del
+    perímetro la respetan porque no se construye sobre asfalto. */
+ const alleyBlocks=blocks.filter(b=>(b.type==='perimetro'||b.type==='perimetro3'||b.type==='casas')&&(b.x1-b.x0+1)>=22&&(b.y1-b.y0+1)>=14&&b.land>=0.7*(b.x1-b.x0+1)*(b.y1-b.y0+1)).sort((a,b)=>b.land-a.land);
+ for(let ai=0;ai<Math.min(2,alleyBlocks.length);ai++){
+  const b=alleyBlocks[ai];
+  if(ai%2===0){
+   const ay=b.y0+(((b.y1-b.y0+1)/2)|0);
+   for(let x=b.x0;x<=b.x1;x++)if(M[ay]&&(M[ay][x]===0||M[ay][x]===1)&&!inWeedLot(x,ay)&&!inPlaza(x,ay))M[ay][x]=11;
+  }else{
+   const ax=b.x0+(((b.x1-b.x0+1)/2)|0);
+   for(let y=b.y0;y<=b.y1;y++)if(M[y]&&(M[y][ax]===0||M[y][ax]===1)&&!inWeedLot(ax,y)&&!inPlaza(ax,y))M[y][ax]=11;
+  }
+ }
+ /* --- EDIFICIOS EN PERÍMETRO (rediseño v2026-11-24b RED2) --- */
+ /* Cada manzana tiene UN tipo y se rellena así: edificios SOLO en el
+    perímetro (1 fila de profundidad, retranqueo de 1 baldosa de acera,
+    mirando hacia afuera a la calle) y el INTERIOR vacío de edificios
+    (plaza, jardines, parque, parqueadero o calle peatonal). Al cruzar
+    una manzana: calle → fila de edificios → interior → fila de
+    edificios → calle. Las callejuelas interiores parten el interior,
+    no los edificios (el asfalto no se construye). */
+ const rectFree=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){if(!M[j]||(M[j][i]!==0&&M[j][i]!==1))return false;if(inWeedLot(i,j)||inPlaza(i,j))return false}return true};
+ /* Hierba que la fase de suelo NO debe convertir en hormigón: el
+    interior verde de un parque o de unos jardines (la fase la
+    consulta por tile). */
+ const parkGrass=new Set();
+ /* placeBuilding(x,y,w,h,facing,opts): pinta un edificio 36 con su
+    facing y registra orientación/pisos/negocio en los mapas paralelos.
+    Exige el rectángulo libre Y un anillo de 1 baldosa libre alrededor
+    (sin 36 ni calle): dos edificios nunca se tocan, así cada huella
+    sigue siendo UN rectángulo macizo (lo comprueban los tests) y el
+    ancla que calcula paintObject es la real. Devuelve true si lo puso. */
+ const placeBuilding=(x,y,w,h,facing,opts)=>{
+  opts=opts||{};
+  if(!rectFree(x,y,w,h))return false;
+  for(let j=y-1;j<y+h+1;j++)for(let i=x-1;i<x+w+1;i++){
+   if(j>=y&&j<y+h&&i>=x&&i<x+w)continue;
+   if(!M[j]||(M[j][i]!==0&&M[j][i]!==1))return false;
+  }
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)M[j][i]=36;
+  const key=x+','+y;
+  bFacing.set(key,facing);
+  if(opts.floors)bFloors.set(key,opts.floors);
+  if(opts.shop!==undefined)bShop.set(key,opts.shop);
+  bplaced++;
+  return true;
+ };
+ /* Profundidad máxima de cada fila del perímetro: las filas opuestas
+    comparten presupuesto y siempre queda >=1 fila interior libre
+    entre ellas (un bloque de 6 de alto solo lleva fila a un lado). */
+ const edgeDepths=(blk)=>{
+  const iw=blk.x1-blk.x0+1-2,ih=blk.y1-blk.y0+1-2;
+  let dN=0,dS=0,dW=0,dE=0;
+  const nsB=ih-1;
+  if(nsB>=4){dN=Math.min(2+((rnd()*4)|0),nsB-2);dS=Math.min(2+((rnd()*4)|0),nsB-dN);}
+  else if(nsB>=2){dN=nsB;}
+  const ewB=iw-1;
+  if(ewB>=4){dW=Math.min(2+((rnd()*4)|0),ewB-2);dE=Math.min(2+((rnd()*4)|0),ewB-dW);}
+  else if(ewB>=2){dW=ewB;}
+  return{dN,dS,dW,dE};
+ };
+ /* facesStreet(x,y,w,h,facing): ¿hay calzada (calle) a 1-3 baldosas
+    de la fachada, en el vano del edificio? Un edificio solo se coloca
+    si mira a una calle de verdad: los bordes exteriores de la ciudad
+    (sin calle al otro lado) y los tramos de calle truncados en fondo
+    de saco no llevan edificios mirando a la hierba o al mar. */
+ const facesStreet=(x,y,w,h,facing)=>{
+  if(facing==='N'){for(let d=1;d<=3;d++)for(let i=x;i<x+w;i++)if(isRoadT(M[y-d]&&M[y-d][i]))return true;}
+  else if(facing==='S'){for(let d=1;d<=3;d++)for(let i=x;i<x+w;i++)if(isRoadT(M[y+h-1+d]&&M[y+h-1+d][i]))return true;}
+  else if(facing==='W'){for(let d=1;d<=3;d++)for(let j=y;j<y+h;j++)if(isRoadT(M[j]&&M[j][x-d]))return true;}
+  else{for(let d=1;d<=3;d++)for(let j=y;j<y+h;j++)if(isRoadT(M[j]&&M[j][x+w-1+d]))return true;}
+  return false;
+ };
+ /* placeEdge(blk,edge,depth,house,ped): edificios en fila por un
+    borde de la manzana, mirando hacia afuera (a la calle). Las
+    esquinas quedan libres (1 tile): los edificios de dos bordes no
+    se tocan. `ped` es la calle peatonal que cruza el interior (o
+    null): ningún edificio se pone sobre su franja. Las casas (house)
+    son 2-3x2 con 2 pisos y sin negocio. */
+ const placeEdge=(blk,edge,depth,house,ped)=>{
+  if(depth<2)return 0;
+  const bx0=blk.x0+1,bx1=blk.x1-1,by0=blk.y0+1,by1=blk.y1-1;
+  const facing=edge;
+  /* hitsPath: el rectángulo del candidato cruza la franja de la calle
+     peatonal (que recorre toda la manzana): se deja libre. Para un
+     camino horizontal son sus filas; para uno vertical, sus columnas. */
+  const hitsPath=(x,y,w,h)=>{
+   if(!ped)return false;
+   if(ped.horiz)return y<=ped.a1&&y+h-1>=ped.a0;
+   return x<=ped.a1&&x+w-1>=ped.a0;
+  };
+  let n=0;
+  if(edge==='N'||edge==='S'){
+   let x=bx0+1;
+   const xEnd=bx1-1;
+   while(x<=xEnd){
+    const w=house?2+((rnd()*2)|0):3+((rnd()*5)|0);
+    const h=house?2:2+((rnd()*4)|0);
+    const ww=Math.min(w,xEnd-x+1),hh=Math.min(h,depth);
+    if(ww>=2&&hh>=2&&!hitsPath(x,edge==='N'?by0:by1-hh+1,ww,hh)){
+     const y=edge==='N'?by0:by1-hh+1;
+     if(facesStreet(x,y,ww,hh,facing)&&placeBuilding(x,y,ww,hh,facing,house?{floors:2,shop:false}:null))n++;
+    }
+    x+=ww+1+((rnd()*2)|0); /* 1-2 tiles de callejón entre edificios */
+   }
+  }else{
+   let y=by0+1;
+   const yEnd=by1-1;
+   while(y<=yEnd){
+    const w=house?2:2+((rnd()*4)|0);
+    const h=house?2:3+((rnd()*5)|0);
+    const hh=Math.min(h,yEnd-y+1),ww=Math.min(w,depth);
+    if(ww>=2&&hh>=2&&!hitsPath(edge==='W'?bx0:bx1-ww+1,y,ww,hh)){
+     const x=edge==='W'?bx0:bx1-ww+1;
+     if(facesStreet(x,y,ww,hh,facing)&&placeBuilding(x,y,ww,hh,facing,house?{floors:2,shop:false}:null))n++;
+    }
+    y+=hh+1+((rnd()*2)|0);
+   }
+  }
+  return n;
+ };
+ /* placeSpecial(sizes,opts,x0,y0,x1,y1): coloca un edificio especial
+    (kiosco, nave, supermercado) en el primer hueco libre del área,
+    probando varios tamaños de mayor a menor. La fachada mira al lado
+    con calle (se comprueba con facesStreet; si ningún lado tiene
+    calle cerca, no se coloca en esa posición: mejor sin edificio que
+    mirando a la hierba). La diagonal o el mar pueden tapar el sitio
+    preferido; buscar el hueco evita que el especial se quede sin
+    edificio. Devuelve true si lo colocó. */
+ const placeSpecial=(sizes,opts,x0,y0,x1,y1)=>{
+  for(const sz of sizes){
+   const w=sz[0],h=sz[1];
+   for(let y=y0;y+h-1<=y1;y++)for(let x=x0;x+w-1<=x1;x++){
+    let facing=null;
+    for(const f of ['N','S','W','E'])if(facesStreet(x,y,w,h,f)){facing=f;break}
+    if(!facing)continue;
+    if(placeBuilding(x,y,w,h,facing,opts))return true;
+   }
+  }
+  return false;
+ };
+ /* pickInterior(blk): qué va en el interior libre de la manzana,
+    por semilla. Las casas llevan jardines; la cara abierta de un
+    perimetro3 da a un jardín o a un parqueadero. */
+ const pickInterior=(blk)=>{
+  if(blk.type==='casas')return 'jardines';
+  const r=hsU(blk.x0,blk.y0,232);
+  if(blk.openFace)return r<0.5?'jardines':'parqueadero';
+  return r<0.22?'plaza':r<0.44?'jardines':r<0.64?'parque':r<0.79?'parqueadero':'peatonal';
+ };
+ const ifree=(x,y)=>M[y]&&(M[y][x]===0||M[y][x]===1)&&!inWeedLot(x,y)&&!inPlaza(x,y);
+ /* fillInterior(blk): rellena el interior de la manzana (el
+    rectángulo con retranqueo de 1, menos donde cayeron los edificios:
+    solo se tocan tiles libres) según blk.interior. La hierba que
+    queda en un parque o unos jardines se registra en parkGrass para
+    que la fase de suelo no la convierta en hormigón. */
+ const fillInterior=(blk)=>{
+  const ix0=blk.x0+1,ix1=blk.x1-1,iy0=blk.y0+1,iy1=blk.y1-1;
+  const kind=blk.interior;
+  /* RED2: la guarda de interior vacío no se aplica a la calle
+     peatonal: su franja se pinta sobre el bloque entero (x0..x1),
+     no sobre el interior, así que una manzana degenerada de 2
+     baldosas (franja entre el límite de la ciudad y una calle, semilla
+     1: x=202-203) también lleva su camino. Los bucles de mobiliario
+     de la rama peatonal usan ix0..ix1 y simplemente no iteran. */
+  if(kind!=='peatonal'&&(ix1<ix0||iy1<iy0))return;
+  if(kind==='plaza'){
+   for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++){
+    if(!ifree(x,y))continue;
+    const r=hsU(x,y,97);M[y][x]=r<0.6?49:r<0.8?48:50;
+   }
+   let nb=0;
+   for(let y=iy0;y<=iy1&&nb<3;y++)for(let x=ix0;x<=ix1&&nb<3;x++)
+    if((M[y][x]===49||M[y][x]===48)&&hsU(x,y,235)>0.8){M[y][x]=52;nb++}
+   let np=0;
+   for(let y=iy0;y<=iy1&&np<3;y++)for(let x=ix0;x<=ix1&&np<3;x++)
+    if((M[y][x]===49||M[y][x]===48)&&hsU(x,y,236)>0.8){M[y][x]=53;np++}
+   let nl=0;
+   for(let y=iy0;y<=iy1&&nl<2;y++)for(let x=ix0;x<=ix1&&nl<2;x++)
+    if((M[y][x]===49||M[y][x]===48)&&hsU(x,y,237)>0.88){M[y][x]=51;nl++}
+  }else if(kind==='jardines'){
+   for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++){
+    if(!ifree(x,y))continue;
+    const r=hsU(x,y,233);
+    if(r<0.45)M[y][x]=58;else if(r<0.6)M[y][x]=59;
+   }
+   const horiz=hsU(blk.x0,blk.y0,238)>0.5;
+   if(horiz){const cy=(iy0+iy1)>>1;for(let x=ix0;x<=ix1;x++)if(ifree(x,cy))M[cy][x]=48;}
+   else{const cx=(ix0+ix1)>>1;for(let y=iy0;y<=iy1;y++)if(ifree(cx,y))M[y][cx]=48;}
+   let nt=0;
+   for(let y=iy0;y<=iy1&&nt<2;y++)for(let x=ix0;x<=ix1&&nt<2;x++)
+    if(M[y]&&M[y][x]===0&&hsU(x,y,239)>0.85){M[y][x]=22;nt++}
+   for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++)if(M[y]&&M[y][x]===0)parkGrass.add(x+','+y);
+  }else if(kind==='parque'){
+   const pcx=(ix0+ix1)>>1,pcy=(iy0+iy1)>>1;
+   for(let x=ix0;x<=ix1;x++){if(ifree(x,pcy))M[pcy][x]=48;if(ifree(x,pcy+1))M[pcy+1][x]=48;}
+   for(let y=iy0;y<=iy1;y++){if(ifree(pcx,y))M[y][pcx]=48;}
+   let nt=0;
+   for(let y=iy0;y<=iy1&&nt<6;y++)for(let x=ix0;x<=ix1&&nt<6;x++)
+    if(M[y]&&M[y][x]===0&&hsU(x,y,240)>0.8){M[y][x]=hsU(x,y,241)>0.5?22:23;nt++}
+   let nb=0;
+   for(let y=iy0;y<=iy1&&nb<2;y++)for(let x=ix0;x<=ix1&&nb<2;x++)
+    if(M[y][x]===48&&hsU(x,y,242)>0.85){M[y][x]=52;nb++}
+   for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++)if(M[y]&&M[y][x]===0)parkGrass.add(x+','+y);
+  }else if(kind==='parqueadero'){
+   for(let y=iy0;y<=iy1;y++)for(let x=ix0;x<=ix1;x++)if(ifree(x,y))M[y][x]=44;
+   const py=iy0+1;
+   let nc=0;
+   for(let x=ix0+1;x<=ix1-1&&nc<4;x+=3){
+    if(M[py]&&M[py][x]===44){M[py][x]=14;nc++}
+   }
+   if(ix1-ix0>=10&&py+2<=iy1&&M[py+2]&&M[py+2][ix0+2]===44&&M[py+2][ix0+3]===44){M[py+2][ix0+2]=15;M[py+2][ix0+3]=15;}
+  }else if(kind==='peatonal'){
+   const ped=blk.ped;
+   /* RED2: la franja se pinta sobre hierba/sendero (0/1) aunque cruce
+      un lote de maleza o una plaza: ifree los excluye y dejaba huecos
+      en el camino (semilla 1: plaza → suelo 44; semilla 7: maleza →
+      hierba 0). Un camino peatonal cruza la maleza y la plaza; no se
+      toca nada que no sea hierba/sendero. */
+   const stripFree=(x,y)=>M[y]&&(M[y][x]===0||M[y][x]===1);
+   if(ped.horiz){
+    for(let x=blk.x0;x<=blk.x1;x++)for(let y=ped.a0;y<=ped.a1;y++)
+     if(stripFree(x,y)){const r=hsU(x,y,97);M[y][x]=r<0.6?49:r<0.8?48:50;}
+   }else{
+    for(let y=blk.y0;y<=blk.y1;y++)for(let x=ped.a0;x<=ped.a1;x++)
+     if(stripFree(x,y)){const r=hsU(x,y,97);M[y][x]=r<0.6?49:r<0.8?48:50;}
+   }
+   /* RED2: las bancas y farolas del interior NO van sobre la franja
+      peatonal: una banca en una baldosa y una farola en la otra de
+      la misma fila sellaban el camino (semilla 1: hueco en y=56). */
+   const onPed=(x,y)=>ped.horiz?(y>=ped.a0&&y<=ped.a1):(x>=ped.a0&&x<=ped.a1);
+   let nb=0;
+   for(let y=iy0;y<=iy1&&nb<2;y++)for(let x=ix0;x<=ix1&&nb<2;x++)
+    if((M[y][x]===49||M[y][x]===48)&&!onPed(x,y)&&hsU(x,y,243)>0.88){M[y][x]=52;nb++}
+   let nl=0;
+   for(let y=iy0;y<=iy1&&nl<2;y++)for(let x=ix0;x<=ix1&&nl<2;x++)
+    if((M[y][x]===49||M[y][x]===48)&&!onPed(x,y)&&hsU(x,y,244)>0.88){M[y][x]=51;nl++}
+  }
+ };
+ let bplaced=0;
+ for(const blk of blocks){
+  if(blk.type!=='perimetro'&&blk.type!=='perimetro3'&&blk.type!=='casas')continue;
+  const house=blk.type==='casas';
+  const dd=edgeDepths(blk);
+  const openFace=blk.type==='perimetro3'?['N','S','E','W'][(hsU(blk.x0,blk.y0,231)*4)|0]:null;
+  blk.openFace=openFace||null;
+  const interior=pickInterior(blk);
+  blk.interior=interior;
+  /* Calle peatonal: su eje y su posición se deciden ANTES de colocar
+     los edificios, para dejarle el hueco en las filas que cruza.
+     RED2: la franja se elige por máxima tierra — en cada par de
+     filas/columnas candidato se cuenta en cuántas posiciones al
+     menos una de las 2 baldosas es tierra (0/1) o calle (11, p. ej.
+     la diagonal, que también conecta). Gana la orientación con
+     mejor cobertura (empate: la de la semilla); si ni la mejor
+     llega al 70%, el interior pasa a ser parque (un camino con
+     huecos en el mar no conecta). */
+  let ped=null;
+  if(interior==='peatonal'){
+   const pathable=(x,y)=>{const t=M[y]&&M[y][x];return t===0||t===1||t===11;};
+   const scoreH=(y)=>{let n=0;for(let x=blk.x0;x<=blk.x1;x++)if(pathable(x,y)||pathable(x,y+1))n++;return n;};
+   const scoreV=(x)=>{let n=0;for(let y=blk.y0;y<=blk.y1;y++)if(pathable(x,y)||pathable(x+1,y))n++;return n;};
+   const lenH=blk.x1-blk.x0+1,lenV=blk.y1-blk.y0+1;
+   const midY=(blk.y0+blk.y1)/2,midX=(blk.x0+blk.x1)/2;
+   let bestH={s:-1,y:0},bestV={s:-1,x:0};
+   for(let y=blk.y0+1;y+1<=blk.y1-1;y++){const s=scoreH(y);if(s>bestH.s||(s===bestH.s&&Math.abs(y-midY)<Math.abs(bestH.y-midY)))bestH={s,y};}
+   for(let x=blk.x0+1;x+1<=blk.x1-1;x++){const s=scoreV(x);if(s>bestV.s||(s===bestV.s&&Math.abs(x-midX)<Math.abs(bestV.x-midX)))bestV={s,x};}
+   const covH=bestH.s/lenH,covV=bestV.s/lenV;
+   if(Math.max(covH,covV)<0.7){blk.interior='parque';}
+   else if(covH>covV||(covH===covV&&hsU(blk.x0,blk.y0,234)>0.5))ped={horiz:true,a0:bestH.y,a1:bestH.y+1};
+   else ped={horiz:false,a0:bestV.x,a1:bestV.x+1};
+  }
+  blk.ped=ped;
+  if(openFace!=='N')placeEdge(blk,'N',dd.dN,house,ped);
+  if(openFace!=='S')placeEdge(blk,'S',dd.dS,house,ped);
+  if(openFace!=='W')placeEdge(blk,'W',dd.dW,house,ped);
+  if(openFace!=='E')placeEdge(blk,'E',dd.dE,house,ped);
+  fillInterior(blk);
+ }
+ /* --- LOTES POR MANZANA (revisión v2026-11-24b, RED2) --- */
+ /* Cada manzana tiene un tipo (ver blocks): 'perimetro', 'perimetro3'
+    y 'casas' (ya construidas arriba, con su interior), 'vacio' (nada:
+    hormigón con hierba, lo pone la fase de suelo), 'ruinas', 'granja',
+    'basura', 'parque', 'gasolinera', 'fabrica' y 'supermercado'. Se
+    rellenan aquí, ANTES de la fase de suelo, solo sobre hierba (0)
+    que no sea lote baldío ni plaza: así el suelo de alrededor queda
+    en hormigón y el lote se ve. Los edificios de los tipos especiales
+    se colocan PRIMERO (sobre hierba, que es lo que exige
+    placeBuilding) y el patio se pavimenta después. */
+ const lotFree=(x,y)=>M[y]&&M[y][x]===0&&!inWeedLot(x,y)&&!inPlaza(x,y);
+ for(const blk of blocks){
+  if(blk.type==='ruinas'){
+   /* 1-2 muros en ruinas (25) con una columna (26) o una estatua (27)
+      encima y escombros (16) alrededor. */
+   const nw=1+((hsU(blk.x0,blk.y0,210)*2)|0);
+   for(let k=0;k<nw;k++){
+    const wl=3+((hsU(blk.x0+k*7,blk.y0,211)*3)|0);
+    const wx=blk.x0+1+((hsU(blk.x0,blk.y0+k*5,212)*Math.max(1,blk.x1-blk.x0-wl-1))|0);
+    const wy=blk.y0+1+((hsU(blk.x0+k*3,blk.y0,213)*Math.max(1,blk.y1-blk.y0-3))|0);
+    for(let i=0;i<wl;i++)if(lotFree(wx+i,wy))M[wy][wx+i]=25;
+    if(lotFree(wx,wy-1)&&hsU(wx,wy,214)>0.5)M[wy-1][wx]=26;
+    else if(lotFree(wx+wl-1,wy-1)&&hsU(wx,wy,215)>0.6)M[wy-1][wx+wl-1]=27;
+   }
+   let rb=0;
+   for(let gy=blk.y0+1;gy<blk.y1&&rb<10;gy++)for(let gx=blk.x0+1;gx<blk.x1&&rb<10;gx++)
+    if(hsU(gx,gy,216)>0.86&&lotFree(gx,gy)){M[gy][gx]=16;rb++}
+  }else if(blk.type==='granja'){
+   /* Huerto urbano: bancales de cultivo (58) en filas con caminos de
+      tierra arada (59) entre ellos. El bancal ocupa como mucho 18x12
+      de la manzana; el resto queda baldío (hormigón con hierba). */
+   const fw=Math.min(18,blk.x1-blk.x0-1),fh=Math.min(12,blk.y1-blk.y0-1);
+   for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){
+    const x=blk.x0+1+i,y=blk.y0+1+j;
+    if(!lotFree(x,y))continue;
+    M[y][x]=(j%4===3)?59:58;
+   }
+  }else if(blk.type==='basura'){
+   /* Montones de basura (60), escombros (16) y cajas (17/18) en 3-5
+      grupos dentro de la manzana. */
+   const ng=3+((hsU(blk.x0,blk.y0,220)*3)|0);
+   for(let k=0;k<ng;k++){
+    const cx=blk.x0+1+((hsU(blk.x0+k*11,blk.y0,221)*Math.max(1,blk.x1-blk.x0-3))|0);
+    const cy=blk.y0+1+((hsU(blk.x0,blk.y0+k*7,222)*Math.max(1,blk.y1-blk.y0-3))|0);
+    for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+     const x=cx+i,y=cy+j,r=hsU(x,y,223);
+     if(!lotFree(x,y))continue;
+     if(r<0.45)M[y][x]=60;else if(r<0.7)M[y][x]=16;else if(r<0.88)M[y][x]=17;else M[y][x]=18;
+    }
+   }
+  }else if(blk.type==='parque'){
+   /* Parque natural: hierba que SE QUEDA (la fase de suelo lo exime
+      por lotTypeAt y parkGrass), árboles, caminitos en cruz y bancas. */
+   const px0=blk.x0+1,px1=blk.x1-1,py0=blk.y0+1,py1=blk.y1-1;
+   const pcx=(px0+px1)>>1,pcy=(py0+py1)>>1;
+   for(let x=px0;x<=px1;x++){if(lotFree(x,pcy))M[pcy][x]=48;if(pcy+1<=py1&&lotFree(x,pcy+1))M[pcy+1][x]=48;}
+   for(let y=py0;y<=py1;y++){if(lotFree(pcx,y))M[y][pcx]=48;}
+   let nt=0;
+   for(let y=py0;y<=py1&&nt<8;y++)for(let x=px0;x<=px1&&nt<8;x++)
+    if(lotFree(x,y)&&hsU(x,y,245)>0.8){M[y][x]=hsU(x,y,246)>0.5?22:23;nt++}
+   let nb=0;
+   for(let y=py0;y<=py1&&nb<3;y++)for(let x=px0;x<=px1&&nb<3;x++)
+    if(M[y][x]===48&&hsU(x,y,247)>0.8){M[y][x]=52;nb++}
+   for(let y=py0;y<=py1;y++)for(let x=px0;x<=px1;x++)if(M[y]&&M[y][x]===0)parkGrass.add(x+','+y);
+  }else if(blk.type==='gasolinera'){
+   /* Explanada pavimentada (44) + acceso de asfalto (11) desde la
+      calle sur + kiosco pequeño (36, negocio, mirando al norte) +
+      cartel (64) + 2-3 coches. SIN surtidores nuevos: el cartel, la
+      explanada y el kiosco transmiten "gasolinera". */
+   const gx0=blk.x0+1,gx1=blk.x1-1,gy0=blk.y0+1,gy1=blk.y1-1;
+   placeSpecial([[3,2],[2,2]],{floors:2,shop:true},gx0,gy0,gx1,gy1);
+   for(let y=gy0;y<=gy1;y++)for(let x=gx0;x<=gx1;x++)if(lotFree(x,y))M[y][x]=44;
+   const ax2=gx0+(((gx1-gx0)/2)|0);
+   for(let y=gy1;y<=blk.y1;y++)for(let x=ax2;x<=ax2+1;x++)
+    if(M[y]&&(M[y][x]===0||M[y][x]===44))M[y][x]=11;
+   if(M[gy1]&&M[gy1][ax2+4]===44)M[gy1][ax2+4]=64;
+   let nc=0;
+   for(let x=gx0+2;x<=gx1-1&&nc<3;x+=4){
+    if(M[gy0+3]&&M[gy0+3][x]===44){M[gy0+3][x]=14;nc++}
+   }
+  }else if(blk.type==='fabrica'){
+   /* Nave GRANDE (36) junto al borde norte, mirando a la calle, +
+      patio de contenedores (35) + muros (25) + patio pavimentado
+      (44). Sin chimenea nueva: se usa lo que hay. */
+   const fx0=blk.x0+1,fx1=blk.x1-1,fy0=blk.y0+1,fy1=blk.y1-1;
+   const fw=Math.min(10,fx1-fx0-1),fh=Math.min(6,fy1-fy0-3);
+   placeSpecial([[fw,fh],[8,4],[6,3]],{floors:3,shop:false},fx0,fy0,fx1,fy1);
+   for(let y=fy0;y<=fy1;y++)for(let x=fx0;x<=fx1;x++)if(lotFree(x,y))M[y][x]=44;
+   let placed35=0;
+   for(let y=fy0+fh+2;y<=fy1-1&&placed35<6;y+=2)for(let x=fx0+1;x<=fx1-1&&placed35<6;x+=3){
+    if(M[y]&&M[y][x]===44){M[y][x]=35;placed35++}
+   }
+   for(let y=fy0+fh+1;y<=Math.min(fy1,fy0+fh+4);y++)if(M[y]&&M[y][fx0]===44)M[y][fx0]=25;
+  }else if(blk.type==='supermercado'){
+   /* Edificio GRANDE (36, negocio) junto al borde norte, mirando a
+      la calle, + estacionamiento (44 con coches 14/15 en filas). */
+   const sx0=blk.x0+1,sx1=blk.x1-1,sy0=blk.y0+1,sy1=blk.y1-1;
+   const sw=Math.min(9,sx1-sx0-1),sh=Math.min(5,sy1-sy0-3);
+   placeSpecial([[sw,sh],[7,4],[5,3]],{floors:2,shop:true},sx0,sy0,sx1,sy1);
+   for(let y=sy0;y<=sy1;y++)for(let x=sx0;x<=sx1;x++)if(lotFree(x,y))M[y][x]=44;
+   let parked=0;
+   for(let y=sy0+sh+2;y<=sy1-1&&parked<6;y+=2)for(let x=sx0+2;x<=sx1-1&&parked<6;x+=3){
+    if(M[y]&&M[y][x]===44){M[y][x]=14;parked++}
+   }
+  }
+ }
+ /* --- SUELO DE LA CIUDAD: hormigón (44), no hierba ni desierto --- */
+ /* Todo lo que queda en hierba dentro de la ciudad (entre edificios
+    y calles) es acera de hormigón, salvo unos lotes baldíos con
+    maleza que se dejan en hierba para que la ciudad no sea una
+    plancha gris sin vida (ahí pueden salir árboles y arbustos). Y
+    cualquier resto de desierto (arena 32, cactus 33, tierra 13) que
+    quedara dentro de la ciudad se convierte en hormigón: en la ciudad
+    no hay baldosas ni objetos de desierto (v2026-11-24b). */
+ for(let y=cityY0;y<=cityY1;y++)for(let x=cityX0;x<=cityX1;x++){
+  if(!M[y])continue;
+  if(M[y][x]===0&&!inWeedLot(x,y)){
+   /* Lote baldío o resto de una granja: queda un 30% en hierba
+      (maleza), no una plancha gris uniforme. */
+   const lt=lotTypeAt(x,y);
+   /* RED2: un parque natural es hierba (toda, no el 30%) y el interior
+      verde de un parque o unos jardines dentro de una manzana de
+      perimetro tampoco se pavimenta (parkGrass). */
+   if(lt==='parque')continue;
+   if(parkGrass.has(x+','+y))continue;
+   if((lt==='vacio'||lt==='granja')&&hsU(x,y,203)<0.30)continue;
+   M[y][x]=44;
+  }
+  else if(M[y][x]===32||M[y][x]===33||M[y][x]===13)M[y][x]=44;
+ }
+ /* --- VEHÍCULOS (14 coche, 15 furgoneta, 56 quemado, 57 volcado) --- */
+ /* Nunca forman recintos: van sobre el asfalto de las calles
+    HORIZONTALES (el coche se dibuja en horizontal), 1 por carril, y
+    el carril vecino queda libre (la calle tiene 2-3 tiles de ancho). */
+ const nearVeh=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]!==undefined&&(M[j][i]===14||M[j][i]===15||M[j][i]===56||M[j][i]===57||M[j][i]===61||M[j][i]===62||M[j][i]===63||(M[j][i]>=66&&M[j][i]<=72)||M[j][i]===77))return true;return false};
+ /* Una calle H tiene que tener al menos 2 de ancho para llevar un
+    vehículo: en una callejuela de 1 tile el coche la sellaría (y el
+    reparador de bolsillos tendría que quitarlo). */
+ const wideH=(x,y)=>streetOrient(x,y)==='H'&&roadRun(x,y)[1]>=2;
+ let cars=0,cg=0;
+ while(cars<26&&cg++<1200){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-4)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&wideH(x,y)&&!nearVeh(x,y)){M[y][x]=14;cars++}}
+ let vans=0,vg=0;
+ while(vans<10&&vg++<900){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-5)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&M[y][x+1]===11&&wideH(x,y)&&wideH(x+1,y)&&!nearVeh(x,y)&&!nearVeh(x+1,y)){M[y][x]=15;M[y][x+1]=15;vans++}}
+ let burnt=0,bg=0;
+ while(burnt<6&&bg++<600){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-4)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&wideH(x,y)&&!nearVeh(x,y)){M[y][x]=56;burnt++}}
+ let over=0,og=0;
+ while(over<4&&og++<600){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-4)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&wideH(x,y)&&!nearVeh(x,y)){M[y][x]=57;over++}}
+ /* --- VEHÍCULOS NUEVOS (revisión v2026-11-24b): ADICIONALES a los
+    26 coches + 10 furgonetas + 6 quemados + 4 volcados (que no se
+    tocan). Camión (61) y autobús (62): 2 tiles como la furgoneta.
+    Taxi (63): 1 tile. Todos en calles HORIZONTALES de ancho >=2. */
+ let trucks=0,tg2=0;
+ while(trucks<4&&tg2++<900){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-5)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&M[y][x+1]===11&&wideH(x,y)&&wideH(x+1,y)&&!nearVeh(x,y)&&!nearVeh(x+1,y)){M[y][x]=61;M[y][x+1]=61;trucks++}}
+ let buses=0,busg=0;
+ while(buses<3&&busg++<900){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-5)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&M[y][x+1]===11&&wideH(x,y)&&wideH(x+1,y)&&!nearVeh(x,y)&&!nearVeh(x+1,y)){M[y][x]=62;M[y][x+1]=62;buses++}}
+ let taxis=0,taxg=0;
+ while(taxis<6&&taxg++<900){
+  const x=cityX0+2+(rnd()*(cityX1-cityX0-4)|0),y=cityY0+2+(rnd()*(cityY1-cityY0-4)|0);
+  if(M[y]&&M[y][x]===11&&wideH(x,y)&&!nearVeh(x,y)){M[y][x]=63;taxis++}}
+ /* PILOTO KIT MODULAR: vehículos y objetos nuevos SOLO en las
+    manzanas piloto y sus calles pegadas. Horizontales en calles
+    horizontales, verticales en calles verticales (siempre
+    cenitales, se ve el techo). Objetos en aceras del interior con
+    paso libre alrededor, para no sellar caminos. */
+ {const vehH=[77,67,69,72],vehV=[66,68,70,71],objTiles=[73,74,75,76];let bi=0;
+  for(const b of blocks){
+   if(!b.pilot)continue;
+   let placedH=0,placedV=0;
+   /* Vehículos del doble de tamaño: ocupan 2 baldosas (64 px de
+      largo), como la furgoneta y el camión. */
+   for(let y=b.y0-3;y<=b.y1+3&&(placedH<2||placedV<2);y++)for(let x=b.x0-3;x<=b.x1+3&&(placedH<2||placedV<2);x++){
+    if(!M[y]||M[y][x]!==11||nearVeh(x,y))continue;
+    const o=streetOrient(x,y);
+    if(o==='H'&&placedH<2&&M[y][x+1]===11&&wideH(x,y)&&wideH(x+1,y)&&!nearVeh(x+1,y)){const vt=vehH[(placedH+bi)%vehH.length];M[y][x]=vt;M[y][x+1]=vt;placedH++}
+    else if(o==='V'&&placedV<2&&M[y+1]&&M[y+1][x]===11&&streetOrient(x,y+1)==='V'&&roadRun(x,y)[0]>=2&&roadRun(x,y+1)[0]>=2&&!nearVeh(x,y+1)){const vt=vehV[(placedV+bi)%vehV.length];M[y][x]=vt;M[y+1][x]=vt;placedV++}
+   }
+   bi++;
+   let objs=0;
+   for(let y=b.y0+1;y<=b.y1-1&&objs<4;y++)for(let x=b.x0+1;x<=b.x1-1&&objs<4;x++){
+    if(M[y][x]!==44)continue;
+    let free=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const n=M[y+d[1]]&&M[y+d[1]][x+d[0]];if(n===44||n===11||n===48||n===49||n===50)free++}
+    if(free>=3&&hsU(x,y,301)>0.55){M[y][x]=objTiles[objs++%objTiles.length]}
+   }
+  }}
+ /* Semáforos (34) en las esquinas de los cruces: sobre la acera (44),
+    no sobre el asfalto (antes ocupaban un tile de calle y la
+    estrechaban a la mitad). 1 por cruce. */
+ const crossings=[];
+ for(const a of streets)for(const b of streets){
+  if(a.y1-a.y0<a.x1-a.x0&&b.x1-b.x0<b.y1-b.y0){ /* a horizontal, b vertical */
+   const cx0=Math.max(a.x0,b.x0),cx1=Math.min(a.x1,b.x1),cy0=Math.max(a.y0,b.y0),cy1=Math.min(a.y1,b.y1);
+   if(cx0<=cx1&&cy0<=cy1)crossings.push([cx0,cy0,cx1,cy1]);
+  }
+ }
+ let tls=0,tg=0;
+ while(tls<6&&tg++<300&&crossings.length){
+  const c=crossings[(rnd()*crossings.length)|0];
+  const corners=[[c[0]-1,c[1]-1],[c[2]+1,c[1]-1],[c[0]-1,c[2]+1],[c[2]+1,c[2]+1]];
+  const cn=corners[(rnd()*4)|0],x=cn[0],y=cn[1];
+  if(M[y]&&M[y][x]===44){M[y][x]=34;tls++}}
+ /* Contenedores (35) sueltos sobre el hormigón de la ciudad (no en
+    las calles ni sobre la hierba). */
+ const nearCont=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]===35)return true;return false};
+ let conts=0,cog=0;
+ while(conts<8&&cog++<400){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&!nearCont(x,y)){M[y][x]=35;conts++}}
+ /* Basura suelta (60) junto a los contenedores (revisión v2026-11-24b). */
+ let loose=0,log2=0;
+ while(loose<4&&log2++<300){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&nearCont(x,y)){M[y][x]=60;loose++}}
+ /* --- CAMINITOS Y PLAZAS (48/49/50): los callejones entre edificios
+    se pavimentan con piedra (48), baldosa de plaza (49) o baldosa
+    agrietada (50), distintos del hormigón gris (44); las plazas se
+    pavimentan enteras en damero. --- */
+ for(let y=cityY0;y<=cityY1;y++)for(let x=cityX0;x<=cityX1;x++){
+  if(M[y][x]!==44)continue;
+  const lr=M[y][x-1]===36&&M[y][x+1]===36,ud=M[y-1]&&M[y-1][x]===36&&M[y+1]&&M[y+1][x]===36;
+  if(lr||ud){const r=hsU(x,y,96);M[y][x]=r<0.7?48:r<0.85?49:50}
+ }
+ for(let y=cityY0;y<=cityY1;y++)for(let x=cityX0;x<=cityX1;x++){
+  if(M[y][x]!==44)continue;
+  let pn=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]]&&M[y+d[1]][x+d[0]];if(t===48||t===49||t===50)pn++}
+  if(pn>=2&&hsU(x,y,99)>0.5){const r=hsU(x,y,100);M[y][x]=r<0.7?48:r<0.85?49:50}
+ }
+ for(const q of plazaRects)for(let j=q[1];j<q[1]+q[3];j++)for(let i=q[0];i<q[0]+q[2];i++){
+  if(M[j][i]===44){const r=hsU(i,j,97);M[j][i]=r<0.6?49:r<0.8?48:50}
+ }
+ /* --- VALLAS (45/46/47) bordeando los caminitos --- */
+ /* Tramos cortos (2-4) sobre hormigón junto a un muro, de madera,
+    metal o ladrillo, bordeando los callejones (los callejones SON los
+    caminitos peatonales; las vallas van pegadas a sus muros y dejan
+    siempre 1 tile libre al lado, así que nunca sellan un paso; el
+    reparador de bolsillos puede quitar una valla si algo quedara
+    aislado). Las candidatas se ordenan por hsU (reparto uniforme por
+    toda la ciudad) y se toman hasta 48: con muestreo aleatorio solo
+    salían 4-17 porque los tiles válidos son ~1 de cada 100. */
+ const fenceOk=(x,y)=>M[y]&&M[y][x]===44&&(M[y][x-1]===36||M[y][x+1]===36||(M[y-1]&&M[y-1][x]===36)||(M[y+1]&&M[y+1][x]===36));
+ const fenceStarts=[];
+ for(let y=cityY0+1;y<cityY1;y++)for(let x=cityX0+1;x<cityX1;x++)if(fenceOk(x,y))fenceStarts.push([x,y,hsU(x,y,101)]);
+ fenceStarts.sort((a,b)=>a[2]-b[2]);
+ let fences=0;
+ for(const st of fenceStarts){
+  if(fences>=48)break;
+  const x=st[0],y=st[1];
+  if(!fenceOk(x,y))continue;
+  if(FENCE_T.includes(M[y][x-1])||(M[y-1]&&FENCE_T.includes(M[y-1][x])))continue;
+  const alongY=(M[y][x-1]===36||M[y][x+1]===36);
+  const len=2+((hsU(x,y,99)*3)|0),ft=45+((hsU(x+31,y+17,100)*3)|0);
+  for(let k=0;k<len&&fences<48;k++){
+   const fx=alongY?x:x+k,fy=alongY?y+k:y;
+   if(!fenceOk(fx,fy))break;
+   M[fy][fx]=ft;fences++;
+  }
+ }
+ /* --- FAROLAS (51), BANCAS (52) Y JARDINERAS (53) --- */
+ /* Farolas en la acera junto a la calle; bancas en las plazas o contra
+    un muro; jardineras en las plazas o contra un muro. Son sólidos,
+    pero van en acera ancha, nunca en un callejón de 1 tile. */
+ const nearRoad=(x,y)=>{for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]]&&M[y+d[1]][x+d[0]];if(isRoadT(t))return true}return false};
+ let lamps=0,lag=0;
+ while(lamps<14&&lag++<500){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&nearRoad(x,y)){M[y][x]=51;lamps++}}
+ let bench=0,beg=0;
+ while(bench<10&&beg++<500){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&(inPlaza(x,y)||(M[y-1]&&M[y-1][x]===36))){M[y][x]=52;bench++}}
+ let plant=0,plag=0;
+ while(plant<12&&plag++<500){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&(inPlaza(x,y)||(M[y+1]&&M[y+1][x]===36))){M[y][x]=53;plant++}}
+ /* --- CARTEL PUBLICITARIO (64) E HIDRANTE (65) (revisión v2026-11-24b) --- */
+ /* Carteles en la acera junto a la calle o en las plazas; hidrantes en
+    la acera junto a la calle. Sólidos, pero van sobre hormigón ancho,
+    nunca en un callejón de 1 tile. */
+ let signs=0,sg3=0;
+ while(signs<6&&sg3++<500){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&(nearRoad(x,y)||inPlaza(x,y))){M[y][x]=64;signs++}}
+ let hyds=0,hg=0;
+ while(hyds<8&&hg++<500){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&nearRoad(x,y)){M[y][x]=65;hyds++}}
+ /* --- ALCANTARILLAS (54) Y CHARCOS (55) --- */
+ /* Alcantarillas en la calle o en la acera; charcos en la acera junto
+    a un muro (a la sombra del edificio). */
+ let mh=0,mg=0;
+ while(mh<10&&mg++<400){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&(M[y][x]===11||M[y][x]===44)){M[y][x]=54;mh++}}
+ let pud=0,pug=0;
+ while(pud<12&&pug++<400){
+  const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);
+  if(M[y]&&M[y][x]===44&&nearRuin(x,y)){M[y][x]=55;pud++}}
+ /* Losas agrietadas y escombros sobre el asfalto (decoración, no bloquean). */
+ for(let i=0;i<90;i++){const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);if(M[y]&&M[y][x]===11)M[y][x]=12}
+ for(let i=0;i<60;i++){const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);if(M[y]&&M[y][x]===11)M[y][x]=16}
+ /* Escombros en las aceras junto a los edificios (restos de la ruina). */
+ for(let i=0;i<20;i++){const x=cityX0+(rnd()*(cityX1-cityX0)|0),y=cityY0+(rnd()*(cityY1-cityY0)|0);if(M[y]&&M[y][x]===44&&nearRuin(x,y))M[y][x]=16}
+ }
+ /* --- RUINAS DE PIEDRA (25/26/27) pequeñas en pradera y bosque --- */
+ let statuePlaced=false;
+ const placeRuin=(x,y,w,h)=>{let ok=true;for(let j=y;j<y+h&&ok;j++)for(let i=x;i<x+w&&ok;i++)if(!M[j]||M[j][i]!==0)ok=false;if(!ok)return false;
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)M[j][i]=25;
+  const edge=[];for(let i=x+1;i<x+w-1;i++){edge.push([i,y]);edge.push([i,y+h-1])}for(let j=y+1;j<y+h-1;j++){edge.push([x,j]);edge.push([x+w-1,j])}
+  for(let i=edge.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=edge[i];edge[i]=edge[j];edge[j]=tmp}
+  if(!statuePlaced&&edge.length>=2){const s=edge.pop();M[s[1]][s[0]]=27;statuePlaced=true}
+  else if(rnd()<.4&&edge.length){const s=edge.pop();M[s[1]][s[0]]=27}
+  const cols=1+((rnd()*2)|0);for(let k=0;k<cols&&edge.length;k++){const c=edge.pop();M[c[1]][c[0]]=26}
+  return true};
+ let placed=0,guard=0;
+ while(placed<6&&guard++<400){const w=2+(rnd()*3|0),h=2+(rnd()*2|0),x=50+(rnd()*200|0),y=400+(rnd()*140|0);if(x+w>=MW-1||y+h>=MH-1)continue;if(placeRuin(x,y,w,h))placed++}
+ placed=0;guard=0;
+ while(placed<4&&guard++<300){const w=2+(rnd()*3|0),h=2+(rnd()*2|0),x=220+(rnd()*180|0),y=220+(rnd()*180|0);if(x+w>=MW-1||y+h>=MH-1)continue;if(BM[y*MW+x]!==4)continue;if(placeRuin(x,y,w,h))placed++}
+ /* --- VEGETACIÓN Y OBJETOS POR BIOMA (lejos del spawn) --- */
+ const far=(x,y)=>Math.hypot(x-spawnTX,y-spawnTY)>6;
+ const nearTile=(x,y,t)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]===t)return true;return false};
+ const scatter=(n,t,cond)=>{let c=0,g=0;while(c<n&&g++<4000){const x=1+(rnd()*(MW-2)|0),y=1+(rnd()*(MH-2)|0);if(far(x,y)&&cond(x,y)){M[y][x]=t;c++}}};
+ /* Desierto: cactus con distancia (no pegados) y rocas. Nunca dentro de
+    la ciudad (v2026-11-24b: en la ciudad no hay objetos de desierto). */
+ const inCityRect=(x,y)=>x>=cityX0&&x<=cityX1&&y>=cityY0&&y<=cityY1;
+ scatter(50,33,(x,y)=>M[y][x]===32&&!nearTile(x,y,33)&&!inCityRect(x,y));
+ /* Mezquites del desierto (tile 22 con BM de desierto: treeSpecies
+    los dibuja como mezquite). */
+ scatter(35,22,(x,y)=>M[y][x]===32&&!nearTile(x,y,22)&&!nearTile(x,y,33)&&!inCityRect(x,y));
+ scatter(30,5,(x,y)=>M[y][x]===32&&!nearRuin(x,y)&&!inCityRect(x,y));
+ scatter(20,13,(x,y)=>M[y][x]===32&&!inCityRect(x,y));
+ /* Jungla (densa): palmeras, árboles frondosos, plataneras y bambú. */
+ scatter(80,21,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(70,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(50,30,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(50,31,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ /* Bosque frondoso: 1 árbol por celda de 5x5 (distancia CONSIDERABLE,
+    huecos caminables amplios, que no bloquee el camino de nadie). */
+ for(let cy2=220;cy2<420;cy2+=5)for(let cx2=220;cx2<420;cx2+=5){
+  if(rnd()<0.25)continue; /* 25% de celdas vacías: claros */
+  const tx=cx2+2+((rnd()*3|0)-1),ty=cy2+2+((rnd()*3|0)-1);
+  if(tx<2||ty<2||tx>=MW-2||ty>=MH-2)continue;
+  if(BM[ty*MW+tx]!==4||M[ty][tx]!==0)continue;
+  if(!far(tx,ty))continue;
+  M[ty][tx]=rnd()<0.5?22:23}
+ scatter(40,6,(x,y)=>M[y][x]===0&&BM[y*MW+x]===4);
+ /* Pantano: manglares junto a las pozas (treeSpecies los elige por
+    cercanía al agua) y cipreses/sauces en el resto del suelo. */
+ scatter(14,42,(x,y)=>M[y][x]===41&&nearTile(x,y,40)&&!nearTile(x,y,42));
+ scatter(40,42,(x,y)=>M[y][x]===41&&!nearTile(x,y,42));
+ /* Pradera: flores, arbustos y pocos árboles (abierta, no bloquea). */
+ scatter(80,7,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0);
+ scatter(60,6,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0);
+ scatter(20,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0&&!nearTile(x,y,22));
+ /* Ribera: sauces y álamos junto al río y el lago (treeSpecies los
+    elige por cercanía al agua). */
+ scatter(26,22,(x,y)=>M[y][x]===0&&!nearTile(x,y,22)&&(nearTile(x,y,37)||nearTile(x,y,43)));
+ /* Ciudad: algunos árboles en la hierba entre edificios. */
+ scatter(10,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===2);
+ /* Palmeras en la playa (como antes). */
+ scatter(35,21,(x,y)=>M[y][x]===20||(M[y][x]===0&&nearSand(x,y)));
+ /* Rocas sueltas (no junto a ruinas, para no taponar). */
+ scatter(30,5,(x,y)=>M[y][x]===0&&!nearRuin(x,y));
+ /* Fase 2: microdetalles extra del perfil (semilla+personaje+inicio).
+    Solo se suma sobre la base: los conteos mínimos de cada bioma no
+    bajan y todo lo extra es caminable salvo unas pocas rocas. */
+ scatter(worldProfile.extraFlowers,7,(x,y)=>M[y][x]===0&&(BM[y*MW+x]===0||BM[y*MW+x]===4));
+ scatter(worldProfile.extraBushes,6,(x,y)=>M[y][x]===0&&BM[y*MW+x]!==1&&BM[y*MW+x]!==5);
+ scatter(worldProfile.extraRocks,5,(x,y)=>M[y][x]===0&&!nearRuin(x,y));
+ /* Cajas en posiciones aleatorias de tierra (se reponen cada oleada). */
+ const grassSpots=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]===0&&far(x,y)&&!nearRuin(x,y))grassSpots.push([x,y]);
+ for(let i=grassSpots.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=grassSpots[i];grassSpots[i]=grassSpots[j];grassSpots[j]=tmp}
+ CRATES=grassSpots.splice(0,30);METAL_CRATES=grassSpots.splice(0,25);CARDBOARD_CRATES=grassSpots.splice(0,20);MILITARY_CRATES=grassSpots.splice(0,20);
+ CRATES.forEach(([x,y])=>M[y][x]=4);METAL_CRATES.forEach(([x,y])=>M[y][x]=10);CARDBOARD_CRATES.forEach(([x,y])=>M[y][x]=17);MILITARY_CRATES.forEach(([x,y])=>M[y][x]=18);
+ /* Faro en la costa: un tile de tierra junto a la arena, lejos del spawn
+    y de las ruinas, con hierba o arena despejada alrededor (no cierra
+    caminos). No va en la ciudad ni en el pantano. */
+ lighthouse=null;let lg=0;
+ while(!lighthouse&&lg++<800){const a=rnd()*6.283185307,r2=islandR(a)-SAND_W-32-rnd()*64;
+  const px=islandCX+Math.cos(a)*r2,py=islandCY+Math.sin(a)*r2,tx=Math.floor(px/T),ty=Math.floor(py/T);
+  if(tx<2||ty<2||tx>=MW-2||ty>=MH-2)continue;
+  if(M[ty][tx]!==0||Math.hypot(tx-spawnTX,ty-spawnTY)<10)continue;
+  if(!nearSand(tx,ty))continue;
+  if(BM[ty*MW+tx]===2||BM[ty*MW+tx]===5)continue;
+  let clear=true;for(let j=ty-1;j<=ty+1&&clear;j++)for(let i=tx-1;i<=tx+1&&clear;i++){const t=M[j][i];if(t!==0&&t!==20)clear=false}
+  if(!clear)continue;
+  M[ty][tx]=28;lighthouse={tx,ty,x:tx*T+16,y:ty*T+16}}
+ if(!lighthouse){/* último recurso: primera tierra junto a la arena, lejos del spawn */
+  outer:for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){if(M[y][x]===0&&nearSand(x,y)&&Math.hypot(x-spawnTX,y-spawnTY)>10){let clear=true;for(let j=y-1;j<=y+1&&clear;j++)for(let i=x-1;i<=x+1&&clear;i++){const t=M[j][i];if(t!==0&&t!==20)clear=false}if(!clear)continue;M[y][x]=28;lighthouse={tx:x,ty:y,x:x*T+16,y:y*T+16};break outer}}}
+ /* Naufragio en la orilla: 3 cascos seguidos sobre arena (el centro en
+    arena; los extremos en arena o hierba junto a la arena), lejos del
+    spawn y del faro, sin tocar los senderos. */
+ shipwreck=null;let sg2=0;
+ while(!shipwreck&&sg2++<800){const a=rnd()*6.283185307,r=islandR(a)-SAND_W*0.5;
+  const px=islandCX+Math.cos(a)*r,py=islandCY+Math.sin(a)*r,tx=Math.floor(px/T),ty=Math.floor(py/T);
+  if(tx<3||ty<2||tx>=MW-3||ty>=MH-2)continue;
+  if(M[ty][tx]!==20||Math.hypot(tx-spawnTX,ty-spawnTY)<8)continue;
+  if(lighthouse&&Math.hypot(tx-lighthouse.tx,ty-lighthouse.ty)<8)continue;
+  const dir=rnd()<.5?1:-1,x2=tx+dir,x3=tx+2*dir;
+  if(x2<1||x3<1||x2>=MW-1||x3>=MW-1)continue;
+  const okEnd=t=>M[ty][t]===20||(M[ty][t]===0&&nearSand(t,ty));
+  if(!okEnd(x2)||!okEnd(x3))continue;
+  M[ty][tx]=29;M[ty][x2]=29;M[ty][x3]=29;
+  shipwreck={tx:x2,ty,x:x2*T+16,y:ty*T+16,dir};
+  /* Cajas del tesoro junto al naufragio (se reponen cada oleada). */
+  let tc=0;for(const d of [[-1,1],[1,1],[-2,0],[2,0],[0,1],[0,-1]]){if(tc>=2)break;const cx2=x2+d[0],cy2=ty+d[1];if(M[cy2]&&(M[cy2][cx2]===0||M[cy2][cx2]===20)){M[cy2][cx2]=4;CRATES.push([cx2,cy2]);tc++}}}
+ if(!shipwreck){/* último recurso: primera fila de 3 en arena con extremos válidos */
+  for(let y=2;y<MH-2&&!shipwreck;y++)for(let x=3;x<MW-3&&!shipwreck;x++){if(M[y][x]!==20||Math.hypot(x-spawnTX,y-spawnTY)<8)continue;if(lighthouse&&Math.hypot(x-lighthouse.tx,y-lighthouse.ty)<8)continue;const okEnd=t=>M[y][t]===20||(M[y][t]===0&&nearSand(t,y));if(okEnd(x+1)&&okEnd(x+2)){M[y][x]=29;M[y][x+1]=29;M[y][x+2]=29;shipwreck={tx:x+1,ty:y,x:(x+1)*T+16,y:y*T+16,dir:1}}}}
+ /* Vida ambiental (decoración, no bloquea ni hace daño): cangrejos en la
+    playa, peces saltando en el mar, mariposas de día, luciérnagas de
+    noche y pajaritos volando en bosque/jungla. */
+ crabs=[];fishSpots=[];butterflies=[];fireflies=[];birds=[];
+ const sandSpots=[],grassSpots2=[];
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]===20)sandSpots.push([x,y]);else if(M[y][x]===0)grassSpots2.push([x,y])}
+ const amb=worldProfile.ambient;
+ for(let i=0;i<amb.crabs&&sandSpots.length;i++){const s=sandSpots[(rnd()*sandSpots.length)|0];crabs.push({x:s[0]*T+16,y:s[1]*T+16,sp:.5+rnd(),ph:rnd()*6.28})}
+ for(let i=0;i<amb.fish;i++){const a=rnd()*6.283185307,r=islandR(a)+15+rnd()*50;let fx=islandCX+Math.cos(a)*r,fy=islandCY+Math.sin(a)*r;fx=Math.max(40,Math.min(MW*T-40,fx));fy=Math.max(40,Math.min(MH*T-40,fy));fishSpots.push({x:fx,y:fy,ph:rnd()*2.6})}
+ for(let i=0;i<amb.butterflies&&grassSpots2.length;i++){const s=grassSpots2[(rnd()*grassSpots2.length)|0];butterflies.push({x:s[0]*T+16,y:s[1]*T+16,ph:rnd()*6.28,col:['#ffd166','#f0f0f0','#e8742c'][(rnd()*3)|0]})}
+ for(let i=0;i<amb.fireflies&&grassSpots2.length;i++){const s=grassSpots2[(rnd()*grassSpots2.length)|0];fireflies.push({x:s[0]*T+16,y:s[1]*T+16,ph:rnd()*6.28})}
+ let bn=0,bg2=0;while(bn<amb.birds&&bg2++<200&&grassSpots2.length){const s=grassSpots2[(rnd()*grassSpots2.length)|0];if(BM[s[1]*MW+s[0]]===3||BM[s[1]*MW+s[0]]===4){birds.push({x:s[0]*T+16,y:s[1]*T+16,ph:rnd()*6.28,sp:.4+rnd()*.6});bn++}}
+ /* Conectividad: todo el terreno debe ser alcanzable desde el spawn
+    (sin bolsas aisladas donde se atasquen los zombis). Los árboles y
+    cactus se cuentan como pasables (se rodea el tronco dentro del tile). */
+ const passT=(x,y)=>{const t=M[y]&&M[y][x];return t!==undefined&&(t===0||t===1||t===3||t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===21||t===22||t===23||t===30||t===31||t===32||t===33||t===38||t===41||t===42||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60)};
+ let seen=new Set(),qq=[];
+ const flood=()=>{seen=new Set([spawnTX+','+spawnTY]);qq=[[spawnTX,spawnTY]];
+  while(qq.length){const cur=qq.pop(),qx=cur[0],qy=cur[1];for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=qx+d[0],ny=qy+d[1],k=nx+','+ny;if(!seen.has(k)&&passT(nx,ny)){seen.add(k);qq.push([nx,ny])}}}};
+ flood();
+ /* Si algún tile caminable quedó encerrado, se abre quitando un obstáculo
+    vecino (roca, barril, muro, coche, contenedor o edificio). Lo que no
+    se puede abrir (lo rodea el agua) se convierte en ROCA (5, sólida, no
+    caminable): NUNCA en mar (19), porque un mar aislado dentro de la
+    isla rompería la prueba de que el mar es una sola masa conectada.
+    Se procesan TODAS las bolsas en cada pasada (a 600x600, una por
+    pasada no bastaba: quedaban 7 tiles sin alcanzar).
+    RED2: al abrir se quita PRIMERO un obstáculo barato (farola, banca,
+    jardinera, valla, coche, contenedor...) y solo si no hay ninguno se
+    toca un edificio (36): quitarle una baldosa a un edificio lo deja
+    no rectangular (los tests exigen huellas rectangulares y macizas)
+    y le cambia el ancla y el facing. */
+ for(let it=0;it<20;it++){
+  let openedAny=false;
+  /* RED2: baldosas abiertas en ESTA pasada. `seen` se recalcula solo al
+     final de la pasada, así que una baldosa recién abierta (p. ej. una
+     jardinera quitada) seguiría figurando como inalcanzable y el
+     barrido la "abriría" otra vez comiéndose a su vecino — en cadena
+     a lo largo de una fila de edificios (semilla 1: 15 baldosas 36
+     borradas por 3 bolsillos de 1 baldosa). Se saltan en esta pasada;
+     el flood() del final las clasifica de verdad y, si alguna sigue
+     sin alcanzar, la siguiente iteración la trata con `seen` fresco. */
+  const openedThisPass=new Set();
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+   if(!WALK_T.includes(M[y][x])||seen.has(x+','+y)||openedThisPass.has(x+','+y))continue;
+   const openable=(t,allow36)=>t===5||t===9||t===2||t===25||t===26||t===27||t===14||t===15||t===35||t===45||t===46||t===47||t===51||t===52||t===53||t===56||t===57||t===61||t===62||t===63||t===64||t===65||(t>=66&&t<=77)||(allow36&&t===36);
+   const tryOpen=(allow36)=>{
+    for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+d[0],ny=y+d[1],t=M[ny]&&M[ny][nx];
+     if(openable(t,allow36)){
+     /* Al abrir se deja el suelo del entorno, no hierba: un obstáculo
+        quitado en el desierto dejaba un cuadrado verde en la arena
+        (y en la ciudad, un cuadrado verde en el hormigón). */
+     let s32=0,s41=0,s44=0;
+     for(let j2=ny-1;j2<=ny+1;j2++)for(let i2=nx-1;i2<=nx+1;i2++){
+      const u=M[j2]&&M[j2][i2];
+      if(u===32||u===33||u===13)s32++;else if(u===41||u===42)s41++;else if(u===44||u===36||u===35||u===48||u===49||u===50)s44++;
+     }
+     M[ny][nx]=s32>=3?32:s41>=3?41:s44>=3?44:0;openedAny=true;openedThisPass.add(nx+','+ny);return true;
+    }}
+    return false;
+   };
+   if(!tryOpen(false))tryOpen(true);
+  }
+  flood();
+  let rocked=0;
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+   if(!WALK_T.includes(M[y][x])||seen.has(x+','+y))continue;
+   M[y][x]=5;rocked++;
+  }
+  if(!openedAny&&!rocked)break;
+  flood();
+ }
+ /* Columnas y estatuas mínimas por mapa: se ponen DESPUÉS del reparador
+    de bolsillos, porque este puede quitar alguna al abrir una ruina
+    sellada. La estatua va en hierba junto a un muro; las columnas, en
+    hierba pegada a 2+ tiles de ruina (esquinas del interior). */
+ let statues=0,cols26=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(M[y][x]===27)statues++;if(M[y][x]===26)cols26++}
+ if(!statues){outer3:for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26)w2++}if(w2>=1){M[y][x]=27;break outer3}}}
+ if(cols26<3){for(let y=1;y<MH-1&&cols26<3;y++)for(let x=1;x<MW-1&&cols26<3;x++){if(M[y][x]!==0)continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26||t===27)w2++}if(w2>=2){M[y][x]=26;cols26++}}}
+ /* Lista de tiles caminables (para spawns de zombis y objetos): solo
+    tierra ALCANZABLE desde el spawn, para que nada nazca en un rincón. */
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(seen.has(x+','+y)&&WALK_T.includes(M[y][x]))landTiles.push([x,y]);
+ /* Elementos del mar y la costa (mismos valores que pintaba el mapa entero)
+    y vaciado de la caché de trozos: el mapa cambió y los trozos se
+    repintan perezosamente al acercarse la cámara. El mapa ya NO se pinta
+    entero (ni mar ni baldosas). */
+ genSeaElems();
+ chunkCache.clear();
+ /* --- CUEVA (muestra): montículo con entrada frontal al sur, en la
+    pradera cerca del spawn. Entrada estrecha (2 casillas); el
+    montículo es considerable pero no enorme y su borde es irregular. */
+ {const ccx=spawnTX+16,ccy=spawnTY-14;
+  for(let y=ccy-5;y<=ccy+5;y++)for(let x=ccx-8;x<=ccx+8;x++){
+   if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
+   const dx=(x-ccx)/7.5,dy=(y-ccy)/4.2,d=Math.hypot(dx,dy),wob=1+0.12*Math.sin(Math.atan2(dy,dx)*3+mapSeed);
+   if(d<wob&&M[y][x]!==19&&M[y][x]!==20)M[y][x]=81}
+  M[ccy+4][ccx]=80;M[ccy+3][ccx]=80;caveEntrance=[ccx,ccy+4];
+  for(let y=ccy+5;y<=ccy+8;y++)for(let x=ccx-1;x<=ccx+2;x++)if(M[y]&&M[y][x]!==19&&M[y][x]!==20)M[y][x]=0;
+  landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));}
+}
+const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89)return false;return t>=2};
+/* ---------- MAPA POR TROZOS (chunks, v2026-11-23c) ---------- */
+/* El mapa ya NO se prerenderiza entero en dos lienzos gigantes (eso
+   limitaba el tamaño por memoria y por el tope del lienzo del navegador,
+   268.435.456 px). Ahora se divide en trozos de 16x16 baldosas (512x512
+   px) y solo se guardan en memoria los cercanos a la cámara (caché LRU,
+   64 trozos ≈ 64 MB, da igual lo grande que sea el mapa). Cada trozo se
+   pinta la primera vez que se necesita (perezoso) y se repinta si una
+   baldosa suya cambia (barril/caja destruido o repuesto).
+   `mc` es el contexto de pintado actual: apunta al trozo que se está
+   pintando (o al lienzo auxiliar fuera de un pintado). Todas las
+   funciones paint* dibujan en `mc` con coordenadas absolutas del mundo. */
+const CH=16,CHPX=CH*T,CHUNK_MAX=64;
+const chunkCache=new Map();
+const scratchC=document.createElement('canvas');scratchC.width=CHPX;scratchC.height=CHPX;
+let mc=scratchC.getContext('2d');
+/* `sc` ya no es el lienzo de sangre (stC) del mapa entero: es un sumidero
+   que convierte cada fillRect en una mancha de la lista `decals`. Lo usan
+   entities.js y update.js (R2(sc,...)): las gotas de sangre que caen al
+   suelo y la mancha del cadáver al morir. Así esos archivos no cambian y
+   la sangre sigue siendo persistente. */
+const sc={fillStyle:'#000',fillRect:function(x,y,w,h){if(decals.length>=2000)decals.shift();decals.push({x:Math.round(x),y:Math.round(y),w:w,h:h,col:this.fillStyle})}};
+/* Elementos del mar y la costa (se generan en buildMap con rnd(), en el
+   mismo orden que los pintaba paintSeaAndIsland, para que el mapa por
+   trozos sea píxel a píxel idéntico al mapa entero). */
+let seaBlobs=[],seaWaves=[],sandSpecks=[],seaShells=[],seaStars=[],seaPrints=[],grassBlobs=[];
+function genSeaElems(){
+ seaBlobs=[];seaWaves=[];sandSpecks=[];seaShells=[];seaStars=[];seaPrints=[];grassBlobs=[];
+ const nb=Math.round(12*MW*MH/(84*64)),nw=Math.round(26*MW*MH/(84*64)),ng=Math.round(10*MW*MH/(84*64));
+ const ns=Math.round(420*(MW+MH)/(84+64)),nsh=Math.round(60*(MW+MH)/(84+64)),nst=Math.round(12*(MW+MH)/(84+64)),npr=Math.round(8*(MW+MH)/(84+64));
+ for(let i=0;i<nb;i++)seaBlobs.push({x:rnd()*MW*T,y:rnd()*MH*T,r:180+rnd()*240,alt:i%2});
+ for(let i=0;i<nw;i++)seaWaves.push({x:rnd()*MW*T,y:rnd()*MH*T,r:14+rnd()*26});
+ for(let i=0;i<ns;i++){const a=rnd()*6.283185307,r=islandR(a)-rnd()*SAND_W;sandSpecks.push({x:islandCX+Math.cos(a)*r,y:islandCY+Math.sin(a)*r,c:i%2?'#b09868':'#d8c088'})}
+ for(let i=0;i<nsh;i++){const a=rnd()*6.283185307,r=islandR(a)-rnd()*SAND_W*0.8;seaShells.push({x:islandCX+Math.cos(a)*r,y:islandCY+Math.sin(a)*r,c:i%3?'#e8e0d0':'#d8a0a0'})}
+ for(let i=0;i<nst;i++){const a=rnd()*6.283185307,r=islandR(a)-rnd()*SAND_W*0.7;seaStars.push({x:islandCX+Math.cos(a)*r,y:islandCY+Math.sin(a)*r})}
+ for(let i=0;i<npr;i++){let a=rnd()*6.283185307;const tr=[];for(let k=0;k<6;k++){a+=0.012;const r=islandR(a)-SAND_W*0.5;tr.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}seaPrints.push(tr)}
+ for(let i=0;i<ng;i++)grassBlobs.push({x:islandCX+(rnd()-0.5)*coastRx*1.4,y:islandCY+(rnd()-0.5)*coastRy*1.4,r:120+rnd()*220,alt:i%2});
+}
+/* Pinta un trozo completo (mar + baldosas) en un lienzo nuevo de 512x512.
+   Las baldosas se pintan con 3 filas extra POR DEBAJO: el faro (68 px) y
+   el mástil del naufragio (14 px) sobresalen de su baldosa hacia ARRIBA,
+   así que un objeto de las 3 filas de abajo puede asomar en este trozo;
+   sin esas filas quedaría cortado en el borde. (Los objetos nunca
+   sobresalen hacia abajo, así que por arriba no hace falta nada.) */
+function paintChunk(cx,cy){
+ const ox=cx*CHPX,oy=cy*CHPX;
+ const cv=document.createElement('canvas');cv.width=CHPX;cv.height=CHPX;
+ const c=cv.getContext('2d');
+ const prevMc=mc;mc=c;
+ try{
+  mc.save();mc.translate(-ox,-oy);
+  paintSeaAndIsland(ox,oy,ox+CHPX,oy+CHPX);
+  paintWaterBodies(ox,oy,ox+CHPX,oy+CHPX);
+  const x0=cx*CH,tx1=Math.min(MW-1,(cx+1)*CH-1);
+  const y0=cy*CH,ty1=Math.min(MH-1,(cy+1)*CH+2);
+  for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)paintTileDraw(tx,ty);
+  mc.restore();
+ }finally{mc=prevMc}
+ return{cv:cv,ctx:c};
+}
+/* Trozo de la caché (LRU: al tocarlo pasa al final; al llenarse se tira
+   el más viejo). Si no existe se pinta. */
+function getChunk(cx,cy){
+ const k=cx+','+cy;let e=chunkCache.get(k);
+ if(e){chunkCache.delete(k);chunkCache.set(k,e);return e}
+ e=paintChunk(cx,cy);chunkCache.set(k,e);
+ while(chunkCache.size>CHUNK_MAX){const fk=chunkCache.keys().next().value;chunkCache.delete(fk)}
+ return e;
+}
+function chunkOf(tx,ty){return[Math.floor(tx/CH),Math.floor(ty/CH)]}
+/* Invalida los trozos de una baldosa (y el de encima si la baldosa está en
+   las 3 filas de arriba de su trozo: su objeto alto — faro, mástil — puede
+   asomar allí): se repintan perezosamente en el próximo cuadro. */
+function invalidateTileChunks(tx,ty){
+ const c0=chunkOf(tx,ty);
+ chunkCache.delete(c0[0]+','+c0[1]);
+ if(ty%CH<3&&c0[1]>0)chunkCache.delete(c0[0]+','+(c0[1]-1));
+}
+const lightC=document.createElement('canvas');lightC.width=VW;lightC.height=VH;const lc=lightC.getContext('2d');
+/* Fase 6: la luz se dibuja con sprites prerenderizados (antes se creaba
+   un degradado nuevo por luz y por frame). Mismo aspecto, menos CPU. */
+function glowSprite(rgb,stops){const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d');const g=c.createRadialGradient(128,128,4,128,128,128);for(const s of stops)g.addColorStop(s[0],'rgba('+rgb+','+s[1]+')');c.fillStyle=g;c.fillRect(0,0,256,256);return cv}
+const punchSpr=glowSprite('255,255,255',[[0,1],[0.55,0.55],[1,0]]);
+const glowCache={};
+function punchLight(c,x,y,r,a){c.globalAlpha=a;c.drawImage(punchSpr,x-r,y-r,r*2,r*2);c.globalAlpha=1}
+function glowLight(c,x,y,r,rgb,a){if(!glowCache[rgb])glowCache[rgb]=glowSprite(rgb,[[0,1],[0.6,0.4],[1,0]]);c.globalAlpha=a;c.drawImage(glowCache[rgb],x-r,y-r,r*2,r*2);c.globalAlpha=1}
+const beamSpr=(()=>{const cv=document.createElement('canvas');cv.width=280;cv.height=52;const c=cv.getContext('2d');const g=c.createLinearGradient(0,0,280,0);g.addColorStop(0,'rgba(255,255,255,0.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(0,26);c.lineTo(280,0);c.lineTo(280,52);c.closePath();c.fill();return cv})();
+const vigSpr=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=660;const c=cv.getContext('2d');const g=c.createRadialGradient(330,330,70,330,330,330);g.addColorStop(0,'rgba(10,5,14,0)');g.addColorStop(1,'rgba(10,5,14,.65)');c.fillStyle=g;c.fillRect(0,0,660,660);return cv})();
+/* Sombra de nube: mancha suave e irregular (varios lóbulos con
+   degradado), no un círculo duro. Se dibuja en coordenadas del
+   mundo y deriva despacio. */
+const cloudShadowSpr=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const c=cv.getContext('2d');const lobes=[[150,128,105,.13],[235,105,120,.15],[330,130,105,.13],[205,155,90,.11],[300,160,85,.10],[256,128,150,.08]];for(const [x,y,r,a] of lobes){const g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,'rgba(22,26,20,'+a+')');g.addColorStop(.65,'rgba(22,26,20,'+(a*.45)+')');g.addColorStop(1,'rgba(22,26,20,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}return cv})();
+/* Fase 6: destellos de luz breves (explosiones) y presupuesto de
+   partículas según FPS (fxQ: 1 normal, .65 medio, .4 bajo). */
+const FxL=[];let fxQ=1;
+function flashLight(x,y,r){if(FxL.length<8)FxL.push({x,y,r,l:.14})}
+const R2=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+function disc(c,x,y,r,f){for(let d=-r;d<=r;d++){const h=Math.sqrt(r*r-d*d)|0;R2(c,x-h,y+d,2*h+1,1,f)}}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;if(f>0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}else{r*=1+f;g*=1+f;b*=1+f}return'rgb('+((r|0))+','+((g|0))+','+((b|0))+')'}
+function softSh(c,cx,gy,s){c.fillStyle='rgba(0,0,0,.20)';c.beginPath();c.ellipse(cx,gy-1*s,8.5*s,2.4*s,0,0,6.3);c.fill();c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(cx,gy-1*s,11*s,3.4*s,0,0,6.3);c.fill()}
+/* Pinta el mar como UNA sola masa lisa + la isla como forma suave
+   (agua poco profunda, anillo de arena y hierba interior). Sin tiles,
+   sin rejilla: el agua es una sola superficie azul irregular.
+   Se pinta en el `mc` actual (un trozo, con translate, o el mapa entero)
+   y solo dentro del rectangulo del mundo (x0,y0,x1,y1): los elementos
+   que no lo intersectan se saltan. Los valores vienen de genSeaElems()
+   (los mismos que pintaba antes), asi el resultado es identico. */
+function paintSeaAndIsland(x0,y0,x1,y1){
+ mc.fillStyle='#1e4a7a';mc.fillRect(x0,y0,x1-x0,y1-y0);
+ /* Variacion suave del mar: manchas grandes y tenues (no rejilla). */
+ for(let i=0;i<seaBlobs.length;i++){const b=seaBlobs[i];
+  if(b.x+b.r<x0||b.x-b.r>x1||b.y+b.r<y0||b.y-b.r>y1)continue;
+  const g=mc.createRadialGradient(b.x,b.y,10,b.x,b.y,b.r);
+  g.addColorStop(0,b.alt?'rgba(42,90,138,0.35)':'rgba(16,54,94,0.35)');g.addColorStop(1,'rgba(30,74,122,0)');
+  mc.fillStyle=g;mc.beginPath();mc.arc(b.x,b.y,b.r,0,6.29);mc.fill()}
+ /* Olas suaves en el mar abierto: arcos claros que se repiten. */
+ mc.strokeStyle='rgba(140,190,230,0.10)';mc.lineWidth=2;
+ for(let i=0;i<seaWaves.length;i++){const w=seaWaves[i];
+  if(w.x+w.r<x0||w.x-w.r>x1||w.y+w.r<y0||w.y-w.r>y1)continue;
+  mc.beginPath();mc.arc(w.x,w.y,w.r,3.4,6.0);mc.stroke()}
+ /* Agua poco profunda junto a la costa (anillo claro). */
+ coastPath(mc,14);mc.fillStyle='rgba(42,106,154,0.45)';mc.fill();
+ /* Playa de arena: forma suave de la isla. */
+ coastPath(mc,0);mc.fillStyle='#c8b078';mc.fill();
+ /* Motas de arena dentro de la banda de playa (puntos suaves, no tiles).
+    El control usa la caja del rectángulo (2x2), no solo el centro: una
+    mota a caballo del borde del trozo debe pintarse en los dos. */
+ for(let i=0;i<sandSpecks.length;i++){const s=sandSpecks[i];
+  if(s.x+2<=x0||s.x>=x1||s.y+2<=y0||s.y>=y1)continue;
+  R2(mc,s.x,s.y,2,2,s.c)}
+ /* Conchas y piedritas en la playa. */
+ for(let i=0;i<seaShells.length;i++){const s=seaShells[i];
+  if(s.x+2<=x0||s.x>=x1||s.y+2<=y0||s.y>=y1)continue;
+  R2(mc,s.x,s.y,2,2,s.c)}
+ /* Estrellas de mar en la playa (naranja, 5 puntas). Caja 7x7 alrededor
+    del centro (de s.x-3 a s.x+4, de s.y-3 a s.y+4). */
+ for(let i=0;i<seaStars.length;i++){const s=seaStars[i];
+  if(s.x+4<=x0||s.x-3>=x1||s.y+4<=y0||s.y-3>=y1)continue;
+  R2(mc,s.x-3,s.y-1,7,2,'#d86a2a');R2(mc,s.x-1,s.y-3,2,7,'#d86a2a');R2(mc,s.x-2,s.y-2,4,4,'#e88a4a');R2(mc,s.x-1,s.y-1,2,2,'#f0a05a')}
+ /* Huellas en la arena: pares de pisadas que recorren la playa. Caja
+    (de fx-3 a fx+3, de fy-2 a fy+3). */
+ for(let i=0;i<seaPrints.length;i++){const tr=seaPrints[i];
+  for(let k=0;k<tr.length;k++){const fx=tr[k][0],fy=tr[k][1];
+   if(fx+3<=x0||fx-3>=x1||fy+3<=y0||fy-2>=y1)continue;
+   R2(mc,fx-3,fy-2,2,2,'rgba(90,70,50,0.5)');R2(mc,fx+1,fy+1,2,2,'rgba(90,70,50,0.5)')}}
+ /* Hierba interior: forma suave con manchas de tono. */
+ coastPath(mc,-SAND_W);mc.fillStyle='#3b4a2e';mc.fill();
+ for(let i=0;i<grassBlobs.length;i++){const b=grassBlobs[i];
+  if(b.x+b.r<x0||b.x-b.r>x1||b.y+b.r<y0||b.y-b.r>y1)continue;
+  const g=mc.createRadialGradient(b.x,b.y,10,b.x,b.y,b.r);
+  g.addColorStop(0,b.alt?'rgba(74,90,56,0.25)':'rgba(43,58,32,0.25)');g.addColorStop(1,'rgba(59,74,46,0)');
+  mc.fillStyle=g;mc.beginPath();mc.arc(b.x,b.y,b.r,0,6.29);mc.fill()}
+ /* Espuma estatica en la costa (la animada se dibuja en render). */
+ coastPath(mc,0);mc.strokeStyle='rgba(190,225,245,0.28)';mc.lineWidth=3;mc.stroke();
+}
+/* Bordes del lago, el arroyo y las pozas (v2026-11-24b): como el mar, el
+   agua se pinta como FORMA SUAVE, no por baldosas: primero el anillo
+   del borde (arena en el lago y el arroyo, barro oscuro en las pozas),
+   luego el agua lisa dentro del contorno, con un filete en el borde.
+   Las baldosas solo añaden destellos/burbujas encima (recortadas a la
+   forma en paintTileDraw). Solo se pintan los cuerpos que intersectan
+   el rectángulo del trozo. */
+const LAKE_SAND_W=12,STREAM_SAND_W=12,POOL_MUD_W=10;
+function paintWaterBodies(x0,y0,x1,y1){
+ /* Lago azul: anillo de arena (la misma arena de la playa) + agua lisa. */
+ const lx0=LAKE.cx*T-LAKE.rx*T*lakeWobMax-LAKE_SAND_W-4,lx1=LAKE.cx*T+LAKE.rx*T*lakeWobMax+LAKE_SAND_W+4;
+ const ly0=LAKE.cy*T-LAKE.ry*T*lakeWobMax-LAKE_SAND_W-4,ly1=LAKE.cy*T+LAKE.ry*T*lakeWobMax+LAKE_SAND_W+4;
+ if(lx0<x1&&lx1>x0&&ly0<y1&&ly1>y0){
+  mc.beginPath();lakePath(mc,LAKE_SAND_W);mc.fillStyle='#c8b078';mc.fill();
+  mc.beginPath();lakePath(mc,0);mc.fillStyle='#2a5a8a';mc.fill();
+  mc.beginPath();lakePath(mc,0);mc.strokeStyle='rgba(190,225,245,0.28)';mc.lineWidth=3;mc.stroke();
+ }
+ /* Río (2026-11-30): orilla de barro arenoso + agua lisa en una sola
+    masa curva, como el mar. Las baldosas 37 solo añaden ondas encima. */
+ if(x0<242*T&&x1>18*T&&y0<338*T&&y1>262*T){
+  mc.beginPath();riverPoly(mc,RIVER_BANK_W);mc.fillStyle='#a68d5a';mc.fill();
+  mc.beginPath();riverPoly(mc,0);mc.fillStyle='#2a6a9a';mc.fill();
+  mc.beginPath();riverPoly(mc,0);mc.strokeStyle='rgba(190,225,245,0.25)';mc.lineWidth=2;mc.stroke();
+ }
+ /* Arroyo: banda de arena + agua lisa. Se pinta DESPUÉS del lago para
+    que sus orillas corten el anillo en la desembocadura, como una
+    boca natural (el arroyo desemboca en el lago por el norte). */
+ if(streamRows.length){
+  const sx0=(LAKE.cx-13)*T,sx1=(LAKE.cx+13)*T,sy0=(LAKE.cy-LAKE.ry-62)*T,sy1=(LAKE.cy-LAKE.ry+4)*T;
+  if(sx0<x1&&sx1>x0&&sy0<y1&&sy1>y0){
+   mc.beginPath();streamPoly(mc,STREAM_SAND_W);mc.fillStyle='#c8b078';mc.fill();
+   mc.beginPath();streamPoly(mc,0);mc.fillStyle='#2a5a8a';mc.fill();
+  }
+ }
+ /* Pozas moradas: anillo de barro oscuro + agua lisa + filete oscuro. */
+ for(const p of swampPools){
+  const pw=1+p.w[0][1]+p.w[1][1];
+  const px0=(p.cx-p.r*pw)*T-POOL_MUD_W-4,px1=(p.cx+p.r*pw)*T+POOL_MUD_W+4;
+  const py0=(p.cy-p.r*pw)*T-POOL_MUD_W-4,py1=(p.cy+p.r*pw)*T+POOL_MUD_W+4;
+  if(px0>=x1||px1<=x0||py0>=y1||py1<=y0)continue;
+  mc.beginPath();poolPath(mc,p,POOL_MUD_W);mc.fillStyle='#6a4a2a';mc.fill();
+  mc.beginPath();poolPath(mc,p,0);mc.fillStyle='#6a4a8a';mc.fill();
+  mc.beginPath();poolPath(mc,p,0);mc.strokeStyle='rgba(30,20,12,0.5)';mc.lineWidth=2;mc.stroke();
+ }
+}
+/* Pinta el fondo de un tile de tierra (hierba, sendero, asfalto...).
+   En la banda de playa no se pinta fondo cuadrado: la arena suave
+   ya está debajo. */
+function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
+ if(t===83){/* pared de cueva: frontal café alta hacia el sur, contorno simple a los lados, negro en el resto */
+  const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89;
+  const below=M[ty+1]&&fl(M[ty+1][tx]),below2=M[ty+2]&&fl(M[ty+2][tx]);
+  if(below){R2(mc,x,y,T,T,'#6a4a30');R2(mc,x,y,T,5,'#7a5a3a');R2(mc,x,y+12,T,2,'rgba(0,0,0,.25)');R2(mc,x,y+22,T,2,'rgba(0,0,0,.25)');
+   for(let k=0;k<5;k++)R2(mc,x+(hs(tx,ty,k+1510)*26|0),y+4+(hs(tx,ty,k+1520)*24|0),3,2,k%2?'#54382a':'#8a6a44');
+   R2(mc,x,y+29,T,3,'rgba(0,0,0,.4)');if(!(M[ty-1]&&M[ty-1][tx]===83))R2(mc,x,y,T,7,'#000000')}
+  else if(below2){R2(mc,x,y,T,T,'#54382a');R2(mc,x,y+24,T,8,'#5f4028');for(let k=0;k<4;k++)R2(mc,x+(hs(tx,ty,k+1530)*26|0),y+6+(hs(tx,ty,k+1540)*20|0),3,2,'#6a4a30');R2(mc,x,y,T,7,'#000000')}
+  else if(fl(M[ty][tx-1])||fl(M[ty][tx+1])||(M[ty-1]&&fl(M[ty-1][tx]))){R2(mc,x,y,T,T,'#241a12');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+1550)*26|0),y+(hs(tx,ty,k+1560)*26|0),3,2,'#3a2c1e')}
+  else R2(mc,x,y,T,T,'#000000');
+  return}
+ if(t===82||t===84||t===85||t===86||t===87||t===88||t===89){R2(mc,x,y,T,T,['#3a3630','#403a34','#35302c'][(hs(tx,ty,1301)*3)|0]);for(let k=0;k<6;k++)R2(mc,x+(hs(tx,ty,k+1310)*28|0),y+(hs(tx,ty,k+1320)*28|0),2,2,k%2?'#2c2824':'#4a443c');return}
+ if(t===81){/* montañita con niveles de relieve: el nivel sube hacia el centro y baja en los bordes */
+  const is81=(xx,yy)=>M[yy]&&M[yy][xx]===81;
+  let r1=0,r2=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(is81(tx+i,ty+j))r1++;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(is81(tx+i,ty+j))r2++;
+  const lvl=r2>=24?3:r1>=8?2:r1>=5?1:0;
+  R2(mc,x,y,T,T,['#4a3826','#584430','#665036','#755c40'][lvl]);
+  for(let k=0;k<4;k++)R2(mc,x+(hs(tx,ty,k+1410)*28|0),y+(hs(tx,ty,k+1420)*28|0),2,2,k%2?'rgba(0,0,0,.18)':'rgba(255,235,200,.12)');
+  if(!is81(tx,ty+1))R2(mc,x,y+28,T,4,'rgba(255,235,200,.20)');
+  if(!is81(tx,ty-1))R2(mc,x,y,T,3,'rgba(0,0,0,.25)');
+  if(!is81(tx-1,ty))R2(mc,x,y,3,T,'rgba(0,0,0,.18)');
+  if(!is81(tx+1,ty))R2(mc,x+29,y,3,T,'rgba(255,235,200,.12)');
+  return}
+ if(t===80){R2(mc,x,y,T,T,'#000000');return}
+ const dx=x+16-islandCX,dy=y+16-islandCY;
+ /* Los tiles de agua y el puente NO se recortan a la hierba: el río
+    llega al mar y el puente cruza el agua. */
+ const wat=(t===37||t===38||t===39||t===40||t===43);
+ if(!wat&&Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W)return;
+ /* Suelo del tile: cada objeto se asienta sobre el suelo DE SU BIOMA
+    (arena bajo el cactus, pantano bajo el árbol de pantano, hormigón
+    bajo la ciudad, asfalto bajo los coches) y NUNCA sobre hierba
+    prestada. Los detalles de hierba (briznas, flores, tréboles,
+    hongos) solo se pintan si el suelo es hierba de verdad. */
+ const soil=groundSoil(tx,ty);
+ R2(mc,x,y,T,T,g?'#6b5a42':soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty));
+ if(!g&&soil==='grass'){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
+  for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),5,4,k%2?'rgba(74,90,56,0.5)':'rgba(43,58,32,0.5)');
+  for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
+  for(let k=0;k<5;k++){const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+4+(hs(tx,ty,k+120)*26|0);R2(mc,bx,by,1,3,k%2?'#5a7038':'#2f3d25')}
+  if(hs(tx,ty,7)>.74){const fx=x+6+(hs(tx,ty,8)*20|0),fy=y+6+(hs(tx,ty,9)*20|0);R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c','#b06ac0','#ff8ab0'][(hs(tx,ty,10)*6)|0]);R2(mc,fx+1,fy+3,1,2,'#2c4a28')}
+  if(hs(tx,ty,11)>.85)R2(mc,x+8+(hs(tx,ty,12)*16|0),y+8+(hs(tx,ty,13)*16|0),2,2,'#7a7a72')
+  if(hs(tx,ty,202)>.8){const cx2=x+5+(hs(tx,ty,203)*22|0),cy2=y+5+(hs(tx,ty,204)*22|0);R2(mc,cx2,cy2,2,2,'#4a7a38');R2(mc,cx2+2,cy2+1,2,2,'#3a6a30');R2(mc,cx2+1,cy2+2,2,2,'#5a8a42')}
+  if(hs(tx,ty,205)>.93){const mx2=x+8+(hs(tx,ty,206)*16|0),my2=y+8+(hs(tx,ty,207)*16|0);R2(mc,mx2,my2+2,1,3,'#e8e0d0');R2(mc,mx2-1,my2,4,2,'#c0283a');R2(mc,mx2,my2,1,1,'#f0f0f0')}
+  /* Fase 1: base oscura de la hierba alta + detalle por bioma. La base
+     queda horneada en el chunk; las briznas que se mueven las dibuja el
+     renderer encima (collectTufts usa el mismo tallPatch). */
+  const bm2=BM?BM[ty*MW+tx]:0,tp=tallPatch(tx,ty),thr=bm2===3?.42:bm2===4?.5:.55;
+  if(tp>thr){const bx2=x+5+(hs(tx,ty,940)*18|0),by2=y+12+(hs(tx,ty,941)*14|0);
+   disc(mc,bx2,by2,7,'rgba(24,34,18,0.55)');disc(mc,bx2+3,by2+2,5,'rgba(30,42,22,0.5)');
+   for(let k=0;k<4;k++)R2(mc,bx2-4+(hs(tx,ty,k+942)*10|0),by2-3-(hs(tx,ty,k+946)*3|0),1,4,k%2?'#2c4423':'#3a552c')}
+  if(bm2===4&&hs(tx,ty,950)>.62){/* hojarasca del bosque */
+   for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+951)*24|0),y+3+(hs(tx,ty,k+954)*24|0),2,2,['#7a5a30','#8a6a38','#6a4a28'][k%3])}
+  if(bm2===3&&hs(tx,ty,960)>.6){/* hojas anchas de jungla */
+   const lx2=x+4+(hs(tx,ty,961)*20|0),ly2=y+5+(hs(tx,ty,962)*20|0);R2(mc,lx2,ly2,5,2,'#2f5a2c');R2(mc,lx2+1,ly2-1,3,1,'#3f6e36');R2(mc,lx2+2,ly2+2,1,2,'#274a24')}
+  if(hs(tx,ty,970)>.86)R2(mc,x+4+(hs(tx,ty,971)*22|0),y+4+(hs(tx,ty,972)*22|0),3,2,'rgba(90,74,54,0.35)')/* tierra gastada */
+  /* Fase 2: huellas y ramitas del perfil (horneadas en el chunk). */
+  const ps2=worldProfile?worldProfile.salt:1000;
+  if(hs(tx,ty,ps2)>.945){const hx=x+8+(hs(tx,ty,ps2+1)*14|0),hy=y+8+(hs(tx,ty,ps2+2)*14|0);R2(mc,hx,hy,3,2,'rgba(60,46,30,0.4)');R2(mc,hx+5,hy+4,3,2,'rgba(60,46,30,0.35)')}
+  if(hs(tx,ty,ps2+3)>.93)R2(mc,x+5+(hs(tx,ty,ps2+4)*20|0),y+5+(hs(tx,ty,ps2+5)*20|0),5,1,'rgba(90,66,40,0.5)')}
+ else{/* sendero de tierra: rodadas, piedritas y borde más oscuro */
+  for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#5a4a36':'#7a6850');
+  R2(mc,x+8,y,2,T,'rgba(90,74,54,0.5)');R2(mc,x+22,y,2,T,'rgba(90,74,54,0.5)');
+  R2(mc,x,y,2,T,'rgba(70,56,40,0.35)');R2(mc,x+30,y,2,T,'rgba(70,56,40,0.35)');
+  if(hs(tx,ty,14)>.6)R2(mc,x+6+(hs(tx,ty,15)*20|0),y+6+(hs(tx,ty,16)*20|0),2,2,'#8a7a68');
+  if(g){/* Fase 1: la hierba invade los bordes del sendero (transición suave) */
+   if(M[ty][tx-1]===0)for(let k=0;k<3;k++)R2(mc,x+1,y+3+(hs(tx,ty,k+980)*24|0),2,3,'#445c30');
+   if(M[ty][tx+1]===0)for(let k=0;k<3;k++)R2(mc,x+29,y+3+(hs(tx,ty,k+983)*24|0),2,3,'#445c30');
+   if(M[ty-1]&&M[ty-1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+986)*24|0),y+1,3,2,'#445c30');
+   if(M[ty+1]&&M[ty+1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+989)*24|0),y+29,3,2,'#445c30')}}
+ if(t===6){R2(mc,x+8,y+24,16,3,'rgba(0,0,0,.25)');disc(mc,x+12,y+20,8,'#1f3520');disc(mc,x+20,y+18,7,'#2c4a28');disc(mc,x+16,y+14,6,'#3a5a30');disc(mc,x+13,y+12,4,'#4a6a3a')}
+ if(t===7){for(let k=0;k<4;k++){const fx=x+4+(hs(tx,ty,k+40)*24|0),fy=y+4+(hs(tx,ty,k+60)*24|0);R2(mc,fx+1,fy+3,1,3,'#2c4a28');R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c'][k%4]);R2(mc,fx,fy,1,1,'#fff3b0')}}
+ if(t===12){/* losa de piedra agrietada: base del suelo donde está
+   (asfalto en la calle, hormigón en la acera) + losas grises */
+  R2(mc,x,y,T,T,soil==='asphalt'?'#3a3a3e':soil==='concrete'?'#8a8a82':'#6b5a42');
+  R2(mc,x+3,y+3,12,12,'#7a7a72');R2(mc,x+17,y+3,12,12,'#6a6a62');R2(mc,x+3,y+17,12,12,'#74746c');R2(mc,x+17,y+17,12,12,'#7a7a72');
+  R2(mc,x+3,y+3,12,2,'#8a8a82');R2(mc,x+17,y+3,12,2,'#8a8a82');R2(mc,x+3,y+17,12,2,'#8a8a82');R2(mc,x+17,y+17,12,2,'#8a8a82');
+  let px=x+8+((hs(tx,ty,1)*16)|0),py=y+4;for(let k=0;k<3;k++){const nx=px+(((hs(tx,ty,k+5)*10)|0)-5),ny=py+8;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+2,2,'#3a3a34');R2(mc,nx,py,2,8,'#3a3a34');px=nx;py=ny}
+  if(hs(tx,ty,21)>.6)R2(mc,x+22,y+22,3,3,'#5a6a3a')}
+ if(t===13){R2(mc,x,y,T,T,'#6b5a42');for(let k=0;k<8;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+30)*30|0),2,2,k%2?'#5a4a36':'#7a6850');R2(mc,x+10,y+12,8,4,'rgba(70,56,40,0.4)')}
+ if(t===58){/* huerto: tierra oscura con surcos y hileras de cultivos
+   (lechuga, tomate o zanahoria, según la baldosa) */
+  R2(mc,x,y,T,T,'#5a4028');
+  for(let k=0;k<3;k++)R2(mc,x,y+6+k*9,32,2,'#4a3018');
+  const crop=(hs(tx,ty,220)*3)|0;
+  for(let k=0;k<4;k++){
+   const cx2=x+4+((hs(tx,ty,221+k)*24)|0),cy2=y+3+k*7+((hs(tx,ty,225+k)*3)|0);
+   if(crop===0){disc(mc,cx2,cy2,3,'#3a6a30');disc(mc,cx2+2,cy2-1,2,'#4a7a38')}
+   else if(crop===1){disc(mc,cx2,cy2,3,'#2c5a28');R2(mc,cx2-1,cy2-1,2,2,'#c02828');R2(mc,cx2+2,cy2+1,2,2,'#e8503a')}
+   else{R2(mc,cx2,cy2-3,2,4,'#4a7a38');R2(mc,cx2-1,cy2+1,3,2,'#e8742c')}
+  }
+  if(hs(tx,ty,229)>.7)R2(mc,x+8+((hs(tx,ty,230)*16)|0),y+8+((hs(tx,ty,231)*16)|0),2,2,'#7a5a3a')}
+ if(t===59){/* tierra arada: surcos paralelos con terrones */
+  R2(mc,x,y,T,T,'#6b4a2a');
+  for(let k=0;k<4;k++)R2(mc,x,y+4+k*8,32,3,'#4a3018');
+  for(let k=0;k<4;k++)R2(mc,x,y+7+k*8,32,1,'#8a6a42');
+  for(let k=0;k<5;k++)R2(mc,x+((hs(tx,ty,232+k)*28)|0),y+4+((hs(tx,ty,237+k)*24)|0),2,2,'#4a3018')}
+ if(t===16){R2(mc,x,y,T,T,soil==='asphalt'?'#3a3a3e':soil==='concrete'?'#8a8a82':'#6b5a42');disc(mc,x+10,y+12,5,'#5a5a5a');disc(mc,x+22,y+20,6,'#4a4a4a');disc(mc,x+18,y+8,4,'#6a6a6a');R2(mc,x+6,y+24,8,3,'#7a7a7a');R2(mc,x+14,y+26,3,2,'#8a8a8a');R2(mc,x+26,y+14,2,2,'#6a6a6a')}
+ if(t===11){/* asfalto: gris oscuro con UNA sola línea central amarilla
+   discontinua, PARALELA a la calle. La orientación sale de la
+   longitud de la racha de calzada en cada eje (una calle horizontal
+   tiene una racha horizontal larga y una vertical de solo 2-3 tiles,
+   su ancho; en un cruce ambas son largas y NO hay línea). La línea
+   va en el centro de la calle: si la calle tiene 2 de ancho, la
+   dibuja solo la fila/columna superior/izquierda, EXACTAMENTE en el
+   borde entre las dos (y+31 / x+31); si tiene 3, la dibuja la fila/
+   columna central, en su propio centro. Nunca una raya por baldosa. */
+  R2(mc,x,y,T,T,'#3a3a3e');for(let k=0;k<6;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+30)*30|0),2,2,k%2?'#2a2a2e':'#4a4a4e');
+  const o=streetOrient(tx,ty);
+  if(o==='H'){
+   const w=roadRun(tx,ty)[1]; /* ancho de la calle */
+   const top=!isRoadT(M[ty-1]&&M[ty-1][tx]),mid=isRoadT(M[ty-1]&&M[ty-1][tx])&&isRoadT(M[ty+1]&&M[ty+1][tx]);
+   const second=isRoadT(M[ty-1]&&M[ty-1][tx])&&!isRoadT(M[ty-2]&&M[ty-2][tx])&&isRoadT(M[ty+1]&&M[ty+1][tx]);
+   if(w===2&&top)R2(mc,x+7,y+31,18,2,'#d9b13b');
+   else if(w===3&&mid)R2(mc,x+7,y+15,18,2,'#d9b13b');
+   else if(w===1)R2(mc,x+7,y+15,18,2,'#d9b13b');
+   else if(w===4&&second)R2(mc,x+7,y+31,18,2,'#d9b13b'); /* 2ª fila: centro de la calle de 4 */
+  }else if(o==='V'){
+   const w=roadRun(tx,ty)[0]; /* ancho de la calle */
+   const left=!isRoadT(M[ty][tx-1]),mid=isRoadT(M[ty][tx-1])&&isRoadT(M[ty][tx+1]);
+   const second=isRoadT(M[ty][tx-1])&&!isRoadT(M[ty][tx-2])&&isRoadT(M[ty][tx+1]);
+   if(w===2&&left)R2(mc,x+31,y+7,2,18,'#d9b13b');
+   else if(w===3&&mid)R2(mc,x+15,y+7,2,18,'#d9b13b');
+   else if(w===1)R2(mc,x+15,y+7,2,18,'#d9b13b');
+   else if(w===4&&second)R2(mc,x+31,y+7,2,18,'#d9b13b'); /* 2ª columna: centro de la calle de 4 */
+  }
+  if(hs(tx,ty,44)>.7)R2(mc,x+6+(hs(tx,ty,45)*20|0),y+6+(hs(tx,ty,46)*20|0),4,2,'#2a2a2e')
+  if(!o){/* cruce: paso de cebra (rayas blancas; sin línea amarilla). */
+   const r2=roadRun(tx,ty);if(r2[0]>4&&r2[1]>4){for(let k=0;k<3;k++)R2(mc,x+5+k*11,y+3,5,26,'rgba(230,230,220,0.7)')}}}
+ if(soil==='asphalt'&&t!==11){/* coche/furgoneta: el asfalto de debajo
+   lleva las mismas motas que la calle (sin línea central: el
+   vehículo la tapa y no se pinta raya bajo un coche). */
+  for(let k=0;k<6;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+30)*30|0),2,2,k%2?'#2a2a2e':'#4a4a4e')}
+ if(t===32||(soil==='sand'&&t!==13)){/* arena de desierto: dorada con dunas (manchas suaves) y guijarros.
+   También es el suelo del cactus (33) y de la tierra (13): la rama
+   t===13 pinta después su parche de tierra encima, por eso se
+   excluye aquí (si no, la arena taparía el parche). */
+  R2(mc,x,y,T,T,'#d8b878');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),6,4,k%2?'rgba(200,160,100,0.5)':'rgba(230,200,140,0.5)');
+  for(let k=0;k<7;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#c0a068':'#e8d098');
+  if(hs(tx,ty,47)>.6)R2(mc,x+6+(hs(tx,ty,48)*20|0),y+6+(hs(tx,ty,49)*20|0),3,2,'#a89060');
+  for(let k=0;k<2;k++)R2(mc,x+2+(hs(tx,ty,k+990)*16|0),y+6+(hs(tx,ty,k+992)*20|0),8,1,'rgba(240,220,170,0.45)')/* Fase 1: rizos de viento en la arena */}
+ if(t===37){/* río: agua azul con ondas claras */
+  R2(mc,x,y,T,T,'#2a6a9a');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
+ if(t===39){/* cascada: base de agua del río */
+  R2(mc,x,y,T,T,'#2a6a9a');for(let k=0;k<3;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
+ if(t===40){/* agua de pantano: morada con burbujas y manchas oscuras */
+  R2(mc,x,y,T,T,'#6a4a8a');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),4,3,k%2?'rgba(140,100,180,0.5)':'rgba(80,50,110,0.5)');
+  if(hs(tx,ty,47)>.5)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0a0e0')}
+ if(t===41||soil==='swamp'){/* suelo de pantano: verde oscuro con morado, hongos y raíces.
+   También es el suelo del árbol de pantano (42). */
+  R2(mc,x,y,T,T,'#3a3a2e');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),5,4,k%2?'rgba(90,70,110,0.4)':'rgba(50,60,40,0.5)');
+  if(hs(tx,ty,47)>.5){const mx2=x+8+(hs(tx,ty,48)*16|0),my2=y+8+(hs(tx,ty,49)*16|0);R2(mc,mx2,my2+2,1,3,'#e8e0d0');R2(mc,mx2-1,my2,4,2,'#b06ac0');R2(mc,mx2,my2,1,1,'#f0f0f0')}
+  if(hs(tx,ty,51)>.6)R2(mc,x+4+(hs(tx,ty,52)*24|0),y+10+(hs(tx,ty,53)*12|0),8,2,'#2a2a20');
+  if(tallPatch(tx,ty)>.52){/* Fase 1: base de juncos (las cañas dinámicas van en el renderer) */
+   const rx2=x+6+(hs(tx,ty,995)*18|0),ry2=y+16+(hs(tx,ty,996)*10|0);disc(mc,rx2,ry2,5,'rgba(20,26,16,0.5)');for(let k=0;k<3;k++)R2(mc,rx2-2+k*2,ry2-5,1,5,'#4a5a30')}}
+ if(t===44||soil==='concrete'){/* hormigón/acera: losas grises con juntas,
+   alguna grieta, hierba que asoma por las juntas y manchas. También
+   es el suelo de semáforos (34), contenedores (35) y edificios (36). */
+  R2(mc,x,y,T,T,'#8a8a82');
+  R2(mc,x,y,16,16,'#8f8f87');R2(mc,x+16,y,16,16,'#85857d');R2(mc,x,y+16,16,16,'#86867e');R2(mc,x+16,y+16,16,16,'#8a8a82');
+  R2(mc,x+15,y,2,32,'#6a6a62');R2(mc,x,y+15,32,2,'#6a6a62');
+  if(hs(tx,ty,54)>.6){let px=x+4+((hs(tx,ty,55)*24)|0),py=y+4;for(let k=0;k<2;k++){const nx=px+(((hs(tx,ty,56+k)*10)|0)-5),ny=py+10;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+2,1,'#5a5a54');px=nx;py=ny}}
+  if(hs(tx,ty,57)>.75)R2(mc,x+6+(hs(tx,ty,58)*20|0),y+6+(hs(tx,ty,59)*20|0),2,3,'#4a6a3a');
+  if(hs(tx,ty,60)>.8)R2(mc,x+8+(hs(tx,ty,61)*16|0),y+8+(hs(tx,ty,62)*16|0),3,2,'rgba(60,50,40,0.4)')
+  if(hs(tx,ty,118)>.78){R2(mc,x+6+(hs(tx,ty,119)*20|0),y+6+(hs(tx,ty,120)*20|0),2,2,'#c8d8e8');R2(mc,x+10+(hs(tx,ty,121)*16|0),y+12+(hs(tx,ty,122)*12|0),2,1,'#d8e8f8')}}
+ if(t===43){/* lago y arroyo: agua azul tranquila con destellos */
+  R2(mc,x,y,T,T,'#2a5a8a');for(let k=0;k<3;k++)R2(mc,x+6+(hs(tx,ty,k+50)*20|0),y+6+(hs(tx,ty,k+60)*20|0),3,2,'rgba(140,200,240,0.5)');
+  if(hs(tx,ty,47)>.7)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0e0f0')}
+ if(t===38){/* puente: agua del río/arroyo debajo + tablones de madera.
+   Si el agua vecina corre este-oeste, el puente cruza norte-sur. */
+  const overLake=(M[ty][tx-1]===43||M[ty][tx+1]===43||(M[ty-1]&&M[ty-1][tx]===43)||(M[ty+1]&&M[ty+1][tx]===43));
+  R2(mc,x,y,T,T,overLake?'#2a5a8a':'#2a6a9a');
+  const hor=(M[ty][tx-1]===37||M[ty][tx-1]===43||M[ty][tx+1]===37||M[ty][tx+1]===43);
+  if(hor){for(let k=0;k<4;k++)R2(mc,x+4+k*7,y+4,5,24,'#7a5a2a');
+   R2(mc,x+4,y+4,28,2,'#5a4020');R2(mc,x+4,y+26,28,2,'#5a4020')}
+  else{for(let k=0;k<4;k++)R2(mc,x+4,y+4+k*7,24,5,'#7a5a2a');
+   R2(mc,x+4,y+4,2,28,'#5a4020');R2(mc,x+26,y+4,2,28,'#5a4020')}
+ if(t===48){/* caminito de piedra: losas irregulares con juntas y musgo */
+  R2(mc,x,y,T,T,'#9a8f7a');
+  R2(mc,x+2,y+2,13,13,'#a89a86');R2(mc,x+17,y+2,13,13,'#8f8471');R2(mc,x+2,y+17,13,13,'#948a75');R2(mc,x+17,y+17,13,13,'#a89a86');
+  R2(mc,x+15,y,2,32,'#6a6252');R2(mc,x,y+15,32,2,'#6a6252');
+  if(hs(tx,ty,99)>.6)R2(mc,x+6+(hs(tx,ty,100)*20|0),y+6+(hs(tx,ty,101)*20|0),3,2,'#4a6a3a');
+  if(hs(tx,ty,102)>.7){let px=x+4+((hs(tx,ty,103)*24)|0),py=y+4;for(let k=0;k<2;k++){const nx=px+(((hs(tx,ty,104+k)*10)|0)-5),ny=py+10;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+2,1,'#5a5244');px=nx;py=ny}}}
+ if(t===49){/* baldosa de plaza: damero claro/oscuro desgastado */
+  R2(mc,x,y,T,T,'#a89a80');
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++)if((r+c)%2===0)R2(mc,x+c*8,y+r*8,8,8,'#968a72');
+  R2(mc,x,y,32,1,'#7a705c');R2(mc,x,y+31,32,1,'#7a705c');
+  if(hs(tx,ty,105)>.65)R2(mc,x+6+(hs(tx,ty,106)*20|0),y+6+(hs(tx,ty,107)*20|0),4,2,'rgba(60,50,40,0.35)')}
+ if(t===50){/* baldosa agrietada: hormigón roto con grietas y hierba */
+  R2(mc,x,y,T,T,'#7a7a72');
+  R2(mc,x+2,y+2,14,14,'#83837b');R2(mc,x+16,y+2,14,14,'#74746c');R2(mc,x+2,y+16,14,14,'#7a7a72');R2(mc,x+16,y+16,14,14,'#6a6a62');
+  let px=x+5+((hs(tx,ty,108)*22)|0),py=y+2;for(let k=0;k<3;k++){const nx=px+(((hs(tx,ty,109+k)*12)|0)-6),ny=py+10;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+1,2,'#3a3a34');R2(mc,nx,py,2,10,'#3a3a34');px=nx;py=ny}
+  if(hs(tx,ty,112)>.55)R2(mc,x+8+(hs(tx,ty,113)*16|0),y+8+(hs(tx,ty,114)*16|0),2,3,'#4a6a3a')}
+ if(t===54){/* alcantarilla: rejilla oscura sobre asfalto u hormigón */
+  R2(mc,x+6,y+6,20,20,'#2a2a2e');R2(mc,x+6,y+6,20,2,'#4a4a4e');
+  for(let k=0;k<4;k++)R2(mc,x+8+k*5,y+8,2,16,'#4a4a4e');
+  R2(mc,x+6,y+6,2,20,'#4a4a4e');R2(mc,x+24,y+6,2,20,'#4a4a4e')}
+ if(t===55){/* charco: agua estancada con reflejo y borde oscuro */
+  R2(mc,x+4,y+8,24,16,'#3a4a5a');R2(mc,x+6,y+10,20,3,'#5a7a9a');R2(mc,x+8,y+18,12,2,'#2a3a4a');
+  R2(mc,x+4,y+8,24,2,'#6a8aaa');if(hs(tx,ty,115)>.5)R2(mc,x+10+(hs(tx,ty,116)*12|0),y+12,4,1,'rgba(220,230,240,0.6)')}}
+}
+/* Pinta el objeto de un tile (árbol, edificio, caja, coche...). */
+/* --- ÁRBOLES ALTOS (2026-11-30, pedido de Stiven: ningún árbol
+   pequeñito) --- 15 especies de 90-115 px (2-3x el tamaño anterior),
+   repartidas por bioma según dónde vive cada una en la realidad:
+   pradera roble/jacarandá/álamo, bosque roble/pino/abedul, jungla
+   ceiba/caoba/bambú/palmera, pantano ciprés/manglar/sauce, desierto
+   saguaro/mezquite/datilera, playa palmera/manglar/datilera y ribera
+   sauce/álamo/ciprés. La especie sale del bioma (BM) y de hs(tx,ty),
+   sin rnd(): el dibujo es estable entre repintados. Solo cambia el
+   dibujo: el tronco sigue bloqueando igual (sol) y la copa no tapa
+   entidades (se dibujan después). */
+function nearWaterTile(tx,ty){for(let j=ty-2;j<=ty+2;j++)for(let i=tx-2;i<=tx+2;i++){const t=M[j]&&M[j][i];if(t===37||t===39||t===43||t===40)return true}return false}
+function treeSpecies(t,tx,ty){
+ const bm=BM[ty*MW+tx],h=hs(tx,ty,730);
+ if(t===21)return biomeAt(tx,ty)===1?'datilera':'palmera';
+ if(t===23)return 'pino';
+ if(t===31)return 'bambu';
+ if(t===33)return 'saguaro';
+ if(t===42)return nearWaterTile(tx,ty)?'manglar':(h<.55?'cipres':'sauce');
+ if(t===22){
+  if(bm===3)return h<.5?'ceiba':'caoba';
+  if(bm===1)return 'mezquite';
+  if(bm===5)return 'cipres';
+  if(nearWaterTile(tx,ty))return h<.5?'sauce':'alamo';
+  if(bm===4)return h<.6?'roble':'abedul';
+  return h<.45?'roble':(h<.72?'jacaranda':'alamo')}
+ return 'roble'}
+function drawTreeTall(tx,ty,sp){
+ const x=tx*T,y=ty*T,cx=x+16,gy=y+32;
+ const blob=(bx,by,r,f)=>{disc(mc,bx,by,r,f);disc(mc,bx-r*.6,by+r*.2,r*.55,f);disc(mc,bx+r*.6,by+r*.15,r*.5,f);disc(mc,bx,by-r*.5,r*.6,f)};
+ const trk=(top,w,col,dark)=>{R2(mc,cx-w/2,top,w,gy-top,col);R2(mc,cx-w/2,top,2,gy-top,dark)};
+ /* la sombra la pinta el trozo del mapa (suelo), no el sprite */
+ if(sp==='roble'){trk(gy-58,9,'#5a3a1a','#3f2810');R2(mc,cx-15,gy-54,12,4,'#5a3a1a');R2(mc,cx+3,gy-58,12,4,'#5a3a1a');
+  blob(cx,gy-76,25,'#24501e');blob(cx-13,gy-64,15,'#2a5a22');blob(cx+14,gy-66,14,'#2a5a22');blob(cx,gy-86,14,'#356e2a');disc(mc,cx-6,gy-82,5,'#47823a')}
+ else if(sp==='pino'){trk(gy-28,6,'#4a2f16','#33200e');
+  const tiers=[[gy-52,30],[gy-74,24],[gy-92,19],[gy-106,14]];
+  for(const [yy,r] of tiers){for(let d=0;d<r;d++){const w=2+((d/r)*r*1.15)|0;R2(mc,cx-w/2,yy+d,w,1,d%5?'#1e4620':'#27592a')}}}
+ else if(sp==='palmera'){for(let i=0;i<13;i++)R2(mc,cx-3+i*.9,gy-6-i*7,6,7,i%2?'#7a5a34':'#6a4a2a');
+  const tx2=cx+8,ty2=gy-92;disc(mc,tx2,ty2,4,'#6a4a2a');
+  for(const [dx,dy] of [[-30,-8],[-24,-16],[-8,-20],[10,-19],[24,-13],[30,-4],[18,2],[-18,3]]){for(let s=0;s<=10;s++){const u=s/10;R2(mc,tx2+dx*u,ty2+dy*u+u*u*10,3,2,'#2f7a2a')}}
+  disc(mc,tx2-3,ty2+3,3,'#8a6a34');disc(mc,tx2+3,ty2+4,3,'#8a6a34')}
+ else if(sp==='datilera'){for(let i=0;i<13;i++)R2(mc,cx-5,gy-7-i*7,10,7,i%2?'#8a6a44':'#7a5a38');
+  const ty2=gy-98;
+  for(const [dx,dy] of [[-28,-6],[-22,-15],[-8,-19],[8,-19],[22,-14],[28,-5],[16,3],[-16,4]]){for(let s=0;s<=10;s++){const u=s/10;R2(mc,cx+dx*u,ty2+dy*u+u*u*9,3,2,'#357a30')}}
+  disc(mc,cx-5,ty2+5,4,'#d88a2a');disc(mc,cx+5,ty2+5,4,'#d88a2a');disc(mc,cx-5,ty2+8,3,'#e89a3a');disc(mc,cx+5,ty2+8,3,'#e89a3a')}
+ else if(sp==='sauce'){trk(gy-52,9,'#5a4630','#3f3018');
+  blob(cx,gy-72,24,'#3a6a2e');blob(cx,gy-84,16,'#47823a');
+  for(let i=-4;i<=4;i++){const sx=cx+i*6;for(let s=0;s<26;s+=2)R2(mc,sx+(s%4?0:1),gy-72+s,2,3,s>20?'#548c42':'#3a6a2e')}}
+ else if(sp==='ceiba'){R2(mc,cx-3,gy-84,7,84,'#6a5a44');R2(mc,cx-3,gy-84,2,84,'#4a3f2e');
+  R2(mc,cx-14,gy-12,10,12,'#6a5a44');R2(mc,cx+4,gy-12,10,12,'#6a5a44');R2(mc,cx-2,gy-16,4,16,'#5a4c38');
+  blob(cx,gy-96,29,'#1e4d1c');blob(cx-17,gy-86,16,'#276324');blob(cx+17,gy-88,15,'#276324');disc(mc,cx,gy-104,11,'#2f7a2a')}
+ else if(sp==='caoba'){R2(mc,cx-3,gy-88,7,88,'#5a4030');R2(mc,cx-3,gy-88,2,88,'#3f2c20');
+  R2(mc,cx-10,gy-14,7,14,'#5a4030');R2(mc,cx+4,gy-14,7,14,'#5a4030');
+  blob(cx,gy-98,20,'#1f5222');blob(cx-12,gy-90,13,'#28662c');blob(cx+12,gy-92,12,'#28662c');disc(mc,cx,gy-106,9,'#337a36')}
+ else if(sp==='abedul'){R2(mc,cx-3,gy-78,6,78,'#e8e2d4');R2(mc,cx-3,gy-78,2,78,'#b8b0a0');
+  for(let i=0;i<7;i++)R2(mc,cx-2,gy-70+i*10,4,2,'#3a3630');
+  blob(cx,gy-92,17,'#5a8c3a');blob(cx-10,gy-80,11,'#6a9c48');blob(cx+11,gy-82,10,'#6a9c48');disc(mc,cx,gy-100,8,'#7cb054')}
+ else if(sp==='cipres'){R2(mc,cx-4,gy-66,8,66,'#4f4234');R2(mc,cx-4,gy-66,2,66,'#362c20');
+  R2(mc,cx-12,gy-8,8,8,'#4f4234');R2(mc,cx+4,gy-8,8,8,'#4f4234');
+  blob(cx,gy-78,19,'#33512e');blob(cx,gy-90,12,'#3f6338');
+  for(let i=-3;i<=3;i++){const sx=cx+i*6;for(let s=0;s<16;s+=2)R2(mc,sx,gy-74+s,2,3,'#7a8c6a')}}
+ else if(sp==='manglar'){for(const dx of [-12,-5,3,11])R2(mc,cx+dx,gy-20,3,20,'#4a3826');
+  R2(mc,cx-14,gy-24,28,5,'#4a3826');trk(gy-58,7,'#5a4630','#3f3018');R2(mc,cx-3,gy-24,7,4,'#5a4630');
+  blob(cx,gy-74,20,'#2a5e2e');blob(cx-11,gy-66,12,'#337038');blob(cx+12,gy-68,11,'#337038');disc(mc,cx,gy-82,8,'#3f8040')}
+ else if(sp==='saguaro'){R2(mc,cx-6,gy-96,12,96,'#2f7a3a');R2(mc,cx-6,gy-96,3,96,'#25662e');disc(mc,cx,gy-96,6,'#2f7a3a');
+  for(let i=0;i<3;i++)R2(mc,cx-2+i*3,gy-90,1,84,'#3a8c46');
+  R2(mc,cx-20,gy-64,15,7,'#2f7a3a');R2(mc,cx-20,gy-78,7,16,'#2f7a3a');disc(mc,cx-16,gy-78,4,'#2f7a3a');
+  R2(mc,cx+5,gy-52,15,7,'#2f7a3a');R2(mc,cx+13,gy-68,7,18,'#2f7a3a');disc(mc,cx+16,gy-68,4,'#2f7a3a');
+  disc(mc,cx,gy-100,3,'#e8d8a8')}
+ else if(sp==='mezquite'){R2(mc,cx-4,gy-64,7,64,'#4a3420');R2(mc,cx-4,gy-64,2,64,'#332412');
+  R2(mc,cx-18,gy-58,15,5,'#4a3420');R2(mc,cx+2,gy-62,18,5,'#4a3420');
+  blob(cx,gy-76,24,'#4a6a34');blob(cx-14,gy-68,14,'#557a3c');blob(cx+15,gy-70,13,'#557a3c');disc(mc,cx,gy-84,10,'#648a46');
+  for(let i=0;i<6;i++)R2(mc,cx-16+i*6,gy-64,2,6,'#8a7a3a')}
+ else if(sp==='alamo'){trk(gy-68,6,'#6a5a48','#4a3f30');
+  blob(cx,gy-86,14,'#3a7a30');blob(cx,gy-70,12,'#458c38');blob(cx,gy-100,10,'#529c42');disc(mc,cx-3,gy-92,4,'#6cb054')}
+ else if(sp==='bambu'){for(const [dx,h] of [[-12,96],[-5,108],[2,100],[9,110],[15,92]]){
+   R2(mc,cx+dx-2,gy-h,4,h,'#5a9c3a');R2(mc,cx+dx-2,gy-h,1,h,'#47822c');
+   for(let s=12;s<h;s+=14)R2(mc,cx+dx-2,gy-s,4,2,'#3f7028');
+   disc(mc,cx+dx,gy-h-2,6,'#4a9c3a');R2(mc,cx+dx-7,gy-h+6,5,2,'#5aac44');R2(mc,cx+dx+3,gy-h+10,5,2,'#5aac44')}}
+ else if(sp==='jacaranda'){trk(gy-62,8,'#5a4634','#3f3018');
+  R2(mc,cx-14,gy-58,11,4,'#5a4634');R2(mc,cx+3,gy-60,12,4,'#5a4634');
+  blob(cx,gy-76,22,'#3a6a34');blob(cx-12,gy-68,13,'#457a3c');blob(cx+13,gy-70,12,'#457a3c');
+  disc(mc,cx-8,gy-82,7,'#8a6ac8');disc(mc,cx+9,gy-78,6,'#8a6ac8');disc(mc,cx,gy-70,6,'#9a7ad8');disc(mc,cx-14,gy-72,5,'#7a5ab8');disc(mc,cx+14,gy-84,5,'#9a7ad8')}
+ else if(sp==='platano'){R2(mc,cx-3,gy-52,6,52,'#4a7a38');R2(mc,cx-3,gy-52,2,52,'#6a9a48');
+  for(const [dx,dy] of [[-26,-14],[-18,-24],[-6,-28],[8,-27],[20,-20],[26,-10],[14,-2],[-14,-4]]){for(let s=0;s<=8;s++){const u=s/8;R2(mc,cx+dx*u,gy-52+dy*u+u*u*12,4,3,s%2?'#3a6a30':'#4a7a38')}}
+  R2(mc,cx+4,gy-44,4,4,'#ffd166');R2(mc,cx+8,gy-41,4,4,'#e8b83a');R2(mc,cx+4,gy-38,4,4,'#ffd166');R2(mc,cx+8,gy-35,3,3,'#e8b83a')}
+}
+/* Orden de profundidad (Y-sort, 2026-11-30): los árboles ya no se
+   hornean enteros en los trozos del mapa; cada especie se prerenderiza
+   una vez como sprite y el render los dibuja entrelazados con las
+   entidades por su Y base (la base del tronco). Así, quien está
+   detrás del árbol queda oculto por la copa y quien está delante se
+   ve sobre el tronco. En el trozo solo queda la sombra. */
+const TREE_TILES=[21,22,23,30,31,33,42];
+const treeSprites={};
+function treeSprite(sp){
+ if(treeSprites[sp])return treeSprites[sp];
+ const cv=document.createElement('canvas');cv.width=160;cv.height=176;
+ const prevMc=mc;mc=cv.getContext('2d');
+ try{drawTreeTall(2,4,sp)}finally{mc=prevMc}
+ treeSprites[sp]=cv;return cv}
+function collectTrees(cx,cy){
+ if(inCave||!M)return[];
+ const tx0=Math.max(0,Math.floor(cx/T)-2),tx1=Math.min(MW-1,Math.floor((cx+VW)/T)+2);
+ const ty0=Math.max(0,Math.floor(cy/T)-1),ty1=Math.min(MH-1,Math.floor((cy+VH)/T)+4);
+ const out=[];
+ for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
+  const t=M[ty][tx];if(!TREE_TILES.includes(t))continue;
+  out.push({x:tx*T+16,y:ty*T+32,sp:t===30?'platano':treeSpecies(t,tx,ty)})}
+ return out.sort((a,b)=>a.y-b.y)}
+function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
+ if(t===3){R2(mc,x+8,y+26,16,3,'rgba(0,0,0,.28)');R2(mc,x+13,y+18,6,11,'#4b3321');R2(mc,x+13,y+18,2,11,'#6a4a2a');disc(mc,x+16,y+12,12,'#1f3520');disc(mc,x+13,y+9,7,'#2c4a28');disc(mc,x+19,y+10,6,'#2c4a28');disc(mc,x+13,y+7,5,'#3a5a30');disc(mc,x+18,y+6,4,'#4a6a3a')}
+ if(t===4){R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');R2(mc,x+2,y+6,28,22,'#7a5a2a');R2(mc,x+2,y+6,28,4,'#9a7a3a');R2(mc,x+2,y+6,3,22,'#a8804a');R2(mc,x+27,y+6,3,22,'#5a4020');R2(mc,x+2,y+14,28,2,'#5a4020');R2(mc,x+2,y+22,28,2,'#5a4020');R2(mc,x+6,y+10,2,2,'#2a2010');R2(mc,x+24,y+10,2,2,'#2a2010');R2(mc,x+6,y+24,2,2,'#2a2010');R2(mc,x+24,y+24,2,2,'#2a2010');R2(mc,x+2,y+26,28,3,'#1a1010')}
+ if(t===5){R2(mc,x+8,y+26,16,3,'rgba(0,0,0,.28)');disc(mc,x+16,y+20,10,'#5a5a5a');disc(mc,x+13,y+17,5,'#7a7a7a');disc(mc,x+20,y+23,4,'#4a4a4a');disc(mc,x+12,y+15,3,'#8a8a8a')}
+ if(t===9){R2(mc,x+6,y+26,20,3,'rgba(0,0,0,.3)');R2(mc,x+8,y+6,16,20,'#a02020');R2(mc,x+8,y+6,4,20,'#c04040');R2(mc,x+20,y+6,4,20,'#701010');R2(mc,x+8,y+6,16,3,'#c04040');R2(mc,x+8,y+12,16,2,'#5a1010');R2(mc,x+8,y+20,16,2,'#5a1010');R2(mc,x+8,y+24,16,2,'#7a1010');R2(mc,x+12,y+9,2,2,'#e86060')}
+ if(t===10){R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');R2(mc,x+2,y+6,28,22,'#5a6a7a');R2(mc,x+2,y+6,28,4,'#7a8a9a');R2(mc,x+2,y+6,3,22,'#8a9aaa');R2(mc,x+27,y+6,3,22,'#3a4a5a');R2(mc,x+6,y+12,20,8,'#3a4a5a');R2(mc,x+6,y+12,20,2,'#2a3a4a');R2(mc,x+2,y+26,28,3,'#2a2a2a');R2(mc,x+6,y+10,2,2,'#8a8a8a');R2(mc,x+24,y+10,2,2,'#8a8a8a');R2(mc,x+6,y+24,2,2,'#8a8a8a');R2(mc,x+24,y+24,2,2,'#8a8a8a');if(hs(tx,ty,33)>.6)R2(mc,x+12,y+16,6,4,'#7a4a2a')}
+ if(t===17){R2(mc,x+2,y+26,28,3,'rgba(0,0,0,.3)');R2(mc,x+4,y+8,24,18,'#a8804a');R2(mc,x+4,y+8,24,3,'#c8a06a');R2(mc,x+4,y+8,3,18,'#c8a06a');R2(mc,x+14,y+8,4,18,'#8a6a3a');R2(mc,x+4,y+15,24,2,'#8a6a3a');R2(mc,x+8,y+12,8,5,'#8a6a3a');R2(mc,x+4,y+24,24,2,'#7a5a30')}
+ if(t===18){R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');R2(mc,x+2,y+6,28,22,'#3a4a2a');R2(mc,x+2,y+6,28,4,'#5a6a3a');R2(mc,x+2,y+6,3,22,'#6a7a4a');R2(mc,x+27,y+6,3,22,'#2a3a1a');R2(mc,x+6,y+12,20,8,'#2a3a1a');R2(mc,x+6,y+12,20,2,'#1a2010');R2(mc,x+2,y+26,28,3,'#1a2010');R2(mc,x+12,y+14,4,4,'#d9b13b');R2(mc,x+10,y+14,8,1,'#d9b13b')}
+ if(t===21||t===22||t===23||t===30||t===31||t===33||t===42){/* árbol: en el trozo solo va la sombra; el sprite se dibuja en el render con orden de profundidad */
+  mc.fillStyle='rgba(0,0,0,.25)';mc.beginPath();mc.ellipse(x+16,y+30,17,4,0,0,6.3);mc.fill()}
+ if(t===25){/* muro de piedra en ruinas: bloques grises, juntas oscuras, musgo */
+  R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');R2(mc,x+2,y+6,28,24,'#7a7a72');R2(mc,x+2,y+6,28,3,'#9a9a92');R2(mc,x+2,y+6,3,24,'#8a8a82');R2(mc,x+27,y+6,3,24,'#5a5a54');
+  for(let r=0;r<3;r++){R2(mc,x+2,y+12+r*6,28,1,'#4a4a44');R2(mc,x+2+((r%2)*14)+6,y+6+r*6,1,6,'#4a4a44')}
+  if(hs(tx,ty,41)>.4){R2(mc,x+6,y+8,6,4,'#4a6a3a');R2(mc,x+20,y+14,5,3,'#4a6a3a')}
+  if(hs(tx,ty,42)>.7)R2(mc,x+10,y+6,8,3,'#5a5a54')}
+ if(t===26){/* columna rota: fuste estriado, capitel y parte superior quebrada */
+  R2(mc,x+8,y+28,16,3,'rgba(0,0,0,.3)');R2(mc,x+9,y+24,14,4,'#8a8a82');R2(mc,x+10,y+10,12,14,'#7a7a72');R2(mc,x+10,y+10,12,2,'#9a9a92');R2(mc,x+12,y+10,2,14,'#8a8a82');R2(mc,x+18,y+10,2,14,'#5a5a54');
+  R2(mc,x+9,y+7,14,3,'#9a9a92');R2(mc,x+11,y+4,10,3,'#8a8a82');
+  if(hs(tx,ty,43)>.5)R2(mc,x+10,y+12,4,5,'#4a6a3a')}
+ if(t===27){/* estatua de piedra sobre pedestal: figura con musgo */
+  R2(mc,x+6,y+28,20,3,'rgba(0,0,0,.3)');R2(mc,x+9,y+22,14,6,'#8a8a82');R2(mc,x+10,y+20,12,2,'#9a9a92');
+  R2(mc,x+13,y+8,6,12,'#7a7a72');R2(mc,x+13,y+8,2,12,'#9a9a92');R2(mc,x+18,y+8,2,12,'#5a5a54');
+  R2(mc,x+12,y+2,8,6,'#7a7a72');R2(mc,x+12,y+2,8,2,'#9a9a92');R2(mc,x+14,y+4,2,2,'#4a4a44');
+  R2(mc,x+13,y+12,6,3,'#4a6a3a');R2(mc,x+19,y+16,3,3,'#4a6a3a')}
+ if(t===28){/* faro: torre con bandas rojas, galería y lámpara cálida (68 px sobre el tile) */
+  R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.32)');R2(mc,x+6,y+24,20,6,'#8a8a82');R2(mc,x+8,y+20,16,4,'#7a7a72');
+  R2(mc,x+9,y-40,14,60,'#e8e0d0');R2(mc,x+9,y-40,3,60,'#fff8e8');R2(mc,x+20,y-40,3,60,'#b8b0a0');
+  R2(mc,x+9,y-40,14,6,'#c02828');R2(mc,x+9,y-22,14,6,'#c02828');R2(mc,x+9,y-4,14,6,'#c02828');
+  R2(mc,x+7,y-48,18,8,'#4a4a44');R2(mc,x+8,y-50,16,2,'#6a6a62');
+  R2(mc,x+10,y-60,12,10,'#2a2a2e');R2(mc,x+11,y-58,10,6,'#ffd166');R2(mc,x+11,y-58,10,2,'#fff3b0');
+  R2(mc,x+9,y-64,14,4,'#c02828');R2(mc,x+14,y-68,4,4,'#8a8a82')}
+ if(t===29){/* casco de naufragio: los 3 tiles forman UN barco (banda continua
+    de borde a borde, sin huecos entre tiles): proa a la izquierda, popa
+    elevada a la derecha y mástil roto en el centro */
+  const left=M[ty][tx-1]===29,right=M[ty][tx+1]===29;
+  R2(mc,x+2,y+26,28,3,'rgba(0,0,0,.3)');
+  R2(mc,x,y+14,32,12,'#6a4a2a');R2(mc,x,y+14,32,3,'#8a6a3a');R2(mc,x,y+23,32,3,'#4a2a1a');
+  R2(mc,x,y+17,32,1,'#4a2a1a');R2(mc,x,y+20,32,1,'#4a2a1a');
+  R2(mc,x+4,y+14,2,12,'#8a6a3a');R2(mc,x+26,y+14,2,12,'#4a2a1a');
+  if(!left){R2(mc,x,y+10,10,4,'#7a5a3a');R2(mc,x+2,y+6,6,4,'#7a5a3a');R2(mc,x+4,y+2,3,4,'#8a6a3a')}
+  if(!right){R2(mc,x+20,y+6,12,8,'#7a5a3a');R2(mc,x+20,y+6,12,2,'#8a6a3a');R2(mc,x+24,y+2,6,4,'#6a4a2a')}
+  if(left&&right){R2(mc,x+14,y-14,4,28,'#4a2a1a');R2(mc,x+12,y-14,8,3,'#6a4a2a');R2(mc,x+15,y-10,6,4,'#c8b090');R2(mc,x+15,y-6,6,3,'#a89070')}
+  R2(mc,x+8,y+8,4,4,'#4a2a1a');R2(mc,x+20,y+20,3,3,'#4a2a1a')}
+ /* platanera (30) y bambú (31): sprites con orden de profundidad, como el resto de árboles */
+ if(t===14){/* coche: carrocería de color, parabrisas, techo y ruedas
+   (horizontal: se colocan en calles horizontales) */
+  const col=['#c02828','#2a5a8a','#d9b13b','#5a5a5a','#e8742c'][(hs(tx,ty,61)*5)|0];
+  R2(mc,x+6,y+26,20,3,'rgba(0,0,0,.3)');
+  R2(mc,x+5,y+9,22,14,col);R2(mc,x+5,y+9,22,3,'#e8e0d0');R2(mc,x+5,y+20,22,3,'#3a3a3a');
+  R2(mc,x+9,y+12,14,4,'#2a3a4a');R2(mc,x+9,y+17,14,4,'#2a3a4a');
+  R2(mc,x+5,y+9,3,14,'#1a1a1a');R2(mc,x+24,y+9,3,14,'#1a1a1a');
+  R2(mc,x+11,y+10,10,2,'#f0f0f0')}
+ if(t===15){/* furgoneta: 2 tiles forman UNA (cabina + caja de carga).
+   El color se fija desde la mitad izquierda para que no cambie. */
+  const left=M[ty][tx-1]===15,right=M[ty][tx+1]===15;
+  const baseTx=(!left&&right)?tx:(left&&!right)?tx-1:tx;
+  const col=['#e8e0d0','#5a6a7a','#8a8a82'][(hs(baseTx,ty,61)*3)|0];
+  R2(mc,x+2,y+26,28,3,'rgba(0,0,0,.3)');
+  if(!left&&right){R2(mc,x+2,y+8,30,16,col);R2(mc,x+2,y+8,30,3,'#f0f0f0');
+   R2(mc,x+20,y+11,10,5,'#2a3a4a');R2(mc,x+20,y+18,10,5,'#2a3a4a');R2(mc,x+2,y+8,3,16,'#1a1a1a')}
+  else if(left&&!right){R2(mc,x,y+8,30,16,col);R2(mc,x,y+8,30,3,'#f0f0f0');
+   R2(mc,x,y+12,30,2,'#4a4a4a');R2(mc,x,y+20,30,2,'#4a4a4a');R2(mc,x+27,y+8,3,16,'#1a1a1a')}
+  else{R2(mc,x+2,y+8,28,16,col);R2(mc,x+2,y+8,28,3,'#f0f0f0');R2(mc,x+18,y+11,10,5,'#2a3a4a')}}
+ /* cactus (33): sprite saguaro con orden de profundidad */
+ if(t===34){/* semáforo: poste con caja de luces (una encendida) */
+  const lit=(hs(tx,ty,62)*3)|0;
+  R2(mc,x+12,y+26,8,3,'rgba(0,0,0,.3)');
+  R2(mc,x+14,y+10,4,16,'#3a3a3a');
+  R2(mc,x+11,y+2,10,10,'#2a2a2a');R2(mc,x+11,y+2,10,2,'#4a4a4a');
+  R2(mc,x+13,y+4,6,2,lit===0?'#ff4040':'#701010');
+  R2(mc,x+13,y+7,6,2,lit===1?'#ffd040':'#7a5a10');
+  R2(mc,x+13,y+10,6,2,lit===2?'#4aff4a':'#1a4a1a')}
+ if(t===35){/* contenedor: caja metálica oxidada con corrugación */
+  const col=['#7a4a2a','#4a5a6a','#5a6a3a'][(hs(tx,ty,63)*3)|0];
+  R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');
+  R2(mc,x+2,y+8,28,20,col);R2(mc,x+2,y+8,28,3,'#9a8a7a');R2(mc,x+2,y+25,28,3,'#3a2a1a');
+  for(let k=0;k<4;k++)R2(mc,x+6+k*6,y+8,2,20,'rgba(0,0,0,0.25)');
+  R2(mc,x+14,y+8,2,20,'#2a1a10');
+  if(hs(tx,ty,64)>.5)R2(mc,x+6,y+12,8,5,'#a89070')}
+ if(t===36){/* EDIFICIO RED2 (v2026-11-24b; perfil E/W y ventanas solo S,
+   v2026-11-24 Parte A): la fachada mira a la calle. Cada edificio
+   tiene un `facing` ('N','S','E','W', de buildingInfo): la PUERTA va
+   en el borde de la fachada (S: abajo; N: arriba; E: derecha;
+   W: izquierda) y las VENTANAS SOLO en edificios S (plano frontal):
+   E/W muestran el PERFIL (sin ventanas) y N la parte de atrás (sin
+   ventanas). En E/W solo la columna de la fachada es
+   muro (32 px: el perfil); el resto de la huella es TEJADO visto
+   desde arriba, no fachada. La huella sólida (sol) NO cambia. Las
+   ventanas siguen APAGADAS (#1a1a20): la ciudad está a oscuras. El
+   negocio (rótulo y toldo) va en la fachada, no siempre al sur.
+   2-5 pisos, 7 colores, 3 techos, destruidos, negocios; cada tile
+   dibuja su parte. */
+  const up=M[ty-1]&&M[ty-1][tx]===36,dn=M[ty+1]&&M[ty+1][tx]===36,lf=M[ty][tx-1]===36,rt=M[ty][tx+1]===36;
+  let ax=tx,ay=ty;
+  while(ay>0&&M[ay-1]&&M[ay-1][ax]===36)ay--;
+  while(ax>0&&M[ay]&&M[ay][ax-1]===36)ax--;
+  const bi=buildingInfo(ax,ay),vWall=bi.wall,vDark=shade(vWall,-0.35),vLight=shade(vWall,0.18),vRoof=bi.roof;
+  const floors=bi.floors,ruined=bi.ruined,shop=bi.shop,roofKind=bi.roofKind,signCol=bi.signCol,facing=bi.facing;
+  const bw=bi.bw,bh=bi.bh,rx=tx-ax,ry=ty-ay;
+  /* Papel del tile en la huella: fachada (lado que mira), trasero
+     (opuesto: ahí va el tejado) o lateral; el interior es muro. La
+     fachada manda en las esquinas. En E/W la fachada es UNA columna
+     (el perfil, 32 px) y el resto de la huella es tejado visto desde
+     arriba. */
+  const isFac=(facing==='S'&&ry===bh-1)||(facing==='N'&&ry===0)||(facing==='E'&&rx===bw-1)||(facing==='W'&&rx===0);
+  const isBack=(facing==='S'&&ry===0)||(facing==='N'&&ry===bh-1)||(facing==='E'&&rx===0)||(facing==='W'&&rx===bw-1);
+  const isLat=!isFac&&!isBack&&(rx===0||rx===bw-1||ry===0||ry===bh-1);
+  const isProfile=(facing==='E'&&rx===bw-1)||(facing==='W'&&rx===0);
+  const isRoofTile=(facing==='E'||facing==='W')&&!isProfile;
+  const roofFill=ruined?'#2a2320':vRoof;
+  R2(mc,x,y,T,T,isRoofTile?roofFill:(ruined?shade(vWall,-0.15):vWall));
+  if(isRoofTile){
+   if(!lf)R2(mc,x,y,2,T,shade(roofFill,-0.35));
+   if(!rt)R2(mc,x+30,y,2,T,shade(roofFill,-0.35));
+   if(!up)R2(mc,x,y,T,2,shade(roofFill,0.18));
+   if(!dn)R2(mc,x,y+30,T,2,shade(roofFill,-0.35));
+  }else{
+   if(!lf)R2(mc,x,y,3,T,vDark);
+   if(!rt)R2(mc,x+29,y,3,T,vDark);
+   if(!up)R2(mc,x,y,T,2,vLight);
+   if(!dn)R2(mc,x,y+29,T,3,'rgba(0,0,0,'+(0.3+0.08*floors)+')');
+  }
+  if(isRoofTile){
+   /* Tejado visto desde arriba: mismo lenguaje que la franja del
+      tejado (rayas si roofKind===1, juntas tenues si no). */
+   if(roofKind===1){for(let k=0;k<4;k++)R2(mc,x,y+k*8,T,4,k%2?shade(roofFill,0.18):shade(roofFill,-0.35))}
+   else{R2(mc,x,y+10,T,1,'rgba(0,0,0,0.10)');R2(mc,x,y+21,T,1,'rgba(0,0,0,0.10)')}
+  }else{
+   /* Textura del muro: vetas verticales suaves y manchas. */
+   for(let k=0;k<3;k++){const sx2=x+5+(hs(tx,ty,130+k)*22|0);R2(mc,sx2,y+4,2,24,'rgba(0,0,0,0.07)')}
+   if(hs(tx,ty,140)>.7)R2(mc,x+8+(hs(tx,ty,141)*16|0),y+6,4,10,'rgba(0,0,0,0.12)');
+  }
+  /* Tejado: en el lado OPUESTO a la fachada (si mira al sur, arriba
+     como antes; si mira al norte, abajo; si mira al este/oeste, al
+     oeste/este). */
+  if(isBack){
+   if(ruined){
+    if(facing==='S'){R2(mc,x,y,T,12,'#2a2320');if(hs(tx,ty,78)>.45){disc(mc,x+10,y+8,4,'#5a5a5a');disc(mc,x+20,y+6,3,'#4a4a4a');R2(mc,x+6,y+10,5,2,'#6a5a4a')}}
+    else if(facing==='N'){R2(mc,x,y+20,T,12,'#2a2320');if(hs(tx,ty,78)>.45){disc(mc,x+10,y+28,4,'#5a5a5a');disc(mc,x+20,y+26,3,'#4a4a4a');R2(mc,x+6,y+22,5,2,'#6a5a4a')}}
+    else if(facing==='E'){R2(mc,x,y,12,T,'#2a2320');if(hs(tx,ty,78)>.45){disc(mc,x+8,y+10,4,'#5a5a5a');disc(mc,x+6,y+20,3,'#4a4a4a');R2(mc,x+10,y+6,2,5,'#6a5a4a')}}
+    else{R2(mc,x+20,y,12,T,'#2a2320');if(hs(tx,ty,78)>.45){disc(mc,x+28,y+10,4,'#5a5a5a');disc(mc,x+26,y+20,3,'#4a4a4a');R2(mc,x+22,y+6,2,5,'#6a5a4a')}}
+   }else if(roofKind===1){
+    if(facing==='S'){R2(mc,x,y,T,12,vRoof);for(let k=0;k<4;k++)R2(mc,x+k*8,y,4,12,k%2?vLight:vDark);R2(mc,x,y+11,T,2,vDark)}
+    else if(facing==='N'){R2(mc,x,y+20,T,12,vRoof);for(let k=0;k<4;k++)R2(mc,x+k*8,y+20,4,12,k%2?vLight:vDark);R2(mc,x,y+20,T,2,vDark)}
+    else if(facing==='E'){R2(mc,x,y,12,T,vRoof);for(let k=0;k<4;k++)R2(mc,x,y+k*8,12,4,k%2?vLight:vDark);R2(mc,x+11,y,2,T,vDark)}
+    else{R2(mc,x+20,y,12,T,vRoof);for(let k=0;k<4;k++)R2(mc,x+20,y+k*8,12,4,k%2?vLight:vDark);R2(mc,x+20,y,2,T,vDark)}
+   }else{
+    if(facing==='S'){R2(mc,x,y,T,12,vRoof);R2(mc,x,y,T,2,vLight);R2(mc,x,y+10,T,2,vDark)}
+    else if(facing==='N'){R2(mc,x,y+20,T,12,vRoof);R2(mc,x,y+30,T,2,vLight);R2(mc,x,y+20,T,2,vDark)}
+    else if(facing==='E'){R2(mc,x,y,12,T,vRoof);R2(mc,x,y,2,12,vLight);R2(mc,x+10,y,2,T,vDark)}
+    else{R2(mc,x+20,y,12,T,vRoof);R2(mc,x+30,y,2,T,vLight);R2(mc,x+20,y,2,T,vDark)}
+    if(roofKind===2){
+     if(facing==='S'){
+      if(tx===ax){R2(mc,x+6,y+2,10,8,'#6a6a62');R2(mc,x+5,y+1,12,2,'#8a8a82')}
+      if(tx===ax+1&&hs(ax,ay,80)>.5){R2(mc,x+8,y+4,8,6,'#7a7a72');R2(mc,x+9,y+5,6,2,'#9a9a92')}
+      if(tx===ax&&hs(ax,ay,81)>.7){R2(mc,x+22,y+1,5,9,'#8a4a30');R2(mc,x+21,y,7,2,'#6a3a20')}
+      if(tx===ax+2&&hs(ax,ay,142)>.6){R2(mc,x+14,y+2,2,8,'#3a3a3a');R2(mc,x+10,y+2,10,2,'#3a3a3a')}
+     }else if(facing==='N'){
+      if(tx===ax){R2(mc,x+6,y+22,10,8,'#6a6a62');R2(mc,x+5,y+21,12,2,'#8a8a82')}
+      if(tx===ax+1&&hs(ax,ay,80)>.5){R2(mc,x+8,y+24,8,6,'#7a7a72');R2(mc,x+9,y+25,6,2,'#9a9a92')}
+      if(tx===ax&&hs(ax,ay,81)>.7){R2(mc,x+22,y+21,5,9,'#8a4a30');R2(mc,x+21,y+20,7,2,'#6a3a20')}
+      if(tx===ax+2&&hs(ax,ay,142)>.6){R2(mc,x+14,y+22,2,8,'#3a3a3a');R2(mc,x+10,y+22,10,2,'#3a3a3a')}
+     }else{
+      const xx=facing==='E'?x:x+20;
+      if(ty===ay){R2(mc,xx+2,y+6,8,10,'#6a6a62');R2(mc,xx+1,y+5,10,2,'#8a8a82')}
+      if(ty===ay+1&&hs(ax,ay,80)>.5){R2(mc,xx+3,y+8,6,8,'#7a7a72');R2(mc,xx+4,y+9,4,6,'#9a9a92')}
+      if(ty===ay&&hs(ax,ay,81)>.7){R2(mc,xx+1,y+22,9,5,'#8a4a30');R2(mc,xx,y+21,2,7,'#6a3a20')}
+      if(ty===ay+2&&hs(ax,ay,142)>.6){R2(mc,xx+2,y+14,8,2,'#3a3a3a');R2(mc,xx+2,y+10,2,10,'#3a3a3a')}
+     }
+    }
+   }
+  }
+  /* Negocio: rótulo y toldo en la FACHADA (el lado que mira), no
+     siempre al sur. El toldo queda entre el rótulo y la calle. */
+  if(shop&&isFac){
+   if(facing==='S'){
+    R2(mc,x,y+6,T,8,signCol);
+    for(let k=0;k<5;k++)R2(mc,x+4+k*6,y+9,3,2,'rgba(240,240,230,0.85)');
+    for(let k=0;k<8;k++)R2(mc,x+k*4,y+18,4,10,k%2?signCol:'#e8e0d0');
+    for(let k=0;k<4;k++)R2(mc,x+6+k*6,y+12,3,1,'rgba(240,240,230,0.6)');
+   }else if(facing==='N'){
+    for(let k=0;k<8;k++)R2(mc,x+k*4,y+4,4,10,k%2?signCol:'#e8e0d0');
+    R2(mc,x,y+18,T,8,signCol);
+    for(let k=0;k<5;k++)R2(mc,x+4+k*6,y+21,3,2,'rgba(240,240,230,0.85)');
+    for(let k=0;k<4;k++)R2(mc,x+6+k*6,y+16,3,1,'rgba(240,240,230,0.6)');
+   }else if(facing==='E'){
+    R2(mc,x+14,y,8,T,signCol);
+    for(let k=0;k<5;k++)R2(mc,x+17,y+4+k*6,2,3,'rgba(240,240,230,0.85)');
+    for(let k=0;k<8;k++)R2(mc,x+24,y+k*4,8,4,k%2?signCol:'#e8e0d0');
+    for(let k=0;k<4;k++)R2(mc,x+12,y+6+k*6,1,3,'rgba(240,240,230,0.6)');
+   }else{
+    R2(mc,x+10,y,8,T,signCol);
+    for(let k=0;k<5;k++)R2(mc,x+13,y+4+k*6,2,3,'rgba(240,240,230,0.85)');
+    for(let k=0;k<8;k++)R2(mc,x,y+k*4,8,4,k%2?signCol:'#e8e0d0');
+    for(let k=0;k<4;k++)R2(mc,x+19,y+6+k*6,1,3,'rgba(240,240,230,0.6)');
+   }
+  }
+  /* Puerta: en el centro de la fachada (si no es negocio). */
+  const facCenter=(facing==='S'||facing==='N')?rx===(((bw-1)/2)|0):ry===(((bh-1)/2)|0);
+  if(isFac&&!shop&&facCenter){
+   if(facing==='S'){R2(mc,x+10,y+12,12,20,'#5a4a30');R2(mc,x+12,y+14,8,18,'#241608');R2(mc,x+18,y+22,2,2,'#c8a050');R2(mc,x+10,y+30,12,2,'#8a8a82')}
+   else if(facing==='N'){R2(mc,x+10,y,12,20,'#5a4a30');R2(mc,x+12,y,8,18,'#241608');R2(mc,x+18,y+8,2,2,'#c8a050')}
+   else if(facing==='E'){R2(mc,x+12,y+10,20,12,'#5a4a30');R2(mc,x+14,y+12,18,8,'#241608');R2(mc,x+22,y+18,2,2,'#c8a050')}
+   else{R2(mc,x,y+10,20,12,'#5a4a30');R2(mc,x,y+12,18,8,'#241608');R2(mc,x+8,y+18,2,2,'#c8a050')}
+  }
+  if(!(shop&&isFac)){
+   /* Ventanas por piso (v2026-11-24 Parte A): SOLO en edificios S
+      (plano frontal). La altura útil es la huella menos el tejado
+      (12 px en el lado del tejado); cada piso es una banda y la
+      ventana va centrada en ella, 11 px de ancho y 9-12 de alto, con
+      marco y parteluz. Fachada: 2 por tile; laterales: 1 centrada;
+      trasera: casi ninguna (solo si el hash lo pide); interior: nada.
+      E/W (perfil) y N (atrás) NO llevan ventanas: en el perfil solo
+      se marcan las líneas de planta, para que las plantas sigan
+      leyéndose en el lateral. La ventana de un piso NUNCA se dibuja
+      sobre la puerta: se salta la banda cuya ventana cae dentro del
+      rectángulo de la puerta. */
+   const bandStart=(facing==='S')?ay*T+12:ay*T;
+   const usable=(facing==='E'||facing==='W')?bh*T:bh*T-12;
+   const fh=usable/floors,wh=Math.max(8,Math.min(12,fh-4));
+   const doorY0=(facing==='S')?(bh-1)*T+12:(facing==='N')?0:(((bh-1)/2)|0)*T+10;
+   const doorY1=(facing==='S')?bh*T:(facing==='N')?20:(((bh-1)/2)|0)*T+22;
+   const doorAbs0=ay*T+doorY0,doorAbs1=ay*T+doorY1;
+   let winCols=null;
+   if(facing==='S'){
+    if(isFac)winCols=[4,17];
+    else if(isLat)winCols=[10];
+    else if(isBack&&hs(tx,ty,149)>0.85)winCols=[10];
+   }
+   if(winCols)for(let k=0;k<floors;k++){
+    const wy0=bandStart+k*fh+(fh-wh)/2;
+    if(isFac&&!shop&&facCenter&&wy0<doorAbs1&&wy0+wh>doorAbs0)continue;
+    const sepY=bandStart+k*fh;
+    if(k>0&&sepY>=y&&sepY<y+T)R2(mc,x,Math.round(sepY),T,2,'rgba(0,0,0,0.28)');
+    const cy0=Math.max(wy0,y),cy1=Math.min(wy0+wh,y+T);
+    if(cy1-cy0<4)continue;
+    for(const wx of winCols){
+     const br=hs(tx,ty,82+k*7+wx);
+     R2(mc,x+wx-1,Math.round(cy0)-1,13,Math.round(cy1-cy0)+2,ruined?'#2a2a28':vDark);
+     if(ruined&&br>.45){R2(mc,x+wx,Math.round(cy0),11,Math.round(cy1-cy0),'#17171a');R2(mc,x+wx+1,Math.round(cy0)+2,9,2,'#4a4a44');R2(mc,x+wx+2,Math.round(cy0),2,Math.round(cy1-cy0),'#5a4a3a')}
+     else if(br>.88){R2(mc,x+wx,Math.round(cy0),11,Math.round(cy1-cy0),'#2a2a2e');R2(mc,x+wx,Math.round(cy0)+3,11,2,'#6a5a3a');R2(mc,x+wx+4,Math.round(cy0),2,Math.round(cy1-cy0),'#6a5a3a')}
+     else{R2(mc,x+wx,Math.round(cy0),11,Math.round(cy1-cy0),'#1a1a20');R2(mc,x+wx+5,Math.round(cy0),1,Math.round(cy1-cy0),'#3a3a44');R2(mc,x+wx,Math.round(cy0)+Math.floor((cy1-cy0)/2),11,1,'#3a3a44');R2(mc,x+wx+1,Math.round(cy0)+1,3,3,'rgba(120,160,200,0.35)')}
+     if(cy1+2<=y+T)R2(mc,x+wx-1,Math.round(cy1)+1,13,2,ruined?'#3a3a34':vLight);
+     if(hs(tx,ty,143+k*3+wx)>.6)R2(mc,x+wx+4,Math.round(cy1)+3,3,4,'rgba(0,0,0,0.18)');
+    }
+   }
+   else if((facing==='E'||facing==='W')&&isProfile){
+    /* Perfil sin ventanas: solo las líneas de planta. */
+    for(let k=1;k<floors;k++){const sepY=bandStart+k*fh;if(sepY>=y&&sepY<y+T)R2(mc,x,Math.round(sepY),T,2,'rgba(0,0,0,0.28)')}
+   }
+   if(!ruined&&isBack&&(facing==='S'||facing==='N')&&hs(ax,ay,144)>.8){R2(mc,x+6,y+14,20,6,'rgba(200,190,170,0.5)');R2(mc,x+8,y+16,16,2,'rgba(60,50,40,0.5)')}
+  }
+  if(ruined){
+   let px=x+6+((hs(tx,ty,84)*20)|0),py=y+2;
+   for(let k=0;k<3;k++){const nx=px+(((hs(tx,ty,85+k)*12)|0)-6),ny=py+9;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+1,2,'#3a3a34');R2(mc,nx,py,2,9,'#3a3a34');px=nx;py=ny}
+   if(!dn&&(!lf||!rt)&&hs(tx,ty,89)>.4){disc(mc,x+16,y+20,10,'#6a6a62');disc(mc,x+12,y+16,6,'#7a7a72');disc(mc,x+20,y+22,5,'#5a5a5a');R2(mc,x+10,y+24,8,2,'#8a7a6a')}
+  }else if(hs(tx,ty,145)>.82){
+   let px=x+8+((hs(tx,ty,146)*16)|0),py=y+4;
+   for(let k=0;k<2;k++){const nx=px+(((hs(tx,ty,147+k)*10)|0)-5),ny=py+10;R2(mc,Math.min(px,nx),py,Math.abs(nx-px)+1,1,'rgba(0,0,0,0.35)');px=nx;py=ny}
+  }
+  if(!dn&&hs(tx,ty,148)>.6)R2(mc,x+4,y+26,10,3,'#4a6a3a');
+  if(inPilotBlock(ax,ay)){
+   /* PILOTO: sprites EXACTOS de la imagen IA (sprites_pilot.js),
+      colocados según la vista que corresponde a su calle: frontal
+      si mira al sur, perfil estrecho si mira al este/oeste. Cada
+      baldosa dibuja su rebanada del sprite (así no se corta en los
+      bordes de trozo). Al norte la referencia no trae vista trasera
+      (las de arriba se eliminaron), así que se ve el techo. */
+   const isHouse=pilotBlockType(ax,ay)==='casas';
+   const bt=(hs(ax,ay,307)*4)|0;
+   const sprName=isHouse?['casaRojo','casaAzul','casaVerde','casaGris'][bt]:['comercial','industrial','apartamentos','oficinas'][bt];
+   const img=PILOT_SPRITES[sprName];
+   if(img&&img.complete&&img.naturalWidth){
+    if(facing==='S'){
+     const sw=img.naturalWidth/bw,sh=img.naturalHeight/bh;
+     mc.drawImage(img,(tx-ax)*sw,(ty-ay)*sh,sw,sh,x,y,T,T);
+    }else{
+     /* El sprite completo, girado hacia su calle (E/O/N), recortado
+        por baldosa para que nunca se vea cortado ni a medias. */
+     const ang=facing==='N'?Math.PI:facing==='E'?-Math.PI/2:Math.PI/2;
+     const fw=(facing==='N'?bw:bh)*T,fh=(facing==='N'?bh:bw)*T;
+     mc.save();mc.beginPath();mc.rect(x,y,T,T);mc.clip();
+     mc.translate(x-(tx-ax)*T+bw*T/2,y-(ty-ay)*T+bh*T/2);mc.rotate(ang);
+     mc.drawImage(img,-fw/2,-fh/2,fw,fh);
+     mc.restore();
+    }
+   }
+  }
+ }
+ if(t===39){/* cascada: agua cayendo (rayas blancas/azules) con espuma abajo */
+  for(let k=0;k<5;k++)R2(mc,x+4+k*5,y+2,3,26,k%2?'#e8f0f8':'#b8d0e8');
+  R2(mc,x+2,y+24,28,4,'#f0f8ff');R2(mc,x+6,y+26,20,2,'#d8e8f8');
+  R2(mc,x+4,y+2,24,2,'#fff8e8')}
+ /* árbol de pantano (42): sprite con orden de profundidad */
+ /* --- DETALLE URBANO v2026-11-23e (Fase 3): estos tiles existían en el
+    mapa y bloqueaban (sol) pero paintObject NO los dibujaba: eran muros
+    invisibles. Ahora se ven. --- */
+ if(t===45){/* valla de madera: 2 largueros y 3 postes */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+4,y+10,24,3,'#7a5a2a');R2(mc,x+4,y+20,24,3,'#7a5a2a');
+  R2(mc,x+4,y+8,3,18,'#5a4020');R2(mc,x+14,y+8,3,18,'#5a4020');R2(mc,x+25,y+8,3,18,'#5a4020');
+  R2(mc,x+4,y+10,24,1,'#9a7a3a')}
+ if(t===46){/* valla de metal: barrotes grises con largueros */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+4,y+10,24,2,'#8a8a92');R2(mc,x+4,y+20,24,2,'#8a8a92');
+  for(let k=0;k<5;k++)R2(mc,x+5+k*5,y+8,2,16,'#6a6a72');
+  R2(mc,x+4,y+8,3,18,'#4a4a52');R2(mc,x+25,y+8,3,18,'#4a4a52')}
+ if(t===47){/* valla de ladrillo: murete bajo con juntas y remate claro */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+3,y+14,26,12,'#9a5a4a');R2(mc,x+3,y+14,26,2,'#b07a5a');
+  R2(mc,x+3,y+20,26,1,'#6a3a30');R2(mc,x+11,y+14,1,12,'#6a3a30');R2(mc,x+20,y+14,1,12,'#6a3a30')}
+ if(t===51){/* farola: poste oscuro y lámpara cálida encendida */
+  R2(mc,x+12,y+26,8,3,'rgba(0,0,0,.3)');
+  R2(mc,x+14,y+10,4,16,'#3a3a3a');R2(mc,x+14,y+10,4,2,'#5a5a5a');
+  R2(mc,x+11,y+2,10,8,'#2a2a2e');R2(mc,x+13,y+4,6,4,'#ffd166');R2(mc,x+14,y+5,4,2,'#fff3b0')}
+ if(t===52){/* banca: asiento y respaldo de madera con patas oscuras */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+4,y+18,24,4,'#7a5a2a');R2(mc,x+4,y+18,24,1,'#9a7a3a');
+  R2(mc,x+4,y+10,24,4,'#8a6a3a');R2(mc,x+4,y+10,24,1,'#a8804a');
+  R2(mc,x+6,y+22,3,4,'#3a2a1a');R2(mc,x+23,y+22,3,4,'#3a2a1a')}
+ if(t===53){/* jardinera: caja de madera con arbustos verdes */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+4,y+18,24,8,'#6a4a2a');R2(mc,x+4,y+18,24,2,'#8a6a3a');R2(mc,x+4,y+24,24,2,'#4a2a1a');
+  disc(mc,x+11,y+14,6,'#3a6a30');disc(mc,x+21,y+14,6,'#4a7a38');disc(mc,x+16,y+10,5,'#2c5a28')}
+ if(t===56){/* coche quemado: carrocería carbonizada, sin brillo, ceniza */
+  const col='#2a2a2e';
+  R2(mc,x+6,y+26,20,3,'rgba(0,0,0,.3)');
+  R2(mc,x+5,y+9,22,14,col);R2(mc,x+5,y+9,22,3,'#3a3a3e');R2(mc,x+5,y+20,22,3,'#17171a');
+  R2(mc,x+9,y+12,14,4,'#17171a');R2(mc,x+9,y+17,14,4,'#17171a');
+  R2(mc,x+5,y+9,3,14,'#1a1a1a');R2(mc,x+24,y+9,3,14,'#1a1a1a');
+  R2(mc,x+10,y+12,6,3,'#5a5a5a');R2(mc,x+18,y+18,5,2,'#6a6a62')}
+ if(t===57){/* coche volcado: techo abajo, ruedas arriba */
+  R2(mc,x+6,y+26,20,3,'rgba(0,0,0,.3)');
+  R2(mc,x+5,y+14,22,10,'#5a5a5a');R2(mc,x+5,y+14,22,2,'#7a7a72');
+  R2(mc,x+9,y+20,14,4,'#2a3a4a');R2(mc,x+5,y+22,22,2,'#3a3a3a');
+  R2(mc,x+7,y+6,4,8,'#1a1a1a');R2(mc,x+21,y+6,4,8,'#1a1a1a');
+  R2(mc,x+7,y+6,4,2,'#4a4a4e');R2(mc,x+21,y+6,4,2,'#4a4a4e')}
+ /* --- OBJETOS Y VEHÍCULOS NUEVOS (revisión v2026-11-24b) --- */
+ if(t===60){/* montón de basura: bolsas oscuras, una botella y papeles */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  disc(mc,x+11,y+22,6,'#2a2a2e');disc(mc,x+20,y+21,7,'#3a3a3a');disc(mc,x+16,y+16,5,'#4a4a4a');
+  R2(mc,x+10,y+18,3,2,'#8a8a82');R2(mc,x+19,y+15,2,2,'#5a7a3a');
+  R2(mc,x+22,y+24,4,2,'#c8b090');R2(mc,x+6,y+24,3,2,'#a89070');
+  R2(mc,x+14,y+12,2,3,'#2a5a8a')}
+ if(t===61){/* camión: 2 tiles forman UNO (cabina + caja de carga con
+   lona). El color se fija desde la mitad izquierda, como la furgoneta. */
+  const left=M[ty][tx-1]===61,right=M[ty][tx+1]===61;
+  const baseTx=(!left&&right)?tx:(left&&!right)?tx-1:tx;
+  const col=['#2a5a8a','#7a3a2a','#3a5a3a'][(hs(baseTx,ty,61)*3)|0];
+  R2(mc,x+2,y+26,28,3,'rgba(0,0,0,.3)');
+  if(!left&&right){R2(mc,x+2,y+8,30,16,col);R2(mc,x+2,y+8,30,3,'#f0f0f0');
+   R2(mc,x+20,y+11,10,5,'#2a3a4a');R2(mc,x+20,y+18,10,5,'#2a3a4a');R2(mc,x+2,y+8,3,16,'#1a1a1a');
+   R2(mc,x+22,y+9,6,3,'#ffd166')}
+  else if(left&&!right){R2(mc,x,y+8,30,16,'#8a7a5a');R2(mc,x,y+8,30,3,'#b09a6a');
+   R2(mc,x,y+12,30,2,'#6a5a3a');R2(mc,x,y+20,30,2,'#6a5a3a');
+   for(let k=0;k<3;k++)R2(mc,x+6+k*9,y+8,2,16,'rgba(0,0,0,0.25)');R2(mc,x+27,y+8,3,16,'#1a1a1a')}
+  else{R2(mc,x+2,y+8,28,16,col);R2(mc,x+2,y+8,28,3,'#f0f0f0');R2(mc,x+18,y+11,10,5,'#2a3a4a')}}
+ if(t===62){/* autobús: 2 tiles forman UNO (largo, con fila de ventanas
+   y franja clara). El color se fija desde la mitad izquierda. */
+  const left=M[ty][tx-1]===62,right=M[ty][tx+1]===62;
+  const baseTx=(!left&&right)?tx:(left&&!right)?tx-1:tx;
+  const col=['#2a6a3a','#c02828','#2a5a8a'][(hs(baseTx,ty,61)*3)|0];
+  R2(mc,x+2,y+26,28,3,'rgba(0,0,0,.3)');
+  if(!left&&right){R2(mc,x+2,y+8,30,16,col);R2(mc,x+2,y+8,30,3,'#f0f0f0');
+   R2(mc,x+4,y+11,12,5,'#b8d0e8');R2(mc,x+20,y+11,10,5,'#2a3a4a');R2(mc,x+2,y+18,30,3,'#e8e0d0');R2(mc,x+2,y+8,3,16,'#1a1a1a')}
+  else if(left&&!right){R2(mc,x,y+8,30,16,col);R2(mc,x,y+8,30,3,'#f0f0f0');
+   for(let k=0;k<3;k++)R2(mc,x+3+k*9,y+11,7,5,'#b8d0e8');
+   R2(mc,x,y+18,30,3,'#e8e0d0');R2(mc,x+27,y+8,3,16,'#1a1a1a')}
+  else{R2(mc,x+2,y+8,28,16,col);R2(mc,x+2,y+8,28,3,'#f0f0f0');R2(mc,x+4,y+11,12,5,'#b8d0e8');R2(mc,x+18,y+11,10,5,'#2a3a4a')}}
+ if(t===63){/* taxi: amarillo con banda de cuadros y letrero en el techo */
+  R2(mc,x+6,y+26,20,3,'rgba(0,0,0,.3)');
+  R2(mc,x+5,y+9,22,14,'#e8b83a');R2(mc,x+5,y+9,22,3,'#f8d86a');R2(mc,x+5,y+20,22,3,'#3a3a3a');
+  R2(mc,x+9,y+12,14,4,'#2a3a4a');R2(mc,x+9,y+17,14,4,'#2a3a4a');
+  R2(mc,x+5,y+9,3,14,'#1a1a1a');R2(mc,x+24,y+9,3,14,'#1a1a1a');
+  for(let k=0;k<4;k++)R2(mc,x+8+k*4,y+14,2,2,k%2?'#1a1a1a':'#f0f0f0');
+  R2(mc,x+12,y+6,8,3,'#f0f0f0');R2(mc,x+13,y+7,6,1,'#c02828')}
+ if(t===64){/* cartel publicitario: dos postes y un tablero con anuncio */
+  R2(mc,x+4,y+26,24,3,'rgba(0,0,0,.3)');
+  R2(mc,x+8,y+14,3,12,'#4a4a4a');R2(mc,x+21,y+14,3,12,'#4a4a4a');
+  const col=['#c02828','#2a5a8a','#d9b13b'][(hs(tx,ty,61)*3)|0];
+  R2(mc,x+4,y+2,24,12,col);R2(mc,x+4,y+2,24,2,'#f0f0f0');R2(mc,x+4,y+12,24,2,'#2a2a2a');
+  R2(mc,x+8,y+5,16,2,'rgba(240,240,230,0.9)');R2(mc,x+8,y+8,10,2,'rgba(240,240,230,0.7)');
+  R2(mc,x+20,y+5,4,4,'#ffd166')}
+ if(t===65){/* boca de incendios: cuerpo rojo con tapas y base */
+  R2(mc,x+10,y+26,12,3,'rgba(0,0,0,.3)');
+  R2(mc,x+12,y+22,8,4,'#8a8a8a');R2(mc,x+11,y+10,10,12,'#c02828');R2(mc,x+11,y+10,3,12,'#e8503a');
+  R2(mc,x+10,y+7,12,3,'#a02020');R2(mc,x+13,y+4,6,3,'#c02828');
+  R2(mc,x+9,y+14,2,3,'#8a8a8a');R2(mc,x+21,y+14,2,3,'#8a8a8a');R2(mc,x+14,y+13,4,3,'#f0f0f0')}
+ /* --- PILOTO: vehículos y objetos con los sprites EXACTOS de la
+    imagen IA (sedán, camioneta y camión cenitales; caneca, barrera,
+    pallets y cono). Los horizontales son el mismo sprite girado. --- */
+ if((t>=66&&t<=72)||t===77){
+  const vert=(t===66||t===68||t===70||t===71);
+  const img=PILOT_SPRITES[(t===67||t===68)?'camioneta':(t===69||t===70)?'camion':'sedan'];
+  if(img&&img.complete&&img.naturalWidth){
+   if(vert){
+    const up=M[ty-1]&&M[ty-1][tx]===t;
+    mc.drawImage(img,0,up?img.naturalHeight/2:0,img.naturalWidth,img.naturalHeight/2,x+3,y,26,32);
+   }else{
+    const lf=M[ty][tx-1]===t;
+    mc.save();mc.beginPath();mc.rect(x,y,T,T);mc.clip();
+    mc.translate(x+(lf?-16:48),y+16);mc.rotate(Math.PI/2);
+    mc.drawImage(img,-13,-32,26,64);
+    mc.restore();
+   }
+  }
+ }
+ if(t>=73&&t<=76){
+  const img=PILOT_SPRITES[t===73?'caneca':t===74?'barrera':t===75?'pallets':'cono'];
+  if(img&&img.complete&&img.naturalWidth){
+   const sc=Math.min(30/img.naturalWidth,30/img.naturalHeight);
+   const w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+   mc.drawImage(img,x+(32-w)/2,y+32-h-1,w,h);
+  }
+ }
+ if(t===81){/* montículo de la cueva: roca y tierra con hierba arriba */
+  R2(mc,x+6,y+14,4,3,'#3a2c1e');R2(mc,x+20,y+18,5,3,'#3a2c1e');R2(mc,x+14,y+9,3,2,'#8a6f4e');
+  R2(mc,x+11,y+22,3,2,'#2e2118')}
+ if(t===80){/* boca de la cueva: 2 casillas VERTICALES, la de abajo a ras de suelo y la de arriba pegada a la montañita */
+  if(!(M[ty-1]&&M[ty-1][tx]===80)){R2(mc,x+2,y+2,28,60,'#000000');R2(mc,x+6,y+7,20,53,'#050505')}}
+ if(t===84){/* estalagmita */
+  R2(mc,x+10,y+24,12,4,'rgba(0,0,0,.35)');R2(mc,x+13,y+10,6,16,'#5a544c');R2(mc,x+15,y+5,2,7,'#6a645c');R2(mc,x+13,y+16,2,4,'#7a746c')}
+ if(t===85){/* cristales decorativos */
+  R2(mc,x+9,y+24,14,3,'rgba(0,0,0,.35)');R2(mc,x+13,y+10,3,15,'#7ad8e8');R2(mc,x+18,y+14,3,11,'#b06ac0');R2(mc,x+10,y+17,2,8,'#5ab8d8');R2(mc,x+14,y+11,1,5,'#e8fbff')}
+ if(t===86||t===87){/* cofre (cerrado/abierto) */
+  R2(mc,x+5,y+25,22,3,'rgba(0,0,0,.4)');R2(mc,x+6,y+14,20,12,'#6a4a22');R2(mc,x+6,y+10,20,6,'#7a5a2a');R2(mc,x+6,y+19,20,2,'#4a3416');
+  if(t===86){R2(mc,x+14,y+15,4,6,'#d9b13b');R2(mc,x+15,y+17,2,2,'#5a4a10')}else{R2(mc,x+6,y+7,20,4,'#8a6a34');R2(mc,x+9,y+12,14,3,'#d9b13b')}}
+ if(t===88){/* llave de cobre */
+  R2(mc,x+8,y+15,4,4,'#d9b13b');R2(mc,x+12,y+16,10,2,'#d9b13b');R2(mc,x+19,y+18,2,3,'#d9b13b');R2(mc,x+22,y+18,2,3,'#d9b13b')}
+ if(t===89){/* salida de la cueva: baldosas oscuras, sin luz amarilla */
+  R2(mc,x,y,T,T,'#000000')}
+}
+/* Pinta un solo tile en el `mc` actual (un trozo). El mar (19) y la arena
+   (20) NO se pintan por tiles: los pinta la forma suave de la isla.
+   Cerca de la costa, el fondo se recorta a la forma de hierba y el objeto
+   a la costa, para que ningún cuadrado asome al mar. */
+function paintTileDraw(tx,ty){const t=M[ty][tx];
+ if(inCave){paintGround(tx,ty);paintObject(tx,ty);return}
+ if(t===19||t===20)return;
+ const x=tx*T+16,y=ty*T+16,dx=x-islandCX,dy=y-islandCY;
+ const wat=(t===37||t===38||t===39||t===40||t===43);
+ if(wat){/* agua y puente: el suelo se recorta a la COSTA (no a la hierba)
+   para que el río llegue al mar siguiendo la curva suave; el objeto
+   (cascada, puente) se dibuja sin recorte. Las baldosas de lago (43),
+   arroyo (43) y poza (40) se recortan a SU forma suave (v2026-11-24b):
+   el agua se ve como una masa continua con su borde de arena/barro,
+   no como cuadrados; el puente sobre el lago/arroyo también. */
+  if(t===43||t===40){
+   let clipped=false;
+   mc.save();mc.beginPath();
+   if(t===43){if(lakeIn(tx,ty)){lakePath(mc,0);clipped=true}else if(streamRows.length){streamPoly(mc,0);clipped=true}}
+   else if(swampPools.length){for(const p of swampPools)poolPath(mc,p,0);clipped=true}
+   if(clipped)mc.clip();
+   paintGround(tx,ty);mc.restore();paintObject(tx,ty);
+   return}
+  if(t===37||t===39){/* río y su cascada: recortados a la forma suave del río */
+   mc.save();mc.beginPath();riverPoly(mc,0);mc.clip();
+   if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-24){mc.beginPath();coastPath(mc,18);mc.clip()}
+   paintGround(tx,ty);mc.restore();paintObject(tx,ty);
+   return}
+  if(t===38&&(M[ty][tx-1]===37||M[ty][tx+1]===37||(M[ty-1]&&M[ty-1][tx]===37)||(M[ty+1]&&M[ty+1][tx]===37)||(M[ty-1]&&M[ty-1][tx]===39)||(M[ty+1]&&M[ty+1][tx]===39))){
+   mc.save();mc.beginPath();riverPoly(mc,RIVER_BANK_W);mc.clip();paintGround(tx,ty);mc.restore();paintObject(tx,ty);
+   return}
+  if(t===38&&(M[ty][tx-1]===43||M[ty][tx+1]===43||(M[ty-1]&&M[ty-1][tx]===43)||(M[ty+1]&&M[ty+1][tx]===43))){
+   mc.save();mc.beginPath();lakePath(mc,0);if(streamRows.length)streamPoly(mc,0);mc.clip();paintGround(tx,ty);mc.restore();paintObject(tx,ty);
+   return}
+ if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-24){
+   mc.save();coastPath(mc,18);mc.clip();paintGround(tx,ty);mc.restore();paintObject(tx,ty);
+  }else{paintGround(tx,ty);paintObject(tx,ty)}
+  return}
+ /* Tierra junto al lago/arroyo/poza (v2026-11-24b): el suelo y el objeto
+    se recortan a FUERA de la forma suave (con su anillo): ningún
+    cuadrado de hierba o pantano tapa el borde ni muerde el agua. El
+    recorte es rectángulo menos agua (evenodd), un clip por cuerpo, que
+    se intersectan: así el solape lago-arroyo en la desembocadura queda
+    bien (con un solo clip evenodd el solape contaría doble y se
+    pintaría). El rectángulo lleva 32 px de margen para que quepa lo
+    que el objeto sobresale de su baldosa; el faro y el mástil, que
+    sobresalen mucho más, se dibujan sin recorte, como en la costa. */
+ const lkN=lakeNear(tx,ty),stN=streamNear(tx,ty),plN=poolsNear(tx,ty),rvN=riverNear(tx,ty);
+ if(lkN||stN||plN.length||rvN){
+  const cutWater=()=>{
+   mc.beginPath();mc.rect(tx*T-32,ty*T-32,T+64,T+64);
+   if(lkN)lakePath(mc,LAKE_SAND_W);
+   mc.clip('evenodd');
+   if(stN){mc.beginPath();mc.rect(tx*T-32,ty*T-32,T+64,T+64);streamPoly(mc,STREAM_SAND_W);mc.clip('evenodd')}
+   if(rvN){mc.beginPath();mc.rect(tx*T-32,ty*T-32,T+64,T+64);riverPoly(mc,RIVER_BANK_W);mc.clip('evenodd')}
+   for(const p of plN){mc.beginPath();mc.rect(tx*T-32,ty*T-32,T+64,T+64);poolPath(mc,p,POOL_MUD_W);mc.clip('evenodd')}};
+  mc.save();cutWater();paintGround(tx,ty);mc.restore();
+  if(t===28||t===29)paintObject(tx,ty);
+  else{mc.save();cutWater();paintObject(tx,ty);mc.restore()}
+  return}
+ if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-24){
+  mc.save();coastPath(mc,-SAND_W);mc.clip();paintGround(tx,ty);mc.restore();
+  /* Faro y naufragio: el objeto se dibuja SIN recorte de costa, porque
+     la torre (68 px) y el mástil sobresalen del tile y el recorte los
+     cortaría; el suelo ya quedó recortado a la forma de la isla. */
+  if(t===28||t===29)paintObject(tx,ty);
+  else{mc.save();coastPath(mc,18);mc.clip();paintObject(tx,ty);mc.restore()}
+ }else{paintGround(tx,ty);paintObject(tx,ty)}
+}
+/* El mapa se pinta por trozos en buildMap() (isla procedural) y perezosamente
+   al acercarse la cámara. */
+/* Repinta una baldosa suelta (barril/caja destruido o repuesto): en el mapa
+   por trozos basta con invalidar los trozos afectados; se repintan
+   perezosamente en el próximo cuadro. El mar (19) y la arena (20) no se
+   pintan por tiles, así que no invalidan nada. */
+function paintTile(tx,ty){if(M[ty]&&M[ty][tx]!==19&&M[ty][tx]!==20)invalidateTileChunks(tx,ty)}
+
+/* --- CUEVA INTERIOR (muestra) ---
+   Mapa separado: fondo negro (83) donde no hay cueva, suelo de roca
+   (82). Cámaras irregulares (elipses deformadas con ondas, como el
+   lago) unidas por túneles de borracho de 3 casillas. Bifurcación:
+   rama corta de exploración (con la llave) y rama principal al cofre.
+   Sin oleadas dentro: solo unos pocos zombis separados. */
+function buildCave(){
+ const W=90,H=70;const g=[];
+ for(let y=0;y<H;y++){g.push(new Array(W).fill(83))}
+ const stamp=(cx,cy,rx,ry)=>{for(let y=cy-ry-2;y<=cy+ry+2;y++)for(let x=cx-rx-2;x<=cx+rx+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const dx=(x-cx)/rx,dy=(y-cy)/ry,d=Math.hypot(dx,dy),wob=1+0.18*Math.sin(Math.atan2(dy,dx)*3+mapSeed*1.7)+0.1*Math.sin(Math.atan2(dy,dx)*5);if(d<wob)g[y][x]=82}};
+ const tunnel=(x0,y0,x1,y1)=>{let x=x0,y=y0,gd=0;while((x!==x1||y!==y1)&&gd++<400){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(g[y+j]&&g[y+j][x+i]!==undefined)g[y+j][x+i]=82;if(rnd()<0.72){if(x!==x1)x+=Math.sign(x1-x);else y+=Math.sign(y1-y)}else{if(y!==y1)y+=Math.sign(y1-y);else x+=Math.sign(x1-x)}}};
+ stamp(45,62,8,5);stamp(45,42,10,7);stamp(45,26,8,6);stamp(26,30,5,4);stamp(64,30,5,4);stamp(24,10,7,5);stamp(66,12,5,4);
+ tunnel(45,62,45,42);tunnel(45,42,45,26);tunnel(45,26,26,30);tunnel(45,26,64,30);tunnel(45,26,24,10);tunnel(45,26,66,12);
+ g[66][44]=89;g[66][45]=89;g[66][46]=89;g[66][47]=89;g[66][48]=83;for(let x=43;x<=48;x++)g[67][x]=83;
+ g[28][23]=88;g[8][20]=86;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(g[y][x]!==82)continue;const h=hs(x,y,1201);const nearVoid=g[y-1][x]===83||g[y+1][x]===83||g[y][x-1]===83||g[y][x+1]===83;if(g[y][x]===82&&h>0.96&&nearVoid&&Math.hypot(x-45,y-62)>6)g[y][x]=84;else if(g[y][x]===82&&h>0.90&&nearVoid)g[y][x]=85}
+ return g;
+}
+function caveTransition(fn){
+ /* Fundido a negro de 1,5 s; en cuanto el personaje aparece en el
+    nuevo escenario ya se puede mover, sin esperar a que el fundido
+    termine de aclarar (corrección de Stiven, 2026-11-26). */
+ if(caveFading)return;caveFading=true;
+ const f=$('fade');if(f)f.style.opacity='1';
+ setTimeout(()=>{fn();caveFading=false;if(f)f.style.opacity='0'},1500);
+}
+function enterCave(){
+ if(inCave||caveFading)return;
+ caveTransition(()=>{
+ surfaceState={M,MW,MH,BM,px:P.x,py:P.y,z:Z};
+ M=buildCave();MW=90;MH=70;BM=new Uint8Array(MW*MH);
+ inCave=true;chunkCache.clear();Bu=[];Sp=[];Bo=[];Pk=[];
+ P.x=45*T+16;P.y=64*T+16;
+ Z=[];
+ const spots=[[45,42],[52,26],[30,14],[66,14]];
+ const caveFloor=(x,y)=>{for(let r=0;r<8;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=x+i,yy=y+j;if(M[yy]&&M[yy][xx]===82&&M[yy-1][xx]===82&&M[yy+1][xx]===82&&M[yy][xx-1]===82&&M[yy][xx+1]===82)return[xx,yy]}return[x,y]};
+ for(const sp0 of spots){const sp=caveFloor(sp0[0],sp0[1]);const c=ZT[0];Z.push({x:sp[0]*T+16,y:sp[1]*T+16,t:0,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0})}
+ Wx=[];setRainSound();setCaveAmbience();
+ toast('CUEVA — sal por abajo');
+ });
+}
+function exitCave(){
+ if(!inCave||!surfaceState||caveFading)return;
+ caveTransition(()=>{
+ M=surfaceState.M;MW=surfaceState.MW;MH=surfaceState.MH;BM=surfaceState.BM;
+ P.x=surfaceState.px;P.y=(caveEntrance?caveEntrance[1]+1:Math.floor(surfaceState.py/T))*T+16;
+ inCave=false;surfaceState=null;chunkCache.clear();Bu=[];Sp=[];Bo=[];
+ setCaveAmbience();setRainSound();
+ });
+}

@@ -1,0 +1,24 @@
+CRÉDITOS DE RECURSOS EXTERNOS — THE LAST WAVE
+
+Audio con autor escrito en el código:
+- audio/menu-music.mp3 — "Sci-Fi Survival Dreamscape" de onderwish, Freesound id 468407. Licencia: verificar licencia.
+- audio/click.mp3 — "Click" de complex_waveform, Freesound id 213148. Licencia: verificar licencia.
+- audio/cave-ambience.mp3 — "Golden Dome Cave Ambience" de tim.kahn, Freesound, CC BY-NC 4.0 (escrito en el código).
+
+Audio sin autor ni licencia escritos en el código (verificar licencia y origen antes de publicar comercialmente):
+- audio/punch1.mp3, audio/punch2.wav
+- audio/pistolShot.mp3, audio/pistolReload.mp3
+- audio/shotgunShot.mp3, audio/shotgunReload.mp3
+- audio/subShot.mp3, audio/subReload.mp3
+- audio/noAmmo.ogg
+- audio/scream1.mp3, audio/scream2.mp3, audio/scream3.mp3, audio/scream4.mp3
+- audio/grProx1.mp3, audio/grProx2.mp3, audio/grProx3.mp3, audio/grProx4.mp3
+- audio/grHurt1.mp3, audio/grHurt2.mp3, audio/grHurt3.mp3, audio/grHurt4.mp3
+
+Fuentes:
+- fonts/press-start-2p.ttf — Press Start 2P. Licencia: verificar licencia.
+- fonts/oswald-sub.ttf — Oswald. Licencia: verificar licencia.
+
+Imágenes:
+- images/pilot/*.png — recortadas de la imagen de referencias generada con IA (referencias-kit-modular-corregidas5.png), según el comentario del código.
+- images/shop-*.jpg e items/*.webp — arte del proyecto; origen externo no documentado en el código.
