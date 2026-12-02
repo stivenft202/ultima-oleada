@@ -15,8 +15,8 @@ function wxInterval(){const f=Math.pow(2,3-dynWx);return rr(20*f,50*f)}
 /* Lluvia continua (sin tandas): cada gota tiene su propia velocidad y nace en una altura al azar de toda la pantalla, no solo arriba. Al cambiar el clima se siembra la pantalla entera de gotas/copos para no esperar a que caigan desde arriba. */
 function seedWx(){Wx.length=0;wxAcc=0;if(weather==='rain'){for(let i=0;i<180;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:-30,vy:rr(420,620),k:'r'})}else if(weather==='snow'){for(let i=0;i<150;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
 function dayLight(){const h=gameMin/60,KF=[[0,.78,0],[1,.92,0],[5,.92,0],[6,.92,0],[7,.3,.16],[9,.06,.04],[12,0,0],[17,0,0],[18,.18,.18],[20,.55,.06],[22,.78,0],[24,.78,0]];let a=KF[0],b=KF[KF.length-1];for(let i=0;i<KF.length-1;i++){if(h>=KF[i][0]&&h<=KF[i+1][0]){a=KF[i];b=KF[i+1];break}}const t=(h-a[0])/((b[0]-a[0])||1),te=t*t*(3-2*t);return{dark:a[1]+(b[1]-a[1])*te,warm:a[2]+(b[2]-a[2])*te}}
-/* ---------- RUEDA DE CLIMA (F12) Y PANEL DE HORA (F11) — modo DIOS ---------- */
-/* F11 y F12 son atajos fijos del modo DIOS (no reasignables, ya están en
+/* ---------- RUEDA DE CLIMA (F12) Y PANEL DE HORA (F3) — modo DIOS ---------- */
+/* F3 y F12 son atajos fijos del modo DIOS (no reasignables, ya están en
    FORBIDDEN_KEYS); el juego se pausa mientras la rueda o el panel están
    abiertos, para que los enemigos no molesten. */
 function setWeather(w){weather=w;wxT=wxInterval();seedWx();setRainSound()}

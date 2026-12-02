@@ -35,6 +35,23 @@ function setClockVisible(v){clockVisible=v;$('clock').hidden=!v;try{if(typeof lo
 let uiVisible=true;
 function setUiVisible(v){uiVisible=v;try{const c=$('wrap').classList;if(v)c.remove('ui-hidden');else c.add('ui-hidden')}catch(e){}}
 function loadClockPref(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_clock');if(s!==null)clockVisible=s==='1'}}catch(e){}}
+/* ---------- PANTALLA: ventana/pantalla completa y resolución ---------- */
+const DISP_RES=[['auto','AUTOMÁTICA'],['1280x720','1280×720'],['1600x900','1600×900'],['1920x1080','1920×1080'],['2560x1440','2560×1440']];
+let dispFull=false,dispRes='auto';
+function loadDispPref(){try{const s=storageGet('ultima_oleada_display');if(s){const d=JSON.parse(s);dispFull=!!d.full;if(DISP_RES.some(r=>r[0]===d.res))dispRes=d.res}}catch(e){}}
+function saveDispPref(){try{storageSet('ultima_oleada_display',JSON.stringify({full:dispFull,res:dispRes}))}catch(e){}}
+function syncDispUI(){const m=$('dispModeBtn'),r=$('dispResBtn');if(m){m.textContent=dispFull?'PANTALLA COMPLETA':'VENTANA';m.classList.toggle('on',dispFull)}if(r){const f=DISP_RES.find(x=>x[0]===dispRes);r.textContent=f?f[1]:'AUTOMÁTICA'}}
+function applyDisplay(fromClick){const w=$('wrap');const res=DISP_RES.find(x=>x[0]===dispRes);
+ if(typeof window!=='undefined'&&window.electronDisplay){window.electronDisplay.set(dispFull,res&&dispRes!=='auto'?+dispRes.split('x')[0]:0,res&&dispRes!=='auto'?+dispRes.split('x')[1]:0)}
+ else{if(dispFull&&fromClick){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+  if(!dispFull&&typeof document!=='undefined'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
+  if(w){if(dispRes==='auto'||dispFull){w.style.width='';w.style.height=''}else{const rw=+dispRes.split('x')[0],rh=+dispRes.split('x')[1];w.style.width=Math.min(rw,window.innerWidth)+'px';w.style.height=Math.min(rh,window.innerHeight)+'px'}}}
+ syncDispUI();setTimeout(()=>{fitView()},60)}
+function initDisplay(){loadDispPref();syncDispUI();const m=$('dispModeBtn'),r=$('dispResBtn');
+ if(m)m.onclick=()=>{dispFull=!dispFull;saveDispPref();applyDisplay(true)};
+ if(r)r.onclick=()=>{const i=DISP_RES.findIndex(x=>x[0]===dispRes);dispRes=DISP_RES[(i+1)%DISP_RES.length][0];saveDispPref();applyDisplay(true)};
+ if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{fitView()});if(document.addEventListener)document.addEventListener('fullscreenchange',()=>{fitView()})}
+ applyDisplay(false);fitView()}
 function setDiff(d,silent){diff=d;const map={FACIL:'diffEasy',NORMAL:'diffNormal',DIFICIL:'diffHard'};['diffEasy','diffNormal','diffHard'].forEach(id=>{const b=$(id);if(b)b.classList.toggle('on',id===map[d])});if(!silent)toast('Dificultad: '+d)}
 /* ---------- OPCIONES NUEVAS (v2026-11-24, Parte B) ---------- */
 /* Solo se aplican al iniciar una NUEVA partida: en pausa se muestran
@@ -140,7 +157,7 @@ const GOD_CMDS=[
  ['F8','Genera un objeto de cada tipo sobre el personaje'],
  ['F9','Apaga o enciende las horas y los zombis'],
  ['F10','Cambia la supervelocidad'],
- ['F11','Abre el modificador de reloj'],
+ ['F3','Abre el modificador de reloj'],
  ['F12','Abre la rueda del clima'],
 ];
 function renderGodMenu(){const el=$('godList');if(!el)return;el.innerHTML=GOD_CMDS.map(c=>'<div class="god-row"><span class="god-key">'+c[0]+'</span><span class="god-use">'+c[1]+'</span></div>').join('')}

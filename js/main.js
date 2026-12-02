@@ -36,7 +36,7 @@ $('timeQ18').onclick=()=>{timeEditH=18;timeEditM=0;applyTimeEdit()};
 $('timeQ0').onclick=()=>{timeEditH=0;timeEditM=0;applyTimeEdit()};
 $('timeOk').onclick=()=>closeTimePanel(true);
 $('timeCancel').onclick=()=>closeTimePanel(false);
-loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);
+loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();
 loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
