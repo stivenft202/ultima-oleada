@@ -22,10 +22,10 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='lamp'){R(24,12,16,20,PALETTE.steelDark);R(24,12,16,3,PALETTE.metal);R(24,29,16,3,PALETTE.brown900);R(28,8,8,4,PALETTE.disabled);R(29,17,6,8,PALETTE.gold);R(30,18,4,5,PALETTE.goldLight);R(26,14,2,16,PALETTE.metal)}
  else if(id==='boots'){R(14,10,12,18,PALETTE.brown500);R(14,10,12,3,PALETTE.skinDark);R(14,25,18,5,PALETTE.ink);R(38,10,12,18,PALETTE.brown500);R(38,10,12,3,PALETTE.skinDark);R(38,25,18,5,PALETTE.ink);R(17,15,6,2,PALETTE.parchmentDark);R(41,15,6,2,PALETTE.parchmentDark)}
  else if(id==='__wall'){R(10,8,44,26,'#6b4423');R(14,11,7,20,PALETTE.skinDark);R(24,11,7,20,'#8a5f30');R(34,11,7,20,PALETTE.skinDark);R(44,11,6,20,'#8a5f30');R(10,16,44,4,PALETTE.brown700);R(10,26,44,4,PALETTE.brown700)}
- else if(id==='tablon'){R(8,12,48,8,PALETTE.skinDark);R(8,22,48,8,PALETTE.brown300);R(8,32,48,8,PALETTE.skinDark);R(12,14,4,4,PALETTE.brown700);R(48,24,4,4,PALETTE.brown700)}
- else if(id==='piedra'){R(18,18,28,20,PALETTE.metal);R(22,14,20,6,PALETTE.metalLight);R(26,24,6,4,PALETTE.metalLight)}
- else if(id==='menaCobre'){R(18,18,28,20,PALETTE.metal);R(24,22,6,5,'#c87a3a');R(36,28,5,4,'#e89a5a');R(30,32,4,3,'#c87a3a')}
- else if(id==='menaHierro'){R(18,18,28,20,PALETTE.metal);R(24,22,6,5,PALETTE.metalLight);R(36,28,5,4,'#d8d8e0');R(30,32,4,3,PALETTE.metalLight)}
+ else if(id==='tablon'){R(8,8,48,8,PALETTE.skinDark);R(8,18,48,8,PALETTE.brown300);R(8,28,48,8,PALETTE.skinDark);R(12,10,4,4,PALETTE.brown700);R(48,20,4,4,PALETTE.brown700)}
+ else if(id==='piedra'){R(18,13,28,20,PALETTE.metal);R(22,9,20,6,PALETTE.metalLight);R(26,19,6,4,PALETTE.metalLight)}
+ else if(id==='menaCobre'){R(18,13,28,20,PALETTE.metal);R(24,17,6,5,'#c87a3a');R(36,23,5,4,'#e89a5a');R(30,27,4,3,'#c87a3a')}
+ else if(id==='menaHierro'){R(18,13,28,20,PALETTE.metal);R(24,22,6,5,PALETTE.metalLight);R(36,28,5,4,'#d8d8e0');R(30,32,4,3,PALETTE.metalLight)}
  else if(id==='martillo'){R(28,16,8,26,PALETTE.brown500);R(16,8,32,10,PALETTE.metal);R(16,8,32,3,PALETTE.metalLight);R(44,10,6,6,PALETTE.metal)}
  else if(id==='hachaPiedra'){R(28,16,7,26,PALETTE.brown500);R(14,8,24,14,PALETTE.metal);R(14,8,24,4,PALETTE.metalLight)}
  else if(id==='picoCobre'){R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,'#c87a3a');R(10,8,8,10,'#c87a3a');R(46,8,8,10,'#c87a3a')}

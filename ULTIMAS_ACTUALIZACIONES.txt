@@ -1,3 +1,9 @@
+2026-12-03 17:50:05
+- Arreglar valla: clic funciona y martillea 6 s.
+- Hueco de una baldosa se cierra con valla normal.
+- Cantidad al fabricar y pestaña que brilla.
+- Chaleco verde, venda 30% y botiquín rojo total.
+
 2026-12-03
 - Iconos nuevos de picos y martillo.
 - Guardado supervivencia en 4 ranuras.
@@ -9,7 +15,3 @@
 - Crafting nivel 1 y muros de madera.
 - Zombis rodean obstáculos y rompen muros.
 - Modo dios: recursos x20 por aparición.
-
-2026-12-03
-- Tala solo junto al árbol.
-- Linterna con clic en su ranura.

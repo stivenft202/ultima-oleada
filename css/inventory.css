@@ -99,7 +99,7 @@
 .craft-ico{display:inline-flex;align-items:center;justify-content:center;width:calc(7 * var(--u));height:calc(4.6 * var(--u));background:var(--brown-700);border:var(--bw-2) solid var(--brown-500);flex:none}
 .craft-ico canvas{width:100%;height:100%;image-rendering:pixelated;background:transparent}
 #craftTip{position:absolute;z-index:40;pointer-events:none;display:flex;flex-direction:column;width:calc(20 * var(--u));height:calc(20 * var(--u));background:linear-gradient(var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--gold-dark);box-shadow:3px 3px 0 rgba(26,13,5,.6);padding:calc(.6 * var(--u))}
-.craft-tip-title{font-family:var(--font-pixel);font-size:var(--fs-8);color:var(--gold);text-align:center;border-bottom:var(--bw-2) solid var(--brown-500);padding-bottom:calc(.45 * var(--u));margin-bottom:calc(.3 * var(--u))}.craft-tip-grid{display:grid;width:100%;flex:1;align-items:center;justify-items:center}
+.craft-tip-title{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold);text-align:center;border-bottom:var(--bw-2) solid var(--brown-500);padding-bottom:calc(.45 * var(--u));margin-bottom:calc(.3 * var(--u))}.craft-tip-grid{display:grid;width:100%;flex:1;align-items:center;justify-items:center}
 .craft-tip-grid.ct1{grid-template-columns:1fr}
 .craft-tip-grid.ct2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
 .craft-tip-grid.ct3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
@@ -114,3 +114,8 @@
 #craftTip .craft-tip-item.lack .craft-ico{background:var(--disabled);border-color:var(--metal)}
 .craft-tip-item.lack .craft-ico canvas{filter:grayscale(1);opacity:.55}
 .craft-tip-row{display:flex;align-items:center;gap:calc(.7 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream)}
+
+.craft-btnwrap{position:relative;display:inline-block}
+.craft-cant{position:absolute;right:calc(-.3 * var(--u));bottom:calc(-1 * var(--u));background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);display:flex;align-items:center;gap:calc(.3 * var(--u));padding:calc(.2 * var(--u)) calc(.35 * var(--u))}
+.cq-btn{background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-8);cursor:pointer;padding:0 calc(.3 * var(--u))}
+.inv-tab.glow{box-shadow:0 0 calc(1.2 * var(--u)) var(--gold),inset 0 0 calc(.6 * var(--u)) var(--gold-light);filter:brightness(1.35)}
