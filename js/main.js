@@ -14,7 +14,7 @@ $('seedRandom').onclick=()=>{ac();$('seedInput').value=String(((Math.random()*21
 $('seedInput').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
 $('seedInput').addEventListener('keydown',e=>e.stopPropagation());
 $('seedInput').addEventListener('keyup',e=>e.stopPropagation());
-let selMode='oleadas';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();newGame(menuSeed(),'aleatorio',selMode)};
+let selMode='supervivencia';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();sClick();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();sClick();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();newGame(menuSeed(),'aleatorio',selMode)};
 $('biomeBack').onclick=()=>{$('biome').hidden=true;$('menu').hidden=false};
 drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');
 $('clockBtn').onclick=()=>setClockVisible(!clockVisible);

@@ -1,9 +1,8 @@
 2026-12-03
-- Cartel ITEMS REQUERIDOS pequeño, gris si falta.
-- Muro rotable con rueda, coma o punto.
-- Vallas unidas con tronquitos.
-- Avisos de construcción con fade de 3 s.
-- Construir máximo a 5 tiles del personaje.
+- Iconos nuevos de picos y martillo.
+- Guardado supervivencia en 4 ranuras.
+- Vallas: reparar agujeros y daño nuevo.
+- Pausa más angosta, supervivencia por defecto.
 
 2026-12-03
 - Sonido de linterna al encender y apagar.

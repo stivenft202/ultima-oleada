@@ -1,7 +1,7 @@
 /* ui/menu-ui.js — Menús, pausa, controles, opciones y modo DIOS (F6-F12).
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* ---------- MENÚ DE PAUSA ---------- */
-function openPause(){st='pause';$('menu').hidden=$('dead').hidden=$('shop').hidden=true;$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('pause').hidden=false;toast('');syncGodBadge()}
+function openPause(){st='pause';const bs=$('btnSaveSurv');if(bs)bs.hidden=gameMode!=='supervivencia';$('menu').hidden=$('dead').hidden=$('shop').hidden=true;$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('pause').hidden=false;toast('');syncGodBadge()}
 function closePause(){st='play';$('pause').hidden=$('controls').hidden=$('options').hidden=$('help').hidden=true;$('wrap').focus()}
 function backToPause(){$('controls').hidden=$('options').hidden=$('help').hidden=true;$('pause').hidden=false}
 $('btnResume').onclick=closePause;

@@ -97,7 +97,7 @@
 .time-ok,.time-cancel{font-size:var(--fs-12);padding:calc(1.1 * var(--u)) calc(1.6 * var(--u));border-radius:calc(.9 * var(--u));cursor:pointer;font-family:inherit}
 .time-ok{background:linear-gradient(180deg,var(--gold-light),var(--stamina-gold) 45%,var(--brown-300));color:var(--brown-700);border:calc(.35 * var(--u)) solid var(--brown-300);box-shadow:inset 0 calc(.3 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.45 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent)}
 .time-cancel{background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 45%,var(--skin));color:var(--brown-700);border:calc(.35 * var(--u)) solid var(--brown-300)}
-#pause.ov{background:repeating-linear-gradient(90deg,transparent 0 calc(8 * var(--u)),color-mix(in srgb,var(--brown-900) 13%,transparent) calc(8 * var(--u)) calc(8.3 * var(--u))),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brown-900) 13%,transparent) 0 calc(.2 * var(--u)),transparent calc(.2 * var(--u)) calc(4 * var(--u))),linear-gradient(180deg,color-mix(in srgb,var(--ink) 95%,transparent),color-mix(in srgb,var(--brown-900) 96%,transparent));box-shadow:inset 0 0 0 calc(.3 * var(--u)) var(--gold),inset 0 0 0 calc(.45 * var(--u)) var(--brown-900)}
+#pause.ov{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(42 * var(--u));max-height:94%;border:calc(.45 * var(--u)) solid var(--gold);border-radius:calc(1.6 * var(--u));padding:calc(2 * var(--u)) calc(1.6 * var(--u));background:repeating-linear-gradient(90deg,transparent 0 calc(8 * var(--u)),color-mix(in srgb,var(--brown-900) 13%,transparent) calc(8 * var(--u)) calc(8.3 * var(--u))),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brown-900) 13%,transparent) 0 calc(.2 * var(--u)),transparent calc(.2 * var(--u)) calc(4 * var(--u))),linear-gradient(180deg,color-mix(in srgb,var(--ink) 95%,transparent),color-mix(in srgb,var(--brown-900) 96%,transparent));box-shadow:inset 0 0 0 calc(.3 * var(--u)) var(--gold),inset 0 0 0 calc(.45 * var(--u)) var(--brown-900)}
 /* La barra de ranuras NO se ve en la pausa ni en los submenús que se abren
    desde ella: render() no corre en el estado pause (main.js: solo
    play/dying/dead/timepanel/wxwheel), así que el _hudH('hotbar',st!=='play')
@@ -120,3 +120,17 @@
 #controls .ctrl-grid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--stamina-gold),var(--gold-dark));border:calc(.2 * var(--u)) solid var(--brown-500);border-radius:calc(1 * var(--u))}
 #controls .ctrl-grid::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--stamina-gold))}
 #controls #btnResetKeys{width:calc(38 * var(--u));font-size:var(--fs-12)}
+
+#survSave.ov{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(54 * var(--u));max-height:94%;background:linear-gradient(180deg,var(--cream),var(--parchment) 45%,var(--skin));border:calc(.45 * var(--u)) solid var(--gold-dark);border-radius:calc(1.6 * var(--u));padding:calc(1.6 * var(--u));gap:calc(1 * var(--u))}
+#survSlots{display:flex;flex-direction:column;gap:calc(.7 * var(--u));width:100%}
+.surv-slot{display:flex;align-items:center;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-300);padding:calc(.6 * var(--u));cursor:pointer;text-align:left}
+.surv-slot:hover{border-color:var(--gold-dark)}
+.surv-slot img{width:calc(18 * var(--u));height:calc(10.1 * var(--u));object-fit:cover;border:var(--bw-2) solid var(--brown-500);background:var(--brown-700)}
+.surv-slot .ss-info{font-family:var(--font-pixel);font-size:var(--fs-8);color:var(--ink);line-height:1.7}
+.surv-slot .ss-empty{font-family:var(--font-pixel);font-size:var(--fs-8);color:var(--brown-500)}
+#overwritePop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);padding:calc(1.2 * var(--u));display:flex;flex-direction:column;gap:calc(.8 * var(--u));align-items:center}
+#overwritePop[hidden]{display:none}
+.ow-btns{display:flex;gap:calc(.8 * var(--u))}
+.ow-btns button{font-family:var(--font-pixel);font-size:var(--fs-8);background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);color:var(--ink);padding:calc(.5 * var(--u)) calc(1.4 * var(--u));cursor:pointer}
+#repairSign{position:absolute;z-index:70;background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);padding:calc(.6 * var(--u)) calc(.9 * var(--u));cursor:pointer}
+#repairSign[hidden]{display:none}

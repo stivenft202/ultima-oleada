@@ -15,13 +15,13 @@ function saveGame(){try{if(!P)return false;const d={v:1,nextWave:wave+1,money:mo
 function openSaveScreen(){st='save';$('shop').hidden=true;$('saveConfirm').hidden=true;$('save').hidden=false;syncGodBadge();$('wrap').focus()}
 function openShopFromSave(){st='shop';$('save').hidden=true;$('saveConfirm').hidden=true;shMsgClear();renderShop();$('shop').hidden=false;$('wrap').focus();syncGodBadge()}
 function goToMenuFromSave(){stopAllAU();st='menu';$('save').hidden=true;$('saveConfirm').hidden=true;$('shop').hidden=true;renderCharSel();renderRec();$('menu').hidden=false;setMenuMusic();syncGodBadge()}
-function syncContinueBtn(){const b=$('btnContinue');if(b)b.hidden=!hasSave()}
+function syncContinueBtn(){const b=$('btnContinue');if(b)b.hidden=!(hasSave()||anySurvSlot())}
 $('btnSaveGame').onclick=()=>{saveGame();toast('PROGRESO GUARDADO');openShopFromSave()};
 $('btnNoSave').onclick=()=>{openShopFromSave()};
 $('btnSaveExit').onclick=()=>{$('save').hidden=true;$('saveConfirm').hidden=false};
 $('btnConfirmExit').onclick=()=>{goToMenuFromSave()};
 $('btnCancelExit').onclick=()=>{$('saveConfirm').hidden=true;$('save').hidden=false};
-$('btnContinue').onclick=()=>{loadSave()};
+$('btnContinue').onclick=()=>{if(anySurvSlot())openSurvSave('load');else loadSave()};
 /* Carga la partida: reconstruye la misma isla desde la semilla, restaura el
    estado guardado y abre la tienda (el mismo punto donde se guardó). La
    oleada que se muestra como limpia es la anterior a la guardada, así el
@@ -42,3 +42,19 @@ function loadSave(){const d=readSave();if(!d||!d.own)return false;
  $('menu').hidden=$('dead').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;
  $('save').hidden=$('saveConfirm').hidden=true;$('shop').hidden=false;$('wrap').focus();setMenuMusic();syncGodBadge();
  return true}
+
+/* ---------- GUARDADO SUPERVIVENCIA (4 ranuras) ---------- */
+const SURV_KEY='ultima_oleada_surv_save_',SURV_COUNT_KEY='ultima_oleada_surv_save_count';
+let survSaveMode='save',survSaveFrom='pause',owSlot=-1;
+function readSurvSlot(i){try{const s=storageGet(SURV_KEY+i);if(s)return JSON.parse(s)}catch(e){}return null}
+function anySurvSlot(){for(let i=0;i<4;i++)if(readSurvSlot(i))return true;return false}
+function survThumb(){try{const c=document.createElement('canvas');c.width=160;c.height=90;const g=c.getContext('2d');const sx=Math.max(0,Math.min(cv.width-320,Math.round(P.x-camX-160))),sy=Math.max(0,Math.min(cv.height-180,Math.round(P.y-camY-102)));g.drawImage(cv,sx,sy,320,180,0,0,160,90);return c.toDataURL('image/jpeg',.72)}catch(e){return ''}}
+function survDateStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function saveSurvSlot(i){try{const num=(parseInt(storageGet(SURV_COUNT_KEY)||'0',10)||0)+1;storageSet(SURV_COUNT_KEY,String(num));const walls=[],fallen=[];for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){if(M[ty][tx]===90)walls.push([tx,ty,wallRot[tx+','+ty]?1:0,wallHp[tx+','+ty]||WALL_HP,wallMax[tx+','+ty]||WALL_HP]);else if(M[ty][tx]===91)fallen.push([tx,ty])}const d={v:1,slot:i+1,day:survDay,num:num,date:survDateStr(),seed:mapSeed,char:charIdx,gameMin:gameMin,P:{x:P.x,y:P.y,hp:P.hp,st:P.st,wi:P.wi,lamp:P.lamp||0,lampOn:P.lampOn===0?0:1,boots:P.boots||0,arm:P.arm},inv:inv.map(s=>s?{id:s.id,n:s.n}:null),hotbar:hotbar.map(s=>s?{id:s.id,n:s.n}:null),activeHand:activeHand,sel:sel,eqArmor:eqArmor,eqBoots:eqBoots,kills:kills,money:money,walls:walls,fallen:fallen,trees:treeState,logs:logPiles,leaf:leafGround,thumb:survThumb()};storageSet(SURV_KEY+i,JSON.stringify(d));return true}catch(e){return false}}
+function loadSurvSlot(i){const d=readSurvSlot(i);if(!d)return false;charIdx=d.char;saveChar();renderCharSel();newGame(d.seed,'aleatorio','supervivencia');P.x=d.P.x;P.y=d.P.y;P.hp=d.P.hp;P.st=d.P.st;P.wi=d.P.wi;P.lamp=d.P.lamp||0;P.lampOn=d.P.lampOn===0?0:1;P.boots=d.P.boots||0;P.arm=d.P.arm;inv=d.inv.map(s=>s?{id:s.id,n:s.n}:null);while(inv.length<INV_N)inv.push(null);hotbar=(d.hotbar||[]).map(s=>s?{id:s.id,n:s.n}:null);while(hotbar.length<HB_N)hotbar.push(null);activeHand=d.activeHand;sel=d.sel;eqArmor=d.eqArmor;eqBoots=d.eqBoots;kills=d.kills;money=d.money;survDay=d.day;gameMin=d.gameMin;for(const k in treeState)delete treeState[k];Object.assign(treeState,d.trees||{});logPiles.length=0;for(const l of (d.logs||[]))logPiles.push(l);leafGround.length=0;for(const l of (d.leaf||[]))leafGround.push(l);for(const w of (d.walls||[])){M[w[1]][w[0]]=90;wallRot[w[0]+','+w[1]]=w[2];wallHp[w[0]+','+w[1]]=w[3];wallMax[w[0]+','+w[1]]=w[4];paintTile(w[0],w[1]);paintTile(w[0]-1,w[1]);paintTile(w[0]+1,w[1]);paintTile(w[0],w[1]-1);paintTile(w[0],w[1]+1)}for(const f of (d.fallen||[])){M[f[1]][f[0]]=91;paintTile(f[0],f[1])}syncInv();st='play';$('menu').hidden=$('pause').hidden=$('survSave').hidden=true;$('overwritePop').hidden=true;$('wrap').focus();setMenuMusic();syncGodBadge();toast('PARTIDA CARGADA');return true}
+function renderSurvSlots(){const box=$('survSlots');if(!box)return;$('survSaveTitle').textContent=survSaveMode==='save'?'GUARDAR PARTIDA':'CARGAR PARTIDA';let h='';for(let i=0;i<4;i++){const d=readSurvSlot(i);h+='<div class="surv-slot" data-slot="'+i+'">'+(d?'<img src="'+(d.thumb||'')+'"><span class="ss-info">RANURA '+(i+1)+' · DIA '+d.day+'<br>Guardado '+d.num+' · '+d.date+'</span>':'<span class="ss-empty">RANURA '+(i+1)+' · VACÍA</span>')+'</div>'}box.innerHTML=h;box.querySelectorAll('.surv-slot').forEach(el=>{el.onclick=()=>{const i=+el.dataset.slot;if(survSaveMode==='load'){if(readSurvSlot(i))loadSurvSlot(i);return}if(readSurvSlot(i)){owSlot=i;$('overwritePop').hidden=false}else{saveSurvSlot(i);renderSurvSlots();toast('PARTIDA GUARDADA')}}})}
+function openSurvSave(mode){survSaveMode=mode;survSaveFrom=st==='pause'?'pause':'menu';$('pause').hidden=true;$('menu').hidden=true;$('overwritePop').hidden=true;renderSurvSlots();$('survSave').hidden=false;$('wrap').focus()}
+$('btnSaveSurv').onclick=()=>openSurvSave('save');
+$('btnSurvBack').onclick=()=>{$('survSave').hidden=true;$('overwritePop').hidden=true;if(survSaveFrom==='pause')$('pause').hidden=false;else{$('menu').hidden=false;syncContinueBtn()}};
+$('owYes').onclick=()=>{if(owSlot>=0){saveSurvSlot(owSlot);renderSurvSlots();toast('PARTIDA GUARDADA')}$('overwritePop').hidden=true;owSlot=-1};
+$('owNo').onclick=()=>{$('overwritePop').hidden=true;owSlot=-1};
