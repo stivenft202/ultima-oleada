@@ -228,10 +228,10 @@ function meleeSwing(){
   return}
  /* Árbol cercano en la dirección del hachazo. */
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9;
- for(let ty=pty-2;ty<=pty+2;ty++)for(let tx=ptx-2;tx<=ptx+2;tx++){
+ for(let ty=pty-1;ty<=pty+1;ty++)for(let tx=ptx-1;tx<=ptx+1;tx++){ /* solo baldosas vecinas: al lado o al frente */
   if(tx<0||ty<0||tx>=MW||ty>=MH)continue;if(!TREE_TILES.includes(M[ty][tx])||M[ty][tx]===33)continue; /* el cactus (33) no se tala */
   const bx=tx*T+16,by=ty*T+30,dx=bx-P.x,dy=by-P.y,d=Math.hypot(dx,dy);
-  if(d>AXE_RANGE+14)continue;
+  if(d>56)continue;
   let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
   if(da<1.2&&d<btd){btd=d;bt=[tx,ty]}}
  if(bt)chopTree(bt[0],bt[1]);

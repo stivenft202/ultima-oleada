@@ -179,7 +179,8 @@ $('hotbar').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=
 addEventListener('mousemove',e=>{if(!dragId||dragFromType==='carry')return;if(Math.hypot(e.clientX-dragX,e.clientY-dragY)>6){dragMoved=true;hbGhostShow(e.clientX,e.clientY)}else hbGhostHide()});
 addEventListener('mousemove',e=>{if(dragId&&dragFromType==='carry')hbGhostShow(e.clientX,e.clientY)});
 addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhostHide();const slotEl=e.target.closest&&e.target.closest('.slot');const invEl=e.target.closest&&e.target.closest('.inv-slot');
- if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
+ if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
+ else if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
  else if(invEl&&dragFromType==='hb'){hotbar[dragFromIdx]=null;syncInv();dragId=null}
  else if(!dragMoved){if(dragFromType==='inv')invUseSlot(dragFromIdx);else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
  else dragId=null;
