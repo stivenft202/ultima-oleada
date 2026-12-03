@@ -287,7 +287,7 @@ function tryPickupLogs(){
  if(!P||inCave)return false;
  for(let i=0;i<logPiles.length;i++){const lp=logPiles[i];
   if(Math.hypot(P.x-lp.x,P.y-lp.y)<44){
-   if(invCanAdd('log')){invAdd('log',lp.n);logPiles.splice(i,1);P.useT=.3;P.useKind='pick';sCoin();itemFeed('log',lp.n);return true}
+   if(invCanAdd('log')){invAdd('log',lp.n);logPiles.splice(i,1);P.useT=.3;P.useKind='pick';sPickup();itemFeed('log',lp.n);return true}
    showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}}
  return false;
 }

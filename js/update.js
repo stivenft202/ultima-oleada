@@ -21,7 +21,7 @@ function upd(dt){
  {const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T),pt=(M[pty]&&M[pty][ptx]!==undefined)?M[pty][ptx]:-1;
   if(pt===80&&!inCave)enterCave();
   else if(pt===89&&inCave)exitCave();
-  else if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sCoin();itemFeed('key',1)}}
+  else if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
  if(moving||dashing){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */
@@ -69,14 +69,14 @@ function upd(dt){
   /* El botiquín nunca se usa al instante: siempre va al inventario,
      también con la salud llena o en modo DIOS. Si no cabe, queda en el
      suelo y sale el cartel estándar. */
-  if(pk.kind==='hp'){if(!hbAdd('med')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('med',1)}
-  else if(pk.kind==='med2'){if(!hbAdd('med2')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('med2',1)}
-  else if(pk.kind==='arm'){if(invHas('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes armadura')}continue}if(!hbAdd('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('arm',1)}
-  else if(pk.kind==='lamp'){if(invHas('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes linterna')}continue}if(!hbAdd('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('lamp',1)}
-  else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('boots',1)}
-  else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sRel();itemFeed('coffee',1)}
-  else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sRel();itemFeed('ammo',effMag(aw))}
-  else{money+=15;P.useT=.3;P.useKind='pick';sCoin();itemFeed('money',15)}
+  if(pk.kind==='hp'){if(!hbAdd('med')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('med',1)}
+  else if(pk.kind==='med2'){if(!hbAdd('med2')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('med2',1)}
+  else if(pk.kind==='arm'){if(invHas('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes armadura')}continue}if(!hbAdd('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('arm',1)}
+  else if(pk.kind==='lamp'){if(invHas('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes linterna')}continue}if(!hbAdd('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('lamp',1)}
+  else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('boots',1)}
+  else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('coffee',1)}
+  else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
+  else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
   Pk.splice(i,1)}}
  for(let i=Pa.length-1;i>=0;i--){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=.94;p.vy*=.94;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=.96;p.vy*=.96;p.s+=12*dt}else{p.vx*=.93;p.vy*=.93}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c);Pa.splice(i,1)}}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}

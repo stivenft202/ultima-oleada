@@ -128,11 +128,11 @@ const INTERACTABLES={
    P.keys[ct.key]=0;P.useT=.6;P.useKind='chest';M[j][i]=87;paintTile(i,j);
    const loot=rollChestLoot('madera');const names=[];
    for(const l of loot){l.give();names.push(l.name)}
-   sCoin();showSign('Cofre: '+names.join(', '),i*T+16,j*T);
+   sPickup();showSign('Cofre: '+names.join(', '),i*T+16,j*T);
  }},
  87:{use(i,j){showSign('Cofre vacío',i*T+16,j*T)}},
- 88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sCoin();showSign('Llave de cobre',i*T+16,j*T)}},
- 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sCoin();showSign('Cristal: $15',i*T+16,j*T)}},
+ 88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
+ 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
 };
 function tryInteract(){if(tryPickupLogs())return;
