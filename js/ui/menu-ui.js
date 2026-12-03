@@ -14,8 +14,6 @@ $('btnOptions').onclick=()=>openOptions('pause');
 $('btnMenuOptions').onclick=()=>openOptions('menu');
 let helpFrom='menu';
 function openHelp(from){helpFrom=from;$('menu').hidden=$('pause').hidden=true;$('help').hidden=false}
-$('btnMenuHelp').onclick=()=>openHelp('menu');
-$('btnPauseHelp').onclick=()=>openHelp('pause');
 $('btnHelpBack').onclick=()=>{if(helpFrom==='pause')backToPause();else{$('help').hidden=true;$('menu').hidden=false}};
 $('btnResetKeys').onclick=()=>{if(ctrlTab==='pad'){PAD_BIND={...PAD_BIND_DEFAULT};savePadKeys();capturingPad=null;renderCtrlList();toast('Mando restablecido')}else{BIND={...BIND_DEFAULT};saveKeys();rebuildKm();capturing=null;renderCtrlList();toast('Teclas restablecidas')}};
 $('btnControlsBack').onclick=()=>{capturing=null;if(ctrlFrom==='pause')backToPause();else{$('controls').hidden=true;$('menu').hidden=false}};

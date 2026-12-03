@@ -66,7 +66,7 @@
 #biome #seedRandom{min-width:0;width:calc(19 * var(--u));padding:calc(.7 * var(--u)) calc(.5 * var(--u));font-size:var(--fs-12)}
 #timeDisplay{color:var(--ink);text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent)}
 /* Intro de estudio y título: fondo negro, tipografía sobria distinta. */
-#intro{position:absolute;inset:0;background:var(--brown-900);z-index:90;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#intro{position:absolute;inset:0;background:var(--brown-900);z-index:90;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}
 #introText{color:var(--parchment-light);font-family:var(--font-pixel);font-size:var(--fs-32);letter-spacing:calc(.35 * var(--u));opacity:0;transition:opacity .8s;text-align:center}
 #introText.big{font-size:var(--fs-48);letter-spacing:calc(.5 * var(--u))}
 #gameVersion{position:absolute;right:calc(1.2 * var(--u));bottom:calc(1 * var(--u));font-size:var(--fs-12);color:var(--ink);opacity:.85;text-shadow:none;font-family:var(--font-desc);font-weight:600;letter-spacing:calc(.05 * var(--u))}
@@ -119,3 +119,4 @@
 #controls .ctrl-grid::-webkit-scrollbar-track{background:var(--parchment);border-left:calc(.2 * var(--u)) solid var(--parchment-dark);border-radius:0 calc(1 * var(--u)) calc(1 * var(--u)) 0}
 #controls .ctrl-grid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--stamina-gold),var(--gold-dark));border:calc(.2 * var(--u)) solid var(--brown-500);border-radius:calc(1 * var(--u))}
 #controls .ctrl-grid::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--stamina-gold))}
+#controls #btnResetKeys{width:calc(38 * var(--u));font-size:var(--fs-12)}

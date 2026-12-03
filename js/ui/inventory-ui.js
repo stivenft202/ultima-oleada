@@ -27,7 +27,7 @@ function syncInv(){
  if(!invHas('arm'))eqArmor=false;if(!invHas('boots'))eqBoots=false;
  if(P){for(let wi=0;wi<4;wi++)P.own[wi]=invHas(HBW[wi])?1:0;P.own[4]=1;P.arm=eqArmor?1:0;P.boots=eqBoots?1:0}
  for(let i=0;i<HB_N;i++){const s=hotbar[i];if(!s)continue;if(invCount(s.id)<=0){hotbar[i]=null;continue}if(i<2&&!isHandId(s.id)){hotbar[i]=null;continue}if(i>=2&&isHandId(s.id)){hotbar[i]=null;continue}s.n=hbStackable(s.id)?invCount(s.id):1}
- syncWeapon();if(P)P.lamp=(hotbar[0]&&hotbar[0].id==='lamp')||(hotbar[1]&&hotbar[1].id==='lamp')?1:0;
+ syncWeapon();if(P){P.lamp=(hotbar[0]&&hotbar[0].id==='lamp')||(hotbar[1]&&hotbar[1].id==='lamp')?1:0;if(P.lamp&&P.lampOn===undefined)P.lampOn=1}
  renderHotbar();if(invOpen)renderInventory();
 }
 function syncWeapon(){if(!P)return;const h=hotbar[activeHand];const wi=h&&isWeaponId(h.id)?hbWi(h.id):4;if(P.wi!==wi){P.mag[P.wi]=P.ammo;P.wi=wi;P.ammo=wi===4?0:P.mag[wi];P.rl=0}}
@@ -56,7 +56,7 @@ function useItem(id){
  if(id==='arm'){eqArmor=true;syncInv();toast('Chaleco equipado');return}
  if(id==='boots'){eqBoots=true;syncInv();toast('Calzado equipado');return}
 }
-function hbUse(i){if(i<2){hbSelect(i);return}const s=hotbar[i];if(!s)return;sel=i;useItem(s.id);renderHotbar()}
+function hbUse(i){if(i<2){if(hotbar[i]&&hotbar[i].id==='lamp'&&P){P.lampOn=P.lampOn===0?1:0;hbSelect(i);return}hbSelect(i);return}const s=hotbar[i];if(!s)return;sel=i;useItem(s.id);renderHotbar()}
 function renderHotbar(){const hb=$('hotbar');if(!hb)return;hb.innerHTML='';hotbar.forEach((s,i)=>{const d=document.createElement('div');d.className='slot'+(i<2?' hand':'')+(i===activeHand&&i<2?' active-hand':'')+(s?'':' empty')+(i===sel?' sel':'');d.dataset.slot=i;const ar=document.createElement('div');ar.className='sel-arrow';d.appendChild(ar);const nm=document.createElement('span');nm.className='slot-num';nm.textContent=String(i+1);d.appendChild(nm);if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='hb-count';ct.textContent='x'+s.n;d.appendChild(ct)}}hb.appendChild(d)})}
 function handTip(i){return i===0?'MANO IZQ: Disponible para equipar':'MANO DER: Disponible para equipar'}
 $('hotbar').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot,sl=hotbar[i];const tip=$('hbTip');if(discardOpen){tip.hidden=true;return}if(sl){const it=hbItem(sl.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(sl.n>1?' x'+sl.n:'')+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';tip.hidden=false}else if(i<2){tip.innerHTML='<span class="hb-tip-title"><b>'+handTip(i)+'</b></span>';tip.hidden=false}else tip.hidden=true});

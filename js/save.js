@@ -9,7 +9,7 @@
 const SAVE_KEY='ultima_oleada_save';
 function hasSave(){return storageGet(SAVE_KEY)!==null}
 function readSave(){try{const s=storageGet(SAVE_KEY);if(s)return JSON.parse(s)}catch(e){}return null}
-function saveGame(){try{if(!P)return false;const d={v:1,nextWave:wave+1,money:money,hp:P.hp,maxHp:P.st,own:P.own.slice(),mag:P.mag.slice(),res:P.res.slice(),arm:P.arm,lamp:P.lamp||0,boots:P.boots||0,upg:{dmg:P.upg.dmg.slice(),mag:P.upg.mag.slice(),rel:P.upg.rel.slice()},char:charIdx,diff:diff,kills:kills,seed:mapSeed,biome:startBiomeKey,hotbar:hotbar.map(s=>s?{id:s.id,n:s.n}:null),inv:inv.map(s=>s?{id:s.id,n:s.n}:null),activeHand:activeHand,sel:sel,wi:P.wi,eqArmor:eqArmor,eqBoots:eqBoots};const txt=JSON.stringify(d);storageSet(SAVE_KEY,txt);return storageGet(SAVE_KEY)===txt}catch(e){return false}}
+function saveGame(){try{if(!P)return false;const d={v:1,nextWave:wave+1,money:money,hp:P.hp,maxHp:P.st,own:P.own.slice(),mag:P.mag.slice(),res:P.res.slice(),arm:P.arm,lamp:P.lamp||0,lampOn:P.lampOn===0?0:1,boots:P.boots||0,upg:{dmg:P.upg.dmg.slice(),mag:P.upg.mag.slice(),rel:P.upg.rel.slice()},char:charIdx,diff:diff,kills:kills,seed:mapSeed,biome:startBiomeKey,hotbar:hotbar.map(s=>s?{id:s.id,n:s.n}:null),inv:inv.map(s=>s?{id:s.id,n:s.n}:null),activeHand:activeHand,sel:sel,wi:P.wi,eqArmor:eqArmor,eqBoots:eqBoots};const txt=JSON.stringify(d);storageSet(SAVE_KEY,txt);return storageGet(SAVE_KEY)===txt}catch(e){return false}}
 /* La pantalla de guardado: el juego queda en pausa (el bucle no actualiza
    en este estado) y el panel opaco tapa el mapa, como el menú de pausa. */
 function openSaveScreen(){st='save';$('shop').hidden=true;$('saveConfirm').hidden=true;$('save').hidden=false;syncGodBadge();$('wrap').focus()}
@@ -29,7 +29,7 @@ $('btnContinue').onclick=()=>{loadSave()};
 function loadSave(){const d=readSave();if(!d||!d.own)return false;
  charIdx=d.char;saveChar();renderCharSel();
  newGame(d.seed,d.biome||'playa');toast('');
- P.hp=d.hp;P.st=d.maxHp;P.wi=d.wi;P.own=d.own.slice();P.mag=d.mag.slice();P.res=d.res.slice();P.arm=d.arm;P.lamp=d.lamp||0;P.boots=d.boots||0;
+ P.hp=d.hp;P.st=d.maxHp;P.wi=d.wi;P.own=d.own.slice();P.mag=d.mag.slice();P.res=d.res.slice();P.arm=d.arm;P.lamp=d.lamp||0;P.lampOn=d.lampOn===0?0:1;P.boots=d.boots||0;
  P.upg={dmg:d.upg.dmg.slice(),mag:d.upg.mag.slice(),rel:d.upg.rel.slice()};
  P.ammo=P.mag[P.wi];
  money=d.money;kills=d.kills;bought=[];

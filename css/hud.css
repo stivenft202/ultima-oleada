@@ -3,7 +3,8 @@
 .bar i{display:block;height:100%;box-shadow:inset 0 calc(.3 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 33%,transparent)}
 #hpb{background:linear-gradient(180deg,var(--hp-red),var(--hp-red) 45%,var(--brown-500))}
 #stb{background:linear-gradient(180deg,var(--gold-light),var(--stamina-gold) 45%,var(--brown-300))}
-#am{display:flex;flex-direction:column;gap:calc(.3 * var(--u));width:max-content;align-items:flex-start}
+#am{display:flex;flex-direction:row;gap:calc(.6 * var(--u));width:max-content;align-items:center}
+#amTxt{display:flex;flex-direction:column;gap:calc(.3 * var(--u));align-items:flex-start}
 #am canvas{width:calc(7.5 * var(--u));height:calc(4.7 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated}
 #wname{font-size:var(--fs-12)}
 #wammo{font-size:var(--fs-12);color:var(--gold)}

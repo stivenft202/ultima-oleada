@@ -46,9 +46,9 @@ loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();ren
      guardián de teclas ignora también el keyup (la barra espaciadora
      activa el botón enfocado al soltarla: por eso se abría la tienda). */
   if(skip){el.style.opacity='0';el.style.pointerEvents='auto';setTimeout(()=>{el.style.display='none'},800)}else el.style.display='none';
-  try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();$('wrap').focus()}catch(e){}};
+  try{document.querySelectorAll('#menu button').forEach(b=>{b.disabled=false})}catch(e){}try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();$('wrap').focus()}catch(e){}};
  if(typeof window!=='undefined'){window.__introEnd=end;window.__introActive=true;window.__introGuardUntil=0}
- el.onmousedown=e=>{e.preventDefault();e.stopPropagation();end(true)};
+ el.onmousedown=e=>{e.preventDefault();e.stopPropagation();end(true)};el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();end(true)};try{document.querySelectorAll('#menu button').forEach(b=>{b.disabled=true})}catch(e){}
  requestAnimationFrame(()=>{tx.style.opacity='1'});
  timers.push(setTimeout(()=>{tx.style.opacity='0'},3800));
  timers.push(setTimeout(()=>{tx.textContent='THE LAST WAVE';tx.classList.add('big');tx.style.opacity='1'},4700));

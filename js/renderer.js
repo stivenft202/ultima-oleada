@@ -255,13 +255,13 @@ function collectTufts(cx,cy){
    /* Cerca de una entidad la mata solo se dobla un poco: la altura y la
       opacidad NO cambian (antes se achataba y al alejarse "crecía"). */
    if(bd2<1156){const d=Math.sqrt(bd2)||1,f=1-d/34;bend=(bdx/d)*f*6}
-   out.push({x:wx,y:wy,h:h,pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,bend:bend,alpha:1,gust:gust,t:t,seed:tx*131+ty*17+k,pr:hsU(tx,ty,930+k*7)});
+   const pr=hsU(tx,ty,930+k*7);const prMax=kind==='reed'?.55:kind==='dry'?.6:.8;if(pr>prMax)continue;
+   out.push({x:wx,y:wy,h:h,pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,bend:bend,alpha:1,gust:gust,t:t,seed:tx*131+ty*17+k,pr:pr});
   }
  }
- /* Tope estable: si sobran matas se quedan las de menor prioridad hash
-    (la misma mata entra o no entra siempre igual, sin popping al mover
-    la cámara); luego se ordenan por Y para dibujar. */
- if(out.length>380){out.sort((a,b)=>a.pr-b.pr);out.length=380}
+ /* Cada mata existe o no por su propio hash fijo (pr<=prMax): ninguna
+    compite contra las demás de la pantalla, así ninguna aparece o
+    desaparece en medio de la vista al mover la cámara. */
  return out.sort((a,b)=>a.y-b.y);
 }
 function drawTuft(u,cx,cy){
@@ -353,14 +353,14 @@ function render(){
    if(sx<0||sx>VW||sy<0||sy>VH){const ax=Math.max(24,Math.min(VW-24,sx)),ay=Math.max(24,Math.min(VH-24,sy)),a=Math.atan2(sy-ay,sx-ax);
     X.fillStyle='#ff2a2a';X.beginPath();X.moveTo(ax+Math.cos(a)*14,ay+Math.sin(a)*14);X.lineTo(ax+Math.cos(a+2.5)*10,ay+Math.sin(a+2.5)*10);X.lineTo(ax+Math.cos(a-2.5)*10,ay+Math.sin(a-2.5)*10);X.closePath();X.fill()}}}
  if(weather==='rain'){X.fillStyle='rgba(50,60,80,.15)';X.fillRect(0,0,VW,VH)}else if(weather==='snow'){X.fillStyle='rgba(210,220,240,.10)';X.fillRect(0,0,VW,VH)}
- const dl=dayLight();const darkBase=Math.max(dl.dark,weather==='rain'?.3:0);if(dl.warm>0&&weather!=='rain'){X.fillStyle='rgba(255,140,50,'+dl.warm+')';X.fillRect(0,0,VW,VH)}if(darkBase>0.02){const darkEff=darkBase*(flash>0?1-flash*.65:1);lc.clearRect(0,0,VW,VH);lc.fillStyle='rgba(8,6,18,'+darkEff+')';lc.fillRect(0,0,VW,VH);lc.globalCompositeOperation='destination-out';punchLight(lc,lx,ly,P.lamp?(inCave?215:235):(inCave?110+Math.sin(Date.now()/90)*3:110),P.lamp?0.88:0.55);if(P.lamp){lc.save();lc.translate(lx,ly);lc.rotate(aim);const bg=lc.createLinearGradient(0,0,270,0);bg.addColorStop(0,'rgba(255,255,255,.55)');bg.addColorStop(1,'rgba(255,255,255,0)');lc.fillStyle=bg;lc.beginPath();lc.moveTo(8,0);lc.lineTo(270,-52);lc.lineTo(270,52);lc.closePath();lc.fill();lc.restore()}if(P.fl>0)punchLight(lc,lx+Math.cos(aim)*18,ly+Math.sin(aim)*18,90,0.8);
+ const dl=dayLight();const darkBase=Math.max(dl.dark,weather==='rain'?.3:0);if(dl.warm>0&&weather!=='rain'){X.fillStyle='rgba(255,140,50,'+dl.warm+')';X.fillRect(0,0,VW,VH)}if(darkBase>0.02){const darkEff=darkBase*(flash>0?1-flash*.65:1);lc.clearRect(0,0,VW,VH);lc.fillStyle='rgba(8,6,18,'+darkEff+')';lc.fillRect(0,0,VW,VH);lc.globalCompositeOperation='destination-out';punchLight(lc,lx,ly,(P.lamp&&P.lampOn!==0)?(inCave?215:235):(inCave?110+Math.sin(Date.now()/90)*3:110),(P.lamp&&P.lampOn!==0)?0.88:0.55);if(P.lamp&&P.lampOn!==0){lc.save();lc.translate(lx,ly);lc.rotate(aim);const bg=lc.createLinearGradient(0,0,270,0);bg.addColorStop(0,'rgba(255,255,255,.55)');bg.addColorStop(1,'rgba(255,255,255,0)');lc.fillStyle=bg;lc.beginPath();lc.moveTo(8,0);lc.lineTo(270,-52);lc.lineTo(270,52);lc.closePath();lc.fill();lc.restore()}if(P.fl>0)punchLight(lc,lx+Math.cos(aim)*18,ly+Math.sin(aim)*18,90,0.8);
   /* Fase 6: luces extra con tope (explosiones, bolas del jefe, ácido). */
   for(const f of FxL)punchLight(lc,f.x-cx,f.y-cy,f.r,.85*(f.l/.14));
   for(let i=0;i<Bo.length&&i<4;i++)punchLight(lc,Bo[i].x-cx,Bo[i].y-cy,46,.5);
   for(let i=0;i<Sp.length&&i<4;i++)punchLight(lc,Sp[i].x-cx,Sp[i].y-cy,30,.35);
   if(lighthouse){/* faro: halo en la lámpara + haz giratorio (1 vuelta ~19 s) */
   const lampX=lighthouse.x-cx,lampY=lighthouse.y-71-cy;punchLight(lc,lampX,lampY,90,0.6);lc.save();lc.translate(lampX,lampY);lc.rotate(Date.now()/3000);lc.drawImage(beamSpr,0,-26);lc.restore()}lc.globalCompositeOperation='source-over';X.drawImage(lightC,0,0)}
- if(P.lamp)glowLight(X,lx+Math.cos(aim)*46,ly+Math.sin(aim)*46,70,'255,220,120',dl.dark>0.02?.32:.12);
+ if(P.lamp&&P.lampOn!==0)glowLight(X,lx+Math.cos(aim)*46,ly+Math.sin(aim)*46,70,'255,220,120',dl.dark>0.02?.32:.12);
  if(dl.dark>0.02&&P.fl>0)glowLight(X,lx+Math.cos(aim)*18,ly+Math.sin(aim)*18,40,'255,220,120',.35);
  if(dl.dark>0.02&&lighthouse)glowLight(X,lighthouse.x-cx,lighthouse.y-71-cy,55,'255,220,120',.4);
  if(dl.dark>0.02)for(let i=0;i<FxL.length&&i<3;i++)glowLight(X,FxL[i].x-cx,FxL[i].y-cy,FxL[i].r*.7,'255,150,60',.3*(FxL[i].l/.14));
@@ -374,14 +374,14 @@ function render(){
  /* HUD (Fase F): escribir solo cuando el valor cambia; los iconos de canvas
     solo se redibujan cuando cambia el arma o el tipo. Mismos valores que antes. */
  $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';
- if(_hudWicon!==P.wi){_hudWicon=P.wi;if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
+ const _axeOn=hotbar[activeHand]&&hotbar[activeHand].id==='axe';const _wkey=_axeOn?'axe':P.wi;if(_hudWicon!==_wkey){_hudWicon=_wkey;if(_axeOn)drawShopIcon($('wicon'),'axe');else if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
  _hudT('wname',(hotbar[activeHand]&&hotbar[activeHand].id==='axe')?'HACHA':P.wi===4?'SIN ARMA':WP[P.wi].n);
- if(P.wi===4){_hudT('wammoMag','—');_hudT('wammoRes','');$('wammoIco').style.display='none'}
+ if(P.wi===4){_hudT('wammoMag',_axeOn?'':'—');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);$('wammoIco').style.display=''}
  const dc=$('dashCd');_hudT('dashCd',P.dashCd<=0?'DASH LISTO':'DASH '+Math.ceil(P.dashCd*10)/10+'s');dc.style.color=P.dashCd<=0?'#7ab83a':'#8a8a8a';_hudH('dashCd',godMode);/* v2026-11-24: sin dash en modo DIOS, el indicador se oculta */
  _hudH('streak',streak<3);_hudT('streak','RACHA x'+streak);
- _hudT('wv',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));
+ _hudT('wv',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));_hudH('zc',gameMode==='supervivencia');
  _hudH('hotbar',st!=='play'&&st!=='inventory');if(st!=='play'&&st!=='inventory')_hudH('hbTip',true);
  _hudH('clock',!clockVisible);_hudT('clockT',fmtTime());
  const _ck=(gameMin>=360&&gameMin<1080)?'sun':'moon';if(_hudClock!==_ck){_hudClock=_ck;drawMiniIcon($('clockIco'),_ck)}

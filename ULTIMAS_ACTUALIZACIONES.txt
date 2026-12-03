@@ -1,0 +1,15 @@
+2026-12-03
+- Botón de controles completo y hierba sin parpadeo.
+- Árboles por bioma e intro omitible con clic.
+- Sonido al caer el árbol y sin botón AYUDA.
+- Hacha con icono en HUD y linterna con clic en su ranura.
+- Sin texto Zombis en supervivencia.
+
+2026-12-02
+- Sonido de recoger PickupCard03.
+- Botón GENERAR SEMILLA alineado.
+
+2026-12-02
+- Imágenes de modo par 1.
+- Desierto sin baldosa café.
+- Mensajes de objetos con fade.

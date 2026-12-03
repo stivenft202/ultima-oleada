@@ -250,7 +250,7 @@ function chopTree(tx,ty){
  const mine=leafGround.filter(l=>l.tx===tx&&l.ty===ty);
  if(mine.length>5)leafGround.splice(leafGround.indexOf(mine[0]),1);
  if(leafGround.length>140)leafGround.splice(0,leafGround.length-140);
- if(st.hits>=st.need){st.falling=true;st.ang=0;st.dir=P.x<bx?1:-1;tn(70,.5,'sawtooth',.12,40)}
+ if(st.hits>=st.need){st.falling=true;st.fallDelay=1.3;st.ang=0;st.dir=P.x<bx?1:-1;playAU('treeFall')}
 }
 function fellTree(tx,ty,st){
  st.dead=true;st.falling=false;st.regrowAt=playT+180;
@@ -265,7 +265,7 @@ function treeTick(dt){
  playT+=dt;
  for(const k in treeState){const st=treeState[k];const[tx,ty]=k.split(',').map(Number);
   if(st.shake>0)st.shake-=dt;
-  if(st.falling){st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45)fellTree(tx,ty,st)}
+  if(st.falling){if(st.fallDelay>0){st.fallDelay-=dt;st.shake=Math.max(st.shake,.12)}else{st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45)fellTree(tx,ty,st)}}
   else if(st.dead&&playT>=st.regrowAt){
    if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}

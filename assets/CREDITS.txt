@@ -6,7 +6,8 @@ Licencia: figura como CC0 solo según el listado de créditos de Lunatics Projec
 confirmar en Freesound antes de cualquier uso comercial.
 
 Clic de interfaz: "Click" de complex_waveform (Freesound 213148).
-Licencia: verificar licencia.
+Licencia: CC BY 4.0 (uso con crédito al autor), verificada el 2026-12-03
+en la página del sonido: https://freesound.org/people/complex_waveform/sounds/213148/
 
 Ambiente de cueva: "Golden Dome Cave Ambience" de tim.kahn.
 Licencia: CC BY-NC 4.0 (uso con crédito al autor, sin uso comercial).
@@ -14,4 +15,6 @@ Licencia: CC BY-NC 4.0 (uso con crédito al autor, sin uso comercial).
 Demás sonidos (golpes, disparos, recargas, gritos y gruñidos de zombis):
 sin autor escrito en el código. Licencia: verificar licencia y origen.
 
-Fuentes locales (Press Start 2P y Oswald): verificar licencia.
+Fuentes locales: Press Start 2P y Oswald, ambas SIL Open Font License 1.1.
+Textos completos incluidos en assets/fonts/PressStart2P-OFL.txt
+y assets/fonts/Oswald-OFL.txt.

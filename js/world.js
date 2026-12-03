@@ -1387,18 +1387,18 @@ function buildMap(seed){
  scatter(50,33,(x,y)=>M[y][x]===32&&!nearTile(x,y,33)&&!inCityRect(x,y));
  /* Mezquites del desierto (tile 22 con BM de desierto: treeSpecies
     los dibuja como mezquite). */
- scatter(35,22,(x,y)=>M[y][x]===32&&!nearTile(x,y,22)&&!nearTile(x,y,33)&&!inCityRect(x,y));
+ scatter(12,22,(x,y)=>M[y][x]===32&&!nearTile(x,y,22)&&!nearTile(x,y,33)&&!inCityRect(x,y)); /* desierto: pocos árboles (2/10) */
  scatter(30,5,(x,y)=>M[y][x]===32&&!nearRuin(x,y)&&!inCityRect(x,y));
  /* Sin parches de tierra (13) en el desierto: se veían como baldosas cafés (orden de Stiven 2026-12-02). */
  /* Jungla (densa): palmeras, árboles frondosos, plataneras y bambú. */
- scatter(80,21,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
- scatter(70,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
- scatter(50,30,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
- scatter(50,31,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(220,21,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3); /* jungla: muchos árboles (10/10) */
+ scatter(190,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(140,30,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
+ scatter(140,31,(x,y)=>M[y][x]===0&&BM[y*MW+x]===3);
  /* Bosque frondoso: 1 árbol por celda de 5x5 (distancia CONSIDERABLE,
     huecos caminables amplios, que no bloquee el camino de nadie). */
- for(let cy2=220;cy2<420;cy2+=5)for(let cx2=220;cx2<420;cx2+=5){
-  if(rnd()<0.25)continue; /* 25% de celdas vacías: claros */
+ for(let cy2=220;cy2<420;cy2+=6)for(let cx2=220;cx2<420;cx2+=6){
+  if(rnd()<0.35)continue; /* bosque: 5-6/10, menos denso que la jungla */ /* 25% de celdas vacías: claros */
   const tx=cx2+2+((rnd()*3|0)-1),ty=cy2+2+((rnd()*3|0)-1);
   if(tx<2||ty<2||tx>=MW-2||ty>=MH-2)continue;
   if(BM[ty*MW+tx]!==4||M[ty][tx]!==0)continue;
@@ -1407,19 +1407,19 @@ function buildMap(seed){
  scatter(40,6,(x,y)=>M[y][x]===0&&BM[y*MW+x]===4);
  /* Pantano: manglares junto a las pozas (treeSpecies los elige por
     cercanía al agua) y cipreses/sauces en el resto del suelo. */
- scatter(14,42,(x,y)=>M[y][x]===41&&nearTile(x,y,40)&&!nearTile(x,y,42));
- scatter(40,42,(x,y)=>M[y][x]===41&&!nearTile(x,y,42));
+ scatter(110,42,(x,y)=>M[y][x]===41&&nearTile(x,y,40)&&!nearTile(x,y,42));
+ scatter(260,42,(x,y)=>M[y][x]===41&&!nearTile(x,y,42)); /* pantano: 5-6/10 */
  /* Pradera: flores, arbustos y pocos árboles (abierta, no bloquea). */
  scatter(80,7,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0);
  scatter(60,6,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0);
- scatter(20,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0&&!nearTile(x,y,22));
+ scatter(1500,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0&&!nearTile(x,y,22)); /* pradera: 7/10 */
  /* Ribera: sauces y álamos junto al río y el lago (treeSpecies los
     elige por cercanía al agua). */
  scatter(26,22,(x,y)=>M[y][x]===0&&!nearTile(x,y,22)&&(nearTile(x,y,37)||nearTile(x,y,43)));
  /* Ciudad: algunos árboles en la hierba entre edificios. */
  scatter(10,22,(x,y)=>M[y][x]===0&&BM[y*MW+x]===2);
  /* Palmeras en la playa (como antes). */
- scatter(35,21,(x,y)=>M[y][x]===20||(M[y][x]===0&&nearSand(x,y)));
+ scatter(40,21,(x,y)=>M[y][x]===20||(M[y][x]===0&&nearSand(x,y)));
  /* Rocas sueltas (no junto a ruinas, para no taponar). */
  scatter(30,5,(x,y)=>M[y][x]===0&&!nearRuin(x,y));
  /* Fase 2: microdetalles extra del perfil (semilla+personaje+inicio).
