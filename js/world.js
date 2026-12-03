@@ -1567,7 +1567,7 @@ function buildMap(seed){
   for(let y=ccy+5;y<=ccy+8;y++)for(let x=ccx-1;x<=ccx+2;x++)if(M[y]&&M[y][x]!==19&&M[y][x]!==20)M[y][x]=0;
   landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));}
 }
-const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89)return false;return t>=2};
+const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91)return false;return t>=2};
 /* ---------- MAPA POR TROZOS (chunks, v2026-11-23c) ---------- */
 /* El mapa ya NO se prerenderiza entero en dos lienzos gigantes (eso
    limitaba el tamaño por memoria y por el tope del lienzo del navegador,
@@ -2520,6 +2520,7 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
    a la costa, para que ningún cuadrado asome al mar. */
 function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(inCave){paintGround(tx,ty);paintObject(tx,ty);return}
+ if(t===90||t===91){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');const x=tx*T,y=ty*T;if(t===90){R2(mc,x+2,y+3,28,26,'#6b4423');R2(mc,x+4,y+5,5,22,'#a8763a');R2(mc,x+11,y+5,5,22,'#8a5f30');R2(mc,x+18,y+5,5,22,'#a8763a');R2(mc,x+25,y+5,4,22,'#8a5f30');R2(mc,x+2,y+10,28,3,'#4a2f14');R2(mc,x+2,y+21,28,3,'#4a2f14')}else{R2(mc,x+3,y+10,26,5,'#8a5f30');R2(mc,x+3,y+17,26,5,'#a8763a');R2(mc,x+5,y+24,22,4,'#6b4423')}return}
  if(t===19||t===20)return;
  const x=tx*T+16,y=ty*T+16,dx=x-islandCX,dy=y-islandCY;
  const wat=(t===37||t===38||t===39||t===40||t===43);

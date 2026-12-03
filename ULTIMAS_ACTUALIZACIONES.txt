@@ -1,4 +1,10 @@
 2026-12-03
+- Sonido de linterna al encender y apagar.
+- Crafting nivel 1 y muros de madera.
+- Zombis rodean obstáculos y rompen muros.
+- Modo dios: recursos x20 por aparición.
+
+2026-12-03
 - Tala solo junto al árbol.
 - Linterna con clic en su ranura.
 
@@ -8,7 +14,3 @@
 - Sonido al caer el árbol y sin botón AYUDA.
 - Hacha con icono en HUD y linterna con clic en su ranura.
 - Sin texto Zombis en supervivencia.
-
-2026-12-02
-- Sonido de recoger PickupCard03.
-- Botón GENERAR SEMILLA alineado.

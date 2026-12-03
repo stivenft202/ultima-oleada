@@ -68,7 +68,7 @@ function godBarAction(n){if(!godMode)return;try{$('godBarTip').hidden=true}catch
 try{const gb=$('godBar');if(gb&&gb.addEventListener){gb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.god-btn');if(b)godBarAction(+b.dataset.god)});gb.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.god-btn');const tip=$('godBarTip');if(!b){tip.hidden=true;return}tip.textContent=GOD_BAR_TIPS[+b.dataset.god]||'';tip.hidden=false});gb.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.god-btn');if(!b)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.god-btn'):null;if(to!==b)$('godBarTip').hidden=true})}}catch(e){}
 function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal;hordeQueue.length=0;for(const z of Z){if(!z.dead){z.hp=0;z.dead=1}}reap();waveClear()}
 /* DIOS F8: un objeto de cada tipo (sin armas ni munición) sobre el personaje. */
-function godSpawnItems(){if(!P)return;const kinds=['hp','med2','arm','lamp','boots','coffee'];kinds.forEach((k,i)=>Pk.push({x:P.x+(i-2.5)*26,y:P.y-42,kind:k}));toast('Objetos generados')}
+function godSpawnItems(){if(!P)return;const kinds=['hp','med2','arm','lamp','boots','coffee'];kinds.forEach((k,i)=>Pk.push({x:P.x+(i-2.5)*26,y:P.y-42,kind:k}));[['log',20,-44],['piedra',20,0],['menaCobre',20,44]].forEach(([id,n,dx])=>Pk.push({x:P.x+dx,y:P.y-76,kind:'res',id,n}));toast('Objetos generados')}
 /* DIOS (botón 3): explota todos los zombis vivos, a la vez. */
 function godBlast(){if(!P)return;let n=0;for(const z of Z){if(z.dead)continue;n++;z.hp=0;z.dead=1;z.kb={vx:(z.x-P.x)*2,vy:(z.y-P.y)*2};blood(z.x,z.y-12,(z.x-P.x)*2,(z.y-P.y)*2,14);for(let i=0;i<10;i++)Pa.push({x:z.x,y:z.y-12,vx:rr(-160,160),vy:rr(-180,40),l:rr(.25,.5),c:['#ffb03a','#ff7a2a','#ffe9a0'][i%3],s:3});flashLight(z.x,z.y-12,90)}if(n){shake=Math.max(shake,6);reap()}toast(n?n+' zombis explotados':'Sin zombis cerca')}
 let Pk=[],Sp=[],Bo=[],Dm=[],streak=0,streakT=0,rec={bestWave:0,bestKills:0,bestMoney:0},tileHp={};
@@ -80,7 +80,7 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('t
    findBiomeSpawn(biome) (la añade la fase de la ciudad en world.js).
    Respaldo: si findBiomeSpawn falta o no encuentra baldosa caminable,
    se empieza en la playa sur de siempre. Sin biome (o 'playa'), igual. */
-function newGame(seed,biome,mode){gameMode=mode||'oleadas';startBiomeKey=biome||'aleatorio';buildMap(seed);Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}P={x:sx*T+16,y:sy*T+16,hp:100,st:100,ammo:0,rl:0,cd:0,dir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:[1,0,0,0,1],mag:[12,0,0,0,0],res:[48,0,0,0,0],arm:0,lamp:0,boots:0,upg:{dmg:[0,0,0,0,0],mag:[0,0,0,0,0],rel:[0,0,0,0,0]},dashCd:0,dashT:0,dashX:0,dashY:1,keys:{},dead:false,dying:false,dismembered:false};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;surfaceState=null;$('godMode').hidden=true;gameMin=420;weather='sunny';wxT=wxInterval();Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:gameMode==='supervivencia'?'med':'pistol',n:1};if(gameMode==='supervivencia')inv[1]={id:'axe',n:1};if(gameMode==='supervivencia'){P.own=[0,0,0,0,0];P.mag=[0,0,0,0,0];P.res=[0,0,0,0,0]}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;st='play';placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();toast('DÍA 1')}else startWave(1);$('wrap').focus();setMenuMusic();syncGodBadge()}
+function newGame(seed,biome,mode){gameMode=mode||'oleadas';startBiomeKey=biome||'aleatorio';buildMap(seed);Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}P={x:sx*T+16,y:sy*T+16,hp:100,st:100,ammo:0,rl:0,cd:0,dir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:[1,0,0,0,1],mag:[12,0,0,0,0],res:[48,0,0,0,0],arm:0,lamp:0,boots:0,upg:{dmg:[0,0,0,0,0],mag:[0,0,0,0,0],rel:[0,0,0,0,0]},dashCd:0,dashT:0,dashX:0,dashY:1,keys:{},dead:false,dying:false,dismembered:false};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;surfaceState=null;$('godMode').hidden=true;gameMin=420;weather='sunny';wxT=wxInterval();Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:gameMode==='supervivencia'?'med':'pistol',n:1};if(gameMode==='supervivencia'){inv[1]={id:'axe',n:1};inv[2]={id:'martillo',n:1}}if(gameMode==='supervivencia'){P.own=[0,0,0,0,0];P.mag=[0,0,0,0,0];P.res=[0,0,0,0,0]}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;st='play';placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();toast('DÍA 1')}else startWave(1);$('wrap').focus();setMenuMusic();syncGodBadge()}
 /* ---------- OLEADAS (dificultad Normal: crece de forma constante) ---------- */
 /* Oleada n trae 6+n*4 zombis (10, 14, 18...), aparecen más rápido y más
    juntos cuanto más alta es la oleada; los corredores e hinchados son
@@ -210,6 +210,9 @@ const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
    por talada, caída inclinándose lejos del jugador, pila de 4-5
    troncos recogible con E, y rebrote lejos de pantalla. */
 const AXE_DMG=18,AXE_RATE=.55,AXE_RANGE=58;
+const MELEE_DMG={axe:18,hachaPiedra:22,martillo:14,picoCobre:16,picoHierro:20};
+const MELEE_NAME={axe:'HACHA',hachaPiedra:'HACHA DE PIEDRA',martillo:'MARTILLO',picoCobre:'PICO DE COBRE',picoHierro:'PICO DE HIERRO'};
+function activeMeleeId(){const h=hotbar[activeHand];return h&&MELEE_DMG[h.id]!==undefined?h.id:null}
 let treeState={},logPiles=[],leafGround=[],playT=0;
 const TREE_LEAF={roble:'#3f7a34',pino:'#2c5a34',palmera:'#4a9a44',sauce:'#6aa84a',ceiba:'#3a7a3a',abedul:'#7ab84a',cipres:'#3a6a44',saguaro:'#5a9a5a',mezquite:'#7a9a4a',datilera:'#5aa84a',alamo:'#6ab84a',caoba:'#2f6a30',bambu:'#7ac84a',manglar:'#3a7a44',jacaranda:'#8a6ac8',platano:'#5ab84a'};
 const TREE_WOOD={roble:'#6b4423',pino:'#5a3a20',palmera:'#a8804a',sauce:'#8a6a3a',ceiba:'#7a4a2a',abedul:'#d8cfc0',cipres:'#6a4a30',saguaro:'#5a9a5a',mezquite:'#6a4a2a',datilera:'#a8804a',alamo:'#c9b896',caoba:'#7a2f1a',bambu:'#b8c86a',manglar:'#5a3a2a',jacaranda:'#8a6a4a',platano:'#a8804a'};
@@ -221,11 +224,13 @@ function meleeSwing(){
  for(const z of Z){if(z.dead)continue;const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);
   if(d<AXE_RANGE+ZT[z.t].r){let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
    if(da<Math.PI/3&&d<bd){bd=d;best=z}}}
- if(best){best.hp-=AXE_DMG;best.f=.1;best.lastW=4;sGrowlHurt();dmgNum(best.x,best.y-12,AXE_DMG,best);
+ const _md=MELEE_DMG[activeMeleeId()]||AXE_DMG;
+ if(best){best.hp-=_md;best.f=.1;best.lastW=4;sGrowlHurt();dmgNum(best.x,best.y-12,_md,best);
   best.kx+=Math.cos(aim)*130;best.ky+=Math.sin(aim)*130;
   blood(best.x,best.y-12,Math.cos(aim)*60,Math.sin(aim)*60,7);sHit();
   if(best.hp<=0){best.dead=1;best.kb={vx:Math.cos(aim)*130,vy:Math.sin(aim)*130}}else tryDismemberZombie(best,4,false);
   return}
+ if(activeMeleeId()!=='axe'&&activeMeleeId()!=='hachaPiedra')return; /* solo las hachas talan */
  /* Árbol cercano en la dirección del hachazo. */
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9;
  for(let ty=pty-1;ty<=pty+1;ty++)for(let tx=ptx-1;tx<=ptx+1;tx++){ /* solo baldosas vecinas: al lado o al frente */
@@ -270,6 +275,24 @@ function treeTick(dt){
    if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
 }
+
+/* ---------- CONSTRUCCIÓN (solo supervivencia) ---------- */
+let wallHp={},buildMode=false,buildLatch=false,buildMsg='',buildMsgT=0,buildMsgX=0,buildMsgY=0;
+const WALL_HP=120;
+function hammerEquipped(){return (hotbar[0]&&hotbar[0].id==='martillo')||(hotbar[1]&&hotbar[1].id==='martillo')}
+function toggleBuildMode(){if(gameMode!=='supervivencia')return;if(!hammerEquipped()){toast('Equipa el martillo para construir');return}buildMode=!buildMode}
+function buildTileAtMouse(){const wx=mx+camX,wy=my+camY;return[Math.floor(wx/T),Math.floor(wy/T)]}
+function tileBuildable(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const t=M[ty][tx];if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;const cx=tx*T+16,cy=ty*T+16;if(Math.hypot(P.x-cx,P.y-cy)<24)return false;for(const z of Z)if(!z.dead&&Math.hypot(z.x-cx,z.y-cy)<26)return false;return true}
+function buildTick(){if(buildMsgT>0)buildMsgT-=1/60;if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
+ const down=md&&dev==='kb';if(!down){buildLatch=false;return}if(buildLatch)return;buildLatch=true;
+ const[tx,ty]=buildTileAtMouse();const n=invCount('tablon');
+ if(n<4){buildMsg='NECESITAS MÍNIMO 4 PARA CONSTRUIR';buildMsgT=1.6;buildMsgX=mx;buildMsgY=my;return}
+ if(!tileBuildable(tx,ty)){buildMsg='AHÍ NO SE PUEDE CONSTRUIR';buildMsgT=1.6;buildMsgX=mx;buildMsgY=my;return}
+ M[ty][tx]=90;wallHp[tx+','+ty]=WALL_HP;paintTile(tx,ty);invRemove('tablon',4);sPickup();P.useT=.3;P.useKind='pick';if(invCount('tablon')<=0)buildMode=false}
+function drawBuildGhost(){if(!buildMode||st!=='play')return;const[tx,ty]=buildTileAtMouse();const x=tx*T-camX,y=ty*T-camY;const ok=invCount('tablon')>=4&&tileBuildable(tx,ty);X.save();X.globalAlpha=.75;X.fillStyle=ok?'rgba(60,200,80,.45)':'rgba(220,50,40,.45)';X.fillRect(x,y,T,T);X.strokeStyle=ok?'#3cc850':'#dc3228';X.lineWidth=2;X.strokeRect(x+1,y+1,T-2,T-2);X.globalAlpha=.9;X.fillStyle='#a8763a';X.fillRect(x+4,y+8,24,5);X.fillRect(x+4,y+15,24,5);X.fillRect(x+4,y+22,24,5);X.restore();
+ if(buildMsgT>0){X.save();X.font='700 13px Oswald,sans-serif';X.fillStyle='#fff3d0';X.strokeStyle='rgba(26,13,5,.85)';X.lineWidth=3;X.strokeText(buildMsg,buildMsgX+14,buildMsgY-8);X.fillText(buildMsg,buildMsgX+14,buildMsgY-8);X.restore()}}
+function drawWallCracks(){for(const k in wallHp){const hp=wallHp[k];if(hp>=WALL_HP)continue;const[tx,ty]=k.split(',').map(Number);const x=tx*T-camX,y=ty*T-camY;if(x<-40||x>VW+40||y<-40||y>VH+40)continue;const stage=hp>WALL_HP*.66?1:hp>WALL_HP*.33?2:3;X.save();X.strokeStyle='rgba(10,5,2,.9)';X.lineWidth=2;X.beginPath();X.moveTo(x+8,y+4);X.lineTo(x+13,y+14);X.lineTo(x+9,y+24);if(stage>1){X.moveTo(x+24,y+6);X.lineTo(x+19,y+16);X.lineTo(x+25,y+28)}if(stage>2){X.moveTo(x+4,y+18);X.lineTo(x+16,y+20);X.lineTo(x+28,y+17)}X.stroke();X.restore()}}
+
 function itemFeed(id,n){
  try{const feed=$('itemFeed');if(!feed)return;
   const row=document.createElement('div');row.className='feed-row';

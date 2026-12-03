@@ -85,3 +85,13 @@
 #charCtx[hidden]{display:none}
 #charCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
 #charCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
+
+#craftPanel{display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.4 * var(--u))}
+.craft-lvl{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);text-align:center}
+.craft-row{display:flex;align-items:center;justify-content:space-between;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-500);padding:calc(.6 * var(--u)) calc(.8 * var(--u))}
+.craft-info{display:flex;flex-direction:column;gap:calc(.25 * var(--u))}
+.craft-info b{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink)}
+.craft-info span{font-family:var(--font-desc);font-size:var(--fs-12);color:var(--brown-700)}
+.craft-btn{min-width:0;width:auto;padding:calc(.5 * var(--u)) calc(.8 * var(--u));font-size:var(--fs-12)}
+.craft-btn:disabled{opacity:.45;cursor:default}
+.craft-hint{font-family:var(--font-desc);font-size:var(--fs-12);color:var(--brown-700);text-align:right;max-width:calc(24 * var(--u))}

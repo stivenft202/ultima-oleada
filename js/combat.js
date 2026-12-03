@@ -56,7 +56,7 @@ function punch(){if(P.cd>0||P.rl>0)return;P.cd=WP[4].rate;P.fl=.06;sPunch();
  const tx=Math.floor(px/T),ty=Math.floor(py/T);
  if(tx>=0&&ty>=0&&tx<MW&&ty<MH)hitTileDmg(tx,ty,1);
  for(let i=0;i<6;i++){const a=aim+rr(-.5,.5);Pa.push({x:px,y:py,vx:Math.cos(a)*120,vy:Math.sin(a)*120,l:.15,c:'#d9a878',s:3})}}
-function shoot(){if(hotbar[activeHand]&&hotbar[activeHand].id==='axe'){meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
+function shoot(){if(activeMeleeId()){meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
  const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
  if(P.ammo<=0&&!godMode){if(P.res[P.wi]<=0)playNoAmmo();return}
  if(!godMode)P.ammo--;P.cd=w.rate;
