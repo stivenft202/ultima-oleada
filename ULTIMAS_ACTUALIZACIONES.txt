@@ -1,4 +1,10 @@
 2026-12-03
+- Crafting con iconos y cartel de requisitos.
+- Muro rotable con rueda, coma o punto.
+- Avisos de construcción con cartel del juego.
+- Construir máximo a 5 tiles del personaje.
+
+2026-12-03
 - Sonido de linterna al encender y apagar.
 - Crafting nivel 1 y muros de madera.
 - Zombis rodean obstáculos y rompen muros.
@@ -7,10 +13,3 @@
 2026-12-03
 - Tala solo junto al árbol.
 - Linterna con clic en su ranura.
-
-2026-12-03
-- Botón de controles completo y hierba sin parpadeo.
-- Árboles por bioma e intro omitible con clic.
-- Sonido al caer el árbol y sin botón AYUDA.
-- Hacha con icono en HUD y linterna con clic en su ranura.
-- Sin texto Zombis en supervivencia.

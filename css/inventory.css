@@ -89,9 +89,14 @@
 #craftPanel{display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.4 * var(--u))}
 .craft-lvl{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);text-align:center}
 .craft-row{display:flex;align-items:center;justify-content:space-between;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-500);padding:calc(.6 * var(--u)) calc(.8 * var(--u))}
-.craft-info{display:flex;flex-direction:column;gap:calc(.25 * var(--u))}
+.craft-info{display:flex;flex-direction:column;gap:calc(.25 * var(--u));flex:1}
 .craft-info b{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink)}
 .craft-info span{font-family:var(--font-desc);font-size:var(--fs-12);color:var(--brown-700)}
-.craft-btn{min-width:0;width:auto;padding:calc(.5 * var(--u)) calc(.8 * var(--u));font-size:var(--fs-12)}
-.craft-btn:disabled{opacity:.45;cursor:default}
+.craft-btn{min-width:0;width:auto;padding:calc(.5 * var(--u)) calc(.8 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink);background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);box-shadow:3px 3px 0 var(--brown-900);cursor:pointer}.craft-btn:hover:not(:disabled){filter:brightness(1.08)}
+.craft-btn:disabled{background:var(--disabled);color:var(--brown-700);opacity:.55;cursor:default;box-shadow:none}
 .craft-hint{font-family:var(--font-desc);font-size:var(--fs-12);color:var(--brown-700);text-align:right;max-width:calc(24 * var(--u))}
+
+.craft-ico{display:inline-flex;align-items:center;justify-content:center;width:calc(7 * var(--u));height:calc(4.6 * var(--u));background:var(--brown-700);border:var(--bw-2) solid var(--brown-500);flex:none}
+.craft-ico canvas{width:100%;height:100%;image-rendering:pixelated}
+#craftTip{position:absolute;z-index:40;min-width:calc(34 * var(--u));background:linear-gradient(var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--gold-dark);box-shadow:3px 3px 0 rgba(26,13,5,.6);padding:calc(.6 * var(--u));display:flex;flex-direction:column;gap:calc(.4 * var(--u))}
+.craft-tip-row{display:flex;align-items:center;gap:calc(.7 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream)}

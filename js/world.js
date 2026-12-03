@@ -2520,7 +2520,7 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
    a la costa, para que ningún cuadrado asome al mar. */
 function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(inCave){paintGround(tx,ty);paintObject(tx,ty);return}
- if(t===90||t===91){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');const x=tx*T,y=ty*T;if(t===90){R2(mc,x+2,y+3,28,26,'#6b4423');R2(mc,x+4,y+5,5,22,'#a8763a');R2(mc,x+11,y+5,5,22,'#8a5f30');R2(mc,x+18,y+5,5,22,'#a8763a');R2(mc,x+25,y+5,4,22,'#8a5f30');R2(mc,x+2,y+10,28,3,'#4a2f14');R2(mc,x+2,y+21,28,3,'#4a2f14')}else{R2(mc,x+3,y+10,26,5,'#8a5f30');R2(mc,x+3,y+17,26,5,'#a8763a');R2(mc,x+5,y+24,22,4,'#6b4423')}return}
+ if(t===90||t===91){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');const x=tx*T,y=ty*T;if(t===90&&wallRot[tx+','+ty]){R2(mc,x+11,y+3,10,26,'#6b4423');R2(mc,x+13,y+5,6,22,'#a8763a');R2(mc,x+11,y+11,10,3,'#4a2f14');R2(mc,x+11,y+21,10,3,'#4a2f14')}else if(t===90){R2(mc,x+2,y+3,28,26,'#6b4423');R2(mc,x+4,y+5,5,22,'#a8763a');R2(mc,x+11,y+5,5,22,'#8a5f30');R2(mc,x+18,y+5,5,22,'#a8763a');R2(mc,x+25,y+5,4,22,'#8a5f30');R2(mc,x+2,y+10,28,3,'#4a2f14');R2(mc,x+2,y+21,28,3,'#4a2f14')}else{R2(mc,x+3,y+10,26,5,'#8a5f30');R2(mc,x+3,y+17,26,5,'#a8763a');R2(mc,x+5,y+24,22,4,'#6b4423')}return}
  if(t===19||t===20)return;
  const x=tx*T+16,y=ty*T+16,dx=x-islandCX,dy=y-islandCY;
  const wat=(t===37||t===38||t===39||t===40||t===43);
