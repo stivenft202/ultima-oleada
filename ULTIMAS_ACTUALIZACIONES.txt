@@ -1,5 +1,5 @@
 2026-12-03
-- Crafting con iconos y cartel de requisitos.
+- Cartel de requisitos cuadrado según items.
 - Muro rotable con rueda, coma o punto.
 - Avisos de construcción con cartel del juego.
 - Construir máximo a 5 tiles del personaje.

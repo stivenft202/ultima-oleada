@@ -97,6 +97,18 @@
 .craft-hint{font-family:var(--font-desc);font-size:var(--fs-12);color:var(--brown-700);text-align:right;max-width:calc(24 * var(--u))}
 
 .craft-ico{display:inline-flex;align-items:center;justify-content:center;width:calc(7 * var(--u));height:calc(4.6 * var(--u));background:var(--brown-700);border:var(--bw-2) solid var(--brown-500);flex:none}
-.craft-ico canvas{width:100%;height:100%;image-rendering:pixelated}
-#craftTip{position:absolute;z-index:40;min-width:calc(34 * var(--u));background:linear-gradient(var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--gold-dark);box-shadow:3px 3px 0 rgba(26,13,5,.6);padding:calc(.6 * var(--u));display:flex;flex-direction:column;gap:calc(.4 * var(--u))}
+.craft-ico canvas{width:100%;height:100%;image-rendering:pixelated;background:transparent}
+#craftTip{position:absolute;z-index:40;width:calc(27 * var(--u));height:calc(27 * var(--u));background:linear-gradient(var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--gold-dark);box-shadow:3px 3px 0 rgba(26,13,5,.6);padding:calc(.8 * var(--u))}
+.craft-tip-grid{display:grid;width:100%;height:100%;align-items:center;justify-items:center}
+.craft-tip-grid.ct1{grid-template-columns:1fr}
+.craft-tip-grid.ct2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.craft-tip-grid.ct3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.craft-tip-grid.ct3 .craft-tip-item:first-child{grid-column:1/3}
+.craft-tip-grid.ct4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.craft-tip-item{display:flex;flex-direction:column;align-items:center;gap:calc(.25 * var(--u));text-align:center;font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);line-height:1.45;overflow:hidden}
+.craft-tip-name{max-width:calc(13 * var(--u))}
+.craft-tip-qty{color:var(--gold)}
+#craftTip .craft-ico{background:var(--parchment);border-color:var(--gold-dark);width:calc(5.6 * var(--u));height:calc(5.6 * var(--u))}
+#craftTip .ct1 .craft-ico{width:calc(9 * var(--u));height:calc(9 * var(--u))}
+#craftTip .ct2 .craft-ico{width:calc(6.2 * var(--u));height:calc(6.2 * var(--u))}
 .craft-tip-row{display:flex;align-items:center;gap:calc(.7 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream)}
