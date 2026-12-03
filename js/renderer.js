@@ -44,7 +44,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  else if(zm){legZmL(-6.4+stride,hipY,-liftL);legZmR(1.2-stride,hipY,-liftR)}
  else{leg(-6.4,hipY,-liftL,false);leg(1.2,hipY,-liftR,true)}
  /* Brazo izquierdo: cuelga y se balancea (o va hacia adelante con el puño / zombi) */
- const asw=sw*(zm?1.5:(pl&&o.run?1.7:0.9));
+ const asw=sw*(zm?1.5:(pl&&o.run?1.7:0.9));const pump=(pl&&!o.idle)?sw*(o.run?3.2:2.2):0,raise=(pl&&!o.idle)?(o.run?3.4:2.2):0;
  if(o.prev){B(-10.1,-25+asw,3.6,5.4,shirtD);B(-9.9,-20+asw,3.2,5,skin);B(-9.9,-20+asw,1.1,5,skinL);B(6.4,-25-asw,3.6,5.4,shirtD);B(6.6,-20-asw,3.2,5,skin);B(6.6,-20-asw,1.1,5,skinL)}
  else if(!o.gun){const ax=d===1?5:d===3?-5:0,ay=d===2?5:d===0?-5:0;
   if(zm){/* zombi: brazos estirados hacia el frente, manos grandes con dedos */
@@ -52,10 +52,13 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
    R2(-10.6+ax,-22+ay,3.6,3.4,skin);R2(7+ax,-22+ay,3.6,3.4,skin);
    R2(-11.4+ax,-16.6+ay,6.4,4.2,skin);R2(-11.4+ax,-16.6+ay,6.4,1.2,skinL);R2(-11.4+ax,-12.9+ay,1.4,2.7,skin);R2(-8.9+ax,-12.9+ay,1.4,3.2,skin);R2(-6.4+ax,-12.9+ay,1.4,2.7,skin);
    R2(5.4+ax,-16.6+ay,6.4,4.2,skin);R2(5.4+ax,-16.6+ay,6.4,1.2,skinL);R2(5.4+ax,-12.9+ay,1.4,2.7,skin);R2(7.9+ax,-12.9+ay,1.4,3.2,skin);R2(10.4+ax,-12.9+ay,1.4,2.7,skin)}
+  else if(pl&&!o.idle&&!(o.use>=0)){/* brazos bombeando al caminar/correr */
+   R2(-10.4,-25-raise+pump,3.6,5,shirtD);R2(-10.2,-20.5-raise+pump,3.2,4.6,skin);R2(-10.2,-20.5-raise+pump,1.1,4.6,skinL);
+   if(!e.dm||!e.dm.arm){R2(6.8,-25-raise-pump,3.6,5,shirtD);R2(7,-20.5-raise-pump,3.2,4.6,skin);R2(7,-20.5-raise-pump,1.1,4.6,skinL)}}
   else{/* puñetazo del jugador: puños hacia adelante */
    R2(-8+ax,-17+ay,3,8,skin);R2(-8+ax,-17+ay,1.2,8,skinL);R2(-8+ax,-17+ay,3,1.2,skinD);
    if(!e.dm||!e.dm.arm){R2(5+ax,-17+ay,3,8,skin);R2(5+ax,-17+ay,1.2,8,skinL);R2(5+ax,-17+ay,3,1.2,skinD)}}}
- else if(!e.dm||!e.dm.arm){B(-10.1,-25+asw,3.6,5.4,shirtD);B(-10.1,-25+asw,3.6,1.2,shirtO);B(-9.9,-20+asw,3.2,5,skin);B(-9.9,-20+asw,1.1,5,skinL);B(-9.9,-15.6+asw,3.2,2.4,skin);B(-9.9,-13.8+asw,3.2,0.6,skinD)}
+ else if(!e.dm||!e.dm.arm){B(-10.1,-25-raise+pump,3.6,5.4,shirtD);B(-10.1,-25-raise+pump,3.6,1.2,shirtO);B(-9.9,-20-raise+pump,3.2,5,skin);B(-9.9,-20-raise+pump,1.1,5,skinL);B(-9.9,-15.6-raise+pump,3.2,2.4,skin);B(-9.9,-13.8-raise+pump,3.2,0.6,skinD)}
  /* Torso con luz, sombra y contorno; cinturón y bolsillo (jugador) o rotos (zombi) */
  B(-7.8,-26.8,15.6,13.6,shirtO);B(-7,-26,14,12.8,shirt);B(-7,-26,5,12.8,shirtL);B(3.4,-26,3.6,12.8,shirtD);B(-7,-14.6,14,1.4,shirtD);
  if(zm){B(-4.6,-19,2.8,3.6,stain);B(-4,-16.2,1.4,1.6,stain);B(1.6,-21.5,3.2,2.4,skin);B(2.4,-19.6,1.8,1.5,skin);B(-2.2,-24.8,4.4,1.8,shirtD)}
@@ -66,8 +69,8 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  if(o.gun){const rlp=pl?(o.rlp===undefined?-1:o.rlp):-1,dip=rlp>=0?Math.sin(rlp*Math.PI):0;
   /* Fase 4: al recargar el arma baja; la escopeta bombea. Al disparar,
      el arma retrocede y el hombro se encoge según el arma. */
-  const a=o.a+dip*0.85+((pl&&o.idle)?Math.sin((o.t||0)*1.7)*0.035:0)+(o.useKind==='swap'?useK*0.7:0),pump=(rlp>=0&&o.wi===1)?Math.sin(rlp*Math.PI*4)*1.3:0;
-  const shx=6.4+lx,shy=-24.8+bob2+rec*0.9,hx=shx+Math.cos(a)*(6-rec*2.4+pump),hy=shy+Math.sin(a)*(6-rec*2.4+pump)+dip*2.2;
+  const a=o.a+dip*0.85+((pl&&o.idle)?Math.sin((o.t||0)*1.7)*0.035:0)+(o.useKind==='swap'?useK*0.7:0),spump=(rlp>=0&&o.wi===1)?Math.sin(rlp*Math.PI*4)*1.3:0;
+  const shx=6.4+lx,shy=-24.8+bob2+rec*0.9,hx=shx+Math.cos(a)*(6-rec*2.4+spump)+pump*0.3,hy=shy+Math.sin(a)*(6-rec*2.4)+dip*2.2-raise*0.5-pump*0.7;
   Ln2(shx,shy,hx,hy,shirt,3);Ln2(shx,shy-0.6,hx,hy-0.6,shirtL,1);
   if(rlp>=0){/* mano de apoyo trabajando en el arma */
    const mx2=hx+Math.cos(a)*5,my2=hy+Math.sin(a)*5+1.6+Math.sin(rlp*Math.PI*2)*1.1;
