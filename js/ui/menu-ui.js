@@ -80,3 +80,26 @@ function drawModeCards(){
    px(g,30,66,4,14,'#3a3340');px(g,36,66,4,14,'#3a3340');px(g,29,80,5,3,'#1a0d05');px(g,36,80,5,3,'#1a0d05');}}
  }catch(e){}
 }
+
+try{document.addEventListener('keydown',e=>{
+ const vis=id=>{const el=$(id);return el&&!el.hidden};
+ const click=id=>{const el=$(id);if(el){el.click();return true}return false};
+ if(e.code==='Enter'||e.code==='KeyE'){
+  if(vis('overwritePop')){e.preventDefault();click('owYes');return}
+  if(vis('saveConfirm')){e.preventDefault();click('btnConfirmExit');return}
+  if(vis('discardPop')){e.preventDefault();click('discardPopOk');return}
+  if(vis('timePanel')){e.preventDefault();const b=document.querySelector('#timePanel .time-ok');if(b)b.click();return}
+ }
+ if(e.code==='Escape'){
+  if(vis('overwritePop')){e.preventDefault();click('owNo');return}
+  if(vis('saveConfirm')){e.preventDefault();click('btnCancelExit');return}
+  if(vis('discardPop')){e.preventDefault();click('discardPopCancel');return}
+  if(vis('survSave')){e.preventDefault();click('btnSurvBack');return}
+  if(vis('timePanel')){e.preventDefault();const b=document.querySelector('#timePanel .time-cancel');if(b)b.click();return}
+  if(vis('wxWheel')){e.preventDefault();wxWheelOpen=false;$('wxWheel').hidden=true;return}
+  if(vis('options')){e.preventDefault();click('btnOptionsBack');return}
+  if(vis('controls')){e.preventDefault();click('btnControlsBack');return}
+  if(vis('help')){e.preventDefault();click('btnHelpBack');return}
+  if(vis('pause')){e.preventDefault();click('btnResume');return}
+ }
+});}catch(e){}

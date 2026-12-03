@@ -116,6 +116,6 @@
 .craft-tip-row{display:flex;align-items:center;gap:calc(.7 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream)}
 
 .craft-btnwrap{position:relative;display:inline-block}
-.craft-cant{position:absolute;right:calc(-.3 * var(--u));bottom:calc(-1 * var(--u));background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);display:flex;align-items:center;gap:calc(.3 * var(--u));padding:calc(.2 * var(--u)) calc(.35 * var(--u))}
-.cq-btn{background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-8);cursor:pointer;padding:0 calc(.3 * var(--u))}
+.craft-cant{position:absolute;right:0;bottom:calc(-1.7 * var(--u));background:transparent;border:none;color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-8);display:flex;align-items:center;gap:calc(.3 * var(--u));padding:calc(.2 * var(--u)) calc(.35 * var(--u))}
+.cq-btn{background:transparent;border:none;color:var(--brown-500);font-size:var(--fs-12);font-family:var(--font-pixel);font-size:var(--fs-8);cursor:pointer;padding:0 calc(.3 * var(--u))}
 .inv-tab.glow{box-shadow:0 0 calc(1.2 * var(--u)) var(--gold),inset 0 0 calc(.6 * var(--u)) var(--gold-light);filter:brightness(1.35)}

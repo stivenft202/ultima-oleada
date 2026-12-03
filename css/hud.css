@@ -9,7 +9,7 @@
 #wname{font-size:var(--fs-12)}
 #wammo{font-size:var(--fs-12);color:var(--gold)}
 .tr{position:absolute;top:calc(1.5 * var(--u));right:calc(1.5 * var(--u));text-align:right;line-height:1.8}
-#toast{position:absolute;top:14%;width:100%;text-align:center;font-size:var(--fs-24);z-index:30}
+#toast{position:absolute;top:14%;width:100%;text-align:center;font-size:var(--fs-24);z-index:95;pointer-events:none}
 .tr>div{display:flex;align-items:center;justify-content:flex-end;gap:calc(.45 * var(--u))}
 .tr canvas{width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated;flex-shrink:0}
 #wammo{display:flex;align-items:center;gap:calc(.4 * var(--u))}

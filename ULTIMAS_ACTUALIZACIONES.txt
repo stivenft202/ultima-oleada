@@ -1,3 +1,9 @@
+2026-12-03 18:27:00
+- Zombis visibles completos al tocar vallas
+- Confirmar con E o Enter, cancelar con ESC
+- Cartel de arreglar valla arriba del agujero, 5 s con fade
+- Cantidad sin fondo y gira al máximo
+
 2026-12-03 17:50:05
 - Arreglar valla: clic funciona y martillea 6 s.
 - Hueco de una baldosa se cierra con valla normal.
@@ -9,9 +15,3 @@
 - Guardado supervivencia en 4 ranuras.
 - Vallas: reparar agujeros y daño nuevo.
 - Pausa más angosta, supervivencia por defecto.
-
-2026-12-03
-- Sonido de linterna al encender y apagar.
-- Crafting nivel 1 y muros de madera.
-- Zombis rodean obstáculos y rompen muros.
-- Modo dios: recursos x20 por aparición.
