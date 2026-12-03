@@ -1,5 +1,5 @@
 2026-12-03
-- Cartel de requisitos cuadrado según items.
+- Cartel ITEMS REQUERIDOS pequeño, gris si falta.
 - Muro rotable con rueda, coma o punto.
 - Vallas unidas con tronquitos.
 - Avisos de construcción con fade de 3 s.
