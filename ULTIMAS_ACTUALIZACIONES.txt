@@ -1,7 +1,8 @@
 2026-12-03
 - Cartel de requisitos cuadrado según items.
 - Muro rotable con rueda, coma o punto.
-- Avisos de construcción con cartel del juego.
+- Vallas unidas con tronquitos.
+- Avisos de construcción con fade de 3 s.
 - Construir máximo a 5 tiles del personaje.
 
 2026-12-03
