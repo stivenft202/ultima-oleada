@@ -54,7 +54,7 @@ addEventListener('click',e=>{setMenuMusic();try{const t=e.target;if(t&&t.closest
 cv.addEventListener('mousemove',e=>{dev='kb';const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*VW/r.width;my=(e.clientY-r.top)*VH/r.height});
 cv.addEventListener('mousedown',e=>{dev='kb';if(e.button===0&&st==='play')md=1});cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',()=>{md=0});addEventListener('blur',()=>{md=0});
-cv.addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();if(buildMode){buildRot^=1;return}const d=e.deltaY>0?1:-1;hbSelect((sel+d+HB_N)%HB_N)},{passive:false});/* Tarjetas de modo (pixel art dibujado con código, no capturas). */
+cv.addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();const d=e.deltaY>0?1:-1;hbSelect((sel+d+HB_N)%HB_N)},{passive:false});/* Tarjetas de modo (pixel art dibujado con código, no capturas). */
 const MODE_IMG={};
 function modeImg(key,src){if(MODE_IMG[key])return MODE_IMG[key];const im=new Image();im.onload=()=>drawModeCards();im.src=src;MODE_IMG[key]=im;return im}
 function drawModeCards(){
@@ -91,7 +91,7 @@ try{document.addEventListener('keydown',e=>{
   if(vis('timePanel')){e.preventDefault();const b=document.querySelector('#timePanel .time-ok');if(b)b.click();return}
  }
  if(e.code==='Escape'){
-  if(vis('overwritePop')){e.preventDefault();click('owNo');return}
+  if(vis('overwritePop')){e.preventDefault();e.stopPropagation();click('owNo');return}
   if(vis('saveConfirm')){e.preventDefault();click('btnCancelExit');return}
   if(vis('discardPop')){e.preventDefault();click('discardPopCancel');return}
   if(vis('survSave')){e.preventDefault();click('btnSurvBack');return}

@@ -7,7 +7,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .desc,.hb-tip-desc,#invTip .hb-tip-desc,.shop-card .ds,.book-page,.opt-row[data-tip]:hover::after,#sign,#godMenu .god-use{font-family:var(--font-desc)}
 /* Botones */
 .btn,.b,.menu-btn,.opt-btn,.key-btn,.ctrl-tab,.time-q,.time-ok,.time-cancel,.wx-btn,#invBtns button,#charSubTabs button,#discardPopOk,#discardPopCancel{font-family:var(--font-pixel);font-size:var(--fs-16);line-height:1.25;white-space:nowrap;min-width:calc(19.2 * var(--u));padding:var(--sp-3) var(--sp-4);color:var(--ink);background:linear-gradient(180deg,var(--gold-light),var(--gold) 55%,var(--gold-dark));border:var(--bw-2) solid var(--brown-500);border-radius:var(--r-0);box-shadow:var(--shadow-pixel);text-shadow:none;cursor:pointer}
-.btn:hover,.b:hover,.menu-btn:hover,.opt-btn:hover,.key-btn:hover,.ctrl-tab:hover,.time-q:hover,.time-ok:hover,.time-cancel:hover,.wx-btn:hover,#invBtns button:hover,#charSubTabs button:hover{filter:brightness(1.08)}
+.btn:hover,.b:hover,.menu-btn:hover,.opt-btn:hover,.key-btn:hover,.ctrl-tab:hover,.time-q:hover,.time-ok:hover,.time-cancel:hover,.wx-btn:hover,#invBtns button:hover,#charSubTabs button:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold)}
 .btn:active,.b:active,.menu-btn:active,.opt-btn:active,.key-btn:active,.ctrl-tab:active,.time-q:active,.time-ok:active,.time-cancel:active,.wx-btn:active,#invBtns button:active,#charSubTabs button:active{filter:brightness(.92);transform:translateY(var(--sp-1));box-shadow:var(--shadow-inset)}
 .btn:focus-visible,.b:focus-visible,.menu-btn:focus-visible,.opt-btn:focus-visible,.key-btn:focus-visible,.ctrl-tab:focus-visible,.slot:focus-visible,.inv-slot:focus-visible,.char-slot:focus-visible,.shop-card:focus-visible{outline:var(--bw-4) solid var(--gold-dark);outline-offset:var(--sp-1)}
 .btn:disabled,.b:disabled,.menu-btn:disabled,.opt-btn:disabled,.btn.disabled{cursor:not-allowed;filter:grayscale(.7) brightness(.82);transform:none}
@@ -85,7 +85,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charName{font-size:var(--fs-16)}
 #charStats{font-family:var(--font-pixel);font-size:var(--fs-12);line-height:1.6}
 #invCtx button,#charCtx button{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:none}
-#invCtx button:hover,#charCtx button:hover{background:var(--gold);color:var(--ink)}
+#invCtx button:hover,#charCtx button:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 #discardPop{min-width:calc(10.5 * var(--u));padding:var(--sp-2);gap:var(--sp-1)}
 #discardPopOk,#discardPopCancel,#discardPopUnequip{min-width:0;width:100%;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2);line-height:1.2}
 #discardPopX{min-width:0;width:calc(1.6 * var(--u));height:calc(1.6 * var(--u));font-size:var(--fs-12)}
@@ -93,7 +93,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #discardPop{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel)}
 #discardPopName{color:var(--gold)}
 #discardPopOk,#discardPopCancel,#discardPopUnequip{background:none;color:var(--cream);border:none;box-shadow:none;text-align:left}
-#discardPopOk:hover,#discardPopCancel:hover,#discardPopUnequip:hover,#discardPopOk.sel,#discardPopCancel.sel{background:var(--gold);color:var(--ink)}
+#discardPopOk:hover,#discardPopCancel:hover,#discardPopUnequip:hover,#discardPopOk.sel,#discardPopCancel.sel{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 #discardPopX{background:linear-gradient(180deg,var(--brown-500),var(--ink));color:var(--cream);border:var(--bw-2) solid var(--gold-dark)}
 #discardPopX:hover,#discardPopX:focus-visible{background:var(--gold);color:var(--ink)}
 #discardPopQtyRow .opt-btn{background:none;color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:none}
@@ -111,7 +111,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #shop #shInfo,#shop #shBought,#shop #shBoughtList{color:var(--ink);font-family:var(--font-desc);font-size:var(--fs-16);text-shadow:none}
 #shop .shb-title{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-500)}
 #shop #shItems .shop-card,#shop #shArmor .shop-card,#shop #shUpg .shop-card{background:linear-gradient(180deg,var(--parchment-light),var(--parchment));border:var(--bw-2) solid var(--gold-dark);border-radius:var(--r-0);box-shadow:var(--shadow-pixel)}
-#shop #shItems .shop-card:hover,#shop #shArmor .shop-card:hover,#shop #shUpg .shop-card:hover{background:linear-gradient(180deg,var(--gold-light),var(--parchment))}
+#shop #shItems .shop-card:hover,#shop #shArmor .shop-card:hover,#shop #shUpg .shop-card:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold)}
 #shop #shItems .shop-card canvas,#shop #shArmor .shop-card canvas,#shop #shUpg .shop-card canvas{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300)}
 #shop #shItems .shop-card .nm,#shop #shArmor .shop-card .nm,#shop #shUpg .shop-card .nm{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink);text-shadow:none;letter-spacing:0}
 #shop #shItems .shop-card .ds,#shop #shArmor .shop-card .ds,#shop #shUpg .shop-card .ds{font-size:var(--fs-16);color:var(--brown-500);text-shadow:none}
@@ -210,7 +210,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #godBar[hidden]{display:none}
 #godBarGrid{display:grid;grid-template-columns:repeat(5,calc(4.4 * var(--u)));gap:calc(.4 * var(--u))}
 .god-btn{width:calc(4.4 * var(--u));height:calc(3.8 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
-.god-btn:hover{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink)}
+.god-btn:hover{border-color:var(--gold);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 .god-btn:active{background:var(--gold-dark);color:var(--ink)}
 .god-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink);border-color:var(--gold-dark)}
 #godBar.collapsed #godBarGrid{grid-template-columns:calc(4.4 * var(--u))}
@@ -234,3 +234,6 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #wammo{gap:calc(.25 * var(--u))}
 #wammo canvas{width:calc(1.25 * var(--u));height:calc(1.25 * var(--u))}
 #wammoRes{margin-left:calc(.1 * var(--u))}
+#menu .menu-btn:hover,#menu .b:hover,#biome .menu-btn:hover,#biome .b:hover,#pause .menu-btn:hover,#dead .menu-btn:hover,#dead .b:hover,#save .b:hover,#saveConfirm .b:hover,#saveConfirm .menu-btn:hover,#options .menu-btn:hover,#controls .menu-btn:hover,#help .menu-btn:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold)}
+#shop .shop-card:hover .nm,#shop .shop-card:hover .ds{color:var(--cream)}
+#shop #shItems .shop-card:hover .nm,#shop #shArmor .shop-card:hover .nm,#shop #shUpg .shop-card:hover .nm,#shop #shItems .shop-card:hover .ds,#shop #shArmor .shop-card:hover .ds,#shop #shUpg .shop-card:hover .ds{color:var(--cream)}

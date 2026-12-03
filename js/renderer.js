@@ -27,7 +27,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  const pants=o.pants,pantsL=shade(o.pants,.32),pantsD=shade(o.pants,-.32);
  const boot='#241b12',bootL='#57432c',stain='#5c2b20',hairD=shade(o.hair,-.4);
  const pl=o.pl?1:0,rec=pl?(o.rec||0):0;
- const sw=Math.sin(e.ph),liftAmp=zm?1.8:(pl&&o.run?5:3.4),liftL=Math.max(0,sw)*liftAmp,liftR=Math.max(0,-sw)*liftAmp,bob=-Math.abs(sw)*(zm?0.5:(pl&&o.run?1.3:0.9)),hipY=-14+bob;
+ const sw=Math.sin(e.ph),liftAmp=zm?(e.t===1?4.4:3.4):(pl&&o.run?5:3.4),liftL=Math.max(0,sw)*liftAmp,liftR=Math.max(0,-sw)*liftAmp,bob=-Math.abs(sw)*(zm?0.9:(pl&&o.run?1.3:0.9)),hipY=-14+bob;const stride=zm?sw*1.8:0;
  /* Fase 4: inclinación del tronco al moverse (más al correr) y empuje
     hacia atrás al disparar. */
  const hurtK=pl?(o.hurt||0):0,useK=(pl&&o.use>=0)?Math.sin(o.use*Math.PI):0;
@@ -41,10 +41,10 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  function legZmL(x,top,bottom){const len=bottom-top;R2(x-0.8,top,6.8,len,pantsD);R2(x,top,5.2,Math.max(1,len-2.6),pants);R2(x+0.4,top+0.8,1.2,Math.max(1,len-6),pantsL);R2(x-0.8,bottom-3.2,7,3.2,'#1d1a20');R2(x-0.8,bottom-3.2,7,0.9,'#3a3542')}
  function legZmR(x,top,bottom){const len=bottom-top;R2(x-0.8,top,6.8,Math.max(1,len-5.5),pantsD);R2(x,top,5,Math.max(1,len-8),pants);R2(x+0.8,bottom-5.5,1.4,1.2,pants);R2(x+3.4,bottom-5.5,1.4,1.6,pants);R2(x+0.2,bottom-5.2,4.6,3,skinD);R2(x,bottom-2.4,5.2,2.4,skin);R2(x+0.4,bottom-0.9,0.9,0.9,skinD);R2(x+2.1,bottom-0.9,0.9,0.9,skinD);R2(x+3.8,bottom-0.9,0.9,0.9,skinD)}
  if(e.dm&&e.dm.leg){if(zm)legZmL(-6.4,hipY,-liftL);else leg(-6.4,hipY,-liftL,false);R2(1,-8,3,3,pants)}
- else if(zm){legZmL(-6.4,hipY,-liftL);legZmR(1.2,hipY,-liftR)}
+ else if(zm){legZmL(-6.4+stride,hipY,-liftL);legZmR(1.2-stride,hipY,-liftR)}
  else{leg(-6.4,hipY,-liftL,false);leg(1.2,hipY,-liftR,true)}
  /* Brazo izquierdo: cuelga y se balancea (o va hacia adelante con el puño / zombi) */
- const asw=sw*(pl&&o.run?1.7:0.9);
+ const asw=sw*(zm?1.5:(pl&&o.run?1.7:0.9));
  if(o.prev){B(-10.1,-25+asw,3.6,5.4,shirtD);B(-9.9,-20+asw,3.2,5,skin);B(-9.9,-20+asw,1.1,5,skinL);B(6.4,-25-asw,3.6,5.4,shirtD);B(6.6,-20-asw,3.2,5,skin);B(6.6,-20-asw,1.1,5,skinL)}
  else if(!o.gun){const ax=d===1?5:d===3?-5:0,ay=d===2?5:d===0?-5:0;
   if(zm){/* zombi: brazos estirados hacia el frente, manos grandes con dedos */
@@ -81,14 +81,15 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  if(pl&&o.lampHand!==undefined&&o.lampHand>=0){const side=o.gun?(o.gunHand===0?1:0):o.lampHand;const fx=(side===0?-11.5:8.5)+lx,fy=-16.5+bob2;c.save();c.translate(Math.round(cx+fx*s*KS),Math.round(gy+fy*s*KS));c.rotate(o.a||0);const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x*s*KS),Math.round(y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};F(-1.6,-1.6,3.2,3.2,skin);F(1,-1.3,6.5,2.6,'#141418');F(1,-1.3,6.5,.8,'#3a3a42');F(7.5,-1.7,2,3.4,'#1b1b1f');F(9.2,-1.1,.9,2.2,'#ffd166');c.restore()}
  /* Cuello y cabeza con luz, sombra y contorno */
  if(!e.dm||!e.dm.head){
-  B(-2,-28.8,4,3.2,skinD);
-  B(-6.8,-32.4,1.6,3.2,skin);B(5.2,-32.4,1.6,3.2,skinD);
-  B(-6.3,-36.9,12.6,10.6,shade(skin,-.45));B(-5.5,-36.2,11,9.9,skin);B(-5.5,-36.2,4.2,9.9,skinL);B(2.9,-36.2,2.6,9.9,skinD);B(-5.5,-27.6,11,1.3,skinD);
+  const hx2=zm?Math.cos(e.faceA||0)*1.7:0,hy2=zm?Math.sin(e.faceA||0)*0.9:0;const H=(x,y,w,h,col)=>B(x+hx2,y+hy2,w,h,col);
+  H(-2,-28.8,4,3.2,skinD);
+  H(-6.8,-32.4,1.6,3.2,skin);H(5.2,-32.4,1.6,3.2,skinD);
+  H(-6.3,-36.9,12.6,10.6,shade(skin,-.45));H(-5.5,-36.2,11,9.9,skin);H(-5.5,-36.2,4.2,9.9,skinL);H(2.9,-36.2,2.6,9.9,skinD);H(-5.5,-27.6,11,1.3,skinD);
   if(zm){/* cara de zombi: manchas, ojos hundidos y boca abierta */
-   B(-5,-30.5,2.6,2.2,shade(skin,-.2));B(2.8,-34.6,2.2,1.8,shade(skin,-.2));B(-1.5,-27.4,3,1.1,skinD);
-   if(d===2){B(-4.6,-32.6,3.2,2.6,'#3d4a34');B(0.9,-32.6,3.2,2.6,'#3d4a34');B(-3.9,-32.1,1.9,1.6,'#e6e0bc');B(1.6,-32.1,1.9,1.6,'#e6e0bc');B(-3.2,-31.7,0.9,1,'#141210');B(2.3,-31.7,0.9,1,'#141210')}
-   else if(d!==0){B(d===1?0.9:-4.6,-32.6,3.2,2.6,'#3d4a34');B(d===1?1.6:-3.9,-32.1,1.9,1.6,'#e6e0bc');B(d===1?2.3:-3.2,-31.7,0.9,1,'#141210')}
-   if(d!==0){B(-1.9,-29.2,3.4,2.4,'#241210');B(-1.5,-29.2,1,0.9,'#e8e4d0');B(0.3,-29.2,1,0.9,'#e8e4d0')}}
+   H(-5,-30.5,2.6,2.2,shade(skin,-.2));H(2.8,-34.6,2.2,1.8,shade(skin,-.2));H(-1.5,-27.4,3,1.1,skinD);
+   if(d===2){H(-4.6,-32.6,3.2,2.6,'#3d4a34');H(0.9,-32.6,3.2,2.6,'#3d4a34');H(-3.9,-32.1,1.9,1.6,'#e6e0bc');H(1.6,-32.1,1.9,1.6,'#e6e0bc');H(-3.2,-31.7,0.9,1,'#141210');H(2.3,-31.7,0.9,1,'#141210')}
+   else if(d!==0){H(d===1?0.9:-4.6,-32.6,3.2,2.6,'#3d4a34');H(d===1?1.6:-3.9,-32.1,1.9,1.6,'#e6e0bc');H(d===1?2.3:-3.2,-31.7,0.9,1,'#141210')}
+   if(d!==0){H(-1.9,-29.2,3.4,2.4,'#241210');H(-1.5,-29.2,1,0.9,'#e8e4d0');H(0.3,-29.2,1,0.9,'#e8e4d0')}}
   else if(d===2){B(-3.9,-31.6,2.6,2,'#f4ede2');B(1.5,-31.6,2.6,2,'#f4ede2');B(-2.6,-31.3,1.2,1.6,'#17110b');B(2.8,-31.3,1.2,1.6,'#17110b');B(-4.1,-33.2,3,1,hairD);B(1.3,-33.2,3,1,hairD);B(0.1,-29.9,1,1.8,skinD);B(-1.3,-28.7,2.8,0.9,'#8a5a38')}
   else if(d!==0){B(d===1?1.5:-3.9,-31.6,2.6,2,'#f4ede2');B(d===1?2.8:-2.6,-31.3,1.2,1.6,'#17110b');B(d===1?1.3:-4.1,-33.2,3,1,hairD);B(0.1,-29.9,1,1.8,skinD)}
   /* Fase 4: parpadeo del jugador quieto y botiquín en la mano al usarlo. */

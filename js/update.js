@@ -49,7 +49,7 @@ function upd(dt){
   if(z.t===4){z.sc=(z.sc||0)-dt;if(z.sc<=0&&d>=90&&d<=260){z.sc=2.2;const bsp=320,dx0=P.x-z.x,dy0=(P.y-12)-z.y,aC=pvx*pvx+pvy*pvy-bsp*bsp,bC=2*(dx0*pvx+dy0*pvy),cC=dx0*dx0+dy0*dy0;let tx=P.x,ty=P.y-12;const disc=bC*bC-4*aC*cC;if(aC<0&&disc>=0){const tH=(-bC-Math.sqrt(disc))/(2*aC);if(tH>0&&isFinite(tH)){tx=P.x+pvx*tH;ty=(P.y-12)+pvy*tH}}const sa=Math.atan2(ty-(z.y-12),tx-z.x);Sp.push({x:z.x,y:z.y-12,vx:Math.cos(sa)*bsp,vy:Math.sin(sa)*bsp,l:2});sSpit()}}
   if(z.t===5){z.sc=(z.sc||0)-dt;if(z.sc<=0){z.sc=rr(3,6);bossVolley(z)}}
   if(z.t===6&&!z.dead&&d<24){explodeZombie(z);continue}
-  z.dir=d4(dx,dy);z.ph+=dt*6;z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
+  const ta=Math.atan2(dy,dx);if(z.faceA===undefined)z.faceA=ta;let da=ta-z.faceA;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;z.faceA+=Math.max(-14*dt,Math.min(14*dt,da));z.dir=d4(Math.cos(z.faceA),Math.sin(z.faceA));z.ph+=dt*z.sp*.14*(z.lg>0?1.6:1);z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
   if(d<15&&z.at<=0&&!dashing&&!P.dead){if(z.t===2)z.dead=1;else if(ZT[z.t].dmg>0){z.at=z.t?.6:.9;if(!godMode&&tryPlayerDismember(z)){/* desmembrado: muere en 3 s */}else{if(!godMode)P.hp-=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;mv(z,kbx/kbl*30,kby/kbl*30);z.slow=.8}}else z.at=.6}
   z.g-=dt;if(z.g<=0){z.g=rr(4,10);if(d<250)sGrowlProx()}}
  for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
