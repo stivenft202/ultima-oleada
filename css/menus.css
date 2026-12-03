@@ -60,9 +60,10 @@
 /* ---------- PANTALLA DE BIOMA (v2026-11-23e) ---------- */
 /* Solo botones de texto, sin imágenes ni vista previa del mapa. */
 .biome-list{display:flex;flex-direction:column;gap:calc(.7 * var(--u));align-items:stretch}
-.seed-row{display:flex;align-items:center;justify-content:center;gap:calc(1 * var(--u));font-size:var(--fs-16);color:var(--ink)}
+.seed-row{display:flex;align-items:stretch;justify-content:center;gap:calc(1 * var(--u));font-size:var(--fs-16);color:var(--ink)}
+.seed-row span{align-self:center}
 #seedInput{width:calc(20 * var(--u));padding:calc(.7 * var(--u)) calc(.5 * var(--u));font:inherit;font-size:var(--fs-16);text-align:center;background:var(--parchment-light);color:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-300);border-radius:calc(.8 * var(--u));box-shadow:inset 0 calc(.2 * var(--u)) calc(.4 * var(--u)) color-mix(in srgb,var(--brown-300) 20%,transparent)}
-#biome .seed-btn{width:auto;padding:calc(.7 * var(--u)) calc(1.2 * var(--u));font-size:var(--fs-12)}
+#biome #seedRandom{min-width:0;width:calc(19 * var(--u));padding:calc(.7 * var(--u)) calc(.5 * var(--u));font-size:var(--fs-12)}
 #timeDisplay{color:var(--ink);text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent)}
 /* Intro de estudio y título: fondo negro, tipografía sobria distinta. */
 #intro{position:absolute;inset:0;background:var(--brown-900);z-index:90;display:flex;align-items:center;justify-content:center;cursor:pointer}
