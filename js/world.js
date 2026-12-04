@@ -2058,7 +2058,7 @@ function drawTreeTall(tx,ty,sp){
  else if(sp==='jacaranda'){trk(gy-62,8,'#5a4634','#3f3018');
   R2(mc,cx-14,gy-58,11,4,'#5a4634');R2(mc,cx+3,gy-60,12,4,'#5a4634');
   blob(cx,gy-76,22,'#3a6a34');blob(cx-12,gy-68,13,'#457a3c');blob(cx+13,gy-70,12,'#457a3c');
-  disc(mc,cx-8,gy-82,7,'#8a6ac8');disc(mc,cx+9,gy-78,6,'#8a6ac8');disc(mc,cx,gy-70,6,'#9a7ad8');disc(mc,cx-14,gy-72,5,'#7a5ab8');disc(mc,cx+14,gy-84,5,'#9a7ad8')}
+  if(!_noFlowers){disc(mc,cx-8,gy-82,7,'#8a6ac8');disc(mc,cx+9,gy-78,6,'#8a6ac8');disc(mc,cx,gy-70,6,'#9a7ad8');disc(mc,cx-14,gy-72,5,'#7a5ab8');disc(mc,cx+14,gy-84,5,'#9a7ad8')}}
  else if(sp==='platano'){R2(mc,cx-3,gy-52,6,52,'#4a7a38');R2(mc,cx-3,gy-52,2,52,'#6a9a48');
   for(const [dx,dy] of [[-26,-14],[-18,-24],[-6,-28],[8,-27],[20,-20],[26,-10],[14,-2],[-14,-4]]){for(let s=0;s<=8;s++){const u=s/8;R2(mc,cx+dx*u,gy-52+dy*u+u*u*12,4,3,s%2?'#3a6a30':'#4a7a38')}}
   R2(mc,cx+4,gy-44,4,4,'#ffd166');R2(mc,cx+8,gy-41,4,4,'#e8b83a');R2(mc,cx+4,gy-38,4,4,'#ffd166');R2(mc,cx+8,gy-35,3,3,'#e8b83a')}
@@ -2091,12 +2091,14 @@ function fruitOf(tx,ty){
 function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
 function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const r=fruitHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
 const treeSprites={};
-function treeSprite(sp){
- if(treeSprites[sp])return treeSprites[sp];
+let _noFlowers=false;
+function treeSprite(sp,sinFlores){
+ const key=sinFlores?sp+'_nf':sp;
+ if(treeSprites[key])return treeSprites[key];
  const cv=document.createElement('canvas');cv.width=160;cv.height=176;
- const prevMc=mc;mc=cv.getContext('2d');
- try{drawTreeTall(2,4,sp)}finally{mc=prevMc}
- treeSprites[sp]=cv;return cv}
+ const prevMc=mc;mc=cv.getContext('2d');_noFlowers=!!sinFlores;
+ try{drawTreeTall(2,4,sp)}finally{mc=prevMc;_noFlowers=false}
+ treeSprites[key]=cv;return cv}
 const _treeOut=[],_treePool=[];
 function collectTrees(cx,cy){
  _treeOut.length=0;
