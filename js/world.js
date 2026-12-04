@@ -2066,6 +2066,23 @@ function drawTreeTall(tx,ty,sp){
    detrás del árbol queda oculto por la copa y quien está delante se
    ve sobre el tronco. En el trozo solo queda la sombra. */
 const TREE_TILES=[21,22,23,30,31,33,42];
+/* Árboles frutales: fruta fija por árbol (determinista por semilla).
+   Comunes: manzana, pera, naranja, limón, mango, cereza, coco y plátano.
+   Rara: fruta lunar. Se cosecha con E y vuelve a dar fruto en 2 días. */
+const FRUIT_COLOR={manzana:'#c8283c',pera:'#7ab648',naranja:'#e8742c',limon:'#e8d44d',mango:'#f0a832',cereza:'#a01830',coco:'#6b4a2a',platano:'#f0d84d',frutaLunar:'#b8c8ff'};
+let fruitHarvested={};
+function fruitOf(tx,ty){
+ const t=M[ty]&&M[ty][tx];
+ if(t===30)return 'platano';
+ if(t!==21&&t!==22&&t!==23&&t!==42)return null;
+ if(hs(tx,ty,991)>=0.16)return null;
+ if(hs(tx,ty,997)<0.03&&hs(tx,ty,999)<0.25)return 'frutaLunar';
+ if(t===21)return 'coco';
+ const h=hs(tx,ty,993);
+ return h<0.2?'manzana':h<0.38?'pera':h<0.55?'naranja':h<0.68?'limon':h<0.83?'mango':'cereza';
+}
+function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
+function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const r=fruitHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
 const treeSprites={};
 function treeSprite(sp){
  if(treeSprites[sp])return treeSprites[sp];

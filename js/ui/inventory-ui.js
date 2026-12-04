@@ -14,12 +14,21 @@ const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif';
 const hbIsWep=id=>isWeaponId(id);
 const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro';
 const isHandId=id=>isWeaponId(id)||isToolId(id);
-const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta';
+const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar';
 const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro';
-const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material de construcción · 4 por muro'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite construir con tablones · Daño 14'};if(id==='puerta')return{n:'PUERTA DE MADERA',d:'Colócala en una baldosa vacía o sobre una valla · E o clic para abrir y cerrar'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
+const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material de construcción · 4 por muro'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite construir con tablones · Daño 14'};if(id==='puerta')return{n:'PUERTA DE MADERA',d:'Colócala en una baldosa vacía o sobre una valla · E o clic para abrir y cerrar'};
+ if(id==='manzana')return{n:'MANZANA',d:'Fruta de árbol frutal · Hambre +10 · Salud +2'};
+ if(id==='pera')return{n:'PERA',d:'Fruta de árbol frutal · Hambre +10 · Salud +2'};
+ if(id==='naranja')return{n:'NARANJA',d:'Fruta de árbol frutal · Hambre +12 · Salud +3'};
+ if(id==='limon')return{n:'LIMÓN',d:'Fruta de árbol frutal · Hambre +6 · Salud +2'};
+ if(id==='mango')return{n:'MANGO',d:'Fruta de árbol frutal · Hambre +14 · Salud +3'};
+ if(id==='cereza')return{n:'CEREZA',d:'Fruta de árbol frutal · Hambre +8 · Salud +2'};
+ if(id==='coco')return{n:'COCO',d:'De las palmeras · Hambre +16 · Salud +4'};
+ if(id==='platano')return{n:'PLÁTANO',d:'De las plataneras · Hambre +14 · Salud +3'};
+ if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · Hambre +30 · Salud +10'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
-const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro','puerta'];
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro','puerta','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar'];
 function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
 function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n};syncInv();return true}
 function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
@@ -49,6 +58,8 @@ function useItem(id){
   if(P.hp>=100){sErr();toast('Salud al máximo');return}
   if(id==='med')P.hp=Math.min(100,P.hp+30);else P.hp=100;
   invRemove(id,1);P.useT=.5;P.useKind='med';toast(hbItem(id).n+' usado');sRel();return}
+ const FRUIT_EAT={manzana:[10,2],pera:[10,2],naranja:[12,3],limon:[6,2],mango:[14,3],cereza:[8,2],coco:[16,4],platano:[14,3],frutaLunar:[30,10]};
+ if(FRUIT_EAT[id]){if(invCount(id)<=0)return;const fe=FRUIT_EAT[id];P.hunger=Math.min(100,(P.hunger===undefined?100:P.hunger)+fe[0]);P.hp=Math.min(100,P.hp+fe[1]);invRemove(id,1);P.useT=.4;P.useKind='med';toast(hbItem(id).n+' comida');sRel();return}
  if(id==='coffee'){
   if(invCount(id)<=0)return;
   if(P.st>=100){sErr();toast('Estamina al máximo');return}

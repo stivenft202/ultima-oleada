@@ -4,7 +4,11 @@
 /* ---------- DIBUJOS DE LA TIENDA (pixel art en canvas 64x40) ---------- */
 function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,id,false))return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);
  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
- if(id==='pistol'){R(8,13,30,6,PALETTE.metal);R(8,13,30,1,PALETTE.metalLight);R(8,18,30,1,PALETTE.brown900);R(6,14,2,4,PALETTE.brown900);R(6,14,2,1,PALETTE.ink);R(10,11,2,2,PALETTE.metal);R(34,11,3,2,PALETTE.metal);R(29,14,1,4,PALETTE.brown900);R(32,14,1,4,PALETTE.brown900);R(36,19,10,12,PALETTE.brown500);R(36,19,10,2,PALETTE.skinDark);R(36,29,10,2,PALETTE.ink);R(39,22,4,6,PALETTE.brown300);R(39,22,4,1,PALETTE.parchmentDark);R(31,19,3,5,PALETTE.brown900);R(40,11,3,2,PALETTE.ink)}
+ const FRUIT_ICO={manzana:['#c8283c','#8f1c2a'],pera:['#7ab648','#5a8a34'],naranja:['#e8742c','#b85a1e'],limon:['#e8d44d','#c4ae2e'],mango:['#f0a832','#c47e1e'],coco:['#6b4a2a','#4a3018'],frutaLunar:['#b8c8ff','#7a8fd0']};
+ if(FRUIT_ICO[id]){const[fc,fd]=FRUIT_ICO[id];R(24,10,3,5,'#5a3a1a');R(27,10,7,4,'#3f7a2e');R(20,15,24,18,fc);R(22,13,20,22,fc);R(20,15,4,18,fd);R(24,17,5,5,'#ffffff');R(25,18,3,3,'#ffffff');R(20,31,24,3,fd)}
+ else if(id==='cereza'){R(38,9,3,9,'#3f7a2e');R(30,10,3,9,'#3f7a2e');R(30,9,11,3,'#3f7a2e');R(18,18,16,15,'#c8283c');R(20,16,12,17,'#c8283c');R(32,20,16,15,'#a01830');R(34,18,12,17,'#a01830');R(22,20,4,4,'#ffffff');R(36,22,4,4,'#ffffff')}
+ else if(id==='platano'){R(14,26,30,7,'#f0d84d');R(12,22,10,7,'#f0d84d');R(40,20,10,7,'#f0d84d');R(14,31,30,3,'#c4ae2e');R(48,16,4,6,'#5a3a1a');R(20,24,16,2,'#fdf6e0')}
+ else if(id==='pistol'){R(8,13,30,6,PALETTE.metal);R(8,13,30,1,PALETTE.metalLight);R(8,18,30,1,PALETTE.brown900);R(6,14,2,4,PALETTE.brown900);R(6,14,2,1,PALETTE.ink);R(10,11,2,2,PALETTE.metal);R(34,11,3,2,PALETTE.metal);R(29,14,1,4,PALETTE.brown900);R(32,14,1,4,PALETTE.brown900);R(36,19,10,12,PALETTE.brown500);R(36,19,10,2,PALETTE.skinDark);R(36,29,10,2,PALETTE.ink);R(39,22,4,6,PALETTE.brown300);R(39,22,4,1,PALETTE.parchmentDark);R(31,19,3,5,PALETTE.brown900);R(40,11,3,2,PALETTE.ink)}
  /* P2 (orden de Stiven 2026-11-21): armas calcadas a la referencia
     (tienda.webp) — culata a la IZQUIERDA y cañón a la DERECHA (antes iban al
     revés), culata y guardamanos de MADERA marrón en escopeta y rifle, mira

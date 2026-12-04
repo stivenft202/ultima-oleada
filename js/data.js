@@ -138,6 +138,9 @@ const INTERACTABLES={
  93:{use(i,j){M[j][i]=92;paintTile(i,j);playAU('doorClose')}},
 };
 function tryInteract(){if(tryPickupLogs())return;
+ {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
+  for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
+  if(bf){const f=fruitOf(bf[0],bf[1]);const n=f==='cereza'?2:1;if(invAdd(f,n)){fruitHarvested[bf[0]+','+bf[1]]=fruitTotalMin()+2880;P.useT=.3;P.useKind='pick';sPickup();showSign(hbItem(f).n+(n>1?' x'+n:''),bf[0]*T+16,bf[1]*T)}else{sErr();showSign('Inventario lleno',bf[0]*T+16,bf[1]*T)}return}}
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
   const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;

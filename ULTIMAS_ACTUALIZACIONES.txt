@@ -1,4 +1,4 @@
-2026-12-03 22:22:43
+2026-12-04 10:58:59
 - Barras con degradado e iconos: corazón, rayo y pollo
 - Barra de hambre verde solo en supervivencia
 - ESC cierra la pausa y cargar avisa sobre la ranura
@@ -13,6 +13,7 @@
 - El muro ancho ya entra en el hueco y la puerta cuesta 3 tablones y sí llega al inventario
 - La puerta se pega al cursor y el muro ancho reemplaza vallas por identificador
 - Puerta con alitas de madera y perfil colocable encima de vallas
+- Árboles frutales con 8 frutas comunes y la fruta lunar rara
 
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr
