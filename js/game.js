@@ -281,27 +281,35 @@ let wallHp={},wallRot={},wallOff={},wallMax={},buildMode=false,buildRot=0,buildL
 try{document.addEventListener('keydown',e=>{if(buildMode&&(e.code==='Comma'||e.code==='Period')){e.preventDefault();buildRot=(buildRot+(e.code==='Period'?1:3))%4}})}catch(e){}
 const WALL_HP=120;
 function hammerEquipped(){return (hotbar[0]&&hotbar[0].id==='martillo')||(hotbar[1]&&hotbar[1].id==='martillo')}
-function toggleBuildMode(){if(gameMode!=='supervivencia')return;if(!hammerEquipped()){toast('Equipa el martillo para construir');return}buildMode=!buildMode;if(!buildMode)hideRepairSign()}
+function toggleBuildMode(){if(gameMode!=='supervivencia')return;if(!hammerEquipped()){toast('Equipa el martillo para construir');return}buildMode=!buildMode;if(buildMode)doorMode=false;if(!buildMode)hideRepairSign()}
 function buildTileAtMouse(){const wx=mx+camX,wy=my+camY;return[Math.floor(wx/T),Math.floor(wy/T)]}
 function _tileOnDryLand(tx,ty){const t=M[ty]&&M[ty][tx];if(t===19||t===37||t===39||t===40||t===43)return false;for(const px of[tx*T+1,tx*T+T-1])for(const py of[ty*T+1,ty*T+T-1]){const dx=px-islandCX,dy=py-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx)))return false}if(typeof lakeIn==='function'&&lakeIn(tx,ty))return false;if(typeof riverIn==='function'&&riverIn(tx,ty))return false;if(typeof swampPools!=='undefined'&&typeof poolIn==='function'&&swampPools.some(p=>poolIn(p,tx,ty)))return false;return true}
 function _nearBeachOrRiver(tx,ty){for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const d=Math.hypot(dx,dy);if(d>10)continue;const t=M[ty+dy]&&M[ty+dy][tx+dx];if(t===19||t===20)return true;if(d<=5&&(t===37||(typeof riverIn==='function'&&riverIn(tx+dx,ty+dy))))return true}return false}
 function _tileBuildSafe(tx,ty){return _tileOnDryLand(tx,ty)&&!_nearBeachOrRiver(tx,ty)}
 function tileBuildable(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;if(!_tileBuildSafe(tx,ty))return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(Math.hypot(tx-ptx,ty-pty)>5)return false; /* máximo 5 tiles a la redonda del personaje */const t=M[ty][tx];if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;const cx=tx*T+16,cy=ty*T+16;if(Math.hypot(P.x-cx,P.y-cy)<24)return false;for(const z of Z)if(!z.dead&&Math.hypot(z.x-cx,z.y-cy)<26)return false;return true}
-let doorLatch=false;
+let doorLatch=false,doorMode=false;
+function toggleDoorMode(){if(gameMode!=='supervivencia')return;doorMode=!doorMode;doorLatch=true;if(doorMode)buildMode=false}
+function _doorOk(tx,ty){
+ if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
+ if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5)return false;
+ if(!_tileOnDryLand(tx,ty))return false;
+ const k=tileKind(tx,ty);
+ if(k!=='suelo'&&k!=='caida'&&k!=='valla')return false;
+ if(_tileBlockedByEntity(tx,ty))return false;
+ return true;
+}
 function doorTick(){
- if(st!=='play'||gameMode!=='supervivencia')return;
+ if(st!=='play'||gameMode!=='supervivencia'){doorMode=false;return}
  const down=md&&dev==='kb';if(!down){doorLatch=false;return}
- if(doorLatch)return;
+ if(doorLatch||_mouseOverUI)return;
  const[tx,ty]=buildTileAtMouse();
  const t=M[ty]&&M[ty][tx];
  const near=Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=2;
  if((t===92||t===93)&&near){doorLatch=true;M[ty][tx]=t===92?93:92;paintTile(tx,ty);playAU(t===92?'doorOpen':'doorClose');return}
- const selItem=hotbar[sel];
- if(selItem&&selItem.id==='puerta'&&invCount('puerta')>0){
+ if(doorMode&&invCount('puerta')>0){
   doorLatch=true;
-  if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
-  if(t!==90&&!tileBuildable(tx,ty)&&!_gapTile(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
-  M[ty][tx]=92;wallMax[tx+','+ty]=120;wallHp[tx+','+ty]=120;delete wallRot[tx+','+ty];delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('puerta',1);sPickup();P.useT=.3;P.useKind='pick';
+  if(!_doorOk(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
+  M[ty][tx]=92;wallMax[tx+','+ty]=120;wallHp[tx+','+ty]=120;delete wallRot[tx+','+ty];delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('puerta',1);sPickup();P.useT=.3;P.useKind='pick';if(invCount('puerta')<=0)doorMode=false;
  }
 }
 function buildTick(){repairTick();updateRotateHint();doorTick();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
@@ -340,6 +348,23 @@ function _bridgeKind(tx,ty){
    corre unos píxeles hacia el tramo diagonal y se dibuja de borde a
    borde para tapar el hueco. La lógica sigue siendo por baldosa. */
 /* Hueco cerrable: puente recto, esquina, huequito angosto o valla caída. */
+/* Identificadores cortos por tipo de objeto/baldosa: las reglas de
+   construcción deciden por identificador, no por número suelto. */
+function tileKind(tx,ty){
+ const t=M[ty]&&M[ty][tx];
+ if(t===90)return 'valla';
+ if(t===92||t===93)return 'puerta';
+ if(t===91)return 'caida';
+ if(t===19||t===37||t===39||t===40||t===43)return 'agua';
+ if([0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return 'suelo';
+ return 'obstaculo';
+}
+function _tileBlockedByEntity(tx,ty){
+ const cx=tx*T+16,cy=ty*T+16;
+ if(Math.hypot(P.x-cx,P.y-cy)<24)return true;
+ for(const z of Z)if(!z.dead&&Math.hypot(z.x-cx,z.y-cy)<26)return true;
+ return false;
+}
 function _gapTile(tx,ty){
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
  if(!_tileOnDryLand(tx,ty))return false;
@@ -371,10 +396,10 @@ function _wideOk(tx,ty){
  if(buildRot!==3)return false;
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
  if(!_tileOnDryLand(tx,ty))return false;
- const t=M[ty][tx];
- if(t!==91&&![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;
- if(wallNeighborCount(tx,ty)>=1)return true;
- return _wallAt(tx-1,ty-1)||_wallAt(tx+1,ty-1)||_wallAt(tx-1,ty+1)||_wallAt(tx+1,ty+1);
+ const k=tileKind(tx,ty);
+ if(k!=='suelo'&&k!=='caida'&&k!=='valla')return false;
+ if(_tileBlockedByEntity(tx,ty))return false;
+ return true;
 }
 function _narrowPatch(tx,ty){
  if(_bridgeKind(tx,ty)!=='narrow')return null;
@@ -412,7 +437,9 @@ let repairAnim=null;
 function repairTick(){if(!repairAnim)return;repairAnim.t-=1/60;repairAnim.hit-=1/60;P.useT=Math.max(0,repairAnim.t);P.useKind='repair';if(repairAnim.hit<=0){repairAnim.hit=.8;playAU('hitWood')}if(repairAnim.t>0)return;const tx=repairAnim.tx,ty=repairAnim.ty;repairAnim=null;P.useT=0;if(!isWallHole(tx,ty))return;if(invCount('tablon')<2)return;invRemove('tablon',2);M[ty][tx]=90;wallRot[tx+','+ty]=((M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty])||(M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty]))?0:(((M[ty-1]&&M[ty-1][tx]===90&&wallRot[tx+','+(ty-1)])||(M[ty+1]&&M[ty+1][tx]===90&&wallRot[tx+','+(ty+1)]))?1:0);wallMax[tx+','+ty]=Math.round(90+Math.random()*70);wallHp[tx+','+ty]=wallMax[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);playAU('hitWood');renderHotbar()}
 try{$('repairSign').onclick=()=>{if(!repairTarget||repairAnim)return;if(!repairNear(repairTarget[0],repairTarget[1])){hideRepairSign();return}if(invCount('tablon')<2){hideRepairSign();return}const hi=hotbar.findIndex(s=>s&&s.id==='martillo');if(hi>=0){activeHand=hi;sel=hi;renderHotbar()}repairAnim={tx:repairTarget[0],ty:repairTarget[1],t:6,hit:0};hideRepairSign()}}catch(e){}
 
-function drawBuildGhost(){if(!buildMode||st!=='play')return;
+function drawBuildGhost(){if(st!=='play')return;
+ if(doorMode){const[tx,ty]=buildTileAtMouse();const x=tx*T-camX,y=ty*T-camY;const ok=invCount('puerta')>0&&_doorOk(tx,ty);X.save();X.globalAlpha=.75;X.fillStyle=ok?'rgba(60,200,80,.45)':'rgba(220,50,40,.45)';X.fillRect(x,y,T,T);X.strokeStyle=ok?'#3cc850':'#dc3228';X.lineWidth=2;X.strokeRect(x+1,y+1,T-2,T-2);X.globalAlpha=.95;X.fillStyle='#6b4423';X.fillRect(x+6,y+5,20,24);X.fillStyle='#a8763a';X.fillRect(x+8,y+7,4,20);X.fillRect(x+20,y+7,4,20);X.fillStyle='#ffd166';X.beginPath();X.arc(x+23,y+17,2.5,0,7);X.fill();X.restore();return}
+ if(!buildMode)return;
  const[tx,ty]=buildTileAtMouse();const x=tx*T-camX,y=ty*T-camY;const ok=invCount('tablon')>=4&&(tileBuildable(tx,ty)||_gapTile(tx,ty)||_wideOk(tx,ty));X.save();X.globalAlpha=.75;X.fillStyle=ok?'rgba(60,200,80,.45)':'rgba(220,50,40,.45)';X.fillRect(x,y,T,T);X.strokeStyle=ok?'#3cc850':'#dc3228';X.lineWidth=2;X.strokeRect(x+1,y+1,T-2,T-2);X.globalAlpha=.9;X.fillStyle='#a8763a';if(buildRot===3){X.fillRect(x-8,y+8,48,5);X.fillRect(x-8,y+15,48,5);X.fillRect(x-8,y+22,48,5);X.fillStyle='#6b4423';X.fillRect(x-8,y+3,10,26);X.fillRect(x+30,y+3,10,26)}else if(buildRot===2){X.fillRect(x+19,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+19,y+11,10,3);X.fillRect(x+19,y+21,10,3)}else if(buildRot===1){X.fillRect(x+11,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+11,y+11,10,3);X.fillRect(x+11,y+21,10,3);const upP=M[ty-1]&&M[ty-1][tx]===90&&wallRot[tx+','+(ty-1)],dnP=M[ty+1]&&M[ty+1][tx]===90&&wallRot[tx+','+(ty+1)];X.fillStyle='#4a2f14';if(upP)X.fillRect(x+14,y,4,6);if(dnP)X.fillRect(x+14,y+26,4,6);X.fillStyle='#8a5f30';if(upP)X.fillRect(x+15,y,2,6);if(dnP)X.fillRect(x+15,y+26,2,6)}else{X.fillRect(x+4,y+8,24,5);X.fillRect(x+4,y+15,24,5);X.fillRect(x+4,y+22,24,5);const lfF=M[ty]&&M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty]&&M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];X.fillStyle='#8a5f30';if(lfF)X.fillRect(x-3,y+3,6,26);if(rtF)X.fillRect(x+29,y+3,6,26);X.fillStyle='#4a2f14';if(lfF){X.fillRect(x-3,y+3,1,26);X.fillRect(x+2,y+3,1,26)}if(rtF){X.fillRect(x+29,y+3,1,26);X.fillRect(x+34,y+3,1,26)}}X.restore();
  if(buildMsgT>0){X.save();X.globalAlpha=Math.max(0,Math.min(1,buildMsgAge/.3,buildMsgT/.4));X.font='8px "Press Start 2P",monospace';let tw=X.measureText(buildMsg).width;if(tw+16>VW-8){X.font='7px "Press Start 2P",monospace';tw=X.measureText(buildMsg).width}const pw=tw+16,ph=20;let bx2=Math.min(buildMsgX+14,VW-pw-4),by2=Math.max(4,buildMsgY-28);X.fillStyle='#241105';X.fillRect(bx2,by2,pw,ph);X.strokeStyle='#b8862b';X.lineWidth=2;X.strokeRect(bx2+1,by2+1,pw-2,ph-2);X.fillStyle='#fff3d0';X.textAlign='left';X.fillText(buildMsg,bx2+8,by2+14);X.restore()}}
 function drawWallCracks(){for(const k in wallHp){const hp=wallHp[k],mx=wallMax[k]||WALL_HP;if(hp>=mx)continue;const[tx,ty]=k.split(',').map(Number);const x=tx*T-camX,y=ty*T-camY;if(x<-40||x>VW+40||y<-40||y>VH+40)continue;const stage=hp>mx*.66?1:hp>mx*.33?2:3;X.save();const sp=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};sp(9,12,6,2,'#d9a878');sp(20,21,5,2,'#d9a878');sp(12,17,3,2,'#241105');if(stage>1){sp(11,9,9,5,'#241105');sp(9,8,4,2,'#d9a878');sp(19,13,4,2,'#d9a878');sp(22,24,6,2,'#d9a878')}if(stage>2){sp(7,7,18,9,'#241105');sp(5,6,5,2,'#d9a878');sp(23,15,6,2,'#d9a878');sp(13,17,7,2,'#d9a878');sp(24,25,5,3,'#8a5f30')}X.restore()}}
