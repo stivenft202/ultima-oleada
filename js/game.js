@@ -297,7 +297,8 @@ function buildTick(){repairTick();updateRotateHint();if(repairSignT>0){if(repair
  M[ty][tx]=90;wallMax[tx+','+ty]=Math.round(90+Math.random()*70);wallHp[tx+','+ty]=wallMax[tx+','+ty];wallRot[tx+','+ty]=buildRot;paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('tablon',4);sPickup();P.useT=.3;P.useKind='pick';if(invCount('tablon')<=0)buildMode=false}
 
 let repairTarget=null;
-function updateRotateHint(){const el=$('rotateHint');if(!el)return;if(!buildMode||st!=='play'){el.hidden=true;return}const wr=$('wrap').getBoundingClientRect();el.style.left=Math.min(wr.width-220,(mx+18)/VW*wr.width)+'px';el.style.top=Math.max(4,(my-46)/VH*wr.height)+'px';el.hidden=false}
+let _mouseOverUI=false;try{document.addEventListener('mousemove',e=>{try{_mouseOverUI=!!(e.target&&e.target.closest&&e.target.closest('#hotbar,.hud,#itemFeed,#repairSign,#rotateHint,button,.ov'))}catch(err){}})}catch(e){}
+function updateRotateHint(){const el=$('rotateHint');if(!el)return;if(!buildMode||st!=='play'||_mouseOverUI){el.hidden=true;return}const wr=$('wrap').getBoundingClientRect();el.style.left=Math.min(wr.width-220,(mx+18)/VW*wr.width)+'px';el.style.top=Math.max(4,(my-46)/VH*wr.height)+'px';el.hidden=false}
 function wallNeighborCount(tx,ty){let c=0;if(M[ty]&&M[ty][tx-1]===90)c++;if(M[ty]&&M[ty][tx+1]===90)c++;if(M[ty-1]&&M[ty-1][tx]===90)c++;if(M[ty+1]&&M[ty+1][tx]===90)c++;return c}
 function _isProfileWall(tx,ty){return !!(M[ty]&&M[ty][tx]===90&&wallRot[tx+','+ty])}
 function _isFrontalWall(tx,ty){return !!(M[ty]&&M[ty][tx]===90&&!wallRot[tx+','+ty])}
