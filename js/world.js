@@ -356,6 +356,7 @@ function streetOrient(tx,ty){
    'grass' | 'sand' | 'swamp' | 'concrete' | 'asphalt' | 'dirt'. */
 function groundSoil(tx,ty){
  const t=M[ty][tx];
+ if(!inCave){const dx=tx*T+16-islandCX,dy=ty*T+16-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W)return 'sand'}
  if(t===33||t===13)return 'sand'; /* cactus y tierra del desierto */
  if(t===42)return 'swamp'; /* árbol de pantano */
  if(t===11)return 'asphalt'; /* asfalto */
@@ -422,6 +423,9 @@ function groundSoil(tx,ty){
   if(c>=2)return 'concrete';
   return 'grass';
  }
+ const bm0=BM?BM[ty*MW+tx]:0;
+ if(bm0===1)return 'sand';
+ if(bm0===5)return 'swamp';
  return 'grass';
 }
 function nearSand(x,y){for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]===20)return true;return false}
@@ -2071,10 +2075,13 @@ const TREE_TILES=[21,22,23,30,31,33,42];
    Rara: fruta lunar. Se cosecha con E y vuelve a dar fruto en 2 días. */
 const FRUIT_COLOR={manzana:'#c8283c',pera:'#7ab648',naranja:'#e8742c',limon:'#e8d44d',mango:'#f0a832',cereza:'#a01830',coco:'#6b4a2a',platano:'#f0d84d',frutaLunar:'#b8c8ff'};
 let fruitHarvested={};
+const FRUIT_REGROW_DAYS={cereza:1,manzana:2,pera:2,limon:2,platano:2,naranja:3,mango:3,coco:3,frutaLunar:3};
+function fruitDropCount(tx,ty){const bm=BM?BM[ty*MW+tx]:0;const base=bm===3?4:3;return Math.min(5,base+Math.floor(Math.random()*2))}
 function fruitOf(tx,ty){
  const t=M[ty]&&M[ty][tx];
  if(t===30)return 'platano';
  if(t!==21&&t!==22&&t!==23&&t!==42)return null;
+ if(BM&&BM[ty*MW+tx]===1)return null; /* sin frutales en el desierto */
  if(hs(tx,ty,991)>=0.16)return null;
  if(hs(tx,ty,997)<0.03&&hs(tx,ty,999)<0.25)return 'frutaLunar';
  if(t===21)return 'coco';

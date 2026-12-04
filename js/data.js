@@ -137,10 +137,13 @@ const INTERACTABLES={
  92:{use(i,j){M[j][i]=93;paintTile(i,j);playAU('doorOpen')}},
  93:{use(i,j){M[j][i]=92;paintTile(i,j);playAU('doorClose')}},
 };
+let fruitShake={};
+function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
+function shakeFruit(tx,ty){if(!fruitReady(tx,ty))return;const k=tx+','+ty;let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick';if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
 function tryInteract(){if(tryPickupLogs())return;
  {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
   for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
-  if(bf){const f=fruitOf(bf[0],bf[1]);const n=f==='cereza'?2:1;if(invAdd(f,n)){fruitHarvested[bf[0]+','+bf[1]]=fruitTotalMin()+2880;P.useT=.3;P.useKind='pick';sPickup();showSign(hbItem(f).n+(n>1?' x'+n:''),bf[0]*T+16,bf[1]*T)}else{sErr();showSign('Inventario lleno',bf[0]*T+16,bf[1]*T)}return}}
+  if(bf){shakeFruit(bf[0],bf[1]);return}}
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
   const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;

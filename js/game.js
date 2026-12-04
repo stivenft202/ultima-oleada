@@ -262,6 +262,7 @@ function fellTree(tx,ty,st){
  const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
  const soil0=groundSoil(tx,ty);const cnt={};let bestG=soil0==='sand'?32:soil0==='swamp'?41:0,bestN=0;
  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(i===tx&&j===ty)continue;const n=M[j]&&M[j][i];if([0,1,6,7,13,20,32,41].includes(n)){cnt[n]=(cnt[n]||0)+1;if(cnt[n]>bestN){bestN=cnt[n];bestG=n}}}
+ if(fruitReady(tx,ty))dropFruits(tx,ty);
  M[ty][tx]=bestG;paintTile(tx,ty);
  logPiles.push({x:tx*T+16,y:ty*T+30,n:4+Math.floor(hs(tx,ty,99)*2),sp});
  toast('Árbol talado · E para recoger troncos');
