@@ -16,16 +16,14 @@ function upd(dt){
  if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
  {let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'#9ac8f0',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
- const dashing=P.dashT>0;if(P.dashCd>0)P.dashCd-=dt;if(dashing)P.dashT-=dt;
- if(dashing){mv(P,P.dashX*520*dt,0);mv(P,0,P.dashY*520*dt);if(Pa.length<350*fxQ)Pa.push(paNew(P.x,P.y-12,0,0,.25,'#7ab8e8',3))}
- else if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?181.5:165):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
+ if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?181.5:165):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
  let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?181.5:165);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
  {const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T),pt=(M[pty]&&M[pty][ptx]!==undefined)?M[pty][ptx]:-1;
   if(pt===80&&!inCave)enterCave();
   else if(pt===89&&inCave)exitCave();
   else if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
- if(moving||dashing){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;nz(.04,.07,run?1200:700);
+ if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */
   if(Pa.length<350*fxQ){const dtx=Math.floor(P.x/T),dty=Math.floor(P.y/T),dbm=(BM[dty]&&BM[dty][dtx]!==undefined)?BM[dty][dtx]:-1;const dc=dbm===0?'#d9c08a':dbm===3?'#5a7a3a':dbm===4?'#6a7a4a':dbm===5?'#e0c080':dbm===6?'#5a6a4a':'#a8906a';for(let i=0;i<(run?3:2);i++)Pa.push(paNew(P.x+rr(-4,4),P.y+rr(-2,2),rr(-14,14)-ix*20,rr(-16,-4),rr(.25,.45),dc,2))}}}
  if(streakT>0){streakT-=dt;if(streakT<=0)streak=0}
@@ -52,7 +50,7 @@ function upd(dt){
   if(z.t===5){z.sc=(z.sc||0)-dt;if(z.sc<=0){z.sc=rr(3,6);bossVolley(z)}}
   if(z.t===6&&!z.dead&&d<24){explodeZombie(z);continue}
   const ta=Math.atan2(dy,dx);if(z.faceA===undefined)z.faceA=ta;let da=ta-z.faceA;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;z.faceA+=Math.max(-14*dt,Math.min(14*dt,da));z.dir=d4(Math.cos(z.faceA),Math.sin(z.faceA));z.ph+=dt*z.sp*.14*(z.lg>0?1.6:1);z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
-  if(d<15&&z.at<=0&&!dashing&&!P.dead){if(z.t===2)z.dead=1;else if(ZT[z.t].dmg>0){z.at=z.t?.6:.9;if(!godMode&&tryPlayerDismember(z)){/* desmembrado: muere en 3 s */}else{if(!godMode)P.hp-=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;mv(z,kbx/kbl*30,kby/kbl*30);z.slow=.8}}else z.at=.6}
+  if(d<15&&z.at<=0&&!P.dead){if(z.t===2)z.dead=1;else if(ZT[z.t].dmg>0){z.at=z.t?.6:.9;if(!godMode&&tryPlayerDismember(z)){/* desmembrado: muere en 3 s */}else{if(!godMode)P.hp-=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;mv(z,kbx/kbl*30,kby/kbl*30);z.slow=.8}}else z.at=.6}
   z.g-=dt;if(z.g<=0){z.g=rr(4,10);if(d<250)sGrowlProx()}}
  for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
   for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;
@@ -66,13 +64,13 @@ function upd(dt){
   if(!P.dead){const ta=Math.atan2((P.y-12)-s.y,P.x-s.x),ca=Math.atan2(s.vy,s.vx);let da=ta-ca;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const tr=Math.max(-1.2*dt,Math.min(1.2*dt,da)),sp2=Math.hypot(s.vx,s.vy),na=ca+tr;s.vx=Math.cos(na)*sp2;s.vy=Math.sin(na)*sp2}
   s.x+=s.vx*dt;s.y+=s.vy*dt;
   if(s.l<=0||sol(s.x,s.y)){blood(s.x,s.y,0,0,3);Sp.splice(i,1);continue}
-  if(!dashing&&!godMode&&!P.dead&&Math.hypot(P.x-s.x,P.y-12-s.y)<26){if(tryPlayerDismember({t:4})){Sp.splice(i,1)}else{P.hp-=10*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(s.x,s.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();Sp.splice(i,1)}}}
+  if(!godMode&&!P.dead&&Math.hypot(P.x-s.x,P.y-12-s.y)<26){if(tryPlayerDismember({t:4})){Sp.splice(i,1)}else{P.hp-=10*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(s.x,s.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();Sp.splice(i,1)}}}
  /* Bolas naranjas del JEFE: grandes, con estela de fuego; dañan al jugador
     (20, más que el ácido) y también a otros zombis (40) si les pegan. */
  for(let i=Bo.length-1;i>=0;i--){const o=Bo[i];o.l-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;
   if(Math.random()<.3*fxQ)Pa.push({x:o.x,y:o.y,vx:rr(-10,10),vy:rr(-30,-5),l:.25,c:'#e8742c',s:3,k:'f'});
   if(o.l<=0||sol(o.x,o.y)){burstOrange(o);Bo.splice(i,1);continue}
-  if(!dashing&&!godMode&&!P.dead&&Math.hypot(P.x-o.x,P.y-12-o.y)<26){P.hp-=20*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}
+  if(!godMode&&!P.dead&&Math.hypot(P.x-o.x,P.y-12-o.y)<26){P.hp-=20*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}
   for(let j=Z.length-1;j>=0;j--){const zz=Z[j];if(!zz.dead&&zz.t!==5&&Math.hypot(zz.x-o.x,zz.y-12-o.y)<ZT[zz.t].r+10){zz.hp-=40;zz.f=.15;zz.lastW=1;sGrowlHurt();dmgNum(zz.x,zz.y-12,40,zz);blood(zz.x,zz.y-12,o.vx,o.vy,6);if(zz.hp<=0){zz.dead=1;zz.kb={vx:o.vx*.2,vy:o.vy*.2}}burstOrange(o);Bo.splice(i,1);break}}}
  for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(Math.hypot(P.x-pk.x,P.y-pk.y)<18){
   /* El botiquín nunca se usa al instante: siempre va al inventario,

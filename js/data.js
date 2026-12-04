@@ -134,8 +134,8 @@ const INTERACTABLES={
  88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
  85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
- 92:{use(i,j){M[j][i]=93;paintTile(i,j);playAU('doorOpen')}},
- 93:{use(i,j){M[j][i]=92;paintTile(i,j);playAU('doorClose')}},
+ 92:{use(i,j){toggleDoorAt(i,j)}},
+ 93:{use(i,j){toggleDoorAt(i,j)}},
 };
 let fruitShake={};
 function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}

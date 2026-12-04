@@ -1,3 +1,12 @@
+2026-12-04 15:39:15
+- Sin dash en los dos modos
+- El personaje baja un poco más junto a vallas y puertas de abajo
+- FABRICAR el muro crea el muro en el inventario
+- Engranaje más pequeño y animado al clic
+- Botones de pausa sin parpadeo en el borde
+- Teclas rápidas K, I y L para personaje, inventario y crafting
+- La puerta suena primero y se abre o cierra 0,9 s después
+
 2026-12-04 15:11:53
 - Baldosas en huequitos junto a vallas y objetos
 - Desmontar baldosas con clic derecho y martillo
@@ -10,7 +19,3 @@
 - Clic derecho quita el cursor de baldosas
 - Muros de perfil a izquierda, derecha y centro, en verde sobre vallas
 - Baldosas en pedacitos verticales y horizontales al rotar
-
-2026-12-04 14:28:14
-- Jacarandas con solo 2 flores fijas y máximo 2 frutas
-- El hambre baja cada 30 minutos de juego

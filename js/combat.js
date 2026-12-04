@@ -1,6 +1,5 @@
 /* combat.js — Combate: disparos, daño y oleadas.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-function doDash(){if(!P||godMode||P.dashCd>0||st!=='play')return;let dx=(K.r-K.l)+PD.x,dy=(K.d-K.u)+PD.y;const m=Math.hypot(dx,dy);if(m>.1){dx/=m;dy/=m}else{dx=Math.cos(aim);dy=Math.sin(aim)}P.dashX=dx;P.dashY=dy;P.dashT=.18;P.dashCd=1.2}
 function padEdge(name,val){const e=!!val&&!PD.prev[name];PD.prev[name]=!!val;return e}
 function padFocusables(){if(typeof document==='undefined'||!document.querySelectorAll)return[];const out=[];const roots=[];document.querySelectorAll('.ov').forEach(r=>{if(!r.hidden)roots.push(r)});if(typeof discardOpen!=='undefined'&&discardOpen){const d=$('discardPop');if(d&&!d.hidden)roots.push(d)}for(const r of roots){r.querySelectorAll('button,input[type=range],.char-opt').forEach(el=>{if(el.disabled)return;let n=el,vis=true;while(n){if(n.hidden){vis=false;break}n=n.parentElement}if(!vis)return;const rc=el.getBoundingClientRect?el.getBoundingClientRect():null;if(rc&&(rc.width<=0||rc.height<=0))return;out.push(el)})}return out}
 function padSetFocus(el){if(PD.focusEl&&PD.focusEl.classList)PD.focusEl.classList.remove('pad-focus');PD.focusEl=el||null;if(el){if(el.classList)el.classList.add('pad-focus');if(el.focus)try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(e2){}}if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(e){}}}
@@ -18,16 +17,15 @@ function pad(){let g=null;try{const pads=navigator.getGamepads?navigator.getGame
  if(typeof window!=='undefined'&&(window.__introActive||Date.now()<(window.__introGuardUntil||0))){if(window.__introActive&&rawEdges.some(Boolean))window.__introEnd(true);return}
  const bd=k=>b(PAD_BIND[k]);
  PD.fire=bd('fire')?1:0;PD.run=(bd('run')||b(10))?1:0;
- const eAction=padEdge('action',bd('action')),eConfirm=padEdge('confirm',bd('confirm')),eBack=padEdge('back',bd('back')),ePause=padEdge('pause',bd('pause')),eReload=padEdge('reload',bd('reload')),eUse=padEdge('use',bd('use')),ePrev=padEdge('prev',bd('prev')),eNext=padEdge('next',bd('next')),eDash=padEdge('dash',bd('dash')),eUi=padEdge('ui',bd('ui'));
+ const eAction=padEdge('action',bd('action')),eConfirm=padEdge('confirm',bd('confirm')),eBack=padEdge('back',bd('back')),ePause=padEdge('pause',bd('pause')),eReload=padEdge('reload',bd('reload')),eUse=padEdge('use',bd('use')),ePrev=padEdge('prev',bd('prev')),eNext=padEdge('next',bd('next')),eUi=padEdge('ui',bd('ui'));
  const navX=(dr||lx>.55)?1:(dl||lx<-.55)?-1:0,navY=(dd||ly>.55)?1:(du||ly<-.55)?-1:0;
- const any=PD.x||PD.y||PD.rx||PD.ry||PD.fire||PD.run||eAction||eConfirm||eBack||ePause||eReload||eUse||ePrev||eNext||eDash||eUi||navX||navY;
+ const any=PD.x||PD.y||PD.rx||PD.ry||PD.fire||PD.run||eAction||eConfirm||eBack||ePause||eReload||eUse||ePrev||eNext||eUi||navX||navY;
  if(any)dev='pad';else if(dev!=='pad'&&PD.focusEl)padSetFocus(null);
  if(st==='play'){
   if(ePause){pause();return}
   if(eAction)tryInteract();
   if(eReload)reload();
   if(eUse)hbUse(sel);
-  if(eDash)doDash();
   if(ePrev)hbSelect((sel-1+HB_N)%HB_N);
   if(eNext)hbSelect((sel+1)%HB_N);
   if(eUi)setUiVisible(!uiVisible);
