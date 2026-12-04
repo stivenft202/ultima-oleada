@@ -1,0 +1,16 @@
+PILOTO CÁMARA ZOOM + 2.5D — ÚLTIMA OLEADA
+Fecha: 2026-12-04
+
+Cómo probarlo:
+1. Abre index.html de la carpeta separada o ultima-oleada.html.
+2. Entra en SUPERVIVENCIA.
+3. Activa MODO DIOS con Bloq Mayús.
+4. Botón Z: activa/desactiva el zoom de cámara.
+5. Con Z activo: + acerca y - aleja. Niveles: 0.85, 1.00, 1.20, 1.40.
+6. Botón 2.5: activa/desactiva el piloto visual 2.5D.
+
+Alcance:
+- Es una prueba piloto aislada.
+- No cambia lógica, colisiones, guardado, oleadas ni assets base.
+- El 2.5D es solo dibujo: sombras y señales de altura.
+- No es 3D real ni tercera persona.

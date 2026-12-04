@@ -44,6 +44,7 @@ addEventListener('keydown',e=>{if(typeof window!=='undefined'&&(window.__introAc
  if(e.code===BIND.god&&!e.repeat)toggleGodMode();if(e.code==='End'&&godMode&&st==='play')finishWave();
  if(e.code===BIND.clock&&!e.repeat){e.preventDefault();setUiVisible(!uiVisible)}
  if((e.code===BIND.action||e.code==='Enter')&&!e.repeat&&st==='play'){e.preventDefault();tryInteract()}
+ if(godMode&&godZoomOn&&st==='play'&&!e.repeat){if(e.code==='Equal'||e.code==='NumpadAdd'||e.key==='+'){e.preventDefault();setCamZoomIdx(camZoomIdx+1);toast('ZOOM '+camZoom.toFixed(2));return}if(e.code==='Minus'||e.code==='NumpadSubtract'||e.key==='-'){e.preventDefault();setCamZoomIdx(camZoomIdx-1);toast('ZOOM '+camZoom.toFixed(2));return}}
  if(godMode&&(st==='play'||st==='shop')&&!e.repeat){if(e.code===BIND.moneyUp){e.preventDefault();money+=100;toast('+$100')}else if(e.code===BIND.moneyDown){e.preventDefault();money=Math.max(0,money-100);toast('-$100')}}
  if(st==='play'){if(e.code===BIND.slot0)hbSelect(0);if(e.code===BIND.slot1)hbSelect(1);if(e.code===BIND.slot2)hbSelect(2);if(e.code===BIND.slot3)hbSelect(3);if(e.code===BIND.slot4)hbSelect(4);if(e.code===BIND.slot5)hbSelect(5);
 }
