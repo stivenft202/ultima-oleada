@@ -46,7 +46,7 @@ let islandCX=1344,islandCY=1024,coastRx=1152,coastRy=832,coastW=[[2,.05,0],[3,.0
 function islandR(a){const c=Math.cos(a),s=Math.sin(a);let r=1/Math.sqrt((c*c)/(coastRx*coastRx)+(s*s)/(coastRy*coastRy));for(const w of coastW)r*=1+w[1]*Math.sin(w[0]*a+w[2]);return r}
 function coastPath(c,off){const N=96;c.beginPath();for(let i=0;i<=N;i++){const a=i/N*6.283185307,r=islandR(a)+off,x=islandCX+Math.cos(a)*r,y=islandCY+Math.sin(a)*r;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath()}
 let CRATES=[],METAL_CRATES=[],CARDBOARD_CRATES=[],MILITARY_CRATES=[];
-const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89];
+const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,94,95,96,97];
 /* --- TILES NUEVOS DE LA CIUDAD (v2026-11-23e) --- */
 /* 45 valla de madera, 46 valla de metal, 47 valla de ladrillo (sólidas);
    48 caminito de piedra, 49 baldosa de plaza, 50 baldosa agrietada
@@ -2549,6 +2549,8 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
    Cerca de la costa, el fondo se recorta a la forma de hierba y el objeto
    a la costa, para que ningún cuadrado asome al mar. */
 function paintTileDraw(tx,ty){const t=M[ty][tx];
+ if(t>=94&&t<=97){const x=tx*T,y=ty*T;const base=['#8a5f30','#8a8a82','#e8e4da','#b85a38'][t-94],dark=['#6b4423','#6a6a62','#c8c4ba','#8a4028'][t-94],lite=['#a8763a','#a8a89e','#f8f4ec','#d4784a'][t-94];R2(mc,x,y,T,T,base);R2(mc,x+3,y+3,T-6,3,lite);R2(mc,x+3,y+T-6,T-6,3,dark);if(t===94){R2(mc,x,y+10,T,2,dark);R2(mc,x,y+21,T,2,dark)}else if(t===96){R2(mc,x+6,y+8,10,2,'#b8b4aa');R2(mc,x+16,y+20,9,2,'#b8b4aa')}else if(t===97){R2(mc,x+15,y,2,T,dark);R2(mc,x,y+15,T,2,dark)}
+ if(M[ty][tx-1]!==t)R2(mc,x,y,2,T,dark);if(M[ty][tx+1]!==t)R2(mc,x+T-2,y,2,T,dark);if(!(M[ty-1]&&M[ty-1][tx]===t))R2(mc,x,y,T,2,dark);if(!(M[ty+1]&&M[ty+1][tx]===t))R2(mc,x,y+T-2,T,2,dark);return}
  if(inCave){paintGround(tx,ty);paintObject(tx,ty);return}
  if(t===90||t===91||t===92||t===93){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2;if(t===90&&wr===3){R2(mc,x-8,y+3,48,26,'#6b4423');R2(mc,x-8,y+10,48,3,'#4a2f14');R2(mc,x-8,y+21,48,3,'#4a2f14');R2(mc,x-8,y+3,10,26,'#4a2f14');R2(mc,x+30,y+3,10,26,'#4a2f14')}else if(t===90&&prof){const cxx=wr===2?x+19:x+11;R2(mc,cxx,y+3,10,26,'#6b4423');R2(mc,cxx+2,y+5,6,22,'#a8763a');R2(mc,cxx,y+11,10,3,'#4a2f14');R2(mc,cxx,y+21,10,3,'#4a2f14');const upP=M[ty-1]&&M[ty-1][tx]===90&&wallRot[tx+','+(ty-1)],dnP=M[ty+1]&&M[ty+1][tx]===90&&wallRot[tx+','+(ty+1)];if(upP){R2(mc,x+14,y,4,6,'#4a2f14');R2(mc,x+15,y,2,6,'#8a5f30')}if(dnP){R2(mc,x+14,y+26,4,6,'#4a2f14');R2(mc,x+15,y+26,2,6,'#8a5f30')}}else if(t===90){R2(mc,x+2,y+3,28,26,'#6b4423');R2(mc,x+4,y+5,5,22,'#a8763a');R2(mc,x+11,y+5,5,22,'#8a5f30');R2(mc,x+18,y+5,5,22,'#a8763a');R2(mc,x+25,y+5,4,22,'#8a5f30');R2(mc,x+2,y+10,28,3,'#4a2f14');R2(mc,x+2,y+21,28,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(lfF){R2(mc,x,y+3,3,26,'#8a5f30');R2(mc,x+2,y+3,1,26,'#4a2f14')}if(rtF){R2(mc,x+29,y+3,3,26,'#8a5f30');R2(mc,x+29,y+3,1,26,'#4a2f14')}}else if(t===91){R2(mc,x+3,y+10,26,5,'#8a5f30');R2(mc,x+3,y+17,26,5,'#a8763a');R2(mc,x+5,y+24,22,4,'#6b4423')}return}
  if(t===19||t===20)return;

@@ -14,7 +14,7 @@ const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif';
 const hbIsWep=id=>isWeaponId(id);
 const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro';
 const isHandId=id=>isWeaponId(id)||isToolId(id);
-const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar';
+const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar'||id==='arena'||id==='cemento'||id==='bloqueMarmol'||id==='bloqueArcilla'||id==='baldosaMadera'||id==='baldosaCemento'||id==='baldosaMarmol'||id==='baldosaCeramica';
 const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro';
 const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material de construcción · 4 por muro'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite construir con tablones · Daño 14'};if(id==='puerta')return{n:'PUERTA DE MADERA',d:'Colócala en una baldosa vacía o sobre una valla · E o clic para abrir y cerrar'};
  if(id==='manzana')return{n:'MANZANA',d:'Fruta de árbol frutal · Hambre +10 · Salud +3'};
@@ -25,10 +25,10 @@ const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuer
  if(id==='cereza')return{n:'CEREZA',d:'Fruta de árbol frutal · Hambre +8 · Salud +2'};
  if(id==='coco')return{n:'COCO',d:'De las palmeras · Hambre +14 · Salud +4'};
  if(id==='platano')return{n:'PLÁTANO',d:'De las plataneras · Hambre +12 · Salud +3'};
- if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · Hambre +15 · Salud +6'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
+ if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · Hambre +15 · Salud +6'};if(id==='arena')return{n:'ARENA',d:'Para baldosas · Pico en la arena'};if(id==='cemento')return{n:'CEMENTO AGLUTINANTE',d:'Material para baldosas de cemento'};if(id==='bloqueMarmol')return{n:'BLOQUE DE MÁRMOL',d:'Mármol raro para baldosas'};if(id==='bloqueArcilla')return{n:'BLOQUE DE ARCILLA',d:'Para cerámica · Pico en el pantano'};if(id==='baldosaMadera')return{n:'BALDOSA DE MADERA',d:'Piso de madera · Clic en la barra y en el suelo'};if(id==='baldosaCemento')return{n:'BALDOSA DE CEMENTO',d:'Piso de cemento · Clic en la barra y en el suelo'};if(id==='baldosaMarmol')return{n:'BALDOSA DE MÁRMOL',d:'Piso de mármol · Clic en la barra y en el suelo'};if(id==='baldosaCeramica')return{n:'BALDOSA DE CERÁMICA',d:'Piso de cerámica · Clic en la barra y en el suelo'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
-const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro','puerta','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar'];
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro','puerta','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica'];
 function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
 function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n};syncInv();return true}
 function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
@@ -49,7 +49,7 @@ function equipQuickAuto(id){if(!hbStackable(id)||!invHas(id))return false;let sl
 function isEquippedId(id){return hotbar.some(s=>s&&s.id===id)||(id==='arm'&&eqArmor)||(id==='boots'&&eqBoots)}
 function unequipId(id,slot){let changed=false;if(typeof slot==='number'){if(hotbar[slot]&&hotbar[slot].id===id){hotbar[slot]=null;changed=true}}else{for(let i=0;i<HB_N;i++)if(hotbar[i]&&hotbar[i].id===id){hotbar[i]=null;changed=true}if(id==='arm'&&eqArmor){eqArmor=false;changed=true}if(id==='boots'&&eqBoots){eqBoots=false;changed=true}}if(changed){syncInv();toast('Desequipado')}return changed}
 function equipFromInventory(id){if(!invHas(id)||!isEquipableId(id))return false;if(isHandId(id)){const ok=equipHandAuto(id);if(ok)toast(hbItem(id).n+' equipada');return ok}if(id==='arm'){eqArmor=true;syncInv();toast('Chaleco equipado');return true}if(id==='boots'){eqBoots=true;syncInv();toast('Calzado equipado');return true}if(hbStackable(id)){const ok=equipQuickAuto(id);if(ok)toast(hbItem(id).n+' en la barra rápida');return ok}return false}
-function hbSelect(i){if(i<0||i>=HB_N)return;sel=i;if(i<2){activeHand=i;syncWeapon()}if(gameMode==='supervivencia'&&typeof hammerEquipped==='function'){if(hotbar[i]&&hotbar[i].id==='tablon'&&hammerEquipped())buildMode=true;else if(i>=2&&buildMode)buildMode=false}renderHotbar()}
+function hbSelect(i){if(i<0||i>=HB_N)return;sel=i;if(typeof FLOOR_TILE!=='undefined'&&hotbar[i]&&FLOOR_TILE[hotbar[i].id]){floorMode=hotbar[i].id;floorLatch=true;buildMode=false;doorMode=false}else if(typeof floorMode!=='undefined'&&i>=2)floorMode=null;if(i<2){activeHand=i;syncWeapon()}if(gameMode==='supervivencia'&&typeof hammerEquipped==='function'){if(hotbar[i]&&hotbar[i].id==='tablon'&&hammerEquipped())buildMode=true;else if(i>=2&&buildMode)buildMode=false}renderHotbar()}
 function hbSlotOfWeapon(wi){return hotbar.findIndex(s=>s&&s.id===HBW[wi])}
 function useItem(id){
  if(isWeaponId(id)||isToolId(id)){if(equipHandAuto(id))toast(hbItem(id).n+(id==='lamp'?' equipada':' equipada'));return}
@@ -114,7 +114,12 @@ const RECIPES=[
  {out:'picoCobre',n:1,lvl:1,req:{tablon:1,menaCobre:4}},
  {out:'picoHierro',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
  {out:'martillo',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
- {out:'puerta',n:1,lvl:1,req:{tablon:3}}];
+ {out:'puerta',n:1,lvl:1,req:{tablon:3}},
+ {out:'cemento',n:1,lvl:1,req:{piedra:2,arena:1}},
+ {out:'baldosaMadera',n:1,lvl:1,req:{tablon:2}},
+ {out:'baldosaCemento',n:1,lvl:1,req:{cemento:2,arena:2}},
+ {out:'baldosaMarmol',n:1,lvl:1,req:{bloqueMarmol:2,arena:2}},
+ {out:'baldosaCeramica',n:1,lvl:1,req:{bloqueArcilla:2,arena:3}}];
 function reqText(req){return Object.keys(req).map(k=>hbItem(k).n+' x'+req[k]).join(' · ')}
 let craftQty={};
 function maxCraft(r){if(r.out==='__wall'||isUniqueId(r.out))return isUniqueId(r.out)&&invHas(r.out)?0:1;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));return Math.max(0,m)}

@@ -2,7 +2,7 @@
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* Arte de objetos (hoja pixel art aprobada por Stiven 2026-12-01): la misma
    imagen sirve como icono en ranuras y como imagen grande en el inventario. */
-const ITEM_ART_SRC={engranaje:'assets/items/engranaje.webp',
+const ITEM_ART_SRC={baldosaCeramica:'assets/items/baldosaCeramica.webp',baldosaMarmol:'assets/items/baldosaMarmol.webp',baldosaCemento:'assets/items/baldosaCemento.webp',baldosaMadera:'assets/items/baldosaMadera.webp',bloqueArcilla:'assets/items/bloqueArcilla.webp',bloqueMarmol:'assets/items/bloqueMarmol.webp',cemento:'assets/items/cemento.webp',arena:'assets/items/arena.webp',engranaje:'assets/items/engranaje.webp',
  pistol:'assets/items/pistol.webp',esc:'assets/items/esc.webp',
  smg:'assets/items/smg.webp',rif:'assets/items/rif.webp',
  ammo0:'assets/items/ammo0.webp',ammo1:'assets/items/ammo1.webp',
