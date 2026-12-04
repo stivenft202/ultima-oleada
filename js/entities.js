@@ -95,7 +95,7 @@ function updDead(dt){
     if(!mv(z,vx*sp,0)&&!mv(z,0,vy*sp))mv(z,-vy*sp*z.side,vx*sp*z.side);
     z.dir=d4(dx,dy);z.ph+=dt*6;z.f-=dt;z.at-=dt;
     if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
-    z.g-=dt;if(z.g<=0){z.g=rr(4,10);if(d<250)sGrowlProx()}
+    z.g-=dt;if(z.g<=0){z.g=z.t<=2?rr(10,20):rr(7,14);if(d<250)sGrowlProx()}
   }
   for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
     for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;

@@ -23,7 +23,7 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
 const sScream=()=>{playAU('scream'+(1+Math.floor(Math.random()*4)))};
 let lastHurtGr=0,lastProxGr=0;
 function sGrowlHurt(){try{const n=Date.now();if(n-lastHurtGr<120)return;lastHurtGr=n;playAU('grHurt'+(1+Math.floor(Math.random()*4)))}catch(e){}}
-function sGrowlProx(){try{const n=Date.now();if(n-lastProxGr<500)return;lastProxGr=n;playAU('grProx'+(1+Math.floor(Math.random()*4)))}catch(e){}}
+function sGrowlProx(){try{const n=Date.now();if(n-lastProxGr<1600)return;lastProxGr=n;playAU('grProx'+(1+Math.floor(Math.random()*4)))}catch(e){}}
 /* ---------- SONIDOS REALES (SND se genera con base64, ver abajo) ---------- */
 /* Arma efectiva para munición y mejoras: con el puño (wi 4) se usa la pistola. */
 const upgWi=()=>P&&P.wi===4?0:P.wi;

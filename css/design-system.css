@@ -46,7 +46,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .slot.hand .slot-num,.slot .slot-num{color:var(--gold);font-size:var(--fs-12);text-shadow:var(--ts-dark)}
 .slot-empty,.slot.empty{opacity:.55}
 .slot-locked{filter:grayscale(.8);opacity:.65}
-#invGrid{grid-template-columns:repeat(4,var(--slot-64));grid-template-rows:repeat(4,var(--slot-64));gap:var(--sp-2)}
+#invGrid{grid-template-columns:repeat(6,calc(5.2 * var(--u)));grid-template-rows:repeat(5,calc(5.2 * var(--u)));gap:calc(.55 * var(--u))}
 .inv-slot canvas{width:var(--icon-64);height:var(--slot-48)}
 .inv-count,.slot .hb-count{color:var(--gold);font-size:var(--fs-12);text-shadow:var(--ts-dark)}
 #charEquip{grid-template-columns:var(--slot-96) var(--slot-96);gap:var(--sp-1);margin-top:var(--sp-2)}
