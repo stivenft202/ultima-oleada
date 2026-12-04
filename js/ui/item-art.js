@@ -10,7 +10,8 @@ const ITEM_ART_SRC={
  med:'assets/items/med.webp',med2:'assets/items/med2.webp',
  arm:'assets/items/arm.webp',lamp:'assets/items/lamp.webp',
  boots:'assets/items/boots.webp',coffee:'assets/items/coffee.webp',
- key:'assets/items/key.webp',axe:'assets/items/axe.webp',martillo:'assets/items/martillo.webp',picoCobre:'assets/items/picoCobre.webp',picoHierro:'assets/items/picoHierro.webp',hachaPiedra:'assets/items/hachaPiedra.webp'};
+ key:'assets/items/key.webp',axe:'assets/items/axe.webp',martillo:'assets/items/martillo.webp',picoCobre:'assets/items/picoCobre.webp',picoHierro:'assets/items/picoHierro.webp',hachaPiedra:'assets/items/hachaPiedra.webp',
+ manzana:'assets/items/manzana.webp',pera:'assets/items/pera.webp',naranja:'assets/items/naranja.webp',limon:'assets/items/limon.webp',mango:'assets/items/mango.webp',cereza:'assets/items/cereza.webp',coco:'assets/items/coco.webp',platano:'assets/items/platano.webp',frutaLunar:'assets/items/frutaLunar.webp'};
 const ITEM_ART={};
 function artId(id){if(id==='ammo')return 'ammo'+((typeof P!=='undefined'&&P&&typeof upgWi==='function')?upgWi():0);return id}
 function drawItemArt(cv,id,big){const img=ITEM_ART[artId(id)];if(!img||!img.complete||!img.naturalWidth)return false;const c=cv.getContext('2d');const W=cv.width,H=cv.height;c.clearRect(0,0,W,H);c.imageSmoothingEnabled=big?false:((id==='axe'||id==='martillo'||id==='picoCobre'||id==='picoHierro'||id==='hachaPiedra')?false:true);const s=Math.min((W-4)/img.naturalWidth,(H-4)/img.naturalHeight);const w=img.naturalWidth*s,h=img.naturalHeight*s;c.drawImage(img,(W-w)/2,(H-h)/2,w,h);return true}
