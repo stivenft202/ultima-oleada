@@ -1,3 +1,9 @@
+2026-12-04 18:51:58
+- Título INVENTARIO arriba de la ventana
+- Categorías con nombre al pasar el cursor; VARIOS con botiquín
+- Ventana dios: nombre del ítem al pasar el cursor, texto nítido
+- Ya no se traspasa entre muro sólido y muro con altura
+
 2026-12-04 18:28:33
 - Puerta sin la columna izquierda
 - Borrar partidas con clic derecho y confirmación
@@ -10,8 +16,3 @@
 - Sin automático: eliges horizontal o vertical al rotar
 - El cursor muestra exactamente el muro que se coloca
 - Muro horizontal con techito sólido arriba
-
-2026-12-04 17:21:43
-- Pintar muros arrastrando el mouse
-- Horizontal con altura, vertical perímetro, automático
-- Rotar y clicar una esquina la corrige sin gastar muro

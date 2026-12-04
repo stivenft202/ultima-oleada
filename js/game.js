@@ -71,7 +71,7 @@ function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal
 const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','arm','boots','lamp','axe','hachaPiedra','martillo','picoCobre','picoHierro','log','tablon','piedra','menaCobre','menaHierro','muro','puerta','cemento','arena','bloqueMarmol','bloqueArcilla'];
 let godQtyId=null,godQtyN=1;
 function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi<4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res}const ok=invAdd(id,isUniqueId(id)?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
-function openGodInv(){if(!godMode||st!=='play')return;const g=$('godInvGrid');g.innerHTML='';GOD_ITEMS.forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.title=hbItem(id).n;d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
+function openGodInv(){if(!godMode||st!=='play')return;const g=$('godInvGrid');g.innerHTML='';GOD_ITEMS.forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
 function closeGodInv(){$('godInv').hidden=true;$('godQty').hidden=true}
 $('godInvClose').onclick=closeGodInv;
 $('godQtyMinus').onclick=()=>{godQtyN=godQtyN<=1?100:godQtyN-1;$('godQtyN').textContent=''+godQtyN};
@@ -210,7 +210,7 @@ const blk=(x,y)=>sol(x-6,y-5)||sol(x+6,y-5)||sol(x-6,y+2)||sol(x+6,y+2);
 /* Junto a vallas y puertas el personaje baja unos píxeles más: la parte
    alta de la baldosa (10 px) no bloquea al personaje, así al acercarse
    del todo hacia abajo se le ve la parte superior sobre la cerca. */
-const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===90&&[1,2,4].includes(wallRot[tx+','+ty]))return true;if(t===90||t===92)return (y-ty*T)>=14;return sol(x,y)};
+const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===90&&[1,2,4].includes(wallRot[tx+','+ty]))return true;if(t===90||t===92){const n=M[ty-1]&&M[ty-1][tx];if(n===90||n===92)return true;return (y-ty*T)>=14}return sol(x,y)};
 const blkP=(x,y)=>solP(x-6,y-5)||solP(x+6,y-5)||solP(x-6,y+2)||solP(x+6,y+2);
 const mv=(e,dx,dy)=>{const b=e===P?blkP(e.x+dx,e.y+dy):blk(e.x+dx,e.y+dy);if(!b){e.x+=dx;e.y+=dy;return 1}return 0};
 /* Mover en pasos de máx 16 px: mv solo comprueba el DESTINO, y a 2500 px/s
