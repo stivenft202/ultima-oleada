@@ -1,4 +1,4 @@
-2026-12-03 21:58:19
+2026-12-03 22:05:34
 - Barras con degradado e iconos: corazón, rayo y pollo
 - Barra de hambre verde solo en supervivencia
 - ESC cierra la pausa y cargar avisa sobre la ranura
@@ -10,6 +10,7 @@
 - Sin cartel de arreglo: el huequito se tapa colocando el muro de perfil por píxeles
 - La columna de perfil se mueve píxel a píxel en el hueco y el inventario mueve el objeto completo a una ranura vacía
 - Rotación por fases con ruedita, muro ancho para huequitos y puerta de madera con sus sonidos
+- El muro ancho ya entra en el hueco y la puerta cuesta 3 tablones y sí llega al inventario
 
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr

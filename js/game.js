@@ -309,7 +309,7 @@ function buildTick(){repairTick();updateRotateHint();doorTick();if(repairSignT>0
  const[tx,ty]=buildTileAtMouse();const n=invCount('tablon');
  if(n<4){setBuildMsg('NECESITAS MÍNIMO 4 PARA CONSTRUIR');return}
  const _ptx=Math.floor(P.x/T),_pty=Math.floor(P.y/T);if(Math.hypot(tx-_ptx,ty-_pty)>5){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
- if(!tileBuildable(tx,ty)&&!_gapTile(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
+ if(!tileBuildable(tx,ty)&&!_gapTile(tx,ty)&&!_wideOk(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
  M[ty][tx]=90;wallMax[tx+','+ty]=Math.round(90+Math.random()*70);wallHp[tx+','+ty]=wallMax[tx+','+ty];wallRot[tx+','+ty]=buildRot;delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('tablon',4);sPickup();P.useT=.3;P.useKind='pick';if(invCount('tablon')<=0)buildMode=false}
 
 let repairTarget=null;
@@ -342,7 +342,7 @@ function _bridgeKind(tx,ty){
 /* Hueco cerrable: puente recto, esquina, huequito angosto o valla caída. */
 function _gapTile(tx,ty){
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
- if(!_tileBuildSafe(tx,ty))return false;
+ if(!_tileOnDryLand(tx,ty))return false;
  if(M[ty][tx]===91)return true;
  if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(M[ty][tx]))return false;
  return _bridgeKind(tx,ty)!==null;
@@ -364,6 +364,17 @@ function _pixelPatch(){
  const dx=Math.max(-12,Math.min(12,Math.round(mwx-(tx*T+16))));
  const dy=Math.max(-20,Math.min(20,Math.round(mwy-(ty*T+16))));
  return{tx:tx,ty:ty,dx:dx,dy:dy};
+}
+/* Muro ancho: se puede colocar junto a cualquier valla para tapar el
+   huequito, aunque el personaje esté pegado al hueco. */
+function _wideOk(tx,ty){
+ if(buildRot!==3)return false;
+ if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
+ if(!_tileOnDryLand(tx,ty))return false;
+ const t=M[ty][tx];
+ if(t!==91&&![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;
+ if(wallNeighborCount(tx,ty)>=1)return true;
+ return _wallAt(tx-1,ty-1)||_wallAt(tx+1,ty-1)||_wallAt(tx-1,ty+1)||_wallAt(tx+1,ty+1);
 }
 function _narrowPatch(tx,ty){
  if(_bridgeKind(tx,ty)!=='narrow')return null;
@@ -402,7 +413,7 @@ function repairTick(){if(!repairAnim)return;repairAnim.t-=1/60;repairAnim.hit-=1
 try{$('repairSign').onclick=()=>{if(!repairTarget||repairAnim)return;if(!repairNear(repairTarget[0],repairTarget[1])){hideRepairSign();return}if(invCount('tablon')<2){hideRepairSign();return}const hi=hotbar.findIndex(s=>s&&s.id==='martillo');if(hi>=0){activeHand=hi;sel=hi;renderHotbar()}repairAnim={tx:repairTarget[0],ty:repairTarget[1],t:6,hit:0};hideRepairSign()}}catch(e){}
 
 function drawBuildGhost(){if(!buildMode||st!=='play')return;
- const[tx,ty]=buildTileAtMouse();const x=tx*T-camX,y=ty*T-camY;const ok=invCount('tablon')>=4&&(tileBuildable(tx,ty)||_gapTile(tx,ty));X.save();X.globalAlpha=.75;X.fillStyle=ok?'rgba(60,200,80,.45)':'rgba(220,50,40,.45)';X.fillRect(x,y,T,T);X.strokeStyle=ok?'#3cc850':'#dc3228';X.lineWidth=2;X.strokeRect(x+1,y+1,T-2,T-2);X.globalAlpha=.9;X.fillStyle='#a8763a';if(buildRot===3){X.fillRect(x-8,y+8,48,5);X.fillRect(x-8,y+15,48,5);X.fillRect(x-8,y+22,48,5);X.fillStyle='#6b4423';X.fillRect(x-8,y+3,10,26);X.fillRect(x+30,y+3,10,26)}else if(buildRot===2){X.fillRect(x+19,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+19,y+11,10,3);X.fillRect(x+19,y+21,10,3)}else if(buildRot===1){X.fillRect(x+11,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+11,y+11,10,3);X.fillRect(x+11,y+21,10,3);const upP=M[ty-1]&&M[ty-1][tx]===90&&wallRot[tx+','+(ty-1)],dnP=M[ty+1]&&M[ty+1][tx]===90&&wallRot[tx+','+(ty+1)];X.fillStyle='#4a2f14';if(upP)X.fillRect(x+14,y,4,6);if(dnP)X.fillRect(x+14,y+26,4,6);X.fillStyle='#8a5f30';if(upP)X.fillRect(x+15,y,2,6);if(dnP)X.fillRect(x+15,y+26,2,6)}else{X.fillRect(x+4,y+8,24,5);X.fillRect(x+4,y+15,24,5);X.fillRect(x+4,y+22,24,5);const lfF=M[ty]&&M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty]&&M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];X.fillStyle='#8a5f30';if(lfF)X.fillRect(x-3,y+3,6,26);if(rtF)X.fillRect(x+29,y+3,6,26);X.fillStyle='#4a2f14';if(lfF){X.fillRect(x-3,y+3,1,26);X.fillRect(x+2,y+3,1,26)}if(rtF){X.fillRect(x+29,y+3,1,26);X.fillRect(x+34,y+3,1,26)}}X.restore();
+ const[tx,ty]=buildTileAtMouse();const x=tx*T-camX,y=ty*T-camY;const ok=invCount('tablon')>=4&&(tileBuildable(tx,ty)||_gapTile(tx,ty)||_wideOk(tx,ty));X.save();X.globalAlpha=.75;X.fillStyle=ok?'rgba(60,200,80,.45)':'rgba(220,50,40,.45)';X.fillRect(x,y,T,T);X.strokeStyle=ok?'#3cc850':'#dc3228';X.lineWidth=2;X.strokeRect(x+1,y+1,T-2,T-2);X.globalAlpha=.9;X.fillStyle='#a8763a';if(buildRot===3){X.fillRect(x-8,y+8,48,5);X.fillRect(x-8,y+15,48,5);X.fillRect(x-8,y+22,48,5);X.fillStyle='#6b4423';X.fillRect(x-8,y+3,10,26);X.fillRect(x+30,y+3,10,26)}else if(buildRot===2){X.fillRect(x+19,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+19,y+11,10,3);X.fillRect(x+19,y+21,10,3)}else if(buildRot===1){X.fillRect(x+11,y+3,10,26);X.fillStyle='#6b4423';X.fillRect(x+11,y+11,10,3);X.fillRect(x+11,y+21,10,3);const upP=M[ty-1]&&M[ty-1][tx]===90&&wallRot[tx+','+(ty-1)],dnP=M[ty+1]&&M[ty+1][tx]===90&&wallRot[tx+','+(ty+1)];X.fillStyle='#4a2f14';if(upP)X.fillRect(x+14,y,4,6);if(dnP)X.fillRect(x+14,y+26,4,6);X.fillStyle='#8a5f30';if(upP)X.fillRect(x+15,y,2,6);if(dnP)X.fillRect(x+15,y+26,2,6)}else{X.fillRect(x+4,y+8,24,5);X.fillRect(x+4,y+15,24,5);X.fillRect(x+4,y+22,24,5);const lfF=M[ty]&&M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty]&&M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];X.fillStyle='#8a5f30';if(lfF)X.fillRect(x-3,y+3,6,26);if(rtF)X.fillRect(x+29,y+3,6,26);X.fillStyle='#4a2f14';if(lfF){X.fillRect(x-3,y+3,1,26);X.fillRect(x+2,y+3,1,26)}if(rtF){X.fillRect(x+29,y+3,1,26);X.fillRect(x+34,y+3,1,26)}}X.restore();
  if(buildMsgT>0){X.save();X.globalAlpha=Math.max(0,Math.min(1,buildMsgAge/.3,buildMsgT/.4));X.font='8px "Press Start 2P",monospace';let tw=X.measureText(buildMsg).width;if(tw+16>VW-8){X.font='7px "Press Start 2P",monospace';tw=X.measureText(buildMsg).width}const pw=tw+16,ph=20;let bx2=Math.min(buildMsgX+14,VW-pw-4),by2=Math.max(4,buildMsgY-28);X.fillStyle='#241105';X.fillRect(bx2,by2,pw,ph);X.strokeStyle='#b8862b';X.lineWidth=2;X.strokeRect(bx2+1,by2+1,pw-2,ph-2);X.fillStyle='#fff3d0';X.textAlign='left';X.fillText(buildMsg,bx2+8,by2+14);X.restore()}}
 function drawWallCracks(){for(const k in wallHp){const hp=wallHp[k],mx=wallMax[k]||WALL_HP;if(hp>=mx)continue;const[tx,ty]=k.split(',').map(Number);const x=tx*T-camX,y=ty*T-camY;if(x<-40||x>VW+40||y<-40||y>VH+40)continue;const stage=hp>mx*.66?1:hp>mx*.33?2:3;X.save();const sp=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};sp(9,12,6,2,'#d9a878');sp(20,21,5,2,'#d9a878');sp(12,17,3,2,'#241105');if(stage>1){sp(11,9,9,5,'#241105');sp(9,8,4,2,'#d9a878');sp(19,13,4,2,'#d9a878');sp(22,24,6,2,'#d9a878')}if(stage>2){sp(7,7,18,9,'#241105');sp(5,6,5,2,'#d9a878');sp(23,15,6,2,'#d9a878');sp(13,17,7,2,'#d9a878');sp(24,25,5,3,'#8a5f30')}X.restore()}}
 function drawWallFront(tx,ty){const x=Math.round(tx*T-camX),y=Math.round(ty*T-camY);const f=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};
