@@ -1,3 +1,7 @@
+2026-12-04 14:28:14
+- Jacarandas con solo 2 flores fijas y máximo 2 frutas
+- El hambre baja cada 30 minutos de juego
+
 2026-12-04 14:25:27
 - Baldosas de madera, cemento, mármol y cerámica para el suelo
 - Materiales nuevos: arena, cemento, mármol y arcilla
@@ -5,7 +9,3 @@
 2026-12-04 14:17:12
 - Frutas dentro de la copa y sin flores donde hay frutas
 - Sistema de techos eliminado por completo
-
-2026-12-04 14:10:25
-- Frutas dentro de la copa, solo 2 o 3 por árbol
-- Techos de base: generar, regenerar y semitransparente adentro
