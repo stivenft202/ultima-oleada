@@ -1,3 +1,7 @@
+2026-12-04 14:10:25
+- Frutas dentro de la copa, solo 2 o 3 por árbol
+- Techos de base: generar, regenerar y semitransparente adentro
+
 2026-12-04 13:44:57
 - Botón circular de engranaje arriba a la derecha para abrir la pausa
 - El icono de desmontar se oculta al abrir inventario o pausa
@@ -5,7 +9,3 @@
 2026-12-04 13:34:22
 - Armas e ítems sin puntitos blancos, fondo transparente
 - Desmontar solo a un tile de la valla o puerta
-
-2026-12-04 13:25:16
-- Lluvia audible por el sonido de ambiente
-- Hierba semitransparente cerca de personajes y overlay en F3
