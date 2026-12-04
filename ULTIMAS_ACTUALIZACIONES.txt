@@ -1,5 +1,5 @@
-2026-12-04 16:39:22
-- Muro sólido de un solo color madera, sin líneas
+2026-12-04 16:41:55
+- Muro sólido café claro, un solo color sin líneas
 
 2026-12-04 16:33:28
 - La ruedita recorre las 6 ranuras, también las vacías
