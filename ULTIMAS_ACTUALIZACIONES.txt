@@ -1,3 +1,9 @@
+2026-12-04 15:11:53
+- Baldosas en huequitos junto a vallas y objetos
+- Desmontar baldosas con clic derecho y martillo
+- Pintar baldosas arrastrando el mouse
+- Botón FABRICAR del muro según tablones
+
 2026-12-04 14:48:22
 - Nivel de fabricación fijo al bajar en crafting
 - Ya se puede caminar sobre las baldosas
@@ -8,7 +14,3 @@
 2026-12-04 14:28:14
 - Jacarandas con solo 2 flores fijas y máximo 2 frutas
 - El hambre baja cada 30 minutos de juego
-
-2026-12-04 14:25:27
-- Baldosas de madera, cemento, mármol y cerámica para el suelo
-- Materiales nuevos: arena, cemento, mármol y arcilla
