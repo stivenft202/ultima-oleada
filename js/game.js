@@ -200,7 +200,7 @@ const blk=(x,y)=>sol(x-6,y-5)||sol(x+6,y-5)||sol(x-6,y+2)||sol(x+6,y+2);
 /* Junto a vallas y puertas el personaje baja unos píxeles más: la parte
    alta de la baldosa (10 px) no bloquea al personaje, así al acercarse
    del todo hacia abajo se le ve la parte superior sobre la cerca. */
-const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===90||t===92)return (y-ty*T)>=10;return sol(x,y)};
+const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===90||t===92)return (y-ty*T)>=14;return sol(x,y)};
 const blkP=(x,y)=>solP(x-6,y-5)||solP(x+6,y-5)||solP(x-6,y+2)||solP(x+6,y+2);
 const mv=(e,dx,dy)=>{const b=e===P?blkP(e.x+dx,e.y+dy):blk(e.x+dx,e.y+dy);if(!b){e.x+=dx;e.y+=dy;return 1}return 0};
 /* Mover en pasos de máx 16 px: mv solo comprueba el DESTINO, y a 2500 px/s
@@ -296,14 +296,15 @@ function toggleBuildMode(){if(gameMode!=='supervivencia')return;if(!hammerEquipp
 function buildTileAtMouse(){const wx=mx+camX,wy=my+camY;return[Math.floor(wx/T),Math.floor(wy/T)]}
 function _tileOnDryLand(tx,ty){const t=M[ty]&&M[ty][tx];if(t===19||t===37||t===39||t===40||t===43)return false;for(const px of[tx*T+1,tx*T+T-1])for(const py of[ty*T+1,ty*T+T-1]){const dx=px-islandCX,dy=py-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx)))return false}if(typeof lakeIn==='function'&&lakeIn(tx,ty))return false;if(typeof riverIn==='function'&&riverIn(tx,ty))return false;if(typeof swampPools!=='undefined'&&typeof poolIn==='function'&&swampPools.some(p=>poolIn(p,tx,ty)))return false;return true}
 function _nearBeachOrRiver(tx,ty){for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const d=Math.hypot(dx,dy);if(d>10)continue;const t=M[ty+dy]&&M[ty+dy][tx+dx];if(t===19||t===20)return true;if(d<=5&&(t===37||(typeof riverIn==='function'&&riverIn(tx+dx,ty+dy))))return true}return false}
-function _tileBuildSafe(tx,ty){return _tileOnDryLand(tx,ty)&&!_nearBeachOrRiver(tx,ty)}
+function _nearCave(tx,ty){for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){if(Math.hypot(dx,dy)>5)continue;const t=M[ty+dy]&&M[ty+dy][tx+dx];if(t===80||t===81)return true}return false}
+function _tileBuildSafe(tx,ty){return _tileOnDryLand(tx,ty)&&!_nearBeachOrRiver(tx,ty)&&!_nearCave(tx,ty)}
 function tileBuildable(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;if(!_tileBuildSafe(tx,ty))return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(Math.hypot(tx-ptx,ty-pty)>5)return false; /* máximo 5 tiles a la redonda del personaje */const t=M[ty][tx];if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;const cx=tx*T+16,cy=ty*T+16;if(Math.hypot(P.x-cx,P.y-cy)<24)return false;for(const z of Z)if(!z.dead&&Math.hypot(z.x-cx,z.y-cy)<26)return false;return true}
 let doorLatch=false,doorMode=false;
 function toggleDoorMode(){if(gameMode!=='supervivencia')return;doorMode=!doorMode;doorLatch=true;if(doorMode)buildMode=false}
 function _doorOk(tx,ty){
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
  if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5)return false;
- if(!_tileOnDryLand(tx,ty))return false;
+ if(!_tileBuildSafe(tx,ty))return false;
  const k=tileKind(tx,ty);
  if(k!=='suelo'&&k!=='caida'&&k!=='valla')return false;
  if(_tileBlockedByEntity(tx,ty))return false;
@@ -335,7 +336,7 @@ let floorMode=null,floorLatch=false,floorRot=0,floorVar={},floorBase={},floorUnd
 const FLOOR_ITEM={94:'baldosaMadera',95:'baldosaCemento',96:'baldosaMarmol',97:'baldosaCeramica'};
 function floorAt(tx,ty){const t=M[ty]&&M[ty][tx];if(t>=94&&t<=97)return t;return floorUnder[tx+','+ty]||0}
 const FLOOR_RECTS=[[0,0,32,32],[0,0,10,32],[22,0,10,32],[0,0,32,10],[0,22,32,10]];
-function floorOk(tx,ty){const t=M[ty]&&M[ty][tx];if(t===undefined||inCave)return false;if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5)return false;if([19,37,39,40,43,82,83,84,85,86,87,88,89].includes(t))return false;return _tileOnDryLand(tx,ty)}
+function floorOk(tx,ty){const t=M[ty]&&M[ty][tx];if(t===undefined||inCave)return false;if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5)return false;if([19,37,39,40,43,82,83,84,85,86,87,88,89].includes(t))return false;return _tileBuildSafe(tx,ty)}
 function floorTick(){
  if(st!=='play'||gameMode!=='supervivencia')return;
  const hand=hotbar[activeHand];
@@ -410,7 +411,7 @@ function _tileBlockedByEntity(tx,ty){
 }
 function _gapTile(tx,ty){
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
- if(!_tileOnDryLand(tx,ty))return false;
+ if(!_tileBuildSafe(tx,ty))return false;
  if(M[ty][tx]===91)return true;
  if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(M[ty][tx]))return false;
  return _bridgeKind(tx,ty)!==null;
@@ -438,7 +439,7 @@ function _pixelPatch(){
 function _wideOk(tx,ty){
  if(buildRot!==3)return false;
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
- if(!_tileOnDryLand(tx,ty))return false;
+ if(!_tileBuildSafe(tx,ty))return false;
  const k=tileKind(tx,ty);
  if(k!=='suelo'&&k!=='caida'&&k!=='valla')return false;
  if(_tileBlockedByEntity(tx,ty))return false;
@@ -449,7 +450,7 @@ function _wideOk(tx,ty){
 function _wallReplaceOk(tx,ty){
  if(!M[ty]||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
  if(tileKind(tx,ty)!=='valla')return false;
- if(!_tileOnDryLand(tx,ty))return false;
+ if(!_tileBuildSafe(tx,ty))return false;
  if(Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>5)return false;
  return true;
 }

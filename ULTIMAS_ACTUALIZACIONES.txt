@@ -1,3 +1,8 @@
+2026-12-04 15:57:26
+- K, I y L abren y cierran su ventana
+- Tras la valla de abajo solo se ve torso y cara
+- Sin baldosas ni muros cerca de la playa o la cueva
+
 2026-12-04 15:39:15
 - Sin dash en los dos modos
 - El personaje baja un poco más junto a vallas y puertas de abajo
@@ -12,10 +17,3 @@
 - Desmontar baldosas con clic derecho y martillo
 - Pintar baldosas arrastrando el mouse
 - Botón FABRICAR del muro según tablones
-
-2026-12-04 14:48:22
-- Nivel de fabricación fijo al bajar en crafting
-- Ya se puede caminar sobre las baldosas
-- Clic derecho quita el cursor de baldosas
-- Muros de perfil a izquierda, derecha y centro, en verde sobre vallas
-- Baldosas en pedacitos verticales y horizontales al rotar
