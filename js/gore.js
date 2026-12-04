@@ -10,7 +10,8 @@ let decals=[];
 function stamp(x,y,r,col){if(decals.length>=2000)decals.shift();decals.push({x:Math.round(x),y:Math.round(y),r:r,col:col,s:(Math.random()*2147483646|0)+1})}
 /* Gotitas de sangre sobre el jugador cuando lo atacan (realismo). */
 function playerDroplets(){for(let i=0;i<5;i++)Pa.push({x:P.x+rr(-6,6),y:P.y-12+rr(-8,4),vx:rr(-15,15),vy:rr(10,50),l:rr(.25,.5),c:i%2?'#c0283a':'#8a1020',s:2})}
-function blood(x,y,vx,vy,n,chunk){if(!gore)n=Math.ceil(n/3);n=Math.max(1,Math.round(n*fxQ));for(let i=0;i<n&&Pa.length<350*fxQ;i++){const a=rnd()*6.28,s=rr(20,120);Pa.push({x,y,vx:vx*.4+Math.cos(a)*s,vy:vy*.4+Math.sin(a)*s,l:rr(.2,.55),c:i%3?'#8a1020':'#5e0a14',s:2})}
+const _paFree=[];function paNew(x,y,vx,vy,l,c,s,k){const p=_paFree.pop()||{};p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.l=l;p.c=c;p.s=s;p.k=k;return p}
+function blood(x,y,vx,vy,n,chunk){if(!gore)n=Math.ceil(n/3);n=Math.max(1,Math.round(n*fxQ));for(let i=0;i<n&&Pa.length<350*fxQ;i++){const a=rnd()*6.28,s=rr(20,120);Pa.push(paNew(x,y,vx*.4+Math.cos(a)*s,vy*.4+Math.sin(a)*s,rr(.2,.55),i%3?'#8a1020':'#5e0a14',2))}
  if(chunk&&gore)for(const c of ['#8fa87a','#8a1020','#4b5d6a','#8fa87a'])Pa.push({x,y:y-8,vx:vx*.3+rr(-90,90),vy:vy*.3+rr(-120,40),l:rr(.35,.6),c,s:4})}
 /* Objetos que caen al suelo (vida, munición, dinero). */
 function dropPickup(x,y,crate){const q=Math.random();Pk.push({x,y,kind:crate&&q>=.82?'coffee':q<.4?'hp':q<.7?'ammo':'money'})}

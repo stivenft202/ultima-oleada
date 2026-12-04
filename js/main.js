@@ -38,7 +38,7 @@ $('timeOk').onclick=()=>closeTimePanel(true);
 $('timeCancel').onclick=()=>closeTimePanel(false);
 
 /* ---------- Herramientas de rendimiento (solo depuración) ----------
-   En modo DIOS, tecla P muestra/oculta el overlay. Comando de estrés:
+   En modo DIOS, tecla F3 muestra/oculta el overlay. Comando de estrés:
    window.__stress(80) o __stress(150,20) en la consola. No afecta al
    juego normal: sin overlay no se mide nada. */
 const _perf={on:false,frames:[],upd:0,render:0,tufts:0,lastT:0,el:null,wrapped:false};
@@ -61,7 +61,7 @@ function _perfLoop(t){
  if(!_perf.on)return;
  if(_perf.lastT){_perf.frames.push(t-_perf.lastT);if(_perf.frames.length>600)_perf.frames.shift()}
  _perf.lastT=t;
- if(_perf.el)_perf.el.textContent=_perfStats();
+ if(_perf.el&&t-(_perf.lastUp||0)>=500){_perf.lastUp=t;_perf.el.textContent=_perfStats()}
  requestAnimationFrame(_perfLoop);
 }
 function _perfToggle(){
@@ -71,7 +71,7 @@ function _perfToggle(){
   _perf.el.style.display='';requestAnimationFrame(_perfLoop);
  }else if(_perf.el)_perf.el.style.display='none';
 }
-try{document.addEventListener('keydown',e=>{if(godMode&&e.code==='KeyP')_perfToggle()})}catch(e){}
+try{document.addEventListener('keydown',e=>{if(godMode&&e.code==='F3')_perfToggle()})}catch(e){}
 window.__stress=function(n,sec){
  n=n||80;sec=sec||20;godMode=true;if(!_perf.on)_perfToggle();
  _perf.frames.length=0;

@@ -28,7 +28,7 @@ function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undef
 function saveVolPrefs(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_vol',String(vol));localStorage.setItem('ultima_oleada_volMusic',String(volMusic));localStorage.setItem('ultima_oleada_volAmb',String(volAmb))}}catch(e){}}
 function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_vol');if(s!==null){const v=parseFloat(s);if(isFinite(v))vol=Math.max(0,Math.min(1,v))}const m=localStorage.getItem('ultima_oleada_volMusic');if(m!==null){const v=parseFloat(m);if(isFinite(v))volMusic=Math.max(0,Math.min(1,v))}const a=localStorage.getItem('ultima_oleada_volAmb');if(a!==null){const v=parseFloat(a);if(isFinite(v))volAmb=Math.max(0,Math.min(1,v))}}}catch(e){}}
 /* Sonido de lluvia en bucle (bajo, en segundo plano; va con la música). */
-function setRainSound(){if(!AC||!rainG)return;rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.09:0}
+function setRainSound(){if(!AC||!rainG)return;if(AC.state==='suspended')AC.resume();rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.16:0}
 function setClockVisible(v){clockVisible=v;$('clock').hidden=!v;try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_clock',v?'1':'0')}catch(e){}const b=$('clockBtn');if(b){b.textContent=v?'VISIBLE':'OCULTO';b.classList.toggle('on',v)}}
 /* Tab: muestra u oculta TODA la interfaz en partida (barras, arma,
    contadores, reloj, barra rápida y distintivos), no solo el reloj. */

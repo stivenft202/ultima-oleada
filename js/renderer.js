@@ -286,22 +286,23 @@ function collectTufts(cx,cy){
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const list=_tuftFixed(tx,ty);
   for(let j=0;j<list.length;j++){
-   const f=list[j];let bend=0,bd2=1e12,bdx=0;
+   const f=list[j];let bend=0,bd2=1e12,bdx=0,_ff=0;
    for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
-   if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*6}
+   if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*8;_ff=ff}
    let u=_tuftPool[n];if(!u){u={x:0,y:0,h:0,pal:null,ph:0,bend:0,alpha:1,gust:0,t:0,seed:0};_tuftPool[n]=u}
-   u.x=f.x;u.y=f.y;u.h=f.h;u.pal=f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1;u.gust=gust;u.t=t;u.seed=f.seed;
+   u.x=f.x;u.y=f.y;u.h=f.h*(1-_ff*.35);u.pal=f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1-_ff*.72;u.gust=gust;u.t=t;u.seed=f.seed;
    _tuftOut[n]=u;n++;
   }
  }
  _tuftOut.length=n;
  return _tuftOut.sort((a,b)=>a.y-b.y);
 }
+let _wammoD=null;function _wammoDisp(v){if(_wammoD===v)return;_wammoD=v;$('wammoIco').style.display=v}
 function drawTuft(u,cx,cy){
  const x=Math.round(u.x-cx),y=Math.round(u.y-cy);
  if(x<-20||x>VW+20||y<-26||y>VH+10)return;
  const sway=Math.sin(u.t*1.7+u.ph+u.x*.012)*2.2*u.gust+u.bend,blades=6;
- X.save();X.globalAlpha=u.alpha;X.lineCap='round';
+ X.globalAlpha=u.alpha;X.lineCap='round';
  X.fillStyle='rgba(18,26,14,0.35)';X.beginPath();X.ellipse(x,y,7,2.5,0,0,6.283);X.fill();
  X.strokeStyle=u.pal.m;X.lineWidth=2;X.beginPath();
  for(let b=0;b<blades;b++){const bx=x+(b-(blades-1)/2)*1.7,hh=u.h*(.72+((u.seed+b*7)%10)/28),tipx=bx+sway+((b%3)-1)*1.4;X.moveTo(bx,y);X.quadraticCurveTo(bx+sway*.3,y-hh*.55,tipx,y-hh)}
@@ -311,8 +312,7 @@ function drawTuft(u,cx,cy){
  X.stroke();
  X.strokeStyle=u.pal.t;X.lineWidth=1;X.beginPath();
  for(let b=0;b<blades;b++){const bx=x+(b-(blades-1)/2)*1.7,hh=u.h*(.72+((u.seed+b*7)%10)/28),tipx=bx+sway+((b%3)-1)*1.4;X.moveTo(tipx-sway*.12,y-hh+3);X.lineTo(tipx,y-hh)}
- X.stroke();
- X.restore();
+ X.stroke();X.globalAlpha=1;
 }
 /* Fase 1: destellos suaves en lago, río y pozas (solo visual, con tope). */
 function drawWaterShimmer(cx,cy){
@@ -411,9 +411,9 @@ function render(){
  _barW(_elHp,P.hp);_barW(_elSt,P.st);_hudH('hungerRow',gameMode!=='supervivencia');if(gameMode==='supervivencia')_barW(_elHg,Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger)));
  const _mid=activeMeleeId();const _axeOn=!!_mid;const _wkey=_mid||P.wi;if(_hudWicon!==_wkey){_hudWicon=_wkey;if(_mid)drawShopIcon($('wicon'),_mid);else if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
  _hudT('wname',_mid?MELEE_NAME[_mid]:P.wi===4?'SIN ARMA':WP[P.wi].n);
- if(P.wi===4){_hudT('wammoMag',_axeOn?'':'—');_hudT('wammoRes','');$('wammoIco').style.display='none'}
- else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');$('wammoIco').style.display='none'}
- else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);$('wammoIco').style.display=''}
+ if(P.wi===4){_hudT('wammoMag',_axeOn?'':'—');_hudT('wammoRes','');_wammoDisp('none')}
+ else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');_wammoDisp('none')}
+ else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);_wammoDisp('')}
  _hudT('dashCd',P.dashCd<=0?'DASH LISTO':'DASH '+Math.ceil(P.dashCd*10)/10+'s');{const _dc=P.dashCd<=0?'#7ab83a':'#8a8a8a';if(_hudDashC!==_dc){_hudDashC=_dc;_elDash.style.color=_dc}}_hudH('dashCd',godMode);/* v2026-11-24: sin dash en modo DIOS, el indicador se oculta */
  _hudH('streak',streak<3);_hudT('streak','RACHA x'+streak);
  _hudT('wv',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));_hudH('zc',gameMode==='supervivencia');
