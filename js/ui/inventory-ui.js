@@ -198,6 +198,7 @@ addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhost
  if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
  else if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
  else if(invEl&&dragFromType==='hb'){hotbar[dragFromIdx]=null;syncInv();dragId=null}
+ else if(invEl&&dragFromType==='inv'&&dragMoved){const ti=+invEl.dataset.inv;if(ti!==dragFromIdx&&!inv[ti]){inv[ti]=inv[dragFromIdx];inv[dragFromIdx]=null;invSel=ti;syncInv()}dragId=null}
  else if(!dragMoved){if(dragFromType==='inv')invUseSlot(dragFromIdx);else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
  else dragId=null;
  dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
