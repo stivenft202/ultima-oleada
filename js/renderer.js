@@ -345,7 +345,7 @@ function render(){
  /* Árboles con orden de profundidad: se dibujan por su Y base junto
     a las entidades; detrás del árbol, la copa oculta al personaje. */
  const trees=collectTrees(cx,cy);let tri=0;
- const walls=_walls;walls.length=0;{const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1),y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+VH)/T)+1);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(M[ty][tx]===90){let w=_wallPool[walls.length];if(!w){w={tx:0,ty:0,y:0};_wallPool[walls.length]=w}w.tx=tx;w.ty=ty;w.y=(ty+1)*T;walls.push(w)}}walls.sort((a,b)=>a.y-b.y);let wi=0;
+ const walls=_walls;walls.length=0;{const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1),y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+VH)/T)+1);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(M[ty][tx]===90||M[ty][tx]===92||M[ty][tx]===93){let w=_wallPool[walls.length];if(!w){w={tx:0,ty:0,y:0};_wallPool[walls.length]=w}w.tx=tx;w.ty=ty;w.y=(ty+1)*T;walls.push(w)}}walls.sort((a,b)=>a.y-b.y);let wi=0;
  const drawTree=(tr)=>{const st=treeState[tr.tx+','+tr.ty];const spr=treeSprite(tr.sp);
   if(st&&st.falling){X.save();X.translate(Math.round(tr.x-cx),Math.round(tr.y-cy));X.rotate(st.dir*st.ang);X.drawImage(spr,-80,-160);X.restore();return}
   const sh=st&&st.shake>0?Math.round(Math.sin(performance.now()/28)*st.shake*6):0;

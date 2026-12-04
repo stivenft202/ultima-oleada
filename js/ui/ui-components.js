@@ -22,6 +22,7 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='lamp'){R(24,12,16,20,PALETTE.steelDark);R(24,12,16,3,PALETTE.metal);R(24,29,16,3,PALETTE.brown900);R(28,8,8,4,PALETTE.disabled);R(29,17,6,8,PALETTE.gold);R(30,18,4,5,PALETTE.goldLight);R(26,14,2,16,PALETTE.metal)}
  else if(id==='boots'){R(14,10,12,18,PALETTE.brown500);R(14,10,12,3,PALETTE.skinDark);R(14,25,18,5,PALETTE.ink);R(38,10,12,18,PALETTE.brown500);R(38,10,12,3,PALETTE.skinDark);R(38,25,18,5,PALETTE.ink);R(17,15,6,2,PALETTE.parchmentDark);R(41,15,6,2,PALETTE.parchmentDark)}
  else if(id==='__wall'){R(10,8,44,26,'#6b4423');R(14,11,7,20,PALETTE.skinDark);R(24,11,7,20,'#8a5f30');R(34,11,7,20,PALETTE.skinDark);R(44,11,6,20,'#8a5f30');R(10,16,44,4,PALETTE.brown700);R(10,26,44,4,PALETTE.brown700)}
+ else if(id==='puerta'){R(20,4,24,32,PALETTE.brown500);R(23,7,5,26,PALETTE.skinDark);R(30,7,5,26,PALETTE.brown300);R(37,7,5,26,PALETTE.skinDark);R(20,14,24,3,PALETTE.brown700);R(20,26,24,3,PALETTE.brown700);R(39,20,4,4,PALETTE.gold)}
  else if(id==='tablon'){R(8,8,48,8,PALETTE.skinDark);R(8,18,48,8,PALETTE.brown300);R(8,28,48,8,PALETTE.skinDark);R(12,10,4,4,PALETTE.brown700);R(48,20,4,4,PALETTE.brown700)}
  else if(id==='piedra'){R(18,13,28,20,PALETTE.metal);R(22,9,20,6,PALETTE.metalLight);R(26,19,6,4,PALETTE.metalLight)}
  else if(id==='menaCobre'){R(18,13,28,20,PALETTE.metal);R(24,17,6,5,'#c87a3a');R(36,23,5,4,'#e89a5a');R(30,27,4,3,'#c87a3a')}

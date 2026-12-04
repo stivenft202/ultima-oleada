@@ -134,6 +134,8 @@ const INTERACTABLES={
  88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
  85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
+ 92:{use(i,j){M[j][i]=93;paintTile(i,j);playAU('doorOpen')}},
+ 93:{use(i,j){M[j][i]=92;paintTile(i,j);playAU('doorClose')}},
 };
 function tryInteract(){if(tryPickupLogs())return;
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;

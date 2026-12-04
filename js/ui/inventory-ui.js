@@ -16,7 +16,7 @@ const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='hachaPiedra'|
 const isHandId=id=>isWeaponId(id)||isToolId(id);
 const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro';
 const isUniqueId=id=>isWeaponId(id)||id==='lamp'||id==='boots'||id==='arm'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro';
-const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material de construcción · 4 por muro'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite construir con tablones · Daño 14'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
+const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material de construcción · 4 por muro'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite construir con tablones · Daño 14'};if(id==='puerta')return{n:'PUERTA DE MADERA',d:'Colócala en una baldosa vacía o sobre una valla · E o clic para abrir y cerrar'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 22'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
 const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro'];
@@ -102,7 +102,8 @@ const RECIPES=[
  {out:'__wall',n:1,lvl:1,req:{tablon:4}},
  {out:'picoCobre',n:1,lvl:1,req:{tablon:1,menaCobre:4}},
  {out:'picoHierro',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
- {out:'martillo',n:1,lvl:1,req:{tablon:2,menaHierro:4}}];
+ {out:'martillo',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
+ {out:'puerta',n:1,lvl:1,req:{log:3}}];
 function reqText(req){return Object.keys(req).map(k=>hbItem(k).n+' x'+req[k]).join(' · ')}
 let craftQty={};
 function maxCraft(r){if(r.out==='__wall'||isUniqueId(r.out))return isUniqueId(r.out)&&invHas(r.out)?0:1;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));return Math.max(0,m)}
