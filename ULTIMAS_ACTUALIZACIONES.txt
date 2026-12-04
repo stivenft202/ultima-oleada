@@ -1,4 +1,4 @@
-2026-12-03 20:25:53
+2026-12-03 20:35:59
 - Barras con degradado e iconos: corazón, rayo y pollo
 - Barra de hambre verde solo en supervivencia
 - ESC cierra la pausa y cargar avisa sobre la ranura
@@ -7,6 +7,7 @@
 - Rendimiento: hierba, audio y bucles optimizados
 - Vallas por puente de vecinos y cartel sobre el cursor
 - El cartel ROTAR ya no tapa las ranuras
+- Sin cartel de arreglo: el huequito se tapa colocando el muro de perfil por píxeles
 
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr
