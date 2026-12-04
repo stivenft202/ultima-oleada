@@ -121,7 +121,7 @@
 #controls .ctrl-grid::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--stamina-gold))}
 #controls #btnResetKeys{width:calc(38 * var(--u));font-size:var(--fs-12)}
 
-#survSave.ov{display:flex;flex-direction:column;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(54 * var(--u));max-height:94%;background:linear-gradient(180deg,var(--cream),var(--parchment) 45%,var(--skin));border:calc(.45 * var(--u)) solid var(--gold-dark);border-radius:calc(1.6 * var(--u));padding:calc(1.6 * var(--u));gap:calc(1 * var(--u))}
+#survSave.ov{display:flex;flex-direction:column;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(54 * var(--u));max-height:94%;background:linear-gradient(180deg,var(--cream),var(--parchment) 45%,var(--skin));border:calc(.45 * var(--u)) solid var(--gold-dark);border-radius:calc(1.6 * var(--u));padding:calc(1.6 * var(--u));gap:calc(1 * var(--u));box-shadow:0 0 0 100vmax var(--brown-900)}
 #survSlots{display:flex;flex-direction:column;gap:calc(.7 * var(--u));width:100%;overflow-y:auto;min-height:0;padding-right:calc(.4 * var(--u))}
 #survSlots::-webkit-scrollbar{width:calc(.9 * var(--u))}
 #survSlots::-webkit-scrollbar-track{background:var(--brown-700);border:var(--bw-2) solid var(--brown-500)}

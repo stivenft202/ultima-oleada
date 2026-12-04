@@ -287,10 +287,10 @@ function _tileOnDryLand(tx,ty){const t=M[ty]&&M[ty][tx];if(t===19||t===37||t===3
 function _nearBeachOrRiver(tx,ty){for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const d=Math.hypot(dx,dy);if(d>10)continue;const t=M[ty+dy]&&M[ty+dy][tx+dx];if(t===19||t===20)return true;if(d<=5&&(t===37||(typeof riverIn==='function'&&riverIn(tx+dx,ty+dy))))return true}return false}
 function _tileBuildSafe(tx,ty){return _tileOnDryLand(tx,ty)&&!_nearBeachOrRiver(tx,ty)}
 function tileBuildable(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;if(!_tileBuildSafe(tx,ty))return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(Math.hypot(tx-ptx,ty-pty)>5)return false; /* máximo 5 tiles a la redonda del personaje */const t=M[ty][tx];if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(t))return false;const cx=tx*T+16,cy=ty*T+16;if(Math.hypot(P.x-cx,P.y-cy)<24)return false;for(const z of Z)if(!z.dead&&Math.hypot(z.x-cx,z.y-cy)<26)return false;return true}
-function buildTick(){repairTick();updateRotateHint();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(st==='play'&&md&&dev==='kb'&&!buildLatch&&hammerEquipped()){const[htx,hty]=buildTileAtMouse();const hh=findRepairHole(htx,hty);if(hh&&hotbar.some(s=>s&&s.id==='tablon'&&s.n>=2)){buildLatch=true;showRepairSign(hh[0],hh[1]);return}}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
+function buildTick(){repairTick();updateRotateHint();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(st==='play'&&md&&dev==='kb'&&!buildLatch&&hammerEquipped()&&!(buildMode&&invCount('tablon')>=4&&tileBuildable(...buildTileAtMouse()))){const[htx,hty]=buildTileAtMouse();const hh=findRepairHole(htx,hty);if(hh&&hotbar.some(s=>s&&s.id==='tablon'&&s.n>=2)){buildLatch=true;showRepairSign(hh[0],hh[1]);return}}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
  const down=md&&dev==='kb';if(!down){buildLatch=false;return}if(buildLatch)return;buildLatch=true;
  const[tx,ty]=buildTileAtMouse();const n=invCount('tablon');
- const hh2=findRepairHole(tx,ty);if(hh2&&hotbar.some(s=>s&&s.id==='tablon'&&s.n>=2)){showRepairSign(hh2[0],hh2[1]);return}hideRepairSign();
+ if(!(n>=4&&tileBuildable(tx,ty))){const hh2=findRepairHole(tx,ty);if(hh2&&hotbar.some(s=>s&&s.id==='tablon'&&s.n>=2)){showRepairSign(hh2[0],hh2[1]);return}}hideRepairSign();
  if(n<4){setBuildMsg('NECESITAS MÍNIMO 4 PARA CONSTRUIR');return}
  const _ptx=Math.floor(P.x/T),_pty=Math.floor(P.y/T);if(Math.hypot(tx-_ptx,ty-_pty)>5){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
  if(!tileBuildable(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
@@ -301,10 +301,44 @@ function updateRotateHint(){const el=$('rotateHint');if(!el)return;if(!buildMode
 function wallNeighborCount(tx,ty){let c=0;if(M[ty]&&M[ty][tx-1]===90)c++;if(M[ty]&&M[ty][tx+1]===90)c++;if(M[ty-1]&&M[ty-1][tx]===90)c++;if(M[ty+1]&&M[ty+1][tx]===90)c++;return c}
 function _isProfileWall(tx,ty){return !!(M[ty]&&M[ty][tx]===90&&wallRot[tx+','+ty])}
 function _isFrontalWall(tx,ty){return !!(M[ty]&&M[ty][tx]===90&&!wallRot[tx+','+ty])}
-function _cornerIntersection(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;if(!_tileBuildSafe(tx,ty))return false;if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(M[ty][tx]))return false;const v=(_isProfileWall(tx,ty-1)?1:0)+(_isProfileWall(tx,ty+1)?1:0);const h=(_isFrontalWall(tx-1,ty)?1:0)+(_isFrontalWall(tx+1,ty)?1:0);if(v!==1||h!==1)return false;if(_isProfileWall(tx-1,ty)||_isProfileWall(tx+1,ty)||_isFrontalWall(tx,ty-1)||_isFrontalWall(tx,ty+1))return false;return true}
+/* Método 2 (puente exacto por vecinos): un hueco recto o de esquina de
+   una baldosa se cierra colocando la valla normal; «Arreglar valla» solo
+   sale en la valla caída (91) y en el huequito angosto de esquina, donde
+   los tramos se tocan en diagonal y la baldosa puente tiene un vecino
+   ortogonal y uno diagonal. */
+function _wallAt(tx,ty){return !!(M[ty]&&M[ty][tx]===90)}
+function _bridgeKind(tx,ty){
+ const L=_wallAt(tx-1,ty),R=_wallAt(tx+1,ty),U=_wallAt(tx,ty-1),D=_wallAt(tx,ty+1);
+ if((L&&R)||(U&&D))return 'straight';
+ if((U||D)&&(L||R))return 'corner';
+ const ow=[],dw=[];
+ if(L)ow.push([tx-1,ty]);if(R)ow.push([tx+1,ty]);if(U)ow.push([tx,ty-1]);if(D)ow.push([tx,ty+1]);
+ if(_wallAt(tx-1,ty-1))dw.push([tx-1,ty-1]);if(_wallAt(tx+1,ty-1))dw.push([tx+1,ty-1]);if(_wallAt(tx-1,ty+1))dw.push([tx-1,ty+1]);if(_wallAt(tx+1,ty+1))dw.push([tx+1,ty+1]);
+ /* Angosto solo si el vecino diagonal no está ya unido al ortogonal:
+    si están pegados forman el mismo tramo y no hay hueco que reparar. */
+ for(const o of ow)for(const d of dw)if(Math.abs(o[0]-d[0])+Math.abs(o[1]-d[1])>1)return 'narrow';
+ return null;
+}
+function _narrowHole(tx,ty){
+ if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
+ if(!_tileBuildSafe(tx,ty))return false;
+ if(![0,1,6,7,11,12,13,16,20,32,41,44,48,49,50,54,55,58,59,60].includes(M[ty][tx]))return false;
+ return _bridgeKind(tx,ty)==='narrow';
+}
 function _fallenRepair(tx,ty){if(inCave||tx<1||ty<1||tx>=MW-1||ty>=MH-1||M[ty][tx]!==91)return false;if(!_tileBuildSafe(tx,ty))return false;return M[ty][tx-1]===90||M[ty][tx+1]===90||M[ty-1][tx]===90||M[ty+1][tx]===90}
-function isWallHole(tx,ty){return _cornerIntersection(tx,ty)||_fallenRepair(tx,ty)}
-function findRepairHole(tx,ty){let best=null,bd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const cx=tx+dx,cy=ty+dy;if(!isWallHole(cx,cy))continue;const d=Math.abs(dx)+Math.abs(dy);const endClick=(cx===tx&&cy===ty)||((_isProfileWall(tx,ty)||_isFrontalWall(tx,ty))&&d===1);const score=d-(endClick?0.5:0);if(score<bd){bd=score;best=[cx,cy]}}return best}
+function isWallHole(tx,ty){return _narrowHole(tx,ty)||_fallenRepair(tx,ty)}
+function findRepairHole(tx,ty){
+ let best=null,bd=1e9;
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const cx=tx+dx,cy=ty+dy;
+  if(!isWallHole(cx,cy))continue;
+  const d=Math.abs(dx)+Math.abs(dy);
+  const endClick=(cx===tx&&cy===ty)||(_wallAt(tx,ty)&&d===1);
+  const score=d-(endClick?0.5:0);
+  if(score<bd){bd=score;best=[cx,cy]}
+ }
+ return best;
+}
 let repairSignT=0,repairSignAge=0;
 function repairNear(tx,ty){return Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=4}
 function showRepairSign(tx,ty){if(!repairNear(tx,ty))return;repairTarget=[tx,ty];repairSignT=5;repairSignAge=0;const el=$('repairSign');if(!el)return;const wr=$('wrap').getBoundingClientRect();el.hidden=false;el.style.opacity='0';const hx=(tx*T+16-camX)/VW*wr.width,hy=(ty*T-camY)/VH*wr.height;el.style.left=Math.max(4,Math.min(wr.width-el.offsetWidth-4,hx-el.offsetWidth/2))+'px';el.style.top=Math.max(4,hy-el.offsetHeight-6)+'px'}

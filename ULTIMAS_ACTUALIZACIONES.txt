@@ -1,10 +1,11 @@
-2026-12-03 19:47:59
+2026-12-03 20:15:47
 - Barras con degradado e iconos: corazón, rayo y pollo
 - Barra de hambre verde solo en supervivencia
 - ESC cierra la pausa y cargar avisa sobre la ranura
 - Arreglar valla por intersección de líneas
 - Sin construir en mar, agua, playa ni río cercano
 - Rendimiento: hierba, audio y bucles optimizados
+- Vallas por puente de vecinos y cartel sobre el cursor
 
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr
