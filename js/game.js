@@ -283,7 +283,7 @@ function treeTick(dt){
 }
 
 /* ---------- CONSTRUCCIÓN (solo supervivencia) ---------- */
-let wallHp={},wallRot={},wallOff={},wallMax={},buildMode=false,buildRot=0,buildLatch=false,buildMsg='',buildMsgT=0,buildMsgAge=0,buildMsgX=0,buildMsgY=0;const BUILD_MSG_T=3.7;function setBuildMsg(t){buildMsg=t;buildMsgT=BUILD_MSG_T;buildMsgAge=0;buildMsgX=mx;buildMsgY=my}
+let wallHp={},wallRot={},wallOff={},wallMax={},buildMode=false,buildRot=0,wallLast='',buildLatch=false,buildMsg='',buildMsgT=0,buildMsgAge=0,buildMsgX=0,buildMsgY=0;const BUILD_MSG_T=3.7;function setBuildMsg(t){buildMsg=t;buildMsgT=BUILD_MSG_T;buildMsgAge=0;buildMsgX=mx;buildMsgY=my}
 const BUILD_ROT_SEQ=[0,1];function cycleBuildRot(d){const i=BUILD_ROT_SEQ.indexOf(buildRot);buildRot=BUILD_ROT_SEQ[((i<0?0:i)+(d>0?1:BUILD_ROT_SEQ.length-1))%BUILD_ROT_SEQ.length]}
 try{document.addEventListener('keydown',e=>{if((buildMode||floorMode)&&(e.code==='Comma'||e.code==='Period')){e.preventDefault();if(buildMode)cycleBuildRot(e.code==='Period'?1:-1);else floorRot=(floorRot+(e.code==='Period'?1:4))%5}})}catch(e){}
 const WALL_HP=120;
@@ -357,12 +357,11 @@ function floorTick(){
 }
 function drawGhostTile(tx,ty,ok){const c=$('cv');if(!c)return;const x=tx*T-camX,y=ty*T-camY;X.save();X.globalAlpha=.45;X.fillStyle=ok?'#2f7a3a':'#c8283c';X.fillRect(x,y,T,T);X.restore()}
 function buildTick(){floorTick();if(dismantleTarget){const[dx,dy]=dismantleTarget;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);const menuAbierto=st!=='play'||invOpen||document.querySelector('.ov:not([hidden])');if(menuAbierto||!hammerEquipped()||Math.max(Math.abs(dx-ptx),Math.abs(dy-pty))>1||(dismantleFrom&&(dismantleFrom[0]!==ptx||dismantleFrom[1]!==pty)))hideDismantle()}repairTick();updateRotateHint();doorTick();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
- const down=md&&dev==='kb';if(!down){buildLatch=false;return}if(buildLatch)return;buildLatch=true;
- const[tx,ty]=buildTileAtMouse();const n=invCount('muro');
+ const down=md&&dev==='kb';if(!down){buildLatch=false;wallLast='';return}const[tx,ty]=buildTileAtMouse();const _wk=tx+','+ty;if(buildLatch&&wallLast===_wk)return;buildLatch=true;wallLast=_wk;const n=invCount('muro');
  if(n<1){setBuildMsg('NECESITAS UN MURO DE MADERA');return}
  const _ptx=Math.floor(P.x/T),_pty=Math.floor(P.y/T);if(Math.hypot(tx-_ptx,ty-_pty)>5){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
  if(!tileBuildable(tx,ty)&&!_gapTile(tx,ty)&&!_wideOk(tx,ty)&&!_profileOk(tx,ty)&&!_wallReplaceOk(tx,ty)){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}
- M[ty][tx]=90;wallMax[tx+','+ty]=Math.round(90+Math.random()*70);wallHp[tx+','+ty]=wallMax[tx+','+ty];wallRot[tx+','+ty]=buildRot;delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('muro',1);sPickup();P.useT=.3;P.useKind='pick';if(invCount('muro')<=0)buildMode=false}
+ const _wasWall=M[ty][tx]===90;if(_wasWall&&wallRot[tx+','+ty]===buildRot)return;const _hN=M[ty][tx-1]===90||M[ty][tx+1]===90,_vN=(M[ty-1]&&M[ty-1][tx]===90)||(M[ty+1]&&M[ty+1][tx]===90);M[ty][tx]=90;wallMax[tx+','+ty]=Math.round(90+Math.random()*70);wallHp[tx+','+ty]=wallMax[tx+','+ty];wallRot[tx+','+ty]=_wasWall?buildRot:(_hN&&!_vN?0:_vN&&!_hN?1:buildRot);delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);if(!_wasWall)invRemove('muro',1);sPickup();P.useT=.3;P.useKind='pick';if(invCount('muro')<=0)buildMode=false}
 
 let repairTarget=null;
 let _mouseOverUI=false;try{document.addEventListener('mousemove',e=>{try{_mouseOverUI=!!(e.target&&e.target.closest&&e.target.closest('#hotbar,.hud,#itemFeed,#repairSign,#rotateHint,button,.ov'))}catch(err){}})}catch(e){}

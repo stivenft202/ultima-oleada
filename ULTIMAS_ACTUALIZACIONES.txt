@@ -1,11 +1,11 @@
+2026-12-04 17:21:43
+- Pintar muros arrastrando el mouse
+- Horizontal con altura, vertical perímetro, automático
+- Rotar y clicar una esquina la corrige sin gastar muro
+
 2026-12-04 17:05:23
 - Muros laterales tipo plano: centro oscuro y bordes claros
 - Los muros sólidos ya no se traspasan por abajo
 
 2026-12-04 16:41:55
 - Muro sólido café claro, un solo color sin líneas
-
-2026-12-04 16:33:28
-- La ruedita recorre las 6 ranuras, también las vacías
-- Las teclas 1 a 6 seleccionan su ranura
-- Muro en perfil: bloque sólido de madera de baldosa completa
