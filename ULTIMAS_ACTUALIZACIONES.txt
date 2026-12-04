@@ -1,35 +1,11 @@
 2026-12-04 13:44:57
-- Barras con degradado e iconos: corazón, rayo y pollo
-- Barra de hambre verde solo en supervivencia
-- ESC cierra la pausa y cargar avisa sobre la ranura
-- Arreglar valla por intersección de líneas
-- Sin construir en mar, agua, playa ni río cercano
-- Rendimiento: hierba, audio y bucles optimizados
-- Vallas por puente de vecinos y cartel sobre el cursor
-- El cartel ROTAR ya no tapa las ranuras
-- Sin cartel de arreglo: el huequito se tapa colocando el muro de perfil por píxeles
-- La columna de perfil se mueve píxel a píxel en el hueco y el inventario mueve el objeto completo a una ranura vacía
-- Rotación por fases con ruedita, muro ancho para huequitos y puerta de madera con sus sonidos
-- El muro ancho ya entra en el hueco y la puerta cuesta 3 tablones y sí llega al inventario
-- La puerta se pega al cursor y el muro ancho reemplaza vallas por identificador
-- Puerta con alitas de madera y perfil colocable encima de vallas
-- Árboles frutales con 8 frutas comunes y la fruta lunar rara
-- Sacudir árboles para que caigan frutas y suelo según el bioma
-- Iconos de frutas en pixel art de alta calidad hecho con IA
-- Desmontar vallas y puertas con martillo, dureza de muros y limpieza de iconos
-- Lluvia audible, desmontar se oculta y segunda pasada de rendimiento
-- Armas sin puntitos blancos y desmontar solo a un tile
-- Botón de engranaje de pausa y desmontar se oculta al abrir menús
+- Botón circular de engranaje arriba a la derecha para abrir la pausa
+- El icono de desmontar se oculta al abrir inventario o pausa
 
-2026-12-03 18:44:43
-- Brazos bombeando al caminar y correr
-- Botones café oscuro con letra crema al pasar el mouse
-- Zombis caminan sin patinar y giran la cabeza rápido
-- Arreglar valla sale clicando el hueco o la valla cercana
-- Generar objetos da las 4 armas y cargar pide confirmación
+2026-12-04 13:34:22
+- Armas e ítems sin puntitos blancos, fondo transparente
+- Desmontar solo a un tile de la valla o puerta
 
-2026-12-03 17:50:05
-- Arreglar valla: clic funciona y martillea 6 s.
-- Hueco de una baldosa se cierra con valla normal.
-- Cantidad al fabricar y pestaña que brilla.
-- Chaleco verde, venda 30% y botiquín rojo total.
+2026-12-04 13:25:16
+- Lluvia audible por el sonido de ambiente
+- Hierba semitransparente cerca de personajes y overlay en F3
