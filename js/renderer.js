@@ -376,7 +376,7 @@ function render(){
  else{const rx=lx+Math.cos(aim)*60,ry=ly+Math.sin(aim)*60;R(rx-3,ry,7,1,'#fff');R(rx,ry-3,1,7,'#fff')}
  /* HUD (Fase F): escribir solo cuando el valor cambia; los iconos de canvas
     solo se redibujan cuando cambia el arma o el tipo. Mismos valores que antes. */
- $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';
+ $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';_hudH('hungerRow',gameMode!=='supervivencia');if(gameMode==='supervivencia')$('hgb').style.width=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger))+'%';
  const _mid=activeMeleeId();const _axeOn=!!_mid;const _wkey=_mid||P.wi;if(_hudWicon!==_wkey){_hudWicon=_wkey;if(_mid)drawShopIcon($('wicon'),_mid);else if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
  _hudT('wname',_mid?MELEE_NAME[_mid]:P.wi===4?'SIN ARMA':WP[P.wi].n);
  if(P.wi===4){_hudT('wammoMag',_axeOn?'':'—');_hudT('wammoRes','');$('wammoIco').style.display='none'}

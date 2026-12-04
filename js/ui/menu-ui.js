@@ -92,14 +92,14 @@ try{document.addEventListener('keydown',e=>{
  }
  if(e.code==='Escape'){
   if(vis('overwritePop')){e.preventDefault();e.stopPropagation();click('owNo');return}
-  if(vis('saveConfirm')){e.preventDefault();click('btnCancelExit');return}
-  if(vis('discardPop')){e.preventDefault();click('discardPopCancel');return}
-  if(vis('survSave')){e.preventDefault();click('btnSurvBack');return}
-  if(vis('timePanel')){e.preventDefault();const b=document.querySelector('#timePanel .time-cancel');if(b)b.click();return}
-  if(vis('wxWheel')){e.preventDefault();wxWheelOpen=false;$('wxWheel').hidden=true;return}
-  if(vis('options')){e.preventDefault();click('btnOptionsBack');return}
-  if(vis('controls')){e.preventDefault();click('btnControlsBack');return}
-  if(vis('help')){e.preventDefault();click('btnHelpBack');return}
-  if(vis('pause')){e.preventDefault();click('btnResume');return}
+  if(vis('saveConfirm')){e.preventDefault();e.stopPropagation();click('btnCancelExit');return}
+  if(vis('discardPop')){e.preventDefault();e.stopPropagation();click('discardPopCancel');return}
+  if(vis('survSave')){e.preventDefault();e.stopPropagation();click('btnSurvBack');return}
+  if(vis('timePanel')){e.preventDefault();e.stopPropagation();const b=document.querySelector('#timePanel .time-cancel');if(b)b.click();return}
+  if(vis('wxWheel')){e.preventDefault();e.stopPropagation();wxWheelOpen=false;$('wxWheel').hidden=true;return}
+  if(vis('options')){e.preventDefault();e.stopPropagation();click('btnOptionsBack');return}
+  if(vis('controls')){e.preventDefault();e.stopPropagation();click('btnControlsBack');return}
+  if(vis('help')){e.preventDefault();e.stopPropagation();click('btnHelpBack');return}
+  if(vis('pause')){e.preventDefault();e.stopPropagation();click('btnResume');return}
  }
 });}catch(e){}

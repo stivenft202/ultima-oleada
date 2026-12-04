@@ -1,3 +1,9 @@
+2026-12-03 19:14:11
+- Barras con degradado e iconos: corazón, rayo y pollo
+- Barra de hambre verde solo en supervivencia
+- ESC cierra la pausa y cargar avisa sobre la ranura
+- Arreglar valla por intersección de líneas
+
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr
 - Botones café oscuro con letra crema al pasar el mouse
@@ -10,9 +16,3 @@
 - Hueco de una baldosa se cierra con valla normal.
 - Cantidad al fabricar y pestaña que brilla.
 - Chaleco verde, venda 30% y botiquín rojo total.
-
-2026-12-03
-- Iconos nuevos de picos y martillo.
-- Guardado supervivencia en 4 ranuras.
-- Vallas: reparar agujeros y daño nuevo.
-- Pausa más angosta, supervivencia por defecto.

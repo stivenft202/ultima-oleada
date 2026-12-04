@@ -16,7 +16,7 @@ $('seedInput').addEventListener('keydown',e=>e.stopPropagation());
 $('seedInput').addEventListener('keyup',e=>e.stopPropagation());
 let selMode='supervivencia';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();sClick();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();sClick();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();newGame(menuSeed(),'aleatorio',selMode)};
 $('biomeBack').onclick=()=>{$('biome').hidden=true;$('menu').hidden=false};
-drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');
+drawMiniIcon($('hpIco'),'heart');drawMiniIcon($('stIco'),'bolt');drawMiniIcon($('hgIco'),'chicken');drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');
 $('clockBtn').onclick=()=>setClockVisible(!clockVisible);
 $('wxSun').onclick=()=>{setWeather('sunny');closeWxWheel()};
 $('wxRain').onclick=()=>{setWeather('rain');closeWxWheel()};
