@@ -2,18 +2,19 @@
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* Fase 4: reacción al daño — empujón corto y tambaleo. */
 function hurtFx(fx,fy){if(!P||P.dead)return;P.hurtT=.35;const d=Math.hypot(P.x-fx,P.y-fy)||1;P.hurtX=(P.x-fx)/d;P.hurtY=(P.y-fy)/d;mv(P,P.hurtX*12,P.hurtY*12);for(let i=0;i<3;i++)Pa.push({x:P.x+rr(-6,6),y:P.y-14+rr(-4,4),vx:P.hurtX*40+rr(-20,20),vy:rr(-30,-6),l:.2,c:'#ffffff',s:2})}
+const _wxFree=[];
 function upd(dt){
  const ox=P.x,oy=P.y;
  let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading){ix=0;iy=0}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?19.6:28)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt/5;while(P.hungerClock>=60){P.hungerClock-=60;P.hunger=Math.max(1,P.hunger-2)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt/5)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}if(!inCave){wxT-=dt;if(wxT<=0){pickWeather();wxT=wxInterval()}}
- if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:-30,vy:rr(420,620),k:'r'})}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}
+ if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ)Pa.push({x:camX+rr(0,VW),y:camY+rr(0,VH),vx:0,vy:0,l:.22,c:'#9ac8f0',s:1,k:'p'})}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
- if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
- for(let i=Wx.length-1;i>=0;i--){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push({x:w.x,y:camY+VH-4-rr(0,30),vx:0,vy:0,l:.22,c:'#9ac8f0',s:1,k:'p'});Wx.splice(i,1)}}
+ if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
+ {let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push({x:w.x,y:camY+VH-4-rr(0,30),vx:0,vy:0,l:.22,c:'#9ac8f0',s:1,k:'p'});_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
  const dashing=P.dashT>0;if(P.dashCd>0)P.dashCd-=dt;if(dashing)P.dashT-=dt;
  if(dashing){mv(P,P.dashX*520*dt,0);mv(P,0,P.dashY*520*dt);if(Pa.length<350*fxQ)Pa.push({x:P.x,y:P.y-12,vx:0,vy:0,l:.25,c:'#7ab8e8',s:3})}
@@ -39,7 +40,7 @@ function upd(dt){
  drainHordeQueue();}else if(!calmMode&&!inCave&&gameMode==='supervivencia')survSpawnTick(dt);
  buildTick();
  for(const z of Z){let dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1,vx=dx/d,vy=dy/d;
-  for(const o of Z)if(o!==z){const ox=z.x-o.x,oy=z.y-o.y,od=Math.hypot(ox,oy);if(od>0&&od<14){vx+=ox/od*.6;vy+=oy/od*.6}}
+  for(let oi=0;oi<Z.length;oi++){const o=Z[oi];if(o===z)continue;const ox=z.x-o.x;if(ox>14||ox<-14)continue;const oy=z.y-o.y;if(oy>14||oy<-14)continue;const od2=ox*ox+oy*oy;if(od2>0&&od2<196){const od=Math.sqrt(od2);vx+=ox/od*.6;vy+=oy/od*.6}}
   z.lc-=dt;if(z.t===1&&d<130&&d>25&&z.lc<=0){z.lg=.4;z.lc=2.2;sScr()}z.lg-=dt;if(z.slow>0)z.slow-=dt;
   if(gameMode==='supervivencia'&&!inCave&&d>22){const px0=z.x,py0=z.y;const aheadX=z.x+vx*20,aheadY=z.y+vy*20;if(sol(aheadX,aheadY)){const s1x=z.x-vy*20,s1y=z.y+vx*20,s2x=z.x+vy*20,s2y=z.y-vx*20;const d1=sol(s1x,s1y)?1e9:Math.hypot(P.x-s1x,P.y-s1y),d2=sol(s2x,s2y)?1e9:Math.hypot(P.x-s2x,P.y-s2y);if(d1<1e9||d2<1e9){const pvx=d1<=d2?-vy:vy,pvy=d1<=d2?vx:-vx;vx+=pvx*1.3;vy+=pvy*1.3;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl}}
    z._px0=px0;z._py0=py0}
@@ -57,7 +58,7 @@ function upd(dt){
   for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;
    if(sol(b.x,b.y)){dead=true;const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T),tt=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:2;
     if(tt===9||tt===4||tt===10||tt===17||tt===18)hitTileDmg(tx,ty,2);else Pa.push({x:b.x,y:b.y,vx:rr(-30,30),vy:rr(-30,30),l:.15,c:'#d9b13b',s:2})}
-   else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0&&Math.hypot(z.x-b.x,z.y-12-b.y)<ZT[z.t].r){z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt();dmgNum(z.x,z.y-12,b.dmg,z);const kb=z.t===2?.04:.1;z.kx=b.vx*kb;z.ky=b.vy*kb;blood(z.x,z.y-12,b.vx,b.vy,9);sHit();b.hit.push(z);if(z.hp<=0){z.dead=1;z.kb=b}else tryDismemberZombie(z,b.w,false);if(b.pierce>0)b.pierce--;else dead=true;break}}}
+   else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0){const bdx=z.x-b.x,bdy=z.y-12-b.y,br=ZT[z.t].r;if(bdx*bdx+bdy*bdy<br*br){z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt();dmgNum(z.x,z.y-12,b.dmg,z);const kb=z.t===2?.04:.1;z.kx=b.vx*kb;z.ky=b.vy*kb;blood(z.x,z.y-12,b.vx,b.vy,9);sHit();b.hit.push(z);if(z.hp<=0){z.dead=1;z.kb=b}else tryDismemberZombie(z,b.w,false);if(b.pierce>0)b.pierce--;else dead=true;break}}}}
   if(dead||b.l<=0)Bu.splice(i,1)}
  for(let i=Sp.length-1;i>=0;i--){const s=Sp[i];s.l-=dt;
   /* La bolita persigue ligeramente al jugador: si cambia de dirección tras
@@ -87,5 +88,5 @@ function upd(dt){
   else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
   else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
   Pk.splice(i,1)}}
- for(let i=Pa.length-1;i>=0;i--){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=.94;p.vy*=.94;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=.96;p.vy*=.96;p.s+=12*dt}else{p.vx*=.93;p.vy*=.93}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c);Pa.splice(i,1)}}
+ {let pn=0;for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=.94;p.vy*=.94;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=.96;p.vy*=.96;p.s+=12*dt}else{p.vx*=.93;p.vy*=.93}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}

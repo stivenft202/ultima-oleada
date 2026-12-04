@@ -36,6 +36,53 @@ $('timeQ18').onclick=()=>{timeEditH=18;timeEditM=0;applyTimeEdit()};
 $('timeQ0').onclick=()=>{timeEditH=0;timeEditM=0;applyTimeEdit()};
 $('timeOk').onclick=()=>closeTimePanel(true);
 $('timeCancel').onclick=()=>closeTimePanel(false);
+
+/* ---------- Herramientas de rendimiento (solo depuración) ----------
+   En modo DIOS, tecla P muestra/oculta el overlay. Comando de estrés:
+   window.__stress(80) o __stress(150,20) en la consola. No afecta al
+   juego normal: sin overlay no se mide nada. */
+const _perf={on:false,frames:[],upd:0,render:0,tufts:0,lastT:0,el:null,wrapped:false};
+function _perfWrap(){
+ if(_perf.wrapped)return;_perf.wrapped=true;
+ const u0=upd,r0=render,c0=collectTufts;
+ upd=function(dt){if(!_perf.on)return u0(dt);const a=performance.now();u0(dt);_perf.upd=performance.now()-a};
+ render=function(){if(!_perf.on)return r0();const a=performance.now();r0();_perf.render=performance.now()-a};
+ collectTufts=function(cx,cy){if(!_perf.on)return c0(cx,cy);const a=performance.now();const v=c0(cx,cy);_perf.tufts=performance.now()-a;return v};
+}
+function _perfStats(){
+ const f=_perf.frames.slice(-300);if(!f.length)return'FPS -';
+ const sorted=f.slice().sort((a,b)=>a-b);
+ const avg=f.reduce((s,v)=>s+v,0)/f.length;
+ const p95=sorted[Math.floor(sorted.length*.95)],p99=sorted[Math.floor(sorted.length*.99)];
+ const tir=f.filter(v=>v>33).length;
+ return 'FPS '+(1000/avg).toFixed(0)+' · frame '+avg.toFixed(1)+'ms p95 '+p95.toFixed(1)+' p99 '+p99.toFixed(1)+' · tirones '+tir+'\nupd '+_perf.upd.toFixed(2)+'ms · render '+_perf.render.toFixed(2)+'ms · hierba '+_perf.tufts.toFixed(2)+'ms\nzombis '+Z.length+' · Wx '+Wx.length+' · Pa '+Pa.length+' · chunks '+chunkCache.size;
+}
+function _perfLoop(t){
+ if(!_perf.on)return;
+ if(_perf.lastT){_perf.frames.push(t-_perf.lastT);if(_perf.frames.length>600)_perf.frames.shift()}
+ _perf.lastT=t;
+ if(_perf.el)_perf.el.textContent=_perfStats();
+ requestAnimationFrame(_perfLoop);
+}
+function _perfToggle(){
+ _perfWrap();_perf.on=!_perf.on;_perf.frames.length=0;_perf.lastT=0;
+ if(_perf.on){
+  if(!_perf.el){const d=document.createElement('div');d.style.cssText='position:absolute;left:6px;top:6px;z-index:99;background:rgba(10,8,4,.82);color:#ffe9a0;font:11px monospace;padding:6px 8px;white-space:pre;pointer-events:none';$('wrap').appendChild(d);_perf.el=d}
+  _perf.el.style.display='';requestAnimationFrame(_perfLoop);
+ }else if(_perf.el)_perf.el.style.display='none';
+}
+try{document.addEventListener('keydown',e=>{if(godMode&&e.code==='KeyP')_perfToggle()})}catch(e){}
+window.__stress=function(n,sec){
+ n=n||80;sec=sec||20;godMode=true;if(!_perf.on)_perfToggle();
+ _perf.frames.length=0;
+ setWeather('rain');
+ for(let i=0;i<n;i++){const a=i/n*6.283,d=70+(i%7)*30;spawnZAt(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d)}
+ const dirs=[[1,0],[0,1],[-1,0],[0,-1]];let di=0;
+ const iv=setInterval(()=>{const d=dirs[di++%4];K.r=d[0]>0?1:0;K.l=d[0]<0?1:0;K.d=d[1]>0?1:0;K.u=d[1]<0?1:0;md=true},700);
+ setTimeout(()=>{clearInterval(iv);K.r=K.l=K.d=K.u=0;md=false;const r=_perfStats();console.log('[stress '+n+' zombis '+sec+'s] '+r.replace(/\n/g,' | '));toast('Estrés listo: mira la consola')},sec*1000);
+ console.log('[stress] '+n+' zombis, lluvia, '+sec+' s…');
+};
+
 loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();
 loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();

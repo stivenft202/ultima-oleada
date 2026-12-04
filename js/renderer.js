@@ -206,6 +206,13 @@ function drawMapChunks(cx,cy){
   }
   if(vis)X.drawImage(e.cv,cxx*CHPX-cx,cyy*CHPX-cy);
  }
+ /* Corona extra en la dirección de movimiento: adelanta los trozos que
+    se verán enseguida al correr o hacer dash, con el mismo presupuesto. */
+ if(_chunkGenBudget>0&&P&&(P.mvx||P.mvy)){
+  const sx=P.mvx>0?x1+2:P.mvx<0?x0-2:-1,sy=P.mvy>0?y1+2:P.mvy<0?y0-2:-1;
+  for(let cyy=y0-1;cyy<=y1+1&&_chunkGenBudget>0;cyy++)if(sx>=0&&sx<CW&&cyy>=0&&cyy<CHh&&!chunkCache.get(sx+','+cyy)){_chunkGenBudget--;getChunk(sx,cyy)}
+  for(let cxx=x0-1;cxx<=x1+1&&_chunkGenBudget>0;cxx++)if(sy>=0&&sy<CHh&&cxx>=0&&cxx<CW&&!chunkCache.get(cxx+','+sy)){_chunkGenBudget--;getChunk(cxx,sy)}
+ }
 }
 /* Sangre persistente (antes el lienzo stC): una lista de manchas; solo se
    dibujan las que están en pantalla. Hay dos tipos: salpicaduras
@@ -236,37 +243,59 @@ const TG_JUNGLE={b:'#1f3a22',m:'#2f5a30',t:'#5f8f42',h:19};
 const TG_FOREST={b:'#2c3d24',m:'#445c30',t:'#74904a',h:16};
 const TG_REED={b:'#2a3320',m:'#4a5a30',t:'#93a55c',h:22};
 const TG_DRY={b:'#6a6a3a',m:'#9a9a58',t:'#c9c17c',h:11};
+/* Caché de datos fijos de hierba por baldosa: posición, altura, paleta,
+   fase y semilla no cambian entre cuadros; solo el doblez es dinámico.
+   Se invalida si cambia la semilla del mapa o el tipo de baldosa. */
+const _tuftTileCache=new Map();let _tuftCacheSeed=null;
+const _tuftPool=[];const _tuftOut=[];const _tuftEnts=[];
+function _tuftFixed(tx,ty){
+ const key=tx+ty*MW;let e=_tuftTileCache.get(key);
+ const tt=M[ty][tx],bm=BM?BM[ty*MW+tx]:0;
+ if(e&&e.tt===tt&&e.bm===bm)return e.list;
+ let kind=null;
+ if(tt===0)kind='grass';else if(tt===41)kind='reed';else if(tt===32)kind='dry';
+ const list=[];
+ if(kind){
+  const p=tallPatch(tx,ty);
+  const thr=kind==='reed'?.52:kind==='dry'?.62:bm===3?.46:bm===4?.5:.55;
+  if(p>=thr){
+   const n=kind==='dry'?1:(p>thr+.25?3:2);
+   const prMax=kind==='reed'?.55:kind==='dry'?.6:.8;
+   for(let k=0;k<n;k++){
+    const pr=hsU(tx,ty,930+k*7);if(pr>prMax)continue;
+    const wx=tx*T+4+hsU(tx,ty,920+k*7)*24,wy=ty*T+13+hsU(tx,ty,921+k*7)*16;
+    let pal=kind==='reed'?TG_REED:kind==='dry'?TG_DRY:bm===3?TG_JUNGLE:bm===4?TG_FOREST:TG_MEADOW;
+    if(kind==='grass'&&bm===0){const dx=wx-islandCX,dy=wy-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-46)pal=TG_DRY}
+    list.push({x:wx,y:wy,h:pal.h*(.75+hsU(tx,ty,922+k*7)*.5),pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,seed:tx*131+ty*17+k});
+   }
+  }
+ }
+ _tuftTileCache.set(key,{tt:tt,bm:bm,list:list});
+ return list;
+}
 function collectTufts(cx,cy){
- if(inCave||!M)return[];
- const out=[],t=Date.now()/1000;
+ if(inCave||!M){_tuftOut.length=0;return _tuftOut}
+ if(_tuftCacheSeed!==mapSeed){_tuftCacheSeed=mapSeed;_tuftTileCache.clear()}
+ const t=Date.now()/1000;
  const gust=.55+.45*Math.sin(t*.23)+.25*Math.sin(t*.71+1.7);
  const tx0=Math.max(0,Math.floor(cx/T)-1),tx1=Math.min(MW-1,Math.floor((cx+VW)/T)+1);
  const ty0=Math.max(0,Math.floor(cy/T)-1),ty1=Math.min(MH-1,Math.floor((cy+VH)/T)+1);
- const ents=[P];for(const z of Z)if(!z.dead&&z.x>cx-70&&z.x<cx+VW+70&&z.y>cy-70&&z.y<cy+VH+70)ents.push(z);
+ _tuftEnts.length=0;_tuftEnts.push(P);
+ for(let i=0;i<Z.length;i++){const z=Z[i];if(!z.dead&&z.x>cx-70&&z.x<cx+VW+70&&z.y>cy-70&&z.y<cy+VH+70)_tuftEnts.push(z)}
+ let n=0;
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
-  const tt=M[ty][tx];let kind=null;
-  if(tt===0)kind='grass';else if(tt===41)kind='reed';else if(tt===32)kind='dry';else continue;
-  const bm=BM?BM[ty*MW+tx]:0,p=tallPatch(tx,ty);
-  const thr=kind==='reed'?.52:kind==='dry'?.62:bm===3?.46:bm===4?.5:.55;
-  if(p<thr)continue;
-  const n=kind==='dry'?1:(p>thr+.25?3:2);
-  for(let k=0;k<n;k++){
-   const wx=tx*T+4+hsU(tx,ty,920+k*7)*24,wy=ty*T+13+hsU(tx,ty,921+k*7)*16;
-   let pal=kind==='reed'?TG_REED:kind==='dry'?TG_DRY:bm===3?TG_JUNGLE:bm===4?TG_FOREST:TG_MEADOW;
-   if(kind==='grass'&&bm===0){const dx=wx-islandCX,dy=wy-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-SAND_W-46)pal=TG_DRY}
-   let h=pal.h*(.75+hsU(tx,ty,922+k*7)*.5),bend=0,bd2=1e12,bdx=0;
-   for(const e of ents){const dx=wx-e.x,dy=wy-e.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
-   /* Cerca de una entidad la mata solo se dobla un poco: la altura y la
-      opacidad NO cambian (antes se achataba y al alejarse "crecía"). */
-   if(bd2<1156){const d=Math.sqrt(bd2)||1,f=1-d/34;bend=(bdx/d)*f*6}
-   const pr=hsU(tx,ty,930+k*7);const prMax=kind==='reed'?.55:kind==='dry'?.6:.8;if(pr>prMax)continue;
-   out.push({x:wx,y:wy,h:h,pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,bend:bend,alpha:1,gust:gust,t:t,seed:tx*131+ty*17+k,pr:pr});
+  const list=_tuftFixed(tx,ty);
+  for(let j=0;j<list.length;j++){
+   const f=list[j];let bend=0,bd2=1e12,bdx=0;
+   for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
+   if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*6}
+   let u=_tuftPool[n];if(!u){u={x:0,y:0,h:0,pal:null,ph:0,bend:0,alpha:1,gust:0,t:0,seed:0};_tuftPool[n]=u}
+   u.x=f.x;u.y=f.y;u.h=f.h;u.pal=f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1;u.gust=gust;u.t=t;u.seed=f.seed;
+   _tuftOut[n]=u;n++;
   }
  }
- /* Cada mata existe o no por su propio hash fijo (pr<=prMax): ninguna
-    compite contra las demás de la pantalla, así ninguna aparece o
-    desaparece en medio de la vista al mover la cámara. */
- return out.sort((a,b)=>a.y-b.y);
+ _tuftOut.length=n;
+ return _tuftOut.sort((a,b)=>a.y-b.y);
 }
 function drawTuft(u,cx,cy){
  const x=Math.round(u.x-cx),y=Math.round(u.y-cy);
@@ -299,6 +328,8 @@ function drawWaterShimmer(cx,cy){
   X.fillRect(Math.round(tx*T+6+hsU(tx,ty,1002)*20-cx),Math.round(ty*T+8+hsU(tx,ty,1003)*16-cy),5,1);n++;
  }
 }
+const _E=[],_walls=[],_wallPool=[],_drawables=[],_drawPool=[];
+const _elHp=$('hpb'),_elSt=$('stb'),_elHg=$('hgb'),_elDash=$('dashCd');let _hudDashC='';function _barW(el,v){const w=Math.round(v*2)/2;if(el._w!==w){el._w=w;el.style.width=w+'%'}}
 function render(){
  shake*=.85;const ox=(Math.random()-.5)*shake,oy=(Math.random()-.5)*shake;
  camX=Math.max(0,Math.min(MW*T-VW,P.x-VW/2));camY=Math.max(0,Math.min(MH*T-VH,P.y-12-VH/2));
@@ -309,18 +340,18 @@ function render(){
  if(coastPts.length>2){X.save();X.lineWidth=5;X.strokeStyle='rgba(190,225,245,0.18)';X.setLineDash([30,40]);X.lineDashOffset=-Date.now()/70;X.beginPath();for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);if(i===0)X.moveTo(fx,fy);else X.lineTo(fx,fy)}X.closePath();X.stroke();X.restore()}
  drawWaterShimmer(cx,cy);
  /* Ondas del estanque: anillos que se expanden y se desvanecen. */
- const E=[P,...Z].sort((a,b)=>a.y-b.y);
+ _E.length=0;_E.push(P);for(let i=0;i<Z.length;i++)_E.push(Z[i]);const E=_E.sort((a,b)=>a.y-b.y);
  const tufts=collectTufts(cx,cy);let ti=0;
  /* Árboles con orden de profundidad: se dibujan por su Y base junto
     a las entidades; detrás del árbol, la copa oculta al personaje. */
  const trees=collectTrees(cx,cy);let tri=0;
- const walls=[];{const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1),y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+VH)/T)+1);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(M[ty][tx]===90)walls.push({tx,ty,y:(ty+1)*T})}walls.sort((a,b)=>a.y-b.y);let wi=0;
+ const walls=_walls;walls.length=0;{const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1),y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+VH)/T)+1);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(M[ty][tx]===90){let w=_wallPool[walls.length];if(!w){w={tx:0,ty:0,y:0};_wallPool[walls.length]=w}w.tx=tx;w.ty=ty;w.y=(ty+1)*T;walls.push(w)}}walls.sort((a,b)=>a.y-b.y);let wi=0;
  const drawTree=(tr)=>{const st=treeState[tr.tx+','+tr.ty];const spr=treeSprite(tr.sp);
   if(st&&st.falling){X.save();X.translate(Math.round(tr.x-cx),Math.round(tr.y-cy));X.rotate(st.dir*st.ang);X.drawImage(spr,-80,-160);X.restore();return}
   const sh=st&&st.shake>0?Math.round(Math.sin(performance.now()/28)*st.shake*6):0;
   X.drawImage(spr,Math.round(tr.x-80-cx)+sh,Math.round(tr.y-160-cy))};
  for(const lg of leafGround){const lx=Math.round(lg.x-cx),ly=Math.round(lg.y-cy);if(lx<-8||ly<-8||lx>VW+8||ly>VH+8)continue;X.globalAlpha=Math.min(1,lg.l);X.fillStyle=lg.c;X.fillRect(lx,ly,3,2);X.globalAlpha=1}
- const drawables=[];for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&M[fty][ftx]===90)sy=Math.max(sy,(fty+1)*T+1);drawables.push({sy,e})}for(const pk of Pk)drawables.push({sy:pk.y+6,ob:{y:pk.y,pk}});for(const lp of logPiles)drawables.push({sy:lp.y+6,ob:{y:lp.y,lp}});drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.ob){drawObj(d.ob);continue}const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
+ const drawables=_drawables;drawables.length=0;for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&M[fty][ftx]===90)sy=Math.max(sy,(fty+1)*T+1);let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=sy;d.e=e;d.ob=null;drawables.push(d)}for(const pk of Pk){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=pk.y+6;d.e=null;d.ob.y=pk.y;d.ob.pk=pk;d.ob.lp=null;drawables.push(d)}for(const lp of logPiles){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=lp.y+6;d.e=null;d.ob.y=lp.y;d.ob.pk=null;d.ob.lp=lp;drawables.push(d)}drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.ob){drawObj(d.ob);continue}const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
   while(tri<trees.length&&trees[tri].y<=e.y){drawTree(trees[tri]);tri++}
   const sx=Math.round(e.x-cx),sy=Math.round(e.y-cy);
   if(e===P){if(P.dead)drawCorpse(sx,sy);else person(P,sx,sy,{...CHARS[charIdx],gun:P.wi===4?0:1,a:aim,lampHand:(hotbar[0]&&hotbar[0].id==='lamp')?0:(hotbar[1]&&hotbar[1].id==='lamp')?1:-1,gunHand:activeHand,armor:P.arm,hit:P.hu>0,pl:1,run:P.runF||0,rec:P.rec||0,rlp:P.rl>0?1-P.rl/(P.rlTot||1):-1,wi:P.wi,mvx:P.mvx||0,hurt:P.hurtT>0?P.hurtT/.35:0,hurtX:P.hurtX||0,idle:(!P.mvx&&!P.mvy)?1:0,t:performance.now()/1000,use:P.useT>0?1-P.useT/(P.useKind==='repair'?6:P.useKind==='chest'?.6:P.useKind==='med'?.5:P.useKind==='swap'?.35:.3):-1,useKind:P.useKind||''})} 
@@ -376,13 +407,13 @@ function render(){
  else{const rx=lx+Math.cos(aim)*60,ry=ly+Math.sin(aim)*60;R(rx-3,ry,7,1,'#fff');R(rx,ry-3,1,7,'#fff')}
  /* HUD (Fase F): escribir solo cuando el valor cambia; los iconos de canvas
     solo se redibujan cuando cambia el arma o el tipo. Mismos valores que antes. */
- $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';_hudH('hungerRow',gameMode!=='supervivencia');if(gameMode==='supervivencia')$('hgb').style.width=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger))+'%';
+ _barW(_elHp,P.hp);_barW(_elSt,P.st);_hudH('hungerRow',gameMode!=='supervivencia');if(gameMode==='supervivencia')_barW(_elHg,Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger)));
  const _mid=activeMeleeId();const _axeOn=!!_mid;const _wkey=_mid||P.wi;if(_hudWicon!==_wkey){_hudWicon=_wkey;if(_mid)drawShopIcon($('wicon'),_mid);else if(P.wi===4){const wc=$('wicon').getContext('2d');wc.clearRect(0,0,64,40)}else drawShopIcon($('wicon'),WICON[P.wi])}
  _hudT('wname',_mid?MELEE_NAME[_mid]:P.wi===4?'SIN ARMA':WP[P.wi].n);
  if(P.wi===4){_hudT('wammoMag',_axeOn?'':'—');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');$('wammoIco').style.display='none'}
  else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+P.res[P.wi]);$('wammoIco').style.display=''}
- const dc=$('dashCd');_hudT('dashCd',P.dashCd<=0?'DASH LISTO':'DASH '+Math.ceil(P.dashCd*10)/10+'s');dc.style.color=P.dashCd<=0?'#7ab83a':'#8a8a8a';_hudH('dashCd',godMode);/* v2026-11-24: sin dash en modo DIOS, el indicador se oculta */
+ _hudT('dashCd',P.dashCd<=0?'DASH LISTO':'DASH '+Math.ceil(P.dashCd*10)/10+'s');{const _dc=P.dashCd<=0?'#7ab83a':'#8a8a8a';if(_hudDashC!==_dc){_hudDashC=_dc;_elDash.style.color=_dc}}_hudH('dashCd',godMode);/* v2026-11-24: sin dash en modo DIOS, el indicador se oculta */
  _hudH('streak',streak<3);_hudT('streak','RACHA x'+streak);
  _hudT('wv',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));_hudH('zc',gameMode==='supervivencia');
  _hudH('hotbar',st!=='play'&&st!=='inventory');if(st!=='play'&&st!=='inventory')_hudH('hbTip',true);

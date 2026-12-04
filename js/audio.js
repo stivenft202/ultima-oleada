@@ -6,4 +6,15 @@ let AC,out,outMusic,outAmb,mute=false;
 const ac=()=>{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const cm=AC.createDynamicsCompressor();out=AC.createGain();out.gain.value=mute?0:vol;out.connect(cm);cm.connect(AC.destination);outMusic=AC.createGain();outMusic.gain.value=mute?0:volMusic;outMusic.connect(cm);outAmb=AC.createGain();outAmb.gain.value=mute?0:volAmb;outAmb.connect(cm);const dl=AC.createDelay(),fb=AC.createGain(),wt=AC.createGain();dl.delayTime.value=.14;fb.gain.value=.28;wt.gain.value=.16;out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wt);wt.connect(cm);
  const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),o=AC.createOscillator(),og=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=380;g.gain.value=.05;ambG=g;s.connect(f);f.connect(g);g.connect(outAmb);s.start();o.type='sine';o.frequency.value=48;og.gain.value=.05;ambOG=og;o.connect(og);og.connect(outAmb);o.start();const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),na=nb.getChannelData(0);for(let i=0;i<na.length;i++)na[i]=Math.random()*2-1;const rs=AC.createBufferSource();rs.buffer=nb;rs.loop=true;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=1400;const rg=AC.createGain();rg.gain.value=0;rainG=rg;rs.connect(rf);rf.connect(rg);rg.connect(outAmb);rs.start()}AC.resume()};
 function tn(f,d,ty,v,f2,dest){if(!AC||mute)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||out||AC.destination);o.start();o.stop(t+d)}
-function nz(d,v,f,ty,dest){if(!AC||mute)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();fl.frequency.value=f;fl.type=ty||'lowpass';s.buffer=b;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(dest||out||AC.destination);s.start()}
+/* Ruido reutilizable: un solo buffer de 2 s creado una vez; cada llamada
+   reproduce un tramo con offset aleatorio y la misma envolvente lineal
+   decreciente (antes el buffer se creaba y rellenaba en cada llamada). */
+let _nzBuf=null,_nzVoices=0;
+function nz(d,v,f,ty,dest){if(!AC||mute)return;if(_nzVoices>=32)return;
+ if(!_nzBuf){const n=AC.sampleRate*2|0;_nzBuf=AC.createBuffer(1,n,AC.sampleRate);const a=_nzBuf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1}
+ const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();
+ fl.frequency.value=f;fl.type=ty||'lowpass';s.buffer=_nzBuf;
+ g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);
+ s.connect(fl);fl.connect(g);g.connect(dest||out||AC.destination);
+ _nzVoices++;s.onended=()=>{_nzVoices--;try{s.disconnect();fl.disconnect();g.disconnect()}catch(e){}};
+ s.start(t,Math.random()*Math.max(0,2-d),d)}

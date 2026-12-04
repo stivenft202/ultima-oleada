@@ -2073,15 +2073,19 @@ function treeSprite(sp){
  const prevMc=mc;mc=cv.getContext('2d');
  try{drawTreeTall(2,4,sp)}finally{mc=prevMc}
  treeSprites[sp]=cv;return cv}
+const _treeOut=[],_treePool=[];
 function collectTrees(cx,cy){
- if(inCave||!M)return[];
+ _treeOut.length=0;
+ if(inCave||!M)return _treeOut;
  const tx0=Math.max(0,Math.floor(cx/T)-2),tx1=Math.min(MW-1,Math.floor((cx+VW)/T)+2);
  const ty0=Math.max(0,Math.floor(cy/T)-1),ty1=Math.min(MH-1,Math.floor((cy+VH)/T)+4);
- const out=[];
+ /* El recorrido por filas ya entrega y creciente: no hace falta ordenar. */
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const t=M[ty][tx];if(!TREE_TILES.includes(t))continue;
-  out.push({x:tx*T+16,y:ty*T+32,tx,ty,sp:t===30?'platano':treeSpecies(t,tx,ty)})}
- return out.sort((a,b)=>a.y-b.y)}
+  let tr=_treePool[_treeOut.length];if(!tr){tr={x:0,y:0,tx:0,ty:0,sp:''};_treePool[_treeOut.length]=tr}
+  tr.x=tx*T+16;tr.y=ty*T+32;tr.tx=tx;tr.ty=ty;tr.sp=t===30?'platano':treeSpecies(t,tx,ty);
+  _treeOut.push(tr)}
+ return _treeOut}
 function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
  if(t===3){R2(mc,x+8,y+26,16,3,'rgba(0,0,0,.28)');R2(mc,x+13,y+18,6,11,'#4b3321');R2(mc,x+13,y+18,2,11,'#6a4a2a');disc(mc,x+16,y+12,12,'#1f3520');disc(mc,x+13,y+9,7,'#2c4a28');disc(mc,x+19,y+10,6,'#2c4a28');disc(mc,x+13,y+7,5,'#3a5a30');disc(mc,x+18,y+6,4,'#4a6a3a')}
  if(t===4){R2(mc,x+2,y+28,28,3,'rgba(0,0,0,.3)');R2(mc,x+2,y+6,28,22,'#7a5a2a');R2(mc,x+2,y+6,28,4,'#9a7a3a');R2(mc,x+2,y+6,3,22,'#a8804a');R2(mc,x+27,y+6,3,22,'#5a4020');R2(mc,x+2,y+14,28,2,'#5a4020');R2(mc,x+2,y+22,28,2,'#5a4020');R2(mc,x+6,y+10,2,2,'#2a2010');R2(mc,x+24,y+10,2,2,'#2a2010');R2(mc,x+6,y+24,2,2,'#2a2010');R2(mc,x+24,y+24,2,2,'#2a2010');R2(mc,x+2,y+26,28,3,'#1a1010')}
