@@ -281,6 +281,10 @@ function treeTick(dt){
 let wallHp={},wallRot={},wallOff={},wallMax={},buildMode=false,buildRot=0,buildLatch=false,buildMsg='',buildMsgT=0,buildMsgAge=0,buildMsgX=0,buildMsgY=0;const BUILD_MSG_T=3.7;function setBuildMsg(t){buildMsg=t;buildMsgT=BUILD_MSG_T;buildMsgAge=0;buildMsgX=mx;buildMsgY=my}
 try{document.addEventListener('keydown',e=>{if(buildMode&&(e.code==='Comma'||e.code==='Period')){e.preventDefault();buildRot=(buildRot+(e.code==='Period'?1:3))%4}})}catch(e){}
 const WALL_HP=120;
+/* Dureza de muros: madera 10; máxima 50 (ningún enemigo la derriba).
+   A más dureza, menos daño de zombi por golpe. */
+const WALL_HARDNESS={madera:10};
+function wallHardness(tx,ty){const t=M[ty]&&M[ty][tx];if(t===90||t===92||t===93)return WALL_HARDNESS.madera;return 0}
 function hammerEquipped(){return (hotbar[0]&&hotbar[0].id==='martillo')||(hotbar[1]&&hotbar[1].id==='martillo')}
 function toggleBuildMode(){if(gameMode!=='supervivencia')return;if(!hammerEquipped()){toast('Equipa el martillo para construir');return}buildMode=!buildMode;if(buildMode)doorMode=false;if(!buildMode)hideRepairSign()}
 function buildTileAtMouse(){const wx=mx+camX,wy=my+camY;return[Math.floor(wx/T),Math.floor(wy/T)]}
@@ -313,6 +317,10 @@ function doorTick(){
   M[ty][tx]=92;wallMax[tx+','+ty]=120;wallHp[tx+','+ty]=120;delete wallRot[tx+','+ty];delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invRemove('puerta',1);sPickup();P.useT=.3;P.useKind='pick';if(invCount('puerta')<=0)doorMode=false;
  }
 }
+let dismantleTarget=null;
+function dismantleEl(){let el=$('dismantleBtn');if(el)return el;el=document.createElement('div');el.id='dismantleBtn';el.style.cssText='position:absolute;width:44px;height:44px;background:#efe0bd;border:3px solid #6b4423;border-radius:6px;display:none;z-index:40;cursor:pointer;pointer-events:auto';const cv=document.createElement('canvas');cv.width=64;cv.height=64;cv.style.cssText='width:100%;height:100%';const c=cv.getContext('2d');const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};R(8,10,26,12,'#5a5a62');R(8,10,26,4,'#9a9aa6');R(18,22,6,26,'#8a5f30');R(18,22,2,26,'#6b4423');R(36,34,20,8,'#9a9aa6');R(50,28,8,20,'#9a9aa6');R(50,28,8,6,'#efe0bd');R(38,38,16,3,'#5a5a62');el.appendChild(cv);const tip=document.createElement('span');tip.textContent='DESMONTAR';tip.style.cssText='position:absolute;left:50%;top:-26px;transform:translateX(-50%);background:#1a0d05;color:#fff3d0;font:700 11px Oswald,sans-serif;padding:2px 8px;border-radius:4px;display:none;white-space:nowrap';el.appendChild(tip);el.onmouseover=()=>{tip.style.display='block'};el.onmouseout=()=>{tip.style.display='none'};el.onclick=()=>{if(!dismantleTarget)return;const[tx,ty]=dismantleTarget;playAU(Math.random()<.5?'breakWood1':'breakWood2');el.style.display='none';dismantleTarget=null;setTimeout(()=>{const soil=groundSoil(tx,ty);M[ty][tx]=soil==='sand'?32:soil==='swamp'?41:0;delete wallHp[tx+','+ty];delete wallRot[tx+','+ty];delete wallMax[tx+','+ty];delete wallOff[tx+','+ty];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invAdd('log',2);sPickup()},80)};$('wrap').appendChild(el);return el}
+function showDismantle(tx,ty){const el=dismantleEl();dismantleTarget=[tx,ty];const wr=$('wrap').getBoundingClientRect();el.style.left=((tx*T+16-camX)/VW*wr.width-22)+'px';el.style.top=((ty*T-camY)/VH*wr.height-50)+'px';el.style.display='block'}
+function hideDismantle(){dismantleTarget=null;const el=$('dismantleBtn');if(el)el.style.display='none'}
 function buildTick(){repairTick();updateRotateHint();doorTick();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}if(!hammerEquipped()){buildMode=false;return}
  const down=md&&dev==='kb';if(!down){buildLatch=false;return}if(buildLatch)return;buildLatch=true;
  const[tx,ty]=buildTileAtMouse();const n=invCount('tablon');

@@ -214,7 +214,8 @@ addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhost
  else if(!dragMoved){if(dragFromType==='inv')invUseSlot(dragFromIdx);else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
  else dragId=null;
  dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
-addEventListener('contextmenu',e=>{if(typeof hideRepairSign==='function')hideRepairSign();if(buildMode){buildMode=false}if(typeof doorMode!=='undefined')doorMode=false;if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
+addEventListener('contextmenu',e=>{if(typeof hideRepairSign==='function')hideRepairSign();
+ if(typeof hammerEquipped==='function'&&hammerEquipped()&&st==='play'&&gameMode==='supervivencia'&&typeof buildTileAtMouse==='function'){const[tx,ty]=buildTileAtMouse();const t=M[ty]&&M[ty][tx];if((t===90||t===92||t===93)&&Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=5){showDismantle(tx,ty)}else hideDismantle()}if(buildMode){buildMode=false}if(typeof doorMode!=='undefined')doorMode=false;if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
 /* ---------- DESCARTAR OBJETOS ---------- */
 let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb';
 function discardItem(){if(discardSlot<0)return null;return discardSource==='inv'?inv[discardSlot]:hotbar[discardSlot]}
