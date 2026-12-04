@@ -1,3 +1,10 @@
+2026-12-04 14:48:22
+- Nivel de fabricación fijo al bajar en crafting
+- Ya se puede caminar sobre las baldosas
+- Clic derecho quita el cursor de baldosas
+- Muros de perfil a izquierda, derecha y centro, en verde sobre vallas
+- Baldosas en pedacitos verticales y horizontales al rotar
+
 2026-12-04 14:28:14
 - Jacarandas con solo 2 flores fijas y máximo 2 frutas
 - El hambre baja cada 30 minutos de juego
@@ -5,7 +12,3 @@
 2026-12-04 14:25:27
 - Baldosas de madera, cemento, mármol y cerámica para el suelo
 - Materiales nuevos: arena, cemento, mármol y arcilla
-
-2026-12-04 14:17:12
-- Frutas dentro de la copa y sin flores donde hay frutas
-- Sistema de techos eliminado por completo

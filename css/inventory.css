@@ -87,7 +87,7 @@
 #charCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
 
 #craftPanel{display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.4 * var(--u))}
-.craft-lvl{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);text-align:center}
+.craft-lvl{position:sticky;top:calc(-.4 * var(--u));z-index:3;background:var(--parchment);padding:calc(.4 * var(--u)) 0;font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);text-align:center}
 .craft-row{display:flex;align-items:center;justify-content:space-between;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-500);padding:calc(.6 * var(--u)) calc(.8 * var(--u))}
 .craft-info{display:flex;flex-direction:column;gap:calc(.25 * var(--u));flex:1}
 .craft-info b{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--ink)}
