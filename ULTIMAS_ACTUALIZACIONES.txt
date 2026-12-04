@@ -1,3 +1,6 @@
+2026-12-04 16:39:22
+- Muro sólido de un solo color madera, sin líneas
+
 2026-12-04 16:33:28
 - La ruedita recorre las 6 ranuras, también las vacías
 - Las teclas 1 a 6 seleccionan su ranura
@@ -7,12 +10,3 @@
 - K, I y L abren y cierran su ventana
 - Tras la valla de abajo solo se ve torso y cara
 - Sin baldosas ni muros cerca de la playa o la cueva
-
-2026-12-04 15:39:15
-- Sin dash en los dos modos
-- El personaje baja un poco más junto a vallas y puertas de abajo
-- FABRICAR el muro crea el muro en el inventario
-- Engranaje más pequeño y animado al clic
-- Botones de pausa sin parpadeo en el borde
-- Teclas rápidas K, I y L para personaje, inventario y crafting
-- La puerta suena primero y se abre o cierra 0,9 s después
