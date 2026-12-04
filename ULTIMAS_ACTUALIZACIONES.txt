@@ -1,3 +1,8 @@
+2026-12-04 16:33:28
+- La ruedita recorre las 6 ranuras, también las vacías
+- Las teclas 1 a 6 seleccionan su ranura
+- Muro en perfil: bloque sólido de madera de baldosa completa
+
 2026-12-04 15:57:26
 - K, I y L abren y cierran su ventana
 - Tras la valla de abajo solo se ve torso y cara
@@ -11,9 +16,3 @@
 - Botones de pausa sin parpadeo en el borde
 - Teclas rápidas K, I y L para personaje, inventario y crafting
 - La puerta suena primero y se abre o cierra 0,9 s después
-
-2026-12-04 15:11:53
-- Baldosas en huequitos junto a vallas y objetos
-- Desmontar baldosas con clic derecho y martillo
-- Pintar baldosas arrastrando el mouse
-- Botón FABRICAR del muro según tablones
