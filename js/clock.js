@@ -36,4 +36,4 @@ function openTimePanel(){if(!godMode||timePanelOpen||wxWheelOpen)return;if(st!==
 function closeTimePanel(apply){if(!timePanelOpen)return;if(!apply)gameMin=timeOrigMin;timePanelOpen=false;$('timePanel').hidden=true;st=timePrevSt}
 function makeBolt(){let x=rr(40,VW-40),y=0;const pts=[[x,y]];while(y<VH*.45){y+=rr(18,30);x+=rr(-22,22);x=Math.max(10,Math.min(VW-10,x));pts.push([x,y])}return pts}
 const reload=()=>{if(st==='play'&&P.rl<=0&&P.wi!==4){const w=WP[P.wi];if(P.ammo<effMag(P.wi)&&(godMode||P.res[P.wi]>0)){P.rl=effRel(P.wi);P.rlTot=P.rl;playReload(P.wi)}else if(P.ammo<effMag(P.wi)){playNoAmmo();toast('SIN MUNICIÓN — compra en la tienda')}}};
-const pause=()=>{if(st==='play')openPause();else if(st==='pause'){if(!$('controls').hidden||!$('options').hidden||!$('help').hidden)backToPause();else closePause()}};
+const pause=()=>{if(typeof hideDismantle==='function')hideDismantle();if(st==='play')openPause();else if(st==='pause'){if(!$('controls').hidden||!$('options').hidden||!$('help').hidden)backToPause();else closePause()}};

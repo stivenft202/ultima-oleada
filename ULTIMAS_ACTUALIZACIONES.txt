@@ -1,4 +1,4 @@
-2026-12-04 13:34:22
+2026-12-04 13:44:57
 - Barras con degradado e iconos: corazón, rayo y pollo
 - Barra de hambre verde solo en supervivencia
 - ESC cierra la pausa y cargar avisa sobre la ranura
@@ -19,6 +19,7 @@
 - Desmontar vallas y puertas con martillo, dureza de muros y limpieza de iconos
 - Lluvia audible, desmontar se oculta y segunda pasada de rendimiento
 - Armas sin puntitos blancos y desmontar solo a un tile
+- Botón de engranaje de pausa y desmontar se oculta al abrir menús
 
 2026-12-03 18:44:43
 - Brazos bombeando al caminar y correr
