@@ -1,3 +1,7 @@
+2026-12-04 17:05:23
+- Muros laterales tipo plano: centro oscuro y bordes claros
+- Los muros sólidos ya no se traspasan por abajo
+
 2026-12-04 16:41:55
 - Muro sólido café claro, un solo color sin líneas
 
@@ -5,8 +9,3 @@
 - La ruedita recorre las 6 ranuras, también las vacías
 - Las teclas 1 a 6 seleccionan su ranura
 - Muro en perfil: bloque sólido de madera de baldosa completa
-
-2026-12-04 15:57:26
-- K, I y L abren y cierran su ventana
-- Tras la valla de abajo solo se ve torso y cara
-- Sin baldosas ni muros cerca de la playa o la cueva
