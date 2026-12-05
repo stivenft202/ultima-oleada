@@ -8,7 +8,7 @@ const ITEM_ART_SRC={baldosaCeramica:'assets/items/baldosaCeramica.webp',baldosaM
  ammo0:'assets/items/ammo0.webp',ammo1:'assets/items/ammo1.webp',
  ammo2:'assets/items/ammo2.webp',ammo3:'assets/items/ammo3.webp',
  med:'assets/items/med.webp',med2:'assets/items/med2.webp',
- arm:'assets/items/arm.webp',lamp:'assets/items/lamp.webp',
+ arm:'assets/items/arm.webp',lamp:'assets/items/lamp.webp',lampOff:'assets/items/lamp_off.webp',
  boots:'assets/items/boots.webp',coffee:'assets/items/coffee.webp',
  key:'assets/items/key.webp',axe:'assets/items/axe.webp',martillo:'assets/items/martillo.webp',picoCobre:'assets/items/picoCobre.webp',picoHierro:'assets/items/picoHierro.webp',hachaPiedra:'assets/items/hachaPiedra.webp',
  manzana:'assets/items/manzana.webp',pera:'assets/items/pera.webp',naranja:'assets/items/naranja.webp',limon:'assets/items/limon.webp',mango:'assets/items/mango.webp',cereza:'assets/items/cereza.webp',coco:'assets/items/coco.webp',platano:'assets/items/platano.webp',frutaLunar:'assets/items/frutaLunar.webp'};

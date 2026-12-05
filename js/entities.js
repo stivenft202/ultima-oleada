@@ -81,11 +81,7 @@ function tryPlayerDismember(z){
    A los deathDelay segundos sale el aviso de muerte. */
 function updDead(dt){
   deathT+=dt;
-  gameMin=(gameMin+dt/5)%1440;wxT-=dt;if(wxT<=0){pickWeather();wxT=wxInterval()}
-  if(weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:-30,vy:rr(420,620),k:'r'})}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}}
-  if(flash>0)flash=Math.max(0,flash-dt*2.5);
-  if(weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
-  for(let i=Wx.length-1;i>=0;i--){const w=Wx[i];w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r')Pa.push({x:w.x,y:camY+VH+8,vx:0,vy:0,l:.22,c:'#9ac8f0',s:1,k:'p'});Wx.splice(i,1)}}
+  gameMin=(gameMin+dt/5)%1440;wxUpdate(dt);wxSpawnParticles(dt);if(flash>0)flash=Math.max(0,flash-dt*2.5);
   for(const z of Z){
     if(z.dead)continue;
     let dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1,vx=dx/d,vy=dy/d;

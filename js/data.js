@@ -28,7 +28,7 @@ function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undef
 function saveVolPrefs(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_vol',String(vol));localStorage.setItem('ultima_oleada_volMusic',String(volMusic));localStorage.setItem('ultima_oleada_volAmb',String(volAmb))}}catch(e){}}
 function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_vol');if(s!==null){const v=parseFloat(s);if(isFinite(v))vol=Math.max(0,Math.min(1,v))}const m=localStorage.getItem('ultima_oleada_volMusic');if(m!==null){const v=parseFloat(m);if(isFinite(v))volMusic=Math.max(0,Math.min(1,v))}const a=localStorage.getItem('ultima_oleada_volAmb');if(a!==null){const v=parseFloat(a);if(isFinite(v))volAmb=Math.max(0,Math.min(1,v))}}}catch(e){}}
 /* Sonido de lluvia en bucle (bajo, en segundo plano; va con la música). */
-function setRainSound(){if(!AC||!rainG)return;if(AC.state==='suspended')AC.resume();rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.16:0}
+function setRainSound(){if(!AC||!rainG)return;if(AC.state==='suspended')AC.resume();rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.16*((typeof WS!=='undefined'&&WS)?WS.wxInt:1):0}
 function setClockVisible(v){clockVisible=v;$('clock').hidden=!v;try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_clock',v?'1':'0')}catch(e){}const b=$('clockBtn');if(b){b.textContent=v?'VISIBLE':'OCULTO';b.classList.toggle('on',v)}}
 /* Tab: muestra u oculta TODA la interfaz en partida (barras, arma,
    contadores, reloj, barra rápida y distintivos), no solo el reloj. */
@@ -136,10 +136,16 @@ const INTERACTABLES={
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
+ 98:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(Math.abs(px-i)+Math.abs(py-j)!==1)return;enterCave(pilotLadder2&&i===pilotLadder2[0]&&j===pilotLadder2[1]?2:1)}},
+ 99:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1]){exitCave(2);return}if(!caveLadderBase||px!==caveLadderBase[0]||py!==caveLadderBase[1])return;exitCave(1)}},
 };
 let fruitShake={};
 function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
 function shakeFruit(tx,ty){if(!fruitReady(tx,ty))return;const k=tx+','+ty;let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick';if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
+function ladderPromptInfo(){if(!P||st!=='play')return null;const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(!inCave){if(pilotLadder&&Math.abs(px-pilotLadder[0])+Math.abs(py-pilotLadder[1])===1)return{tx:pilotLadder[0],ty:pilotLadder[1],label:'BAJAR',kind:'down',n:1};if(pilotLadder2&&Math.abs(px-pilotLadder2[0])+Math.abs(py-pilotLadder2[1])===1)return{tx:pilotLadder2[0],ty:pilotLadder2[1],label:'BAJAR',kind:'down',n:2};return null}if(caveLadderBase&&px===caveLadderBase[0]&&py===caveLadderBase[1])return{tx:caveLadderBase[0],ty:caveLadderBase[1]-1,label:'SUBIR',kind:'up',n:1};if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1])return{tx:caveLadderBase2[0],ty:caveLadderBase2[1]-1,label:'SUBIR',kind:'up',n:2};return null}
+function ladderHover(info){if(!info)return false;const wx=mx+camX,wy=my+camY;const x=info.tx*T,y=info.ty*T;return wx>=x-4&&wx<=x+T+4&&wy>=y-30&&wy<=y+T+4}
+function tryLadderClick(){const info=ladderPromptInfo();if(!info||!ladderHover(info))return false;if(info.kind==='down')enterCave(info.n);else exitCave(info.n);return true}
+function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;const x=Math.round(info.tx*T+16-cx),y=Math.round(info.ty*T-cy);const ix=x-11,iy=y-30;X.fillStyle='#efe0bd';X.fillRect(ix,iy,22,22);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(ix+1,iy+1,20,20);X.fillStyle='#6b4423';X.fillRect(ix+6,iy+4,3,14);X.fillRect(ix+13,iy+4,3,14);for(let k=0;k<3;k++)X.fillRect(ix+6,iy+7+k*5,10,2);if(ladderHover(info)){X.font='700 11px Oswald,sans-serif';X.textAlign='center';const w=X.measureText(info.label).width+14;X.fillStyle='#efe0bd';X.fillRect(x-w/2,iy-22,w,16);X.strokeStyle='#6b4423';X.strokeRect(x-w/2+1,iy-21,w-2,14);X.fillStyle='#4a2f14';X.fillText(info.label,x,iy-10)}}
 function tryInteract(){if(tryPickupLogs())return;
  {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
   for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}

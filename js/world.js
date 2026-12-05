@@ -32,6 +32,7 @@
    solo existe por dentro, para colisiones y para colocar objetos. */
 let M=[],mapSeed=7,spawnTX=42,spawnTY=32,landTiles=[];
 let inCave=false,surfaceState=null,caveEntrance=null,caveFading=false;
+const PILOT_SEED=20261205;let pilotLadder=null,pilotLadder2=null,pilotSpawn=null,caveZombieSpots=[],caveStart=null,caveStart2=null,caveLadderBase=null,caveLadderBase2=null,caveEntrance2=null;
 /* Faro, naufragio y vida ambiental (se rellenan en buildMap). */
 let lighthouse=null,shipwreck=null,crabs=[],fishSpots=[],butterflies=[],fireflies=[],birds=[];
 /* ---------- MAR: UNA sola masa, forma suave e irregular ---------- */
@@ -434,7 +435,7 @@ function nearSand(x,y){for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]
    interior quedaría sellado (la Ronda 15 lo prohíbe). */
 function nearRuin(x,y){for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]]&&M[y+d[1]][x+d[0]];if(t===25||t===26||t===27||t===36)return true}return false}
 function buildMap(seed){
- mapSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;
+ mapSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;pilotLadder=null;pilotLadder2=null;pilotSpawn=null;caveEntrance=null;caveEntrance2=null;caveLadderBase=null;caveLadderBase2=null;caveStart=null;caveStart2=null;caveZombieSpots=[];
  rs=mapSeed;MW=600;MH=600;worldProfile=makeWorldProfile();
  M=[];for(let y=0;y<MH;y++)M[y]=new Array(MW).fill(19);
  bFacing.clear();bFloors.clear();bShop.clear();cityBlocks=[];
@@ -1559,17 +1560,8 @@ function buildMap(seed){
     entero (ni mar ni baldosas). */
  genSeaElems();
  chunkCache.clear();
- /* --- CUEVA (muestra): montículo con entrada frontal al sur, en la
-    pradera cerca del spawn. Entrada estrecha (2 casillas); el
-    montículo es considerable pero no enorme y su borde es irregular. */
- {const ccx=spawnTX+16,ccy=spawnTY-14;
-  for(let y=ccy-5;y<=ccy+5;y++)for(let x=ccx-8;x<=ccx+8;x++){
-   if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
-   const dx=(x-ccx)/7.5,dy=(y-ccy)/4.2,d=Math.hypot(dx,dy),wob=1+0.12*Math.sin(Math.atan2(dy,dx)*3+mapSeed);
-   if(d<wob&&M[y][x]!==19&&M[y][x]!==20)M[y][x]=81}
-  M[ccy+4][ccx]=80;M[ccy+3][ccx]=80;caveEntrance=[ccx,ccy+4];
-  for(let y=ccy+5;y<=ccy+8;y++)for(let x=ccx-1;x<=ccx+2;x++)if(M[y]&&M[y][x]!==19&&M[y][x]!==20)M[y][x]=0;
-  landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));}
+ /* La cueva manual de muestra fue eliminada: solo queda el subterráneo piloto por escalera. */
+ if(mapSeed===PILOT_SEED&&typeof gameMode!=='undefined'&&gameMode==='supervivencia'){const ps=findBiomeSpawn('jungla');if(ps){pilotSpawn=ps;const offs=[[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[-1,2],[3,0],[-3,0]];let lp=null;for(const o of offs){const x=ps[0]+o[0],y=ps[1]+o[1];if(M[y]&&WALK_T.includes(M[y][x])&&M[y][x]!==19&&M[y][x]!==20){lp=[x,y];break}}if(lp){pilotLadder=lp;caveEntrance=lp;M[lp[1]][lp[0]]=98;let l2=null;for(let r=70;r<=140&&!l2;r+=5){for(let a=0;a<360&&!l2;a+=6){const x=ps[0]+Math.round(Math.cos(a*Math.PI/180)*r),y=ps[1]+Math.round(Math.sin(a*Math.PI/180)*r);if(M[y]&&M[y+1]&&WALK_T.includes(M[y][x])&&M[y][x]!==19&&M[y][x]!==20&&WALK_T.includes(M[y+1][x]))l2=[x,y]}}if(l2){pilotLadder2=l2;caveEntrance2=l2;M[l2[1]][l2[0]]=98}landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));}}}
 }
 const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97)return false;return t>=2};
 /* ---------- MAPA POR TROZOS (chunks, v2026-11-23c) ---------- */
@@ -1783,15 +1775,33 @@ let _plainGround=false;
 function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  if(t===83){/* pared de cueva: frontal café alta hacia el sur, contorno simple a los lados, negro en el resto */
   const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89;
-  const below=M[ty+1]&&fl(M[ty+1][tx]),below2=M[ty+2]&&fl(M[ty+2][tx]);
-  if(below){R2(mc,x,y,T,T,'#6a4a30');R2(mc,x,y,T,5,'#7a5a3a');R2(mc,x,y+12,T,2,'rgba(0,0,0,.25)');R2(mc,x,y+22,T,2,'rgba(0,0,0,.25)');
+  /* Altura de la pared: frontal de 3 tiles hacia el sur (distancia al
+     suelo o a la escalera de abajo: 1 frontal, 2 media, 3 alta). */
+  let fd=0;for(let k=1;k<=3;k++){const bt=M[ty+k]&&M[ty+k][tx];if(fl(bt)||bt===99){fd=k;break}}
+  if(fd===1){R2(mc,x,y,T,T,'#6a4a30');R2(mc,x,y,T,5,'#7a5a3a');R2(mc,x,y+12,T,2,'rgba(0,0,0,.25)');R2(mc,x,y+22,T,2,'rgba(0,0,0,.25)');
    for(let k=0;k<5;k++)R2(mc,x+(hs(tx,ty,k+1510)*26|0),y+4+(hs(tx,ty,k+1520)*24|0),3,2,k%2?'#54382a':'#8a6a44');
-   R2(mc,x,y+29,T,3,'rgba(0,0,0,.4)');if(!(M[ty-1]&&M[ty-1][tx]===83))R2(mc,x,y,T,7,'#000000')}
-  else if(below2){R2(mc,x,y,T,T,'#54382a');R2(mc,x,y+24,T,8,'#5f4028');for(let k=0;k<4;k++)R2(mc,x+(hs(tx,ty,k+1530)*26|0),y+6+(hs(tx,ty,k+1540)*20|0),3,2,'#6a4a30');R2(mc,x,y,T,7,'#000000')}
+   R2(mc,x,y+29,T,3,'rgba(0,0,0,.4)')}
+  else if(fd===2){R2(mc,x,y,T,T,'#54382a');R2(mc,x,y+24,T,8,'#5f4028');for(let k=0;k<4;k++)R2(mc,x+(hs(tx,ty,k+1530)*26|0),y+6+(hs(tx,ty,k+1540)*20|0),3,2,'#6a4a30');R2(mc,x,y,T,7,'#2a1d12')}
   else if(fl(M[ty][tx-1])||fl(M[ty][tx+1])||(M[ty-1]&&fl(M[ty-1][tx]))){R2(mc,x,y,T,T,'#241a12');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+1550)*26|0),y+(hs(tx,ty,k+1560)*26|0),3,2,'#3a2c1e')}
-  else R2(mc,x,y,T,T,'#000000');
+  else R2(mc,x,y,T,T,'#20160f');
   return}
- if(t===82||t===84||t===85||t===86||t===87||t===88||t===89){R2(mc,x,y,T,T,['#3a3630','#403a34','#35302c'][(hs(tx,ty,1301)*3)|0]);for(let k=0;k<6;k++)R2(mc,x+(hs(tx,ty,k+1310)*28|0),y+(hs(tx,ty,k+1320)*28|0),2,2,k%2?'#2c2824':'#4a443c');return}
+ if(t===99){/* escalera bajita sobre la pared: 3 tiles, detrás de los 2
+   bajos va la frontal de la pared y el tercero supera en uno su altura. */
+  let d=0;while(M[ty+d+1]&&M[ty+d+1][tx]===99)d++;
+  if(d===0){R2(mc,x,y,T,T,'#6a4a30');R2(mc,x,y,T,5,'#7a5a3a');R2(mc,x,y+12,T,2,'rgba(0,0,0,.25)');R2(mc,x,y+22,T,2,'rgba(0,0,0,.25)');R2(mc,x,y+29,T,3,'rgba(0,0,0,.4)')}
+  else if(d===1){R2(mc,x,y,T,T,'#54382a');R2(mc,x,y+24,T,8,'#5f4028');R2(mc,x,y,T,7,'#2a1d12')}
+  else R2(mc,x,y,T,T,'#20160f');
+  for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+1800)*26|0),y+4+(hs(tx,ty,k+1810)*24|0),3,2,'rgba(42,29,18,.6)');return}
+ if(t===82||t===84||t===85||t===86||t===87||t===88||t===89){R2(mc,x,y,T,T,['#3a2e22','#433627','#33291e'][(hs(tx,ty,1301)*3)|0]);for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k+1310)*28|0),y+(hs(tx,ty,k+1320)*28|0),2,2,k%2?'#2a2016':'#55432f');
+  if(t===82){/* decoraciones del suelo de cueva: plantitas, musgo, piedritas, honguitos y grietas; planas, sin colisión */
+   const nw=(M[ty-1]&&M[ty-1][tx]===83)||(M[ty+1]&&M[ty+1][tx]===83)||M[ty][tx-1]===83||M[ty][tx+1]===83;
+   if(hs(tx,ty,2101)>.55)R2(mc,x+3+(hs(tx,ty,2102)*20|0),y+4+(hs(tx,ty,2103)*20|0),6,3,'rgba(20,14,8,0.35)');/* humedad */
+   if(hs(tx,ty,2110)>.45){const px2=x+4+(hs(tx,ty,2111)*22|0),py2=y+5+(hs(tx,ty,2112)*20|0);R2(mc,px2,py2,3,2,'#6a5a48');R2(mc,px2+3,py2+1,2,2,'#55432f');R2(mc,px2+1,py2-1,2,1,'#7a6850')}/* piedritas */
+   if(hs(tx,ty,2120)>(nw?.45:.68)){const gx=x+4+(hs(tx,ty,2121)*22|0),gy=y+7+(hs(tx,ty,2122)*18|0);R2(mc,gx+1,gy,1,4,'#3a5a30');R2(mc,gx,gy-2,3,2,'#4a6a3a');R2(mc,gx+2,gy-1,2,2,'#2f4a28');R2(mc,gx+1,gy-3,1,1,'#5a7a44');if(hs(tx,ty,2123)>.5){R2(mc,gx+4,gy+2,1,3,'#3a5a30');R2(mc,gx+3,gy,3,2,'#446434')}}/* plantita */
+   if(hs(tx,ty,2130)>.84){const hx2=x+5+(hs(tx,ty,2131)*20|0),hy2=y+6+(hs(tx,ty,2132)*18|0);R2(mc,hx2+1,hy2+2,1,3,'#d8cbb0');R2(mc,hx2-1,hy2,5,2,'#8a6a4a');R2(mc,hx2+1,hy2,1,1,'#e8dcc0')}/* honguito */
+   if(hs(tx,ty,2140)>.6){const cx3=x+4+(hs(tx,ty,2141)*18|0),cy3=y+5+(hs(tx,ty,2142)*20|0);R2(mc,cx3,cy3,5,1,'#241a12');R2(mc,cx3+4,cy3+1,2,1,'#241a12')}/* grieta */
+   if(hs(tx,ty,2150)>.72)R2(mc,x+3+(hs(tx,ty,2151)*24|0),y+3+(hs(tx,ty,2152)*24|0),2,2,hs(tx,ty,2153)>.5?'#4a6a3a':'#6a5a48')}
+  return}
  if(t===81){/* montañita con niveles de relieve: el nivel sube hacia el centro y baja en los bordes */
   const is81=(xx,yy)=>M[yy]&&M[yy][xx]===81;
   let r1=0,r2=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(is81(tx+i,ty+j))r1++;
@@ -1804,6 +1814,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   if(!is81(tx-1,ty))R2(mc,x,y,3,T,'rgba(0,0,0,.18)');
   if(!is81(tx+1,ty))R2(mc,x+29,y,3,T,'rgba(255,235,200,.12)');
   return}
+ if(t===98){R2(mc,x,y,T,T,'#6b5a42');for(let k=0;k<8;k++)R2(mc,x+(hs(tx,ty,k+1600)*28|0),y+(hs(tx,ty,k+1610)*28|0),2,2,k%2?'#5a4a36':'#7a6850');return}
  if(t===80){R2(mc,x,y,T,T,'#000000');return}
  const dx=x+16-islandCX,dy=y+16-islandCY;
  /* Los tiles de agua y el puente NO se recortan a la hierba: el río
@@ -1981,6 +1992,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  if(t===55){/* charco: agua estancada con reflejo y borde oscuro */
   R2(mc,x+4,y+8,24,16,'#3a4a5a');R2(mc,x+6,y+10,20,3,'#5a7a9a');R2(mc,x+8,y+18,12,2,'#2a3a4a');
   R2(mc,x+4,y+8,24,2,'#6a8aaa');if(hs(tx,ty,115)>.5)R2(mc,x+10+(hs(tx,ty,116)*12|0),y+12,4,1,'rgba(220,230,240,0.6)')}}
+ if(!inCave&&pilotLadder&&Math.hypot(tx-pilotLadder[0],ty-pilotLadder[1])<=3){mc.save();mc.beginPath();mc.rect(x,y,T,T);mc.clip();const cx=pilotLadder[0]*T+16,cy=pilotLadder[1]*T+16;disc(mc,cx,cy,74,'rgba(107,90,66,0.82)');disc(mc,cx,cy,54,'rgba(90,74,54,0.90)');disc(mc,cx,cy,36,'rgba(74,56,40,0.94)');for(let k=0;k<10;k++)R2(mc,x+(hs(tx,ty,k+1700)*28|0),y+(hs(tx,ty,k+1710)*28|0),2,2,k%2?'rgba(60,46,30,0.55)':'rgba(140,116,84,0.45)');mc.restore()}
  if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);
 }
 /* Pinta el objeto de un tile (árbol, edificio, caja, coche...). */
@@ -2548,7 +2560,13 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
   if(t===86){R2(mc,x+14,y+15,4,6,'#d9b13b');R2(mc,x+15,y+17,2,2,'#5a4a10')}else{R2(mc,x+6,y+7,20,4,'#8a6a34');R2(mc,x+9,y+12,14,3,'#d9b13b')}}
  if(t===88){/* llave de cobre */
   R2(mc,x+8,y+15,4,4,'#d9b13b');R2(mc,x+12,y+16,10,2,'#d9b13b');R2(mc,x+19,y+18,2,3,'#d9b13b');R2(mc,x+22,y+18,2,3,'#d9b13b')}
- if(t===89){/* salida de la cueva: baldosas oscuras, sin luz amarilla */
+ if(t===98){/* escalera de mano superficial: brazos completos, sin rectángulos negros en la base */
+  R2(mc,x+3,y+3,26,26,'#120b06');R2(mc,x+6,y+6,20,20,'#050302');
+  R2(mc,x+9,y-7,4,38,'#4c5157');R2(mc,x+9,y-7,3,38,'#aeb4ba');R2(mc,x+19,y-7,4,38,'#4c5157');R2(mc,x+19,y-7,3,38,'#aeb4ba');
+  for(let k=0;k<4;k++){R2(mc,x+9,y+5+k*7,14,3,'#aeb4ba');R2(mc,x+9,y+7+k*7,14,1,'#4c5157');if(k%2===0)R2(mc,x+13,y+5+k*7,3,2,'#b06a32')}}
+ if(t===99){/* escalera interior vertical: se usa solo desde la base de suelo */
+  R2(mc,x+9,y,4,32,'#4c5157');R2(mc,x+9,y,3,32,'#aeb4ba');R2(mc,x+19,y,4,32,'#4c5157');R2(mc,x+19,y,3,32,'#aeb4ba');for(let k=0;k<4;k++)R2(mc,x+9,y+4+k*8,14,3,'#aeb4ba');if(!(M[ty-1]&&M[ty-1][tx]===99)){R2(mc,x+7,y-3,8,4,'#aeb4ba');R2(mc,x+17,y-3,8,4,'#aeb4ba')}if(!(M[ty+1]&&M[ty+1][tx]===99))R2(mc,x+6,y+29,20,3,'rgba(0,0,0,.35)')}
+ if(t===89){/* salida interior antigua: baldosas oscuras */
   R2(mc,x,y,T,T,'#000000')}
 }
 /* Pinta un solo tile en el `mc` actual (un trozo). El mar (19) y la arena
@@ -2638,46 +2656,97 @@ function paintTile(tx,ty){if(M[ty]&&M[ty][tx]!==19&&M[ty][tx]!==20)invalidateTil
    lago) unidas por túneles de borracho de 3 casillas. Bifurcación:
    rama corta de exploración (con la llave) y rama principal al cofre.
    Sin oleadas dentro: solo unos pocos zombis separados. */
-function buildCave(){
- const W=90,H=70;const g=[];
- for(let y=0;y<H;y++){g.push(new Array(W).fill(83))}
- const stamp=(cx,cy,rx,ry)=>{for(let y=cy-ry-2;y<=cy+ry+2;y++)for(let x=cx-rx-2;x<=cx+rx+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const dx=(x-cx)/rx,dy=(y-cy)/ry,d=Math.hypot(dx,dy),wob=1+0.18*Math.sin(Math.atan2(dy,dx)*3+mapSeed*1.7)+0.1*Math.sin(Math.atan2(dy,dx)*5);if(d<wob)g[y][x]=82}};
- const tunnel=(x0,y0,x1,y1)=>{let x=x0,y=y0,gd=0;while((x!==x1||y!==y1)&&gd++<400){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(g[y+j]&&g[y+j][x+i]!==undefined)g[y+j][x+i]=82;if(rnd()<0.72){if(x!==x1)x+=Math.sign(x1-x);else y+=Math.sign(y1-y)}else{if(y!==y1)y+=Math.sign(y1-y);else x+=Math.sign(x1-x)}}};
- stamp(45,62,8,5);stamp(45,42,10,7);stamp(45,26,8,6);stamp(26,30,5,4);stamp(64,30,5,4);stamp(24,10,7,5);stamp(66,12,5,4);
- tunnel(45,62,45,42);tunnel(45,42,45,26);tunnel(45,26,26,30);tunnel(45,26,64,30);tunnel(45,26,24,10);tunnel(45,26,66,12);
- g[66][44]=89;g[66][45]=89;g[66][46]=89;g[66][47]=89;g[66][48]=83;for(let x=43;x<=48;x++)g[67][x]=83;
- g[28][23]=88;g[8][20]=86;
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(g[y][x]!==82)continue;const h=hs(x,y,1201);const nearVoid=g[y-1][x]===83||g[y+1][x]===83||g[y][x-1]===83||g[y][x+1]===83;if(g[y][x]===82&&h>0.96&&nearVoid&&Math.hypot(x-45,y-62)>6)g[y][x]=84;else if(g[y][x]===82&&h>0.90&&nearVoid)g[y][x]=85}
+
+function buildPilotCave(){
+ /* Cueva procedural grande y laberíntica. Método: laberinto por
+    backtracking recursivo sobre una rejilla de celdas (corredores de
+    3 casillas), con bucles extra rompiendo algunas paredes, cámaras
+    elípticas en nodos al azar y todo con la semilla del mapa. Un BFS
+    final garantiza que las dos escaleras quedan conectadas. */
+ const W=240,H=170,g=[];
+ for(let y=0;y<H;y++)g.push(new Array(W).fill(83));
+ let a=(mapSeed^0x9e3779b9)>>>0;const rng=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+ const carve=(x,y,r=1)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=x+i,yy=y+j;if(xx>0&&yy>0&&xx<W-1&&yy<H-1)g[yy][xx]=82}};
+ const stamp=(cx,cy,rx,ry)=>{for(let y=cy-ry-2;y<=cy+ry+2;y++)for(let x=cx-rx-2;x<=cx+rx+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const dx=(x-cx)/rx,dy=(y-cy)/ry,d=Math.hypot(dx,dy),wob=1+0.16*Math.sin(Math.atan2(dy,dx)*3+mapSeed*0.01)+0.08*Math.sin(Math.atan2(dy,dx)*5);if(d<wob)g[y][x]=82}};
+ const tunnel=(x0,y0,x1,y1)=>{let x=x0,y=y0,gd=0;while((x!==x1||y!==y1)&&gd++<1600){carve(x,y,1);const dx=x1-x,dy=y1-y;if(rng()<0.68){if(Math.abs(dx)>=Math.abs(dy)&&dx!==0)x+=Math.sign(dx);else if(dy!==0)y+=Math.sign(dy);else if(dx!==0)x+=Math.sign(dx)}else{if(rng()<0.5&&dy!==0)y+=Math.sign(dy);else if(dx!==0)x+=Math.sign(dx);else if(dy!==0)y+=Math.sign(dy)}}carve(x1,y1,1)};
+ /* Laberinto: celdas cada 6 casillas, corredores de 3 de ancho. */
+ const CS=6,COLS=Math.floor((W-12)/CS),ROWS=Math.floor((H-12)/CS);
+ const cellX=c=>6+c*CS+2,cellY=r=>6+r*CS+2;
+ const seen=new Set(),stack=[[0,0]];seen.add('0,0');carve(cellX(0),cellY(0),1);
+ while(stack.length){const [cx,cy]=stack[stack.length-1];
+  const opts=[];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&!seen.has(nx+','+ny))opts.push([nx,ny])}
+  if(!opts.length){stack.pop();continue}
+  const [nx,ny]=opts[(rng()*opts.length)|0];seen.add(nx+','+ny);
+  const x0=cellX(cx),y0=cellY(cy),x1=cellX(nx),y1=cellY(ny);
+  const sx=Math.sign(x1-x0),sy=Math.sign(y1-y0);let x=x0,y=y0;
+  while(x!==x1||y!==y1){carve(x,y,1);if(x!==x1)x+=sx;else y+=sy}carve(x1,y1,1);
+  stack.push([nx,ny])}
+ /* Bucles: romper paredes al azar entre celdas vecinas. */
+ for(let k=0;k<COLS*ROWS*0.14;k++){const cx=(rng()*COLS)|0,cy=(rng()*ROWS)|0;const horiz=rng()<0.5;
+  const nx=cx+(horiz?1:0),ny=cy+(horiz?0:1);if(nx>=COLS||ny>=ROWS)continue;
+  const x0=cellX(cx),y0=cellY(cy),x1=cellX(nx),y1=cellY(ny);
+  const sx=Math.sign(x1-x0),sy=Math.sign(y1-y0);let x=x0,y=y0;
+  while(x!==x1||y!==y1){carve(x,y,1);if(x!==x1)x+=sx;else y+=sy}carve(x1,y1,1)}
+ /* Cámaras en nodos al azar del laberinto. */
+ for(let k=0;k<14;k++){const cx=(rng()*COLS)|0,cy=(rng()*ROWS)|0;stamp(cellX(cx),cellY(cy),6+((rng()*5)|0),4+((rng()*4)|0))}
+ /* Escaleras en espejo de la superficie, pegadas a la pared norte de
+    su cámara: 4 tiles verticales, el de arriba supera en un tile la
+    altura de la pared. */
+ const b1=[cellX(2),cellY(ROWS-3)];
+ const _sdx=(pilotLadder&&pilotLadder2)?pilotLadder2[0]-pilotLadder[0]:68;
+ const _sdy=(pilotLadder&&pilotLadder2)?pilotLadder2[1]-pilotLadder[1]:0;
+ const b2=[Math.max(8,Math.min(W-9,b1[0]+_sdx)),Math.max(10,Math.min(H-10,b1[1]+_sdy))];
+ stamp(b1[0],b1[1]+4,9,6);stamp(b2[0],b2[1]+4,9,6);
+ tunnel(b1[0],b1[1]+2,cellX(2),cellY(ROWS-3));tunnel(b2[0],b2[1]+2,cellX(Math.min(COLS-1,2+Math.round(_sdx/CS))),cellY(ROWS-3));
+ const placeLadder=(bx,by)=>{
+  for(let y=by-4;y<=by-1;y++)for(let dx=-1;dx<=1;dx++)g[y][bx+dx]=83;
+  for(let y=by-3;y<=by-1;y++)g[y][bx]=99;
+  g[by][bx]=82;carve(bx,by+1,1);carve(bx,by+2,1)};
+ placeLadder(b1[0],b1[1]);placeLadder(b2[0],b2[1]);
+ caveLadderBase=b1.slice();caveStart=[b1[0],b1[1]+2];
+ caveLadderBase2=b2.slice();caveStart2=[b2[0],b2[1]+2];
+ /* BFS: distancias desde la entrada 1 y garantía de conexión. */
+ const dist=new Map(),q=[caveStart.slice()];dist.set(q[0][0]+','+q[0][1],0);
+ for(let qi=0;qi<q.length;qi++){const [x,y]=q[qi],d=dist.get(x+','+y);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=xx+','+yy;if(!g[yy]||g[yy][xx]!==82||dist.has(k))continue;dist.set(k,d+1);q.push([xx,yy])}}
+ if(!dist.has(b2[0]+','+b2[1])){tunnel(b1[0],b1[1]+2,b2[0],b2[1]+2);placeLadder(b1[0],b1[1]);placeLadder(b2[0],b2[1])}
+ const cand=[];
+ for(const [k,d] of dist){if(d<20)continue;const [x,y]=k.split(',').map(Number);if(g[y][x]!==82)continue;let open=true;for(let j=-1;j<=1&&open;j++)for(let i=-1;i<=1;i++)if(!g[y+j]||g[y+j][x+i]!==82)open=false;if(open)cand.push([x,y,d])}
+ cand.sort((p,q)=>q[2]-p[2]);caveZombieSpots=[];
+ for(const c of cand){if(caveZombieSpots.length>=8)break;if(caveZombieSpots.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>=16))caveZombieSpots.push([c[0],c[1]])}
  return g;
 }
+function buildCave(){return buildPilotCave()}
 function caveTransition(fn){
- /* Fundido a negro de 1,5 s; en cuanto el personaje aparece en el
-    nuevo escenario ya se puede mover, sin esperar a que el fundido
-    termine de aclarar (corrección de Stiven, 2026-11-26). */
+ /* Fundido total máximo de 1,5 s: 0,75 s para oscurecer y 0,75 s para
+    aclarar. En cuanto el personaje aparece en el nuevo escenario ya se
+    puede mover, sin esperar a que el fundido termine de aclarar. */
  if(caveFading)return;caveFading=true;
  const f=$('fade');if(f)f.style.opacity='1';
- setTimeout(()=>{fn();caveFading=false;if(f)f.style.opacity='0'},1500);
+ setTimeout(()=>{fn();caveFading=false;if(f)f.style.opacity='0'},750);
 }
-function enterCave(){
+function enterCave(which){
+ if(typeof gameMode!=='undefined'&&gameMode!=='supervivencia')return;
  if(inCave||caveFading)return;
  caveTransition(()=>{
  surfaceState={M,MW,MH,BM,px:P.x,py:P.y,z:Z};
- M=buildCave();MW=90;MH=70;BM=new Uint8Array(MW*MH);
+ M=buildCave();MW=M[0].length;MH=M.length;BM=new Uint8Array(MW*MH);
  inCave=true;chunkCache.clear();Bu=[];Sp=[];Bo=[];Pk=[];
- P.x=45*T+16;P.y=64*T+16;
+ const cs=which===2&&caveStart2?caveStart2:caveStart;
+ P.x=(cs?cs[0]:45)*T+16;P.y=(cs?cs[1]:64)*T+16;
  Z=[];
- const spots=[[45,42],[52,26],[30,14],[66,14]];
+ const spots=caveZombieSpots.length?caveZombieSpots:[];
  const caveFloor=(x,y)=>{for(let r=0;r<8;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=x+i,yy=y+j;if(M[yy]&&M[yy][xx]===82&&M[yy-1][xx]===82&&M[yy+1][xx]===82&&M[yy][xx-1]===82&&M[yy][xx+1]===82)return[xx,yy]}return[x,y]};
- for(const sp0 of spots){if(gameMode==='supervivencia'&&!survIsNight())continue;const sp=caveFloor(sp0[0],sp0[1]);const c=ZT[0];Z.push({x:sp[0]*T+16,y:sp[1]*T+16,t:0,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0})}
+ for(const sp0 of spots){const sp=caveFloor(sp0[0],sp0[1]);const c=ZT[0];Z.push({x:sp[0]*T+16,y:sp[1]*T+16,t:0,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0})}
  Wx=[];setRainSound();setCaveAmbience();
- toast('CUEVA — sal por abajo');
+ toast('SUBTERRÁNEO PILOTO — sal por la escalera');
  });
 }
-function exitCave(){
+function exitCave(which){
  if(!inCave||!surfaceState||caveFading)return;
  caveTransition(()=>{
  M=surfaceState.M;MW=surfaceState.MW;MH=surfaceState.MH;BM=surfaceState.BM;
- P.x=surfaceState.px;P.y=(caveEntrance?caveEntrance[1]+1:Math.floor(surfaceState.py/T))*T+16;
+ const lad=which===2?(caveEntrance2||pilotLadder2):(caveEntrance||pilotLadder);
+ if(lad){P.x=lad[0]*T+16;P.y=(lad[1]+1)*T+16}else{P.x=surfaceState.px;P.y=surfaceState.py}
  inCave=false;surfaceState=null;chunkCache.clear();Bu=[];Sp=[];Bo=[];
  setCaveAmbience();setRainSound();
  });

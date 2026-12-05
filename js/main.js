@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0;function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;pad();if(st==='play')upd(d);else if(st==='dying'||st==='dead')updDead(d);/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'))render();requestAnimationFrame(loop)}
+let last=0;function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;pad();if(st==='play')upd(d);else if(st==='dying'||st==='dead')updDead(d);/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'))render();if(typeof drawMinimap==='function')drawMinimap();requestAnimationFrame(loop)}
 /* Pantalla de bioma (v2026-11-23e): JUGAR ya no arranca la partida
    directamente: muestra #biome y st se queda en 'menu' (la música del
    menú sigue sonando). Cada bioma arranca una partida nueva con semilla
@@ -55,7 +55,7 @@ function _perfStats(){
  const avg=f.reduce((s,v)=>s+v,0)/f.length;
  const p95=sorted[Math.floor(sorted.length*.95)],p99=sorted[Math.floor(sorted.length*.99)];
  const tir=f.filter(v=>v>33).length;
- return 'FPS '+(1000/avg).toFixed(0)+' · frame '+avg.toFixed(1)+'ms p95 '+p95.toFixed(1)+' p99 '+p99.toFixed(1)+' · tirones '+tir+'\nupd '+_perf.upd.toFixed(2)+'ms · render '+_perf.render.toFixed(2)+'ms · hierba '+_perf.tufts.toFixed(2)+'ms\nzombis '+Z.length+' · Wx '+Wx.length+' · Pa '+Pa.length+' · chunks '+chunkCache.size;
+ return 'FPS '+(1000/avg).toFixed(0)+' · frame '+avg.toFixed(1)+'ms p95 '+p95.toFixed(1)+' p99 '+p99.toFixed(1)+' · tirones '+tir+'\nupd '+_perf.upd.toFixed(2)+'ms · render '+_perf.render.toFixed(2)+'ms · hierba '+_perf.tufts.toFixed(2)+'ms\nzombis '+Z.length+' · Wx '+Wx.length+' · Pa '+Pa.length+' · chunks '+chunkCache.size+'\n'+((typeof wxDebugLine==='function')?wxDebugLine():'');
 }
 function _perfLoop(t){
  if(!_perf.on)return;
@@ -85,7 +85,7 @@ window.__stress=function(n,sec){
 
 loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();
-loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
+addEventListener('contextmenu',e=>e.preventDefault());loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
 (function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
  const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}

@@ -8,20 +8,12 @@ function upd(dt){
  let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading){ix=0;iy=0}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?19.6:28)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt/5;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
- if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt/5)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}if(!inCave){wxT-=dt;if(wxT<=0){pickWeather();wxT=wxInterval()}}
- if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}
-  /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
-  if(Math.random()<.6*fxQ&&Pa.length<350*fxQ)Pa.push(paNew(camX+rr(0,VW),camY+rr(0,VH),0,0,.22,'#9ac8f0',1,'p'))}
- if(flash>0)flash=Math.max(0,flash-dt*2.5);
- if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
- {let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'#9ac8f0',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
+ if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt/5)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}wxUpdate(dt);wxSpawnParticles(dt);if(flash>0)flash=Math.max(0,flash-dt*2.5);
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
  if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?181.5:165):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
  let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?181.5:165);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
  {const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T),pt=(M[pty]&&M[pty][ptx]!==undefined)?M[pty][ptx]:-1;
-  if(pt===80&&!inCave)enterCave();
-  else if(pt===89&&inCave)exitCave();
-  else if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();itemFeed('key',1)}}
+  if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
  if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;if(typeof playStepSound==='function')playStepSound(run);else nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */

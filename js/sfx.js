@@ -41,11 +41,11 @@ function playShot(wi){if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)pla
 function playReload(wi){if(wi===0)playAU('pistolReload');else if(wi===1)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()}
 let noAmmoLast=0;
 function playNoAmmo(){try{const now=Date.now();if(now-noAmmoLast<500)return;noAmmoLast=now;playAU('noAmmo')}catch(e){}}
-/* Pasos según el suelo bajo el personaje: baldosas (94-97 y superficies duras), hierba o tierra/arena. Alterna 1/2 como pie izquierdo/derecho. */
+/* Pasos según el suelo bajo el personaje: baldosas (94-97 y superficies duras), hierba o tierra/arena. Baldosa y tierra alternan 1/2 como pie izquierdo/derecho; la hierba elige al azar entre step_grass1.mp3 y step_grass2.mp3. En la cueva no suena ningún paso. Todos los pasos suenan un 20% más bajos (×0.8). */
 let _stepSide=0;
-function playStepSound(run){try{if(mute||!P||!M)return;const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;const fl=(typeof floorAt==='function')?floorAt(tx,ty):0;let kind='grass';
- if(fl>=94&&fl<=97||t===12||t===48||t===49||t===50||t===80||t===82||t===88||t===89||t===91||t===93||(typeof inCave!=='undefined'&&inCave))kind='tile';
- else if(t===1||t===13||t===32||t===41||t===58||t===59||t===60)kind='dirt';
- else if(typeof groundSoil==='function'){const soil=groundSoil(tx,ty);if(soil==='sand'||soil==='dirt'||soil==='swamp')kind='dirt';else if(soil==='concrete'||soil==='asphalt'||soil==='plaza'||soil==='cracked')kind='tile'}
- _stepSide=1-_stepSide;const key=kind==='tile'?(_stepSide?'stepTile1':'stepTile2'):kind==='dirt'?(_stepSide?'stepDirt1':'stepDirt2'):'stepGrass';
- const pool=AU[key];if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6));a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function playStepSound(run){try{if(mute||!P||!M||inCave)return;const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;if(t===32)return;const fl=(typeof floorAt==='function')?floorAt(tx,ty):0;let kind='grass';
+ if(fl>=94&&fl<=97||t===12||t===48||t===49||t===50||t===80||t===82||t===88||t===89||t===91||t===93)kind='tile';
+ else if(t===1||t===13||t===41||t===58||t===59||t===60)kind='dirt';
+ else if(typeof groundSoil==='function'){const soil=groundSoil(tx,ty);if(soil==='sand')return;if(soil==='dirt'||soil==='swamp')kind='dirt';else if(soil==='concrete'||soil==='asphalt'||soil==='plaza'||soil==='cracked')kind='tile'}
+ _stepSide=1-_stepSide;const key=kind==='tile'?(_stepSide?'stepTile1':'stepTile2'):kind==='dirt'?(_stepSide?'stepDirt1':'stepDirt2'):(Math.random()<.5?'stepGrass1':'stepGrass2');
+ const pool=AU[key];if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6)*0.8);a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}

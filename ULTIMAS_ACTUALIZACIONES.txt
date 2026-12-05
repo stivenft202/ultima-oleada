@@ -1,11 +1,8 @@
-2026-12-05 13:41:38
-- Sonidos en audio/sounds y música en audio/music
-- Pasos según baldosa, hierba o tierra
+2026-12-05 18:40:18
+- Botón 9 DIOS: atravesar paredes en superficie y subterráneo
 
-2026-12-05 13:30:58
-- ROTAR y tooltips se ocultan al abrir menús
-- Baldosas sin residuos de hierba ni polvo
+2026-12-05 18:35:26
+- Escaleras subterráneas más bajitas, de 3 tiles sobre la pared
 
-2026-12-05 13:02:28
-- Categorías solo en la pestaña de inventario
-- La ventana de personaje dice PERSONAJE
+2026-12-05 18:33:34
+- Escaleras subterráneas sobre la pared de la cueva, sin hueco
