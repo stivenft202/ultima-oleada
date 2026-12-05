@@ -7,6 +7,7 @@ QUÉ ES
 - El modo 3D es una representación voxel del mismo mundo: suelo por bloques, agua más baja, muros y puertas como bloques altos, árboles con tronco y copa de cubos, cajas/barriles/rocas como bloques, y jugador/zombis como figuras blocky con sombra.
 - No se cambiaron assets ni lógica: mapa, IA de zombis, daño, oleadas, inventario, crafting, guardado, tienda, clima y colisiones siguen siendo los mismos. Solo cambian render, cámara y entrada del modo 3D.
 - La vista 3D no se ve idéntica al pixel art 2D; es el mismo mundo dibujado con cubos.
+- Mejora gráfica posterior: texturas por cara generadas desde la paleta del juego (hierba, tierra, arena, piedra, agua, madera con vetas/tablones, puerta con refuerzo, hojas, troncos, cajas, metal, barriles y rocas), luz por orientación de cara, biseles, oclusión simple en bordes y bases, sombras suaves, niebla de distancia, cielo con degradado, sol/luna, nubes, agua semitransparente con brillo y espuma en bordes, plantas 3D ligeras, árboles con copa por capas y variación, muros con remate superior y grietas si están dañados, y jugador/zombis blocky con cara, pelo, cinturón, zapatos, brazos/piernas con balanceo y detalles por tipo. Todo sigue siendo solo render: no cambian daño, IA, velocidad, colisiones ni assets base.
 
 CÓMO PROBARLO
 1. Abre publish/index.html o el archivo único ultima-oleada.html.
@@ -27,14 +28,16 @@ ARCHIVOS DEL ZIP
 - ultima-oleada.html: HTML único.
 - capturas/: capturas 2D, 3D tercera persona, 3D mirando la casita, construcción, inventario y pausa.
 - capturas/resultado.json: resultado de la prueba automática.
+- capturas_graficos/: antes/después de la mejora gráfica en la misma escena y resultado con medición de rendimiento.
 
 VERIFICACIÓN HECHA
 - node --check en los JS modificados.
 - Builds publish y dist sin errores.
 - Playwright en escena con casita de muros, puerta, árboles, caja, roca, barril y objeto: botón 3D activa el modo, WASD se mueve respecto a cámara, el ratón gira el yaw, el disparo hiere al zombi, la construcción coloca el muro en el tile objetivo, inventario y pausa abren, barra DIOS conserva tamaño y no hubo errores de página.
+- Mejora gráfica verificada con capturas antes/después en la misma escena. En el entorno headless de prueba, el render 3D quedó en torno a 15 ms por frame de render (unas 1210 caras, 461 con detalle); el frame completo medido por requestAnimationFrame fue más alto por el límite de CPU del entorno, así que en un PC normal debería ir mejor.
 
 LIMITACIONES DEL PILOTO
-- Es un render voxel por software en Canvas 2D, sin librerías 3D externas.
+- Es un render voxel por software en Canvas 2D, sin librerías 3D externas. Se mantuvo Canvas para no arriesgar controles, raycast, build ni el modo 2D; el detalle se limita por distancia/tamaño de cara para cuidar el rendimiento.
 - La cueva usa la misma lógica y se dibuja con bloques según tiles; no añade techo 3D separado.
 - Los controles táctiles no fueron probados en este piloto; el piloto está pensado para ratón/teclado y mando con stick derecho para girar la cámara.
 - Algunas interacciones secundarias siguen usando la lógica existente de proximidad/tecla E/clic; si algo no se mapea perfecto en 3D, el 2D normal sigue como respaldo.
