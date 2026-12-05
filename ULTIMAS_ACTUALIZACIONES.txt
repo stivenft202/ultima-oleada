@@ -1,3 +1,7 @@
+2026-12-04 19:02:20
+- Tooltip del modo dios en crema
+- Categoría MATERIALES ahora se llama FABRICACIÓN
+
 2026-12-04 18:51:58
 - Título INVENTARIO arriba de la ventana
 - Categorías con nombre al pasar el cursor; VARIOS con botiquín
@@ -11,8 +15,3 @@
 - Inventario 6x5 con categorías y vista previa pequeña
 - Nada se usa con clic izquierdo, solo con botones
 - Puerta con clic solo sin arma; gruñidos menos seguidos
-
-2026-12-04 17:38:00
-- Sin automático: eliges horizontal o vertical al rotar
-- El cursor muestra exactamente el muro que se coloca
-- Muro horizontal con techito sólido arriba
