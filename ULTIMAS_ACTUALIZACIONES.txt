@@ -1,3 +1,7 @@
+2026-12-05 13:41:38
+- Sonidos en audio/sounds y música en audio/music
+- Pasos según baldosa, hierba o tierra
+
 2026-12-05 13:30:58
 - ROTAR y tooltips se ocultan al abrir menús
 - Baldosas sin residuos de hierba ni polvo
@@ -5,7 +9,3 @@
 2026-12-05 13:02:28
 - Categorías solo en la pestaña de inventario
 - La ventana de personaje dice PERSONAJE
-
-2026-12-04 19:02:20
-- Tooltip del modo dios en crema
-- Categoría MATERIALES ahora se llama FABRICACIÓN

@@ -48,10 +48,10 @@ function sClick(){playAU('click')}
 /* Música del menú: "Sci-Fi Survival Dreamscape" de onderwish (Freesound
    id 468407), 40 s en bucle, solo en el menú principal. Respeta el
    volumen general, el botón de música de OPCIONES y la tecla M. */
-const MENU_MUSIC='assets/audio/menu-music.mp3';
+const MENU_MUSIC='assets/audio/music/menu-music.mp3';
 /* Ambiente de cueva: grabación real de Freesound ("Golden Dome Cave
    Ambience" de tim.kahn, CC BY-NC 4.0), bucle de 60 s sin corte audible. */
-const CAVE_AMB='assets/audio/cave-ambience.mp3';
+const CAVE_AMB='assets/audio/music/cave-ambience.mp3';
 let caveAmb=null;
 function setCaveAmbience(){try{if(typeof Audio==='undefined')return;if(!caveAmb){caveAmb=new Audio(CAVE_AMB);caveAmb.loop=true;caveAmb.preload='auto'}caveAmb.volume=0.6*volAmb;const want=(typeof inCave!=='undefined'&&inCave)&&!mute;if(want){if(caveAmb.paused){const p=caveAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!caveAmb.paused)caveAmb.pause()}catch(e){}}
 let menuMusic=null;

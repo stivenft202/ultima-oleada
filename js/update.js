@@ -23,7 +23,7 @@ function upd(dt){
   else if(pt===89&&inCave)exitCave();
   else if(pt===88){M[pty][ptx]=82;paintTile(ptx,pty);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
- if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;nz(.04,.07,run?1200:700);
+ if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;if(typeof playStepSound==='function')playStepSound(run);else nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */
   if(Pa.length<350*fxQ){const dtx=Math.floor(P.x/T),dty=Math.floor(P.y/T),dbm=(BM[dty]&&BM[dty][dtx]!==undefined)?BM[dty][dtx]:-1;const dc=dbm===0?'#d9c08a':dbm===3?'#5a7a3a':dbm===4?'#6a7a4a':dbm===5?'#e0c080':dbm===6?'#5a6a4a':'#a8906a';for(let i=0;i<(run?3:2);i++)Pa.push(paNew(P.x+rr(-4,4),P.y+rr(-2,2),rr(-14,14)-ix*20,rr(-16,-4),rr(.25,.45),dc,2,'d'))}}}
  if(streakT>0){streakT-=dt;if(streakT<=0)streak=0}
