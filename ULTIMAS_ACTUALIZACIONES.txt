@@ -1,3 +1,7 @@
+2026-12-05 13:02:28
+- Categorías solo en la pestaña de inventario
+- La ventana de personaje dice PERSONAJE
+
 2026-12-04 19:02:20
 - Tooltip del modo dios en crema
 - Categoría MATERIALES ahora se llama FABRICACIÓN
@@ -7,11 +11,3 @@
 - Categorías con nombre al pasar el cursor; VARIOS con botiquín
 - Ventana dios: nombre del ítem al pasar el cursor, texto nítido
 - Ya no se traspasa entre muro sólido y muro con altura
-
-2026-12-04 18:28:33
-- Puerta sin la columna izquierda
-- Borrar partidas con clic derecho y confirmación
-- Ventana de objetos del modo dios 5x5, V lleva todo
-- Inventario 6x5 con categorías y vista previa pequeña
-- Nada se usa con clic izquierdo, solo con botones
-- Puerta con clic solo sin arma; gruñidos menos seguidos
