@@ -2110,7 +2110,7 @@ function collectTrees(cx,cy){
  _treeOut.length=0;
  if(inCave||!M)return _treeOut;
  const tx0=Math.max(0,Math.floor(cx/T)-2),tx1=Math.min(MW-1,Math.floor((cx+VW)/T)+2);
- const ty0=Math.max(0,Math.floor(cy/T)-1),ty1=Math.min(MH-1,Math.floor((cy+VH)/T)+4);
+ const ty0=Math.max(0,Math.floor(cy/T)-1),ty1=Math.min(MH-1,Math.floor((cy+viewH())/T)+4);
  /* El recorrido por filas ya entrega y creciente: no hace falta ordenar. */
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const t=M[ty][tx];if(!TREE_TILES.includes(t))continue;

@@ -1,0 +1,40 @@
+PILOTO 3D ESTILO MINECRAFT — ÚLTIMA OLEADA
+Fecha: 2026-12-04
+
+QUÉ ES
+- Piloto separado en rama nueva: piloto-3d-minecraft-2026-12-04.
+- No toca el juego original, no sube a Drive y no crea release.
+- El modo 3D es una representación voxel del mismo mundo: suelo por bloques, agua más baja, muros y puertas como bloques altos, árboles con tronco y copa de cubos, cajas/barriles/rocas como bloques, y jugador/zombis como figuras blocky con sombra.
+- No se cambiaron assets ni lógica: mapa, IA de zombis, daño, oleadas, inventario, crafting, guardado, tienda, clima y colisiones siguen siendo los mismos. Solo cambian render, cámara y entrada del modo 3D.
+- La vista 3D no se ve idéntica al pixel art 2D; es el mismo mundo dibujado con cubos.
+
+CÓMO PROBARLO
+1. Abre publish/index.html o el archivo único ultima-oleada.html.
+2. Empieza una partida.
+3. Activa modo DIOS con Caps Lock o con el botón GOD MODE.
+4. Pulsa el botón 3D de la barra DIOS.
+5. Para salir del 3D, pulsa otra vez 3D o apaga el modo DIOS.
+
+CONTROLES 3D
+- Ratón: gira la vista y la mira. Al hacer clic en el juego, el navegador puede capturar el puntero; si no lo captura, mover el ratón dentro de la ventana también gira la vista.
+- WASD: se mueve respecto a la cámara. W avanza hacia donde mira la cámara, S retrocede, A/D se desplazan a los lados.
+- Mira/disparo: la mira queda en el centro de la pantalla y dispara hacia la dirección de la cámara.
+- Construcción: con el martillo y un muro/puerta/piso, apunta el centro de la pantalla al suelo o al muro y haz clic o mantén clic. El piloto usa raycast al suelo/muros para caer en el tile correcto.
+- Inventario, pausa, tienda y barra DIOS siguen siendo los mismos paneles.
+
+ARCHIVOS DEL ZIP
+- publish/: versión separada jugable.
+- ultima-oleada.html: HTML único.
+- capturas/: capturas 2D, 3D tercera persona, 3D mirando la casita, construcción, inventario y pausa.
+- capturas/resultado.json: resultado de la prueba automática.
+
+VERIFICACIÓN HECHA
+- node --check en los JS modificados.
+- Builds publish y dist sin errores.
+- Playwright en escena con casita de muros, puerta, árboles, caja, roca, barril y objeto: botón 3D activa el modo, WASD se mueve respecto a cámara, el ratón gira el yaw, el disparo hiere al zombi, la construcción coloca el muro en el tile objetivo, inventario y pausa abren, barra DIOS conserva tamaño y no hubo errores de página.
+
+LIMITACIONES DEL PILOTO
+- Es un render voxel por software en Canvas 2D, sin librerías 3D externas.
+- La cueva usa la misma lógica y se dibuja con bloques según tiles; no añade techo 3D separado.
+- Los controles táctiles no fueron probados en este piloto; el piloto está pensado para ratón/teclado y mando con stick derecho para girar la cámara.
+- Algunas interacciones secundarias siguen usando la lógica existente de proximidad/tecla E/clic; si algo no se mapea perfecto en 3D, el 2D normal sigue como respaldo.

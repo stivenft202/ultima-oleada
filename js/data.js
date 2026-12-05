@@ -179,6 +179,7 @@ function showSign(text,wx,wy){
 }
 function updateSignPos(){
  const el=$('sign');if(!el||!signAnchor||!el.classList.contains('show'))return;
- el.style.left=((signAnchor[0]-camX)/VW*100)+'%';
- el.style.top=((signAnchor[1]-camY)/VH*100)+'%';
+ if(pilot3d){const p=screenPos3d(signAnchor[0],signAnchor[1],54);if(p){el.style.left=(p[0]/VW*100)+'%';el.style.top=(p[1]/VH*100)+'%';return}}
+ el.style.left=(w2sX(signAnchor[0])/VW*100)+'%';
+ el.style.top=(w2sY(signAnchor[1])/VH*100)+'%';
 }

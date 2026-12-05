@@ -44,6 +44,7 @@ addEventListener('keydown',e=>{if(typeof window!=='undefined'&&(window.__introAc
  if(e.code===BIND.god&&!e.repeat)toggleGodMode();if(e.code==='End'&&godMode&&st==='play')finishWave();
  if(e.code===BIND.clock&&!e.repeat){e.preventDefault();setUiVisible(!uiVisible)}
  if((e.code===BIND.action||e.code==='Enter')&&!e.repeat&&st==='play'){e.preventDefault();tryInteract()}
+ if(godMode&&godZoomOn&&st==='play'&&!e.repeat){if(e.code==='Equal'||e.code==='NumpadAdd'||e.key==='+'){e.preventDefault();setCamZoomIdx(camZoomIdx+1);toast('ZOOM '+camZoom.toFixed(2));return}if(e.code==='Minus'||e.code==='NumpadSubtract'||e.key==='-'){e.preventDefault();setCamZoomIdx(camZoomIdx-1);toast('ZOOM '+camZoom.toFixed(2));return}}
  if(godMode&&(st==='play'||st==='shop')&&!e.repeat){if(e.code===BIND.moneyUp){e.preventDefault();money+=100;toast('+$100')}else if(e.code===BIND.moneyDown){e.preventDefault();money=Math.max(0,money-100);toast('-$100')}}
  if(st==='play'){if(e.code===BIND.slot0)hbSelect(0);if(e.code===BIND.slot1)hbSelect(1);if(e.code===BIND.slot2)hbSelect(2);if(e.code===BIND.slot3)hbSelect(3);if(e.code===BIND.slot4)hbSelect(4);if(e.code===BIND.slot5)hbSelect(5);
 }
@@ -51,8 +52,8 @@ addEventListener('keydown',e=>{if(typeof window!=='undefined'&&(window.__introAc
 addEventListener('keyup',e=>{if(typeof window!=='undefined'&&(window.__introActive||Date.now()<(window.__introGuardUntil||0))){e.preventDefault();return}if(km[e.code])K[km[e.code]]=0});
 /* Clic de botón (GUI): suena al pulsar cualquier <button> de cualquier menú. */
 addEventListener('click',e=>{setMenuMusic();try{const t=e.target;if(t&&t.closest&&t.closest('button'))sClick()}catch(err){}});
-cv.addEventListener('mousemove',e=>{dev='kb';const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*VW/r.width;my=(e.clientY-r.top)*VH/r.height});
-cv.addEventListener('mousedown',e=>{dev='kb';if(e.button===0&&st==='play')md=1});cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousemove',e=>{dev='kb';const r=cv.getBoundingClientRect();const nx=(e.clientX-r.left)*VW/r.width,ny=(e.clientY-r.top)*VH/r.height;if(pilot3d&&st==='play'){let dx=e.movementX||0,dy=e.movementY||0;if(!dx&&!dy&&lastMouse3d){dx=nx-lastMouse3d[0];dy=ny-lastMouse3d[1]}lastMouse3d=[nx,ny];cam3dYaw+=dx*.0032;cam3dPitch=clamp3dPitch(cam3dPitch+dy*.0022);mx=VW/2;my=VH/2;update3dCamera();return}mx=nx;my=ny});
+cv.addEventListener('mousedown',e=>{dev='kb';if(pilot3d&&st==='play'&&e.button===0){mx=VW/2;my=VH/2;try{if(cv.requestPointerLock&&document.pointerLockElement!==cv)cv.requestPointerLock()}catch(err){}md=1;return}if(e.button===0&&st==='play')md=1});cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',()=>{md=0});addEventListener('blur',()=>{md=0});
 cv.addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();const d=e.deltaY>0?1:-1;if(buildMode){cycleBuildRot(d);return}if(typeof floorMode!=='undefined'&&floorMode){floorRot=(floorRot+(d>0?1:4))%5;return}hbSelect((sel+d+HB_N)%HB_N)},{passive:false});/* Tarjetas de modo (pixel art dibujado con código, no capturas). */
 const MODE_IMG={};
