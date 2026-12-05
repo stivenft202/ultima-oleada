@@ -71,7 +71,7 @@ function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal
 const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','arm','boots','lamp','axe','hachaPiedra','martillo','picoCobre','picoHierro','log','tablon','piedra','menaCobre','menaHierro','muro','puerta','cemento','arena','bloqueMarmol','bloqueArcilla'];
 let godQtyId=null,godQtyN=1;
 function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi<4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res}const ok=invAdd(id,isUniqueId(id)?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
-function openGodInv(){if(!godMode||st!=='play')return;const g=$('godInvGrid');g.innerHTML='';GOD_ITEMS.forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
+function openGodInv(){if(!godMode||st!=='play')return;hideGameTooltips();const g=$('godInvGrid');g.innerHTML='';GOD_ITEMS.forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
 function closeGodInv(){$('godInv').hidden=true;$('godQty').hidden=true}
 $('godInvClose').onclick=closeGodInv;
 $('godQtyMinus').onclick=()=>{godQtyN=godQtyN<=1?100:godQtyN-1;$('godQtyN').textContent=''+godQtyN};
@@ -264,7 +264,7 @@ function chopTree(tx,ty){
  st.hits++;st.shake=.3;playAU('talar'+(1+Math.floor(Math.random()*4)));
  const sp=M[ty][tx]===30?'platano':treeSpecies(M[ty][tx],tx,ty);
  const bx=tx*T+16,by=ty*T+30,lc=TREE_LEAF[sp]||'#4a8a3a';
- for(let i=0;i<5;i++)Pa.push({x:bx+rr(-14,14),y:by-rr(30,70),vx:rr(-24,24),vy:rr(18,42),l:rr(.7,1.3),c:lc,s:2});
+ for(let i=0;i<5;i++)Pa.push({x:bx+rr(-14,14),y:by-rr(30,70),vx:rr(-24,24),vy:rr(18,42),l:rr(.7,1.3),c:lc,s:2,k:'l'});
  /* Hojitas en el suelo: pocas por árbol, las viejas desaparecen. */
  leafGround.push({x:bx+rr(-18,18),y:by+rr(-4,8),c:lc,l:9,tx,ty});
  const mine=leafGround.filter(l=>l.tx===tx&&l.ty===ty);
@@ -375,7 +375,9 @@ function buildTick(){floorTick();if(dismantleTarget){const[dx,dy]=dismantleTarge
 
 let repairTarget=null;
 let _mouseOverUI=false;try{document.addEventListener('mousemove',e=>{try{_mouseOverUI=!!(e.target&&e.target.closest&&e.target.closest('#hotbar,.hud,#itemFeed,#repairSign,#rotateHint,button,.ov'))}catch(err){}})}catch(e){}
-function updateRotateHint(){const el=$('rotateHint');if(!el)return;if((!buildMode&&!floorMode)||st!=='play'||_mouseOverUI){el.hidden=true;return}const wr=$('wrap').getBoundingClientRect();el.style.left=Math.min(wr.width-220,(mx+18)/VW*wr.width)+'px';el.style.top=Math.max(4,(my-46)/VH*wr.height)+'px';el.hidden=false}
+function hideRotateHint(){const el=$('rotateHint');if(el)el.hidden=true}
+function hideGameTooltips(){hideRotateHint();['hbTip','godTip','godBarTip','craftTip','invTip'].forEach(id=>{const el=$(id);if(el)el.hidden=true});if(typeof hideDismantle==='function')hideDismantle();if(typeof hideRepairSign==='function')hideRepairSign()}
+function updateRotateHint(){const el=$('rotateHint');if(!el)return;if((!buildMode&&!floorMode)||st!=='play'||invOpen||_mouseOverUI||document.querySelector('.ov:not([hidden])')){el.hidden=true;return}const wr=$('wrap').getBoundingClientRect();el.style.left=Math.min(wr.width-220,(mx+18)/VW*wr.width)+'px';el.style.top=Math.max(4,(my-46)/VH*wr.height)+'px';el.hidden=false}
 function wallNeighborCount(tx,ty){let c=0;if(M[ty]&&M[ty][tx-1]===90)c++;if(M[ty]&&M[ty][tx+1]===90)c++;if(M[ty-1]&&M[ty-1][tx]===90)c++;if(M[ty+1]&&M[ty+1][tx]===90)c++;return c}
 function _isProfileWall(tx,ty){const r=wallRot[tx+','+ty];return !!(M[ty]&&M[ty][tx]===90&&(r===1||r===2||r===4))}
 function _isFrontalWall(tx,ty){const r=wallRot[tx+','+ty];return !!(M[ty]&&M[ty][tx]===90&&(!r||r===3))}

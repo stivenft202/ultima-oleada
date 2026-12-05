@@ -1779,6 +1779,7 @@ function drawFloorPiece(tx,ty,t){const x=tx*T,y=ty*T;const fv=(typeof floorVar!=
  if(t===94){if(ry<=y+10&&y+10<ry+rh)R2(mc,rx,y+10,rw,2,dark);if(ry<=y+21&&y+21<ry+rh)R2(mc,rx,y+21,rw,2,dark)}else if(t===96){if(rx<=x+6&&x+16<rx+rw&&ry<=y+8&&y+8<ry+rh)R2(mc,x+6,y+8,10,2,'#b8b4aa');if(rx<=x+16&&x+25<rx+rw&&ry<=y+20&&y+20<ry+rh)R2(mc,x+16,y+20,9,2,'#b8b4aa')}else if(t===97){if(rx<=x+15&&x+15<rx+rw)R2(mc,x+15,ry,2,rh,dark);if(ry<=y+15&&y+15<ry+rh)R2(mc,rx,y+15,rw,2,dark)}
  const nv=(nx,ny)=>{const nt=M[ny]&&M[ny][nx];if(nt===t||(typeof floorUnder!=='undefined'&&floorUnder[nx+','+ny]===t))return (typeof floorVar!=='undefined'?floorVar[nx+','+ny]:0)||0;return -1};
  if(vr[0]===0&&nv(tx-1,ty)!==0&&nv(tx-1,ty)!==2)R2(mc,x,ry,2,rh,dark);if(vr[0]+vr[2]===32&&nv(tx+1,ty)!==0&&nv(tx+1,ty)!==1)R2(mc,x+30,ry,2,rh,dark);if(vr[1]===0&&nv(tx,ty-1)!==0&&nv(tx,ty-1)!==4)R2(mc,rx,y,rw,2,dark);if(vr[1]+vr[3]===32&&nv(tx,ty+1)!==0&&nv(tx,ty+1)!==3)R2(mc,rx,y+30,rw,2,dark)}
+let _plainGround=false;
 function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  if(t===83){/* pared de cueva: frontal café alta hacia el sur, contorno simple a los lados, negro en el resto */
   const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89;
@@ -1816,7 +1817,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
     hongos) solo se pintan si el suelo es hierba de verdad. */
  const soil=groundSoil(tx,ty);
  R2(mc,x,y,T,T,g?'#6b5a42':soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty));
- if(!g&&soil==='grass'){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
+ if(!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
   for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),5,4,k%2?'rgba(74,90,56,0.5)':'rgba(43,58,32,0.5)');
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
   for(let k=0;k<5;k++){const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+4+(hs(tx,ty,k+120)*26|0);R2(mc,bx,by,1,3,k%2?'#5a7038':'#2f3d25')}
@@ -1840,7 +1841,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   const ps2=worldProfile?worldProfile.salt:1000;
   if(hs(tx,ty,ps2)>.945){const hx=x+8+(hs(tx,ty,ps2+1)*14|0),hy=y+8+(hs(tx,ty,ps2+2)*14|0);R2(mc,hx,hy,3,2,'rgba(60,46,30,0.4)');R2(mc,hx+5,hy+4,3,2,'rgba(60,46,30,0.35)')}
   if(hs(tx,ty,ps2+3)>.93)R2(mc,x+5+(hs(tx,ty,ps2+4)*20|0),y+5+(hs(tx,ty,ps2+5)*20|0),5,1,'rgba(90,66,40,0.5)')}
- else{/* sendero de tierra: rodadas, piedritas y borde más oscuro */
+ else if(!_plainGround){/* sendero de tierra: rodadas, piedritas y borde más oscuro */
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#5a4a36':'#7a6850');
   R2(mc,x+8,y,2,T,'rgba(90,74,54,0.5)');R2(mc,x+22,y,2,T,'rgba(90,74,54,0.5)');
   R2(mc,x,y,2,T,'rgba(70,56,40,0.35)');R2(mc,x+30,y,2,T,'rgba(70,56,40,0.35)');
@@ -1850,8 +1851,8 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
    if(M[ty][tx+1]===0)for(let k=0;k<3;k++)R2(mc,x+29,y+3+(hs(tx,ty,k+983)*24|0),2,3,'#445c30');
    if(M[ty-1]&&M[ty-1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+986)*24|0),y+1,3,2,'#445c30');
    if(M[ty+1]&&M[ty+1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+989)*24|0),y+29,3,2,'#445c30')}}
- if(t===6){R2(mc,x+8,y+24,16,3,'rgba(0,0,0,.25)');disc(mc,x+12,y+20,8,'#1f3520');disc(mc,x+20,y+18,7,'#2c4a28');disc(mc,x+16,y+14,6,'#3a5a30');disc(mc,x+13,y+12,4,'#4a6a3a')}
- if(t===7){for(let k=0;k<4;k++){const fx=x+4+(hs(tx,ty,k+40)*24|0),fy=y+4+(hs(tx,ty,k+60)*24|0);R2(mc,fx+1,fy+3,1,3,'#2c4a28');R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c'][k%4]);R2(mc,fx,fy,1,1,'#fff3b0')}}
+ if(!_plainGround&&t===6){R2(mc,x+8,y+24,16,3,'rgba(0,0,0,.25)');disc(mc,x+12,y+20,8,'#1f3520');disc(mc,x+20,y+18,7,'#2c4a28');disc(mc,x+16,y+14,6,'#3a5a30');disc(mc,x+13,y+12,4,'#4a6a3a')}
+ if(!_plainGround&&t===7){for(let k=0;k<4;k++){const fx=x+4+(hs(tx,ty,k+40)*24|0),fy=y+4+(hs(tx,ty,k+60)*24|0);R2(mc,fx+1,fy+3,1,3,'#2c4a28');R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c'][k%4]);R2(mc,fx,fy,1,1,'#fff3b0')}}
  if(t===12){/* losa de piedra agrietada: base del suelo donde está
    (asfalto en la calle, hormigón en la acera) + losas grises */
   R2(mc,x,y,T,T,soil==='asphalt'?'#3a3a3e':soil==='concrete'?'#8a8a82':'#6b5a42');
@@ -2556,7 +2557,7 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
    a la costa, para que ningún cuadrado asome al mar. */
 function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(t>=94&&t<=97){const fv=(typeof floorVar!=='undefined'?floorVar[tx+','+ty]:0)||0;
- if(fv){let fb=(typeof floorBase!=='undefined'?floorBase[tx+','+ty]:undefined);if(fb===undefined||fb>=94&&fb<=97){const soil=groundSoil(tx,ty);fb=soil==='sand'?32:soil==='swamp'?41:0}M[ty][tx]=fb;paintTileDraw(tx,ty);M[ty][tx]=t}
+ if(fv){let fb=(typeof floorBase!=='undefined'?floorBase[tx+','+ty]:undefined);if(fb===undefined||fb>=94&&fb<=97){const soil=groundSoil(tx,ty);fb=soil==='sand'?32:soil==='swamp'?41:0}M[ty][tx]=fb;_plainGround=true;paintTileDraw(tx,ty);_plainGround=false;M[ty][tx]=t}
  drawFloorPiece(tx,ty,t);return}
  if(inCave){paintGround(tx,ty);paintObject(tx,ty);return}
  if(t===90||t===91||t===92||t===93){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2||wr===4;if(t===90&&prof){const isP=(a,b)=>M[b]&&M[b][a]===90&&[1,2,4].includes(wallRot[a+','+b]);R2(mc,x,y,32,32,'#80572c');const B=5;if(!isP(tx,ty-1))R2(mc,x,y,32,B,'#9b6b35');if(!isP(tx,ty+1))R2(mc,x,y+32-B,32,B,'#9b6b35');if(!isP(tx-1,ty))R2(mc,x,y,B,32,'#9b6b35');if(!isP(tx+1,ty))R2(mc,x+32-B,y,B,32,'#9b6b35')}else if(t===90){R2(mc,x,y,32,12,'#80572c');R2(mc,x,y,32,4,'#9b6b35');R2(mc,x,y+10,32,2,'#9b6b35');R2(mc,x,y+12,32,20,'#6b4423');R2(mc,x+4,y+14,5,16,'#a8763a');R2(mc,x+11,y+14,5,16,'#8a5f30');R2(mc,x+18,y+14,5,16,'#a8763a');R2(mc,x+25,y+14,4,16,'#8a5f30');R2(mc,x,y+20,32,3,'#4a2f14');R2(mc,x,y+29,32,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(!lfF)R2(mc,x,y,4,12,'#9b6b35');if(!rtF)R2(mc,x+28,y,4,12,'#9b6b35')}else if(t===91){R2(mc,x+3,y+10,26,5,'#8a5f30');R2(mc,x+3,y+17,26,5,'#a8763a');R2(mc,x+5,y+24,22,4,'#6b4423')}return}

@@ -1,3 +1,7 @@
+2026-12-05 13:30:58
+- ROTAR y tooltips se ocultan al abrir menús
+- Baldosas sin residuos de hierba ni polvo
+
 2026-12-05 13:02:28
 - Categorías solo en la pestaña de inventario
 - La ventana de personaje dice PERSONAJE
@@ -5,9 +9,3 @@
 2026-12-04 19:02:20
 - Tooltip del modo dios en crema
 - Categoría MATERIALES ahora se llama FABRICACIÓN
-
-2026-12-04 18:51:58
-- Título INVENTARIO arriba de la ventana
-- Categorías con nombre al pasar el cursor; VARIOS con botiquín
-- Ventana dios: nombre del ítem al pasar el cursor, texto nítido
-- Ya no se traspasa entre muro sólido y muro con altura
