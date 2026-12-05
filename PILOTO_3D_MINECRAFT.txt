@@ -4,10 +4,11 @@ Fecha: 2026-12-04
 QUÉ ES
 - Piloto separado en rama nueva: piloto-3d-minecraft-2026-12-04.
 - No toca el juego original, no sube a Drive y no crea release.
-- El modo 3D es una representación voxel del mismo mundo: suelo por bloques, agua más baja, muros y puertas como bloques altos, árboles con tronco y copa de cubos, cajas/barriles/rocas como bloques, y jugador/zombis como figuras blocky con sombra.
-- No se cambiaron assets ni lógica: mapa, IA de zombis, daño, oleadas, inventario, crafting, guardado, tienda, clima y colisiones siguen siendo los mismos. Solo cambian render, cámara y entrada del modo 3D.
+- El modo 3D ahora es primera persona estilo Minecraft con WebGL2: cámara en los ojos del jugador, sin ver el cuerpo completo, y solo la manito voxel abajo a la derecha con la herramienta/arma equipada cuando aplica.
+- El mundo se dibuja como voxels: suelo por bloques, agua más baja y semitransparente, muros y puertas como bloques altos, árboles con tronco y copa de cubos, cajas/barriles/rocas como bloques, zombis blocky y objetos del mundo en 3D.
+- Gráficos: atlas de texturas generado desde la paleta del juego, luz direccional de sol/luna según la hora, luz hemisférica ambiental, mapa de sombras direccional para el entorno cercano, niebla, cielo con degradado/nubes/sol/luna/estrellas, agua con brillo, oclusión simple en bases y bordes, y paleta cálida con viñeta ligera.
+- No se cambiaron assets ni lógica: mapa, IA de zombis, daño, oleadas, inventario, crafting, guardado, tienda, clima y colisiones siguen siendo los mismos. Solo cambian render, cámara, entrada del modo 3D y el viewmodel de la mano.
 - La vista 3D no se ve idéntica al pixel art 2D; es el mismo mundo dibujado con cubos.
-- Mejora gráfica posterior: texturas por cara generadas desde la paleta del juego (hierba, tierra, arena, piedra, agua, madera con vetas/tablones, puerta con refuerzo, hojas, troncos, cajas, metal, barriles y rocas), luz por orientación de cara, biseles, oclusión simple en bordes y bases, sombras suaves, niebla de distancia, cielo con degradado, sol/luna, nubes, agua semitransparente con brillo y espuma en bordes, plantas 3D ligeras, árboles con copa por capas y variación, muros con remate superior y grietas si están dañados, y jugador/zombis blocky con cara, pelo, cinturón, zapatos, brazos/piernas con balanceo y detalles por tipo. Todo sigue siendo solo render: no cambian daño, IA, velocidad, colisiones ni assets base.
 
 CÓMO PROBARLO
 1. Abre publish/index.html o el archivo único ultima-oleada.html.
@@ -17,27 +18,28 @@ CÓMO PROBARLO
 5. Para salir del 3D, pulsa otra vez 3D o apaga el modo DIOS.
 
 CONTROLES 3D
-- Ratón: gira la vista y la mira. Al hacer clic en el juego, el navegador puede capturar el puntero; si no lo captura, mover el ratón dentro de la ventana también gira la vista.
+- Ratón: gira la vista en primera persona. Al hacer clic en el juego, el navegador puede capturar el puntero; si no lo captura, mover el ratón dentro de la ventana también gira la vista.
 - WASD: se mueve respecto a la cámara. W avanza hacia donde mira la cámara, S retrocede, A/D se desplazan a los lados.
 - Mira/disparo: la mira queda en el centro de la pantalla y dispara hacia la dirección de la cámara.
-- Construcción: con el martillo y un muro/puerta/piso, apunta el centro de la pantalla al suelo o al muro y haz clic o mantén clic. El piloto usa raycast al suelo/muros para caer en el tile correcto.
+- Construcción: con el martillo y un muro/puerta/piso, apunta el centro de la pantalla al suelo o al muro y haz clic o mantén clic. El piloto usa raycast desde la cámara para caer en el tile correcto.
 - Inventario, pausa, tienda y barra DIOS siguen siendo los mismos paneles.
 
 ARCHIVOS DEL ZIP
 - publish/: versión separada jugable.
 - ultima-oleada.html: HTML único.
-- capturas/: capturas 2D, 3D tercera persona, 3D mirando la casita, construcción, inventario y pausa.
-- capturas/resultado.json: resultado de la prueba automática.
-- capturas_graficos/: antes/después de la mejora gráfica en la misma escena y resultado con medición de rendimiento.
+- capturas/: capturas del piloto 3D anterior y de la mejora gráfica.
+- capturas_primera_persona/: capturas 2D, primera persona, casita, mirando arriba, construcción, inventario y pausa, con resultado.json.
+- frames_video/: frames extraídos del vídeo de 2 minutos para verificar la manito en primera persona.
 
 VERIFICACIÓN HECHA
 - node --check en los JS modificados.
 - Builds publish y dist sin errores.
-- Playwright en escena con casita de muros, puerta, árboles, caja, roca, barril y objeto: botón 3D activa el modo, WASD se mueve respecto a cámara, el ratón gira el yaw, el disparo hiere al zombi, la construcción coloca el muro en el tile objetivo, inventario y pausa abren, barra DIOS conserva tamaño y no hubo errores de página.
-- Mejora gráfica verificada con capturas antes/después en la misma escena. En el entorno headless de prueba, el render 3D quedó en torno a 15 ms por frame de render (unas 1210 caras, 461 con detalle); el frame completo medido por requestAnimationFrame fue más alto por el límite de CPU del entorno, así que en un PC normal debería ir mejor.
+- Playwright en escena con casita de muros, puerta, árboles, caja, roca, barril y objeto: WebGL2 activo, manito visible, WASD respecto a cámara, ratón gira yaw/pitch, disparo hiere al zombi, construcción coloca el muro en el tile objetivo, inventario y pausa abren, barra DIOS conserva tamaño y no hubo errores de página.
+- Vídeo de 2 minutos jugando en primera persona, verificado con ffprobe y frames extraídos.
 
 LIMITACIONES DEL PILOTO
-- Es un render voxel por software en Canvas 2D, sin librerías 3D externas. Se mantuvo Canvas para no arriesgar controles, raycast, build ni el modo 2D; el detalle se limita por distancia/tamaño de cara para cuidar el rendimiento.
+- WebGL2 es el método usado; no se afirma WebGPU. El render interno del canvas 3D usa escala adaptativa: baja sola si el equipo no sostiene los FPS y vuelve a subir si sobra potencia, sin tocar lógica ni HUD.
+- El mapa de sombras es direccional y cercano; el detalle se limita por distancia para mantener rendimiento.
 - La cueva usa la misma lógica y se dibuja con bloques según tiles; no añade techo 3D separado.
 - Los controles táctiles no fueron probados en este piloto; el piloto está pensado para ratón/teclado y mando con stick derecho para girar la cámara.
 - Algunas interacciones secundarias siguen usando la lógica existente de proximidad/tecla E/clic; si algo no se mapea perfecto en 3D, el 2D normal sigue como respaldo.

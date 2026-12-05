@@ -1,0 +1,122 @@
+{
+  "scene": {
+    "ptx": 328,
+    "pty": 521,
+    "ox": 324,
+    "oy": 517,
+    "door": [
+      327,
+      521
+    ],
+    "playerTile": [
+      327,
+      524
+    ]
+  },
+  "activated": {
+    "pilot3d": true,
+    "pilot25d": false,
+    "btnOn": true,
+    "yaw": 0,
+    "pitch": 0.18,
+    "fp": {
+      "webgl2": true,
+      "hand": true,
+      "shadow": true,
+      "ms": 7.8,
+      "fps": 6.9,
+      "faces": 3798,
+      "renderer": "WebKit WebGL",
+      "scale": 0.75,
+      "firstPerson": true
+    },
+    "glDisplay": "block"
+  },
+  "perf": {
+    "fps": 14.8,
+    "frameMs": 67.51,
+    "p95": 100,
+    "fp": {
+      "webgl2": true,
+      "hand": true,
+      "shadow": true,
+      "ms": 4.2,
+      "fps": 21.8,
+      "faces": 3316,
+      "renderer": "WebKit WebGL",
+      "scale": 0.4300000000000001,
+      "firstPerson": true
+    },
+    "perf3d": {
+      "ms": 4.2,
+      "avg": 4.43,
+      "faces": 3316
+    }
+  },
+  "godBefore": {
+    "w": 302,
+    "h": 156
+  },
+  "godAfter": {
+    "w": 302,
+    "h": 156
+  },
+  "moveEast": {
+    "x": 10562.235999999997,
+    "y": 16816,
+    "dx": 82.2,
+    "dy": 0
+  },
+  "moveNorth": {
+    "x": 10480,
+    "y": 16749.5035,
+    "dx": 0,
+    "dy": -66.5
+  },
+  "mouseYawDelta": 0.4896,
+  "mousePitchDelta": 0.6644,
+  "shootTest": {
+    "bu": 1,
+    "z": 1,
+    "hp0": 60,
+    "aim": -1.5707963267948966
+  },
+  "shootAfter": {
+    "bu": 0,
+    "z": 1,
+    "hp": 26,
+    "dead": false
+  },
+  "buildPrep": {
+    "hammer": true,
+    "found": {
+      "yaw": 0,
+      "pitch": 0.28,
+      "target": [
+        332,
+        525
+      ],
+      "before": 0
+    }
+  },
+  "buildAfter": {
+    "tile": 90,
+    "bt": [
+      329,
+      530
+    ]
+  },
+  "inv": {
+    "st": "inventory",
+    "hidden": false,
+    "w": 881,
+    "h": 471
+  },
+  "pause": {
+    "st": "pause",
+    "hidden": false,
+    "w": 538,
+    "h": 547
+  },
+  "errors": []
+}
