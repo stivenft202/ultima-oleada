@@ -179,6 +179,6 @@ function showSign(text,wx,wy){
 }
 function updateSignPos(){
  const el=$('sign');if(!el||!signAnchor||!el.classList.contains('show'))return;
- el.style.left=((signAnchor[0]-camX)/VW*100)+'%';
- el.style.top=((signAnchor[1]-camY)/VH*100)+'%';
+ el.style.left=(w2sX(signAnchor[0])/VW*100)+'%';
+ el.style.top=(w2sY(signAnchor[1])/VH*100)+'%';
 }

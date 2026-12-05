@@ -12,5 +12,5 @@ Cómo probarlo:
 Alcance:
 - Es una prueba piloto aislada.
 - No cambia lógica, colisiones, guardado, oleadas ni assets base.
-- El 2.5D es solo dibujo: sombras y señales de altura.
+- El 2.5D es solo dibujo: proyección oblicua del suelo (comprimido en Y), caras de altura en muros, puertas, árboles y objetos altos. El mouse, la mira y la construcción siguen cayendo en el tile correcto.
 - No es 3D real ni tercera persona.

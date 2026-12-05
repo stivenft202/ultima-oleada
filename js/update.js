@@ -9,12 +9,12 @@ function upd(dt){
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?19.6:28)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt/5;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt/5)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}if(!inCave){wxT-=dt;if(wxT<=0){pickWeather();wxT=wxInterval()}}
- if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}
+ if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,viewH()+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderT-=dt;if(thunderT<=0){thunderT=rr(6,20);flash=.9;bolt=makeBolt();sThunder()}
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
-  if(Math.random()<.6*fxQ&&Pa.length<350*fxQ)Pa.push(paNew(camX+rr(0,VW),camY+rr(0,VH),0,0,.22,'#9ac8f0',1,'p'))}
+  if(Math.random()<.6*fxQ&&Pa.length<350*fxQ)Pa.push(paNew(camX+rr(0,VW),camY+rr(0,viewH()),0,0,.22,'#9ac8f0',1,'p'))}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
- if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
- {let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'#9ac8f0',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
+ if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,viewH()+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
+ {let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.y>camY+viewH()+10){if(w.k==='r'&&Pa.length<350*fxQ)Pa.push(paNew(w.x,camY+viewH()-4-rr(0,30),0,0,.22,'#9ac8f0',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
  if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?181.5:165):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
  let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?181.5:165);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
@@ -30,7 +30,7 @@ function upd(dt){
  for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];d.l-=dt;d.y-=18*dt;if(d.l<=0)Dm.splice(i,1)}
  updateSignPos();treeTick(dt);
  const px=P.x-camX,py=P.y-12-camY;
- if(dev==='kb')aim=Math.atan2(my-py,mx-px);else if(Math.hypot(PD.rx,PD.ry)>.3)aim=Math.atan2(PD.ry,PD.rx);else if(moving&&!PD.rx&&!PD.ry&&dev==='pad')aim=Math.atan2(iy,ix);
+ if(dev==='kb'){const mw=mouseWorld();aim=Math.atan2(mw[1]-(P.y-12),mw[0]-P.x);aimScreen=Math.atan2((mw[1]-(P.y-12))*projYScale(),mw[0]-P.x)}else if(Math.hypot(PD.rx,PD.ry)>.3){aim=Math.atan2(PD.ry,PD.rx);aimScreen=aim}else if(moving&&!PD.rx&&!PD.ry&&dev==='pad'){aim=Math.atan2(iy,ix);aimScreen=aim}
  P.dir=d4(Math.cos(aim),Math.sin(aim));P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.rl>0){P.rl-=dt;if(P.rl<=0){P.rl=0;const w=WP[P.wi];if(godMode)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,P.res[P.wi]);P.ammo+=take;P.res[P.wi]-=take}}}
  if((md&&dev==='kb')||PD.fire)shoot();
  if(!calmMode&&!inCave&&gameMode!=='supervivencia'){spawnT-=dt;hordeFpsTick(dt);const iv=Math.max(.55,1.5-wave*.07);
