@@ -1,36 +1,49 @@
 <!DOCTYPE html>
+<!-- Última actualización: 2026-12-05 22:08:32 (America/Bogota) -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE LAST WAVE</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/hud.css">
-<link rel="stylesheet" href="css/inventory.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/menus.css">
-<link rel="stylesheet" href="css/shop.css">
-<link rel="stylesheet" href="css/design-system.css"></head><body>
+<link rel="stylesheet" href="css/fonts.css?v=20261205220832">
+<link rel="stylesheet" href="css/tokens.css?v=20261205220832">
+<link rel="stylesheet" href="css/layout.css?v=20261205220832">
+<link rel="stylesheet" href="css/hud.css?v=20261205220832">
+<link rel="stylesheet" href="css/inventory.css?v=20261205220832">
+<link rel="stylesheet" href="css/components.css?v=20261205220832">
+<link rel="stylesheet" href="css/menus.css?v=20261205220832">
+<link rel="stylesheet" href="css/shop.css?v=20261205220832">
+<link rel="stylesheet" href="css/design-system.css?v=20261205220832"></head><body>
 <div id="wrap" tabindex="0"><canvas id="c" width="640" height="360"></canvas>
 <div class="ui">
- <div class="hud"><div class="hud-bar-row"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div></div><div class="hud-bar-row"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
+ <div class="hud"><div class="hud-bar-row" data-tip="SALUD"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div></div><div class="hud-bar-row" data-tip="RESISTENCIA"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" data-tip="HAMBRE" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
  <button id="gearBtn" title="Pausa"><img id="gearImg" alt=""></button><div class="tr"><div id="kl"><canvas id="klIco" width="16" height="16"></canvas><span id="klT">Abatidos: 0</span></div><div id="wv">Oleada: 1</div><div id="mn"><canvas id="mnIco" width="16" height="16"></canvas><span id="mnT">$ 0</span></div><div id="zc"><canvas id="zcIco" width="16" height="16"></canvas><span id="zcT">Zombis: 10</span></div><div id="streak" hidden></div><div id="clock"><canvas id="clockIco" width="16" height="16"></canvas><span id="clockT">08:00</span><canvas id="wxIco" width="16" height="16"></canvas></div></div>
  <div id="toast"></div>
  <div id="sign"></div>
  <div id="fade"></div>
  <div id="hotbar" hidden></div><div id="hbTip" hidden></div><div id="hbGhost" hidden></div>
+ <div id="mmWrap" hidden><div id="minimap"><canvas id="mmCv" width="144" height="144"></canvas><div id="mmZoom"><button id="mmIn" title="Acercar el minimapa">+</button><button id="mmOut" title="Alejar el minimapa">−</button></div></div><button id="mmToggle" title="Cerrar el minimapa">✕</button></div>
+ <div id="chestInv" hidden><div id="chestTitle">COFRE</div><button id="chestClose" aria-label="Cerrar cofre">×</button><div id="chestGrid"></div></div>
  <div id="inventory" hidden>
   <div id="invTabs">
    <button class="inv-tab" data-tab="personaje"><canvas width="64" height="64"></canvas></button>
    <button class="inv-tab active" data-tab="inventario"><canvas width="64" height="64"></canvas></button>
    <button class="inv-tab" data-tab="crafting"><canvas width="64" height="64"></canvas></button>
    <button class="inv-tab" data-tab="coleccionables"><canvas width="64" height="64"></canvas></button>
+   <button class="inv-tab" data-tab="estadisticas"><canvas width="64" height="64"></canvas></button>
   </div>
-  <div id="invTitle">INVENTARIO</div><div id="invMain"><div id="invCats"><button class="inv-cat active" data-cat="all"><canvas width="96" height="64" data-caticon="catAll"></canvas></button><button class="inv-cat" data-cat="armas"><canvas width="96" height="64" data-caticon="catArmas"></canvas></button><button class="inv-cat" data-cat="comida"><canvas width="96" height="64" data-caticon="catComida"></canvas></button><button class="inv-cat" data-cat="materiales"><canvas width="96" height="64" data-caticon="catMateriales"></canvas></button><button class="inv-cat" data-cat="equipo"><canvas width="96" height="64" data-caticon="catEquipo"></canvas></button><button class="inv-cat" data-cat="varios"><canvas width="96" height="64" data-caticon="catVarios"></canvas></button></div><div id="invGrid"></div><div id="craftPanel" hidden></div><div id="craftTip" hidden></div></div>
+  <div id="invTitle">INVENTARIO</div><div id="invMain"><div id="invCats"><button class="inv-cat active" data-cat="all"><canvas width="96" height="96" data-caticon="catAll"></canvas></button><button class="inv-cat" data-cat="armas"><canvas width="96" height="96" data-caticon="catArmas"></canvas></button><button class="inv-cat" data-cat="comida"><canvas width="96" height="96" data-caticon="catComida"></canvas></button><button class="inv-cat" data-cat="materiales"><canvas width="96" height="96" data-caticon="catMateriales"></canvas></button><button class="inv-cat" data-cat="equipo"><canvas width="96" height="96" data-caticon="catEquipo"></canvas></button><button class="inv-cat" data-cat="varios"><canvas width="96" height="96" data-caticon="catVarios"></canvas></button></div><div id="invGrid"></div><div id="craftPanel" hidden></div><div id="craftTip" hidden></div></div>
   <div id="invSide"><div id="invPreview"><canvas id="invPreviewCv" width="192" height="120"></canvas></div><div id="invTools"><button id="invSortBtn" data-tip="Ordenar inventario"><canvas width="48" height="48"></canvas></button><button id="invGroupBtn" data-tip="Agrupar items"><canvas width="48" height="48"></canvas></button></div><div id="invBtns"><button id="invUseBtn">USAR</button><button id="invDropBtn">DESCARTAR</button></div></div>
   <div id="charView" hidden>
    <div id="charLeft"><div id="charName">DANTE</div><canvas id="charCv" width="360" height="540"></canvas></div>
    <div id="charRight"><div id="charSubTabs"><button id="charTabEquipo" class="active">EQUIPO</button><button id="charTabStats">STATS</button></div><div id="charEquip"></div><div id="charStats" hidden></div></div>
+  </div>
+  <div id="statsView" hidden>
+   <div class="stat-box">
+    <div><span>Dinero</span><b id="statMoney">$ 0</b></div>
+    <div><span>Días con vida</span><b id="statDays">1</b></div>
+    <div><span>Enemigos abatidos</span><b id="statKills">0</b></div>
+    <div><span>Coleccionables encontrados</span><b id="statCollect">0</b></div>
+   </div>
+   <div class="stat-box"></div>
   </div>
   <button id="invClose">×</button>
   <div id="invTip" hidden></div>
@@ -68,27 +81,27 @@
  <div class="ov" id="timePanel" hidden><h1>CAMBIAR HORA</h1><div id="timeDisplay" hidden>07:00</div><div class="time-rollers"><div class="time-roller"><button class="time-arrow" id="timeHUp">▲</button><div class="time-box" id="timeHBox">07</div><button class="time-arrow" id="timeHDown">▼</button><span>HORAS</span></div><div class="time-colon">:</div><div class="time-roller"><button class="time-arrow" id="timeMUp">▲</button><div class="time-box" id="timeMBox">00</div><button class="time-arrow" id="timeMDown">▼</button><span>MINUTOS</span></div></div><div class="time-quick"><button class="time-q" id="timeQ7">07:00</button><button class="time-q" id="timeQ12">12:00</button><button class="time-q" id="timeQ18">18:00</button><button class="time-q" id="timeQ0">00:00</button></div><div class="time-actions"><button class="time-ok" id="timeOk">CONFIRMAR</button><button class="time-cancel" id="timeCancel">CANCELAR</button></div></div>
  <div class="ov" id="exit" hidden><h1>GRACIAS POR JUGAR</h1><small>Has salido del juego. Puedes cerrar esta pestaña.</small></div>
 </div></div>
-<script src="js/core.js"></script>
-<script src="js/platform.js"></script>
-<script src="js/sprites_pilot.js"></script>
-<script src="js/world.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/data.js"></script>
-<script src="js/sfx.js"></script>
-<script src="js/save.js"></script>
-<script src="js/game.js"></script>
-<script src="js/gore.js"></script>
-<script src="js/entities.js"></script>
-<script src="js/input.js"></script>
-<script src="js/characters.js"></script>
-<script src="js/clock.js"></script>
-<script src="js/ui/item-art.js"></script>
-<script src="js/ui/ui-components.js"></script>
-<script src="js/ui/shop-ui.js"></script>
-<script src="js/ui/inventory-ui.js"></script>
-<script src="js/ui/menu-ui.js"></script>
-<script src="js/combat.js"></script>
-<script src="js/update.js"></script>
-<script src="js/renderer.js"></script>
-<script src="js/design-system.js"></script>
-<script src="js/main.js"></script></body></html>
+<script src="js/core.js?v=20261205220832"></script>
+<script src="js/platform.js?v=20261205220832"></script>
+<script src="js/sprites_pilot.js?v=20261205220832"></script>
+<script src="js/world.js?v=20261205220832"></script>
+<script src="js/audio.js?v=20261205220832"></script>
+<script src="js/data.js?v=20261205220832"></script>
+<script src="js/sfx.js?v=20261205220832"></script>
+<script src="js/save.js?v=20261205220832"></script>
+<script src="js/game.js?v=20261205220832"></script>
+<script src="js/gore.js?v=20261205220832"></script>
+<script src="js/entities.js?v=20261205220832"></script>
+<script src="js/input.js?v=20261205220832"></script>
+<script src="js/characters.js?v=20261205220832"></script>
+<script src="js/clock.js?v=20261205220832"></script>
+<script src="js/ui/item-art.js?v=20261205220832"></script>
+<script src="js/ui/ui-components.js?v=20261205220832"></script>
+<script src="js/ui/shop-ui.js?v=20261205220832"></script>
+<script src="js/ui/inventory-ui.js?v=20261205220832"></script>
+<script src="js/ui/menu-ui.js?v=20261205220832"></script>
+<script src="js/combat.js?v=20261205220832"></script>
+<script src="js/update.js?v=20261205220832"></script>
+<script src="js/renderer.js?v=20261205220832"></script>
+<script src="js/design-system.js?v=20261205220832"></script>
+<script src="js/main.js?v=20261205220832"></script></body></html>

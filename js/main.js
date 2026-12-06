@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0;function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;pad();if(st==='play')upd(d);else if(st==='dying'||st==='dead')updDead(d);/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'))render();requestAnimationFrame(loop)}
+let last=0;function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;pad();if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(st==='play')upd(d);else if(st==='dying'||st==='dead')updDead(d);/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'))render();if(typeof drawMinimap==='function')drawMinimap();requestAnimationFrame(loop)}
 /* Pantalla de bioma (v2026-11-23e): JUGAR ya no arranca la partida
    directamente: muestra #biome y st se queda en 'menu' (la música del
    menú sigue sonando). Cada bioma arranca una partida nueva con semilla
@@ -85,7 +85,7 @@ window.__stress=function(n,sec){
 
 loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();
-loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
+addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElementById('chestClose');if(cc)cc.onclick=()=>closeChestInv()}loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
 (function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
  const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}

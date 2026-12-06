@@ -35,6 +35,19 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='hachaPiedra'){R(28,16,7,26,PALETTE.brown500);R(14,8,24,14,PALETTE.metal);R(14,8,24,4,PALETTE.metalLight)}
  else if(id==='picoCobre'){R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,'#c87a3a');R(10,8,8,10,'#c87a3a');R(46,8,8,10,'#c87a3a')}
  else if(id==='picoHierro'){R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,PALETTE.metalLight);R(10,8,8,10,PALETTE.metalLight);R(46,8,8,10,PALETTE.metalLight)}
+ else if(id==='yesca'){R(14,26,36,6,'#8a7a3a');R(18,20,28,6,'#a8944a');R(24,14,16,6,'#c9b86a');R(20,12,3,10,'#8a7a3a');R(32,10,3,12,'#a8944a');R(42,14,3,9,'#8a7a3a')}
+ else if(id==='antorcha'){R(29,18,6,20,'#5a3a1a');R(29,18,2,20,'#7a5a2a');R(26,12,12,7,'#3a2a18');R(27,8,10,6,'#e8742c');R(29,4,6,6,'#ffd166');R(30,6,3,4,'#fff3b0')}
+ else if(id==='carbon'){R(18,13,28,20,'#3a3a42');R(22,9,20,6,'#55555f');R(26,19,6,4,'#55555f')}
+ else if(id==='menaPlata'){R(18,13,28,20,PALETTE.metal);R(24,17,6,5,'#d8d8e0');R(36,23,5,4,'#f0f0f8')}
+ else if(id==='menaAcero'){R(18,13,28,20,'#5a6a7a');R(24,17,6,5,'#9ab0c4');R(36,23,5,4,'#c4d4e4')}
+ else if(id==='menaOro'){R(18,13,28,20,PALETTE.metal);R(24,17,6,5,'#ffd166');R(36,23,5,4,'#ffe9a0')}
+ else if(id==='cristalCuarzo'){R(28,8,6,24,'#9ad8e8');R(20,16,5,16,'#6ab8d4');R(38,14,5,18,'#b8e8f4');R(29,10,2,8,'#ffffff')}
+ else if(id==='obsidiana'){R(18,13,28,20,'#1c1c24');R(22,9,20,6,'#3a3a4a');R(26,19,5,3,'#5a5a74')}
+ else if(id==='diamante'){R(24,12,16,6,'#b8e8f4');R(26,18,12,6,'#7ac8e0');R(29,24,6,8,'#4aa8cc');R(27,13,3,3,'#ffffff')}
+ else if(id==='picoPiedra'||id==='picoPlata'||id==='picoAcero'||id==='picoOro'||id==='picoCristal'){const pc=id==='picoPiedra'?'#8a8a82':id==='picoPlata'?'#d8d8e0':id==='picoAcero'?'#9ab0c4':id==='picoOro'?'#ffd166':'#9ad8e8';R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,pc);R(10,8,8,10,pc);R(46,8,8,10,pc)}
+ else if(id==='fibra'){R(20,26,24,4,'#4a7a38');R(24,16,3,12,'#5a8a44');R(31,12,3,16,'#6a9a4e');R(38,17,3,11,'#5a8a44');R(27,20,4,3,'#8ac86a');R(35,23,4,3,'#8ac86a')}
+ else if(id==='tela'){R(16,14,32,18,'#c8b898');R(16,14,32,4,'#e0d0b0');R(42,14,6,18,'#a89474');R(20,22,18,2,'#a89474')}
+ else if(id==='cama'){R(8,22,48,8,'#7a5a2a');R(8,16,8,14,'#6a4a22');R(16,18,38,5,'#c8b898');R(17,19,10,3,'#f0e8d8');R(28,19,24,3,'#9a5a4a');R(10,30,4,5,'#5a3a1a');R(50,30,4,5,'#5a3a1a')}
  else if(id==='coffee'){R(25,10,14,22,PALETTE.success);R(25,10,14,3,PALETTE.success);R(25,29,14,3,PALETTE.brown700);R(28,6,8,4,PALETTE.disabled);R(30,16,4,8,PALETTE.staminaGold);R(27,12,2,18,PALETTE.success)}
  else if(id==='axe'){R(30,8,5,26,PALETTE.brown500);R(30,8,2,26,PALETTE.skinDark);R(30,32,5,3,PALETTE.brown900);R(35,8,14,10,PALETTE.metal);R(35,8,14,2,PALETTE.metalLight);R(47,10,3,6,PALETTE.metalLight);R(35,16,14,2,PALETTE.steelDark);R(28,10,3,6,PALETTE.steelDark)}
  else if(id==='log'){R(10,26,44,7,PALETTE.brown500);R(10,26,44,2,PALETTE.skinDark);R(10,31,44,2,PALETTE.brown900);R(8,24,8,11,PALETTE.parchmentDark);R(10,27,4,5,PALETTE.brown300);R(16,17,40,7,PALETTE.brown500);R(16,17,40,2,PALETTE.skinDark);R(14,15,8,11,PALETTE.parchmentDark);R(16,18,4,5,PALETTE.brown300);R(24,9,34,6,PALETTE.brown500);R(22,8,7,9,PALETTE.parchmentDark)}

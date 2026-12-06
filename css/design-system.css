@@ -47,7 +47,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .slot-empty,.slot.empty{opacity:.55}
 .slot-locked{filter:grayscale(.8);opacity:.65}
 #invGrid{grid-template-columns:repeat(6,calc(5.2 * var(--u)));grid-template-rows:repeat(5,calc(5.2 * var(--u)));gap:calc(.55 * var(--u))}
-.inv-slot canvas{width:var(--icon-64);height:var(--slot-48)}
+.inv-slot canvas{width:calc(4.6 * var(--u));height:calc(2.9 * var(--u))}
 .inv-count,.slot .hb-count{color:var(--gold);font-size:var(--fs-12);text-shadow:var(--ts-dark)}
 #charEquip{grid-template-columns:var(--slot-96) var(--slot-96);gap:var(--sp-1);margin-top:var(--sp-2)}
 .char-slot{width:var(--slot-96);height:var(--slot-64);padding:var(--sp-1)}
@@ -67,6 +67,9 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .hb-tip-desc{font-size:var(--fs-16);color:var(--cream)}
 #sign{background:var(--parchment);color:var(--ink);border:var(--bw-4) solid var(--gold-dark);border-radius:var(--r-sm);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-24);box-shadow:var(--shadow-pixel)}
 .toast,#toast{font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);text-shadow:var(--ts-ui);z-index:var(--z-toast)}
+/* Con el inventario abierto, el aviso va sobre pergamino: café, más pequeño
+   y entre el título INVENTARIO y las categorías, sin pegarse a ninguno. */
+#wrap:has(#inventory:not([hidden])) #toast{top:15.6%;font-size:var(--fs-16);color:var(--brown-700);text-shadow:none}
 .tabs,.inv-tab,.ctrl-tab{border-radius:var(--r-0)}
 .inv-tab{width:var(--slot-64);height:var(--slot-64);background:linear-gradient(180deg,var(--parchment),var(--parchment-dark));border:var(--bw-2) solid var(--brown-500);box-shadow:var(--shadow-pixel)}
 .inv-tab.active{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border-color:var(--brown-900)}
@@ -75,12 +78,15 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .shop-card .ds{font-size:var(--fs-16);color:var(--brown-500)}
 .shop-card .pr{font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--gold-dark)}
 .modal,#discardPop,#saveConfirm{border-radius:var(--r-0)}
-.scroll,.sh-scroll,.ctrl-grid,#shBoughtList,#godList,#styleguide{scrollbar-color:var(--gold-dark) var(--parchment-dark);scrollbar-width:thin}
-.scroll::-webkit-scrollbar,.sh-scroll::-webkit-scrollbar,.ctrl-grid::-webkit-scrollbar,#shBoughtList::-webkit-scrollbar,#godList::-webkit-scrollbar,#styleguide::-webkit-scrollbar{width:var(--sp-2)}
-.scroll::-webkit-scrollbar-track,.sh-scroll::-webkit-scrollbar-track,.ctrl-grid::-webkit-scrollbar-track,#shBoughtList::-webkit-scrollbar-track,#godList::-webkit-scrollbar-track,#styleguide::-webkit-scrollbar-track{background:var(--parchment-dark)}
-.scroll::-webkit-scrollbar-thumb,.sh-scroll::-webkit-scrollbar-thumb,.ctrl-grid::-webkit-scrollbar-thumb,#shBoughtList::-webkit-scrollbar-thumb,#godList::-webkit-scrollbar-thumb,#styleguide::-webkit-scrollbar-thumb{background:var(--gold-dark);border:var(--bw-2) solid var(--brown-500);border-radius:var(--r-0)}
+*{scrollbar-color:var(--cream) var(--brown-300);scrollbar-width:thin}
+*::-webkit-scrollbar{width:var(--sp-3);height:var(--sp-3)}
+*::-webkit-scrollbar-track{background:var(--brown-300);border-left:var(--bw-2) solid var(--brown-700)}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cream),var(--parchment));border:var(--bw-2) solid var(--brown-700);border-radius:var(--r-0)}
+*::-webkit-scrollbar-thumb:hover{background:var(--cream)}
+#craftPanel{scrollbar-color:var(--cream) var(--brown-300);flex:1 1 auto;min-height:0;width:100%}
+.sg-scroll-demo{height:calc(16 * var(--u));overflow-y:auto;background:var(--parchment-light);border:var(--bw-2) solid var(--brown-500);padding:var(--sp-3)}
 /* Inventario: misma geometría, sistema aplicado */
-#inventory{bottom:calc(9.6 * var(--u));width:calc(68.8 * var(--u));height:calc(36.8 * var(--u));gap:var(--sp-3);padding:var(--sp-3);font-family:var(--font-pixel);z-index:18}
+#inventory{bottom:calc(9.6 * var(--u));width:calc(68.8 * var(--u));height:calc(39.3 * var(--u));gap:var(--sp-3);padding:var(--sp-3);font-family:var(--font-pixel);z-index:18}
 #invTitle{font-size:var(--fs-16)}
 #invPreview,#charLeft,#charRight,#charStats{background:linear-gradient(180deg,var(--parchment),var(--parchment-dark));border:var(--bw-2) solid var(--brown-500);border-radius:var(--r-0)}
 #charName{font-size:var(--fs-16)}
@@ -148,7 +154,9 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #options .opt-row{gap:var(--sp-2);line-height:1.25}
 #options .opt-btn,#controls .ctrl-tab{padding:var(--sp-1) var(--sp-2)}
 #options .menu-btn,#controls .menu-btn,#help .menu-btn{padding:var(--sp-2) var(--sp-4)}
-#controls .ctrl-grid{flex:1 1 auto;min-height:0;width:calc(83.2 * var(--u))}
+#controls .ctrl-grid{flex:1 1 auto;min-height:0;width:calc(83.2 * var(--u));grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow-x:hidden}
+#controls .key-btn{white-space:normal;min-width:calc(9.6 * var(--u));max-width:calc(19 * var(--u));flex:0 1 auto;line-height:1.25}
+#ctrlList[data-tab="pc"] .ctrl-row>span:first-child{white-space:nowrap}
 #help .book{width:calc(76.8 * var(--u));padding:var(--sp-3)}
 #help .book-page{line-height:1.45}
 #options,#controls,#help{bottom:var(--sp-3)}
@@ -156,7 +164,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #charSubTabs button{min-width:0;flex:1;padding:var(--sp-1) 0;font-size:var(--fs-12)}
 #invClose{min-width:0;width:calc(2.4 * var(--u));height:calc(2.4 * var(--u));top:var(--sp-2);right:var(--sp-2);font-size:var(--fs-12)}
 #invPreview{flex:0 0 calc(15.2 * var(--u))}
-#invPreviewCv{width:calc(12.8 * var(--u));height:calc(8 * var(--u))}
+#invPreview{display:flex;align-items:center;justify-content:center}#invPreviewCv{width:calc(12.8 * var(--u));height:calc(8 * var(--u));background:transparent}
 #invBtns button{min-width:0;padding:var(--sp-1) 0;font-size:var(--fs-12)}
 #options .opt-row{width:calc(74 * var(--u));justify-content:flex-start}
 #options .opt-row>span:first-child{width:calc(31 * var(--u));text-align:right;flex:none}

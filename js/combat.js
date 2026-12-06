@@ -58,7 +58,7 @@ function shoot(){if(activeMeleeId()){meleeSwing();return}if(P.wi===4)return; /* 
  const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
  if(P.ammo<=0&&!godMode){if(P.res[P.wi]<=0)playNoAmmo();return}
  if(!godMode)P.ammo--;P.cd=w.rate;
- for(let k=0;k<w.pel;k++){const a=aim+rr(-w.spread,w.spread),c=Math.cos(a),s=Math.sin(a);
-  Bu.push({x:P.x+c*14,y:P.y-12+s*14,vx:c*w.spd,vy:s*w.spd,l:.8,dmg:effDmg(P.wi),pierce:w.pierce||0,hit:[],w:P.wi});}
+ for(let k=0;k<w.pel;k++){const a=aim+rr(-w.spread,w.spread),c=Math.cos(a),s=Math.sin(a);const off=w.pel===2?(k===0?-4:4):0;
+  Bu.push({x:P.x+c*14-s*off,y:P.y-12+s*14+c*off,vx:c*w.spd,vy:s*w.spd,l:.8,dmg:effDmg(P.wi),pierce:w.pierce||0,hit:[],w:P.wi});}
  P.fl=.06;P.rec=[.45,1,.3,.8][P.wi]||.4;shake=w.pel>1?5:3;playShot(P.wi);
  Pa.push({x:P.x,y:P.y-12,vx:-Math.sin(aim)*50+rr(-20,20),vy:Math.cos(aim)*50,l:.4,c:'#d9b13b',s:2});Pa.push({x:P.x+Math.cos(aim+1.57)*6,y:P.y-12+Math.sin(aim+1.57)*6,vx:Math.cos(aim+1.57)*60+rr(-20,20),vy:Math.sin(aim+1.57)*60+30,l:.45,c:'#d9b13b',s:1,k:'c'});if(!P.ammo&&!godMode)reload()}

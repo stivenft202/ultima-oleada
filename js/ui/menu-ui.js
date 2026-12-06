@@ -44,7 +44,7 @@ addEventListener('keydown',e=>{if(typeof window!=='undefined'&&(window.__introAc
  if(e.code===BIND.god&&!e.repeat)toggleGodMode();if(e.code==='End'&&godMode&&st==='play')finishWave();
  if(e.code===BIND.clock&&!e.repeat){e.preventDefault();setUiVisible(!uiVisible)}
  if((e.code===BIND.action||e.code==='Enter')&&!e.repeat&&st==='play'){e.preventDefault();tryInteract()}
- if(godMode&&(st==='play'||st==='shop')&&!e.repeat){if(e.code===BIND.moneyUp){e.preventDefault();money+=100;toast('+$100')}else if(e.code===BIND.moneyDown){e.preventDefault();money=Math.max(0,money-100);toast('-$100')}}
+
  if(st==='play'){if(e.code===BIND.slot0)hbSelect(0);if(e.code===BIND.slot1)hbSelect(1);if(e.code===BIND.slot2)hbSelect(2);if(e.code===BIND.slot3)hbSelect(3);if(e.code===BIND.slot4)hbSelect(4);if(e.code===BIND.slot5)hbSelect(5);
 }
  if(e.code===BIND.pause||e.code==='Escape')pause();if(e.code===BIND.mute){mute=!mute;if(out)out.gain.value=mute?0:vol;if(outMusic)outMusic.gain.value=mute?0:volMusic;if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;setMenuMusic();setCaveAmbience()}});
@@ -52,7 +52,7 @@ addEventListener('keyup',e=>{if(typeof window!=='undefined'&&(window.__introActi
 /* Clic de botón (GUI): suena al pulsar cualquier <button> de cualquier menú. */
 addEventListener('click',e=>{setMenuMusic();try{const t=e.target;if(t&&t.closest&&t.closest('button'))sClick()}catch(err){}});
 cv.addEventListener('mousemove',e=>{dev='kb';const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*VW/r.width;my=(e.clientY-r.top)*VH/r.height});
-cv.addEventListener('mousedown',e=>{dev='kb';if(e.button===0&&st==='play')md=1});cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{dev='kb';if(e.button===0&&st==='play'){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*VW/r.width;my=(e.clientY-r.top)*VH/r.height;if(typeof tryLadderClick==='function'&&tryLadderClick()){md=0;return}md=1}});cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',()=>{md=0});addEventListener('blur',()=>{md=0});
 cv.addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();const d=e.deltaY>0?1:-1;if(buildMode){cycleBuildRot(d);return}if(typeof floorMode!=='undefined'&&floorMode){floorRot=(floorRot+(d>0?1:4))%5;return}hbSelect((sel+d+HB_N)%HB_N)},{passive:false});/* Tarjetas de modo (pixel art dibujado con código, no capturas). */
 const MODE_IMG={};

@@ -1,11 +1,10 @@
-2026-12-05 13:41:38
-- Sonidos en audio/sounds y música en audio/music
-- Pasos según baldosa, hierba o tierra
+2026-12-05 22:08:31
+- Lluvia real Rain1 y ambiente de cueva desde la carpeta ambient
+- Botón DIOS 2 cambia la tonalidad normal o saturada (ya no suma dinero)
 
-2026-12-05 13:30:58
-- ROTAR y tooltips se ocultan al abrir menús
-- Baldosas sin residuos de hierba ni polvo
+2026-12-05 22:02:16
+- Truenos realistas: el rayo se ve primero y el trueno llega según la distancia
 
-2026-12-05 13:02:28
-- Categorías solo en la pestaña de inventario
-- La ventana de personaje dice PERSONAJE
+2026-12-05 21:54:43
+- Objetos cogibles se iluminan al pasar el cursor encima
+- Lluvia natural ya suena: el audio se crea y se despierta solo

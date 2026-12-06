@@ -107,7 +107,7 @@
    que #controls .ctrl-grid (menus.css). Chrome 121+ lo aplica. Desde
    v2026-11-22d la barra va en el contenedor interior (.sh-scroll), no en
    el overlay: el marco queda fijo y solo los items hacen scroll. */
-#shop .sh-scroll{scrollbar-color:var(--gold-dark) var(--brown-900)}
+#shop .sh-scroll{scrollbar-color:var(--cream) var(--brown-900)}
 #shop .sh-wrap{display:flex;flex-direction:column;align-items:center;width:100%;height:auto;margin:0;background:none;flex-shrink:0}
 /* v21i: el panel muestra solo la parte superior del JPEG (y0-880, sin las esquinas doradas inferiores, que empezaban en y890): shop-top.jpg, 86.6x47.95 cqw. Debajo de 47.95 cqw asoma la tira de madera (ver sección v21i al final). */
 #shop .sh-panel{position:relative;width:calc(86.6 * var(--u));height:calc(56.25 * var(--u));flex-shrink:0;background-image:url("../assets/images/shop-top.jpg");background-size:calc(86.6 * var(--u)) calc(47.95 * var(--u));background-repeat:no-repeat;background-position:center top}

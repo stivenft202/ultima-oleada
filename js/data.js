@@ -9,7 +9,7 @@ const ZT=[{hp:60,sp:[30,46],dmg:12,r:9,m:10},{hp:35,sp:[95,120],dmg:22,r:8,m:20}
    rate=segundos entre disparos, spread=dispersión, pel=perdigones,
    rel=segundos de recarga, res=reserva inicial, price=precio en tienda,
    pierce=cuántos zombis extra perfora la bala (rifle). */
-const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48},{n:'ESCOPETA',dmg:22,mag:6,spd:520,rate:.7,spread:.16,pel:6,rel:1.4,res:12,price:150},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2},{n:'PUÑO',dmg:12,mag:0,spd:0,rate:.45,spread:0,pel:0,rel:0,res:0}];
+const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48},{n:'ESCOPETA',dmg:55,mag:6,spd:520,rate:.7,spread:0,pel:2,rel:1.4,res:12,price:150},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2},{n:'PUÑO',dmg:12,mag:0,spd:0,rate:.45,spread:0,pel:0,rel:0,res:0}];
 const WICON=['pistol','esc','smg','rif','fist'];
 /* Mejoras de armas (3 niveles cada una). dmg:+25%/nivel, mag:+50%/nivel, rel:-20%/nivel. */
 const UPG=[{key:'dmg',n:'DAÑO',d:'+25% de daño por nivel',costs:[80,150,250]},{key:'mag',n:'CARGADOR',d:'+50% de balas por nivel',costs:[60,120,200]},{key:'rel',n:'RECARGA',d:'-20% de tiempo por nivel',costs:[60,120,200]}];
@@ -27,8 +27,24 @@ function setVolMusic(v){volMusic=Math.max(0,Math.min(1,v));if(outMusic)outMusic.
 function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;const s=$('volAmbSlider'),l=$('volAmbLabel');if(s)s.value=Math.round(volAmb*100);if(l)l.textContent=Math.round(volAmb*100)+'%';saveVolPrefs();if(typeof setCaveAmbience==='function')setCaveAmbience()}
 function saveVolPrefs(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_vol',String(vol));localStorage.setItem('ultima_oleada_volMusic',String(volMusic));localStorage.setItem('ultima_oleada_volAmb',String(volAmb))}}catch(e){}}
 function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_vol');if(s!==null){const v=parseFloat(s);if(isFinite(v))vol=Math.max(0,Math.min(1,v))}const m=localStorage.getItem('ultima_oleada_volMusic');if(m!==null){const v=parseFloat(m);if(isFinite(v))volMusic=Math.max(0,Math.min(1,v))}const a=localStorage.getItem('ultima_oleada_volAmb');if(a!==null){const v=parseFloat(a);if(isFinite(v))volAmb=Math.max(0,Math.min(1,v))}}}catch(e){}}
-/* Sonido de lluvia en bucle (bajo, en segundo plano; va con la música). */
-function setRainSound(){if(!AC||!rainG)return;if(AC.state==='suspended')AC.resume();rainG.gain.value=(weather==='rain'&&!(typeof inCave!=='undefined'&&inCave))?0.16:0}
+/* Sonido de lluvia en bucle con CANDADO: solo este controlador toca rainG.
+   La lluvia va por su propio canal directo a la salida (sin pasar por el
+   compresor compartido de efectos/truenos), y el watchdog del loop principal
+   reaplica su volumen cada frame. Solo se calla si deja de llover, al entrar
+   a un subterráneo, al salir al menú o al morir (y con mute/volumen 0). */
+function rainShouldSound(){if(typeof weather==='undefined'||weather!=='rain')return false;if(typeof inCave!=='undefined'&&inCave)return false;if(mute||volAmb<=0)return false;if(typeof st!=='undefined'&&(st==='menu'||st==='dead'||st==='dying'))return false;if(typeof P!=='undefined'&&P&&(P.dead||P.dying))return false;return true}
+let rainAmb=null,rainFileBad=false,rainTryT=0;
+function setRainSound(){const should=rainShouldSound();const target=should?0.16*volAmb:0;
+ /* Lluvia real Rain1 (audio/ambient): bucle con volumen de ambiente. Si el
+    archivo no carga, se cae al ruido generado por WebAudio. */
+ if(!rainFileBad&&typeof Audio!=='undefined'&&typeof RAIN_AMB!=='undefined'){try{if(!rainAmb){rainAmb=new Audio(RAIN_AMB);rainAmb.loop=true;rainAmb.preload='auto';rainAmb.onerror=()=>{rainFileBad=true}}rainAmb.volume=should?Math.min(1,.85*volAmb):0;if(should){if(rainAmb.paused&&Date.now()-rainTryT>600){rainTryT=Date.now();const p=rainAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!rainAmb.paused)rainAmb.pause();if(rainG)rainG.gain.value=0;return}catch(e){rainFileBad=true}}
+ if(target>0&&(!AC||!rainG)){try{ac()}catch(e){}}if(!AC||!rainG)return;if(target>0&&AC.state!=='running'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}const now=AC.currentTime;try{rainG.gain.cancelScheduledValues(now);rainG.gain.setTargetAtTime(target,now,.05)}catch(e){rainG.gain.value=target}}
+/* Despertar el audio con cualquier gesto o al volver a la pestaña: si el
+   AudioContext nunca se creó (p. ej. al cargar partida) o quedó suspendido
+   al cambiar de pestaña, la lluvia natural quedaba muda aunque el canal
+   directo estuviera bien. */
+function unlockAudio(){try{ac()}catch(e){}if(typeof setRainSound==='function')setRainSound()}
+try{document.addEventListener('pointerdown',unlockAudio,{passive:true});document.addEventListener('keydown',unlockAudio);document.addEventListener('touchstart',unlockAudio,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});addEventListener('focus',unlockAudio)}catch(e){}
 function setClockVisible(v){clockVisible=v;$('clock').hidden=!v;try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_clock',v?'1':'0')}catch(e){}const b=$('clockBtn');if(b){b.textContent=v?'VISIBLE':'OCULTO';b.classList.toggle('on',v)}}
 /* Tab: muestra u oculta TODA la interfaz en partida (barras, arma,
    contadores, reloj, barra rápida y distintivos), no solo el reloj. */
@@ -91,56 +107,147 @@ function densityMult(n){return Math.pow(hordeDensity/10,1+0.12*(n-1))}
 function resCount(total){return Math.max(1,Math.min(total,Math.round(total*resQty/5)))}
 /* ---------- TIENDA ---------- */
 /* w=índice del arma en WP (solo para armas); el resto son consumibles. */
-const SHOP=[{id:'esc',n:'ESCOPETA',d:'6 perdigones · cerca y fuerte',p:150,w:1,cat:'wpn'},{id:'smg',n:'SUBFUSIL',d:'muy rápido · 30 balas',p:200,w:2,cat:'wpn'},{id:'rif',n:'RIFLE',d:'mucho daño · perfora zombis',p:250,w:3,cat:'wpn'},{id:'ammo',n:'MUNICIÓN',d:'+2 cargadores del arma actual',p:20,cat:'ammo'},{id:'med',n:'VENDA',d:'Cura 30% de vida',p:40,cat:'heal'},{id:'med2',n:'BOTIQUÍN',d:'Cura toda la vida',p:70,cat:'heal'},{id:'arm',n:'CHALECO ANTIBALAS',d:'-25% de daño recibido',p:100,cat:'arm'},{id:'lamp',n:'LINTERNA',d:'Alumbra más de noche y en la cueva',p:80,cat:'gear'},{id:'boots',n:'BOTAS DE EXPLORADOR',d:'Correr gasta 30% menos y va 10% más rápido',p:120,cat:'gear'},{id:'coffee',n:'TERMO DE CAFÉ',d:'Rellena la estamina al instante',p:30,cat:'gear'}];
+const SHOP=[{id:'esc',n:'ESCOPETA',d:'2 balas · cerca y fuerte',p:150,w:1,cat:'wpn'},{id:'smg',n:'SUBFUSIL',d:'muy rápido · 30 balas',p:200,w:2,cat:'wpn'},{id:'rif',n:'RIFLE',d:'mucho daño · perfora zombis',p:250,w:3,cat:'wpn'},{id:'ammo',n:'MUNICIÓN',d:'+2 cargadores del arma actual',p:20,cat:'ammo'},{id:'med',n:'VENDA',d:'Cura 30% de vida',p:40,cat:'heal'},{id:'med2',n:'BOTIQUÍN',d:'Cura toda la vida',p:70,cat:'heal'},{id:'arm',n:'CHALECO ANTIBALAS',d:'-25% de daño recibido',p:100,cat:'arm'},{id:'lamp',n:'LINTERNA',d:'Alumbra más de noche y en la cueva',p:80,cat:'gear'},{id:'boots',n:'BOTAS DE EXPLORADOR',d:'Correr gasta 30% menos y va 10% más rápido',p:120,cat:'gear'},{id:'coffee',n:'TERMO DE CAFÉ',d:'Rellena la estamina al instante',p:30,cat:'gear'}];
 /* --- COFRES (sistema dinámico) ---
    Tipos de cofre y botines como DATOS: para añadir un cofre nuevo se
    añade una entrada a CHEST_TYPES y, si hace falta, botines a
    CHEST_LOOT. Nada de lógica manual por cofre. */
-const CHEST_LOOT=[
- {id:'dinero20',name:'$20',w:14,give:()=>{money+=20}},
- {id:'dinero50',name:'$50',w:10,give:()=>{money+=50}},
- {id:'dinero100',name:'$100',w:5,give:()=>{money+=100}},
- {id:'balas_pistola',name:'balas de pistola',w:12,give:()=>{P.res[0]+=12}},
- {id:'balas_escopeta',name:'cartuchos de escopeta',w:8,give:()=>{P.res[1]+=6}},
- {id:'balas_subfusil',name:'balas de subfusil',w:8,give:()=>{P.res[2]+=20}},
- {id:'balas_rifle',name:'balas de rifle',w:6,give:()=>{P.res[3]+=8}},
- {id:'botiquin',name:'botiquín (+40 vida)',w:9,give:()=>{P.hp=Math.min(100,P.hp+40)}},
- {id:'botiquin_total',name:'botiquín total',w:3,give:()=>{P.hp=100}},
- {id:'armadura',name:'armadura',w:4,give:()=>{P.arm=1}},
- {id:'gema',name:'gema ($75)',w:5,give:()=>{money+=75}},
- {id:'tesoro',name:'tesoro ($200)',w:2,give:()=>{money+=200}},
+/* Botín de cofre de cueva en 3 rangos: solo objetos lógicos de hallar en
+   una cueva (minerales, herramientas, antorchas, restos de exploradores).
+   Nada de frutas ni comida. */
+const CHEST_LOOT_TIERS=[
+ [ /* comunes */
+  {id:'piedra',n:3,w:16},{id:'carbon',n:2,w:14},{id:'yesca',n:2,w:12},
+  {id:'menaCobre',n:2,w:14},{id:'antorcha',n:1,w:10},{id:'dinero',n:15,w:12},
+ ],
+ [ /* normales */
+  {id:'menaHierro',n:2,w:14},{id:'menaPlata',n:1,w:10},{id:'cristalCuarzo',n:1,w:8},
+  {id:'picoPiedra',n:1,w:8},{id:'picoCobre',n:1,w:7},{id:'hachaPiedra',n:1,w:7},
+  {id:'balas',n:12,w:8},{id:'dinero',n:40,w:10},
+ ],
+ [ /* raros */
+  {id:'menaOro',n:2,w:12},{id:'obsidiana',n:1,w:9},{id:'picoHierro',n:1,w:9},
+  {id:'picoPlata',n:1,w:7},{id:'lamp',n:1,w:7},{id:'diamante',n:1,w:3},{id:'dinero',n:100,w:9},
+ ],
 ];
 const CHEST_TYPES={
  madera:{name:'Cofre de madera',key:'llave_cobre',keyName:'llave de cobre',rolls:[1,3]},
 };
-function rollChestLoot(typeId){
- const ct=CHEST_TYPES[typeId]||CHEST_TYPES.madera;
- const n=ct.rolls[0]+((rnd()*(ct.rolls[1]-ct.rolls[0]+1))|0);
- const total=CHEST_LOOT.reduce((a,l)=>a+l.w,0);const out=[];
- for(let i=0;i<n;i++){let r=rnd()*total;for(const l of CHEST_LOOT){r-=l.w;if(r<=0){out.push(l);break}}}
- return out;
+/* Contenido del cofre: 9 ranuras (3x3), cantidad totalmente aleatoria:
+   a veces vacío (poco), a veces 2-3, a veces más. Una vez generado no se
+   vuelve a llenar nunca. */
+function rollChestContents(chest){
+ const size=(typeof curCave!=='undefined'&&curCave)?curCave.size:2;
+ let tw=size>=4?[.48,.36,.16]:size===3?[.55,.33,.12]:[.62,.30,.08];
+ if(chest&&chest.type>=2)tw=[tw[0]-.08,tw[1]+.02,tw[2]+.06];
+ let tier=0;{let r=rnd();for(let i=0;i<3;i++){r-=tw[i];if(r<=0){tier=i;break}}}
+ const CW=[.07,.12,.20,.22,.16,.10,.06,.04,.02,.01];
+ let n=0;{let r=rnd();for(let i=0;i<10;i++){r-=CW[i];if(r<=0){n=i;break}}}
+ const slots=Array(9).fill(null);
+ const pos=[0,1,2,3,4,5,6,7,8].sort(()=>rnd()-.5);
+ for(let i=0;i<n;i++){
+  const t=(tier>0&&rnd()<0.25)?tier-1:tier;
+  const pool=CHEST_LOOT_TIERS[t];const total=pool.reduce((a,l)=>a+l.w,0);
+  let r=rnd()*total;for(const l of pool){r-=l.w;if(r<=0){slots[pos[i]]={id:l.id,n:l.n};break}}
+ }
+ return slots;
+}
+let chestOpenAt=null;
+function chestKey(i,j){return (curCave?curCave.idx:0)+','+i+','+j}
+function openChestInv(i,j){
+ const k=chestKey(i,j);
+ if(!chestState[k]||!chestState[k].slots)chestState[k]={open:1,slots:rollChestContents(curChestMap[i+','+j])};
+ chestOpenAt=[i,j];renderChestInv();
+ const el=document.getElementById('chestInv');if(el)el.hidden=false;
+}
+function closeChestInv(){chestOpenAt=null;const el=document.getElementById('chestInv');if(el)el.hidden=true}
+function renderChestInv(){
+ const g=document.getElementById('chestGrid');if(!g||!chestOpenAt)return;
+ const st=chestState[chestKey(chestOpenAt[0],chestOpenAt[1])];const slots=(st&&st.slots)||[];
+ g.innerHTML='';
+ slots.forEach((s,idx)=>{
+  const d=document.createElement('div');d.className='inv-slot'+(s?'':' empty');
+  if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);
+   if(s.id==='dinero'){const c=cv.getContext('2d');c.fillStyle='#d9b13b';c.beginPath();c.arc(32,20,11,0,6.3);c.fill();c.fillStyle='#8a6a10';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('$',32,25)}
+   else if(s.id==='balas'){drawShopIcon(cv,'pistol')}
+   else drawShopIcon(cv,s.id);
+   if(s.n>1){const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x'+s.n;d.appendChild(ct)}
+   d.onclick=()=>takeChestSlot(idx);
+  }
+  g.appendChild(d);
+ });
+}
+function takeChestSlot(idx){
+ if(!chestOpenAt)return;
+ const st=chestState[chestKey(chestOpenAt[0],chestOpenAt[1])];if(!st||!st.slots)return;
+ const s=st.slots[idx];if(!s)return;
+ if(s.id==='dinero'){money+=s.n;sPickup()}
+ else if(s.id==='balas'){P.res[0]+=s.n;sPickup()}
+ else{
+  if(!invCanAdd(s.id)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}
+  invAdd(s.id,s.n);itemFeed(s.id,s.n);sPickup();
+ }
+ st.slots[idx]=null;renderChestInv();
 }
 /* Objetos interactuables por tile: registro dinámico, se añaden objetos nuevos aquí */
 const INTERACTABLES={
  86:{use(i,j){
    const ct=CHEST_TYPES.madera;
-   if(!P.keys||!P.keys[ct.key]){showSign('Cerrado: necesitas la '+ct.keyName,i*T+16,j*T);return}
-   P.keys[ct.key]=0;P.useT=.6;P.useKind='chest';M[j][i]=87;paintTile(i,j);
-   const loot=rollChestLoot('madera');const names=[];
-   for(const l of loot){l.give();names.push(l.name)}
-   sPickup();showSign('Cofre: '+names.join(', '),i*T+16,j*T);
+   const chest=(typeof curChestMap!=='undefined')?curChestMap[i+','+j]:null;
+   if(chest&&chest.locked){
+    if(!P.keys||!P.keys[ct.key]){showSign('Cerrado: necesitas la '+ct.keyName,i*T+16,j*T);return}
+    P.keys[ct.key]--;
+   }
+   P.useT=.6;P.useKind='chest';M[j][i]=87;paintTile(i,j);sPickup();openChestInv(i,j);
  }},
- 87:{use(i,j){showSign('Cofre vacío',i*T+16,j*T)}},
- 88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=1;sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
+ 87:{use(i,j){openChestInv(i,j)}},
+ 88:{use(i,j){M[j][i]=82;paintTile(i,j);if(!P.keys)P.keys={};P.keys.llave_cobre=(P.keys.llave_cobre||0)+1;if(typeof chestState!=='undefined'&&curCave)chestState[curCave.idx+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
  85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
+ 98:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(Math.abs(px-i)+Math.abs(py-j)!==1)return;for(const c of CAVES){if(c.l1[0]===i&&c.l1[1]===j){enterCave(c.idx,1);return}if(c.l2&&c.l2[0]===i&&c.l2[1]===j){enterCave(c.idx,2);return}}}},
+ 99:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1]){exitCave(2);return}if(!caveLadderBase||px!==caveLadderBase[0]||py!==caveLadderBase[1])return;exitCave(1)}},
 };
 let fruitShake={};
 function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
 function shakeFruit(tx,ty){if(!fruitReady(tx,ty))return;const k=tx+','+ty;let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick';if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
-function tryInteract(){if(tryPickupLogs())return;
+function ladderPromptInfo(){if(!P||st!=='play')return null;const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(!inCave){for(const c of CAVES){if(Math.abs(px-c.l1[0])+Math.abs(py-c.l1[1])===1)return{tx:c.l1[0],ty:c.l1[1],label:'BAJAR',kind:'down',n:1,cave:c.idx};if(c.l2&&Math.abs(px-c.l2[0])+Math.abs(py-c.l2[1])===1)return{tx:c.l2[0],ty:c.l2[1],label:'BAJAR',kind:'down',n:2,cave:c.idx}}return null}if(caveLadderBase&&px===caveLadderBase[0]&&py===caveLadderBase[1])return{tx:caveLadderBase[0],ty:caveLadderBase[1]-1,label:'SUBIR',kind:'up',n:1};if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1])return{tx:caveLadderBase2[0],ty:caveLadderBase2[1]-1,label:'SUBIR',kind:'up',n:2};return null}
+function ladderHover(info){if(!info)return false;const wx=mx+camX,wy=my+camY;const x=info.tx*T,y=info.ty*T;return wx>=x-4&&wx<=x+T+4&&wy>=y-30&&wy<=y+T+4}
+function tryLadderClick(){const info=ladderPromptInfo();if(!info||!ladderHover(info))return false;if(info.kind==='down')enterCave(info.cave,info.n);else exitCave(info.n);return true}
+function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;const x=Math.round(info.tx*T+16-cx),y=Math.round(info.ty*T-cy);const ix=x-11,iy=y-30;X.fillStyle='#efe0bd';X.fillRect(ix,iy,22,22);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(ix+1,iy+1,20,20);X.fillStyle='#6b4423';X.fillRect(ix+6,iy+4,3,14);X.fillRect(ix+13,iy+4,3,14);for(let k=0;k<3;k++)X.fillRect(ix+6,iy+7+k*5,10,2);if(ladderHover(info)){X.font='700 11px Oswald,sans-serif';X.textAlign='center';const w=X.measureText(info.label).width+14;X.fillStyle='#efe0bd';X.fillRect(x-w/2,iy-22,w,16);X.strokeStyle='#6b4423';X.strokeRect(x-w/2+1,iy-21,w-2,14);X.fillStyle='#4a2f14';X.fillText(info.label,x,iy-10)}}
+function tryGatherNode(){
+ if(!P||inCave||typeof gatherNodes==='undefined')return false;
+ let best=null,bd=1e9;
+ for(const n of gatherNodes){
+  const k=n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+  const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
+ }
+ if(!best)return false;
+ const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
+ const n=best.big?2+Math.floor(Math.random()*2):1;
+ if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
+ invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
+ P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;
+}
+const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
+const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};
+function mineHitsLeft(m){const k=(curCave?curCave.idx:0)+','+m.tx+','+m.ty;return mineState[k]===undefined?m.hits:mineState[k]}
+function tryMine(){
+ if(!P||!inCave||typeof curMines==='undefined')return false;
+ let best=null,bd=1e9;
+ for(const m of curMines){if(mineHitsLeft(m)<=0)continue;const d=Math.hypot(P.x-m.x,P.y-m.y);if(d<48&&d<bd){bd=d;best=m}}
+ if(!best)return false;
+ const info=MINE_INFO[best.type];
+ let tier=0;for(const s of hotbar.slice(0,2))if(s&&PICK_TIER[s.id])tier=Math.max(tier,PICK_TIER[s.id]);
+ if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return true}
+ if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
+ const k=(curCave?curCave.idx:0)+','+best.tx+','+best.ty;mineState[k]=mineHitsLeft(best)-1;
+ invAdd(info.item,1);itemFeed(info.item,1);
+ if(best.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}
+ P.useT=.3;P.useKind='pick';sPickup();return true;
+}
+function tryInteract(){if(tryPickupLogs())return;if(tryMine())return;if(tryGatherNode())return;
  {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
   for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
   if(bf){shakeFruit(bf[0],bf[1]);return}}
