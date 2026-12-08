@@ -1,0 +1,302 @@
+/* ui/inventory-ui.js — Inventario, barra rápida, descarte y pestaña Personaje.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* ---------- INVENTARIO 4x4 + MANOS + BARRA RÁPIDA ---------- */
+/* El inventario guarda los objetos (16 ranuras). La barra inferior solo
+   guarda accesos rápidos: las ranuras 1 y 2 son las manos (solo armas y
+   herramientas como la linterna) y las 3-6 son accesos a consumibles.
+   El puño ya no vive en la barra: sin arma equipada se golpea igual. */
+const HB_N=6,INV_N=30;
+let hotbar=Array(HB_N).fill(null),inv=Array(INV_N).fill(null),sel=1,activeHand=1;
+let eqArmor=false,eqBoots=false,invTab='inventario',charSub='equipo',charCtxKey=null;
+const HBW=['pistol','esc','smg','rif','fist']; /* ids de armas por índice (wi) */
+const hbWi=id=>HBW.indexOf(id);
+const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif';
+const hbIsWep=id=>isWeaponId(id);
+const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='picoCobre'||id==='picoHierro'||id==='antorcha'||id==='picoPiedra'||id==='picoPlata'||id==='picoAcero'||id==='picoOro'||id==='picoCristal';
+const isHandId=id=>isWeaponId(id)||isToolId(id);
+const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='muro'||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar'||id==='arena'||id==='cemento'||id==='bloqueMarmol'||id==='bloqueArcilla'||id==='baldosaMadera'||id==='baldosaCemento'||id==='baldosaMarmol'||id==='baldosaCeramica'||id==='yesca'||id==='carbon'||id==='menaPlata'||id==='menaAcero'||id==='menaOro'||id==='cristalCuarzo'||id==='obsidiana'||id==='diamante'||id==='fibra'||id==='tela'||id==='antorcha'||id==='cama'||id==='balasPistola'||id==='cartuchosEscopeta'||id==='balasSubfusil'||id==='balasRifle'||id==='ceramica'||id==='lavabo'||id==='mesaTrabajo';
+const isUniqueId=id=>(isWeaponId(id)||isToolId(id)||id==='boots'||id==='arm')&&id!=='antorcha';
+const hbItem=id=>{const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag)}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};if(id==='log')return{n:'TRONCO',d:'Madera de un árbol talado'};if(id==='tablon')return{n:'TABLONES DE MADERA',d:'Material para fabricar muros y baldosas'};if(id==='piedra')return{n:'PIEDRA',d:'Material de fabricación'};if(id==='menaCobre')return{n:'MENA DE COBRE',d:'Material de fabricación'};if(id==='menaHierro')return{n:'MENA DE HIERRO',d:'Material de fabricación'};if(id==='martillo')return{n:'MARTILLO DE FABRICACIÓN',d:'Permite colocar muros y desmontar · Daño 14'};if(id==='puerta')return{n:'PUERTA DE MADERA',d:'Colócala en una baldosa vacía o sobre una valla · E o clic para abrir y cerrar'};if(id==='muro')return{n:'MURO DE MADERA',d:'Muro fabricado · Martillo equipado y clic en su ranura para colocarlo'};
+ if(id==='balasPistola')return{n:'BALAS DE PISTOLA',d:'Munición para la pistola'};
+ if(id==='cartuchosEscopeta')return{n:'CARTUCHOS DE ESCOPETA',d:'Munición para la escopeta'};
+ if(id==='balasSubfusil')return{n:'BALAS DE SUBFUSIL',d:'Munición para el subfusil'};
+ if(id==='balasRifle')return{n:'BALAS DE RIFLE',d:'Munición para el rifle'};
+ if(id==='trapo')return{n:'TRAPO',d:'Permite limpiar superficies y paredes'};
+ if(id==='trapo_sucio')return{n:'TRAPO SUCIO',d:'Trapo sucio, debes lavarlo'};
+ if(id==='ceramica')return{n:'CERÁMICA',d:'Material para fabricar el lavabo'};
+ if(id==='lavabo')return{n:'LAVABO',d:'Para lavar objetos o tomar agua'};
+ if(id==='mesaTrabajo')return{n:'MESA DE TRABAJO',d:'Mesa de trabajo básica · Clic en la barra para colocarla · Ocupa 2 tiles · E junto a ella para fabricar'};
+ if(id==='manzana')return{n:'MANZANA',d:'Fruta de árbol frutal · Hambre +10 · Salud +3'};
+ if(id==='pera')return{n:'PERA',d:'Fruta de árbol frutal · Hambre +9 · Salud +2'};
+ if(id==='naranja')return{n:'NARANJA',d:'Fruta de árbol frutal · Hambre +11 · Salud +3'};
+ if(id==='limon')return{n:'LIMÓN',d:'Fruta de árbol frutal · Hambre +7 · Salud +2'};
+ if(id==='mango')return{n:'MANGO',d:'Fruta de árbol frutal · Hambre +13 · Salud +4'};
+ if(id==='cereza')return{n:'CEREZA',d:'Fruta de árbol frutal · Hambre +8 · Salud +2'};
+ if(id==='coco')return{n:'COCO',d:'De las palmeras · Hambre +14 · Salud +4'};
+ if(id==='platano')return{n:'PLÁTANO',d:'De las plataneras · Hambre +12 · Salud +3'};
+ if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · Hambre +15 · Salud +6'};if(id==='arena')return{n:'ARENA',d:'Para baldosas · Pico en la arena'};if(id==='cemento')return{n:'CEMENTO AGLUTINANTE',d:'Material para baldosas de cemento'};if(id==='bloqueMarmol')return{n:'BLOQUE DE MÁRMOL',d:'Mármol raro para baldosas'};if(id==='bloqueArcilla')return{n:'BLOQUE DE ARCILLA',d:'Para cerámica · Pico en el pantano'};if(id==='baldosaMadera')return{n:'BALDOSA DE MADERA',d:'Piso de madera · Clic en la barra y en el suelo'};if(id==='baldosaCemento')return{n:'BALDOSA DE CEMENTO',d:'Piso de cemento · Clic en la barra y en el suelo'};if(id==='baldosaMarmol')return{n:'BALDOSA DE MÁRMOL',d:'Piso de mármol · Clic en la barra y en el suelo'};if(id==='baldosaCeramica')return{n:'BALDOSA DE CERÁMICA',d:'Piso de cerámica · Clic en la barra y en el suelo'};if(id==='yesca')return{n:'YESCA',d:'Hierba y corteza seca · Para fabricar antorchas'};if(id==='antorcha')return{n:'ANTORCHA',d:'En la mano alumbra en radio circular<br>Clic en la barra y en una pared o el suelo para colocarla'};if(id==='carbon')return{n:'CARBÓN',d:'Combustible · Mina de carbón'};if(id==='menaPlata')return{n:'MENA DE PLATA',d:'Material de fabricación · Mina de plata'};if(id==='menaAcero')return{n:'MENA DE ACERO',d:'Material de fabricación · Mina de acero'};if(id==='menaOro')return{n:'MENA DE ORO',d:'Material valioso · Mina de oro'};if(id==='cristalCuarzo')return{n:'CRISTAL DE CUARZO',d:'Cristal raro · Mina de cristal'};if(id==='obsidiana')return{n:'OBSIDIÁNA',d:'Roca negra épica · Mina de obsidiana'};if(id==='diamante')return{n:'DIAMANTE',d:'Gema legendaria · Muy raro en la mina de obsidiana'};if(id==='picoPiedra')return{n:'PICO DE PIEDRA',d:'Pica la mina de cobre · Daño 12'};if(id==='picoPlata')return{n:'PICO DE PLATA',d:'Pica la mina de acero · Daño 24'};if(id==='picoAcero')return{n:'PICO DE ACERO',d:'Pica la mina de oro · Daño 28'};if(id==='picoOro')return{n:'PICO DE ORO',d:'Pica la mina de cristal · Daño 32'};if(id==='picoCristal')return{n:'PICO DE CRISTAL',d:'Pica la mina de obsidiana · Daño 36'};if(id==='fibra')return{n:'FIBRA',d:'De plantitas y arbustos · Para hacer tela'};if(id==='tela')return{n:'ROLLO DE TELA',d:'Tejida con fibra · Para fabricar la cama'};if(id==='cama')return{n:'CAMA',d:'Para descansar · Clic en la barra para colocarla · Ocupa 2 tiles'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles o hiere enemigos · Daño 6'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Herramienta de minería · Daño 16'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Herramienta de minería · Daño 20'};return SHOP.find(s=>s.id===id)};
+function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
+function invHas(id){return invCount(id)>0}
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martillo','hachaPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo'];
+function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
+function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]=id==='trapo'?{id,n:1,u:3}:{id,n};syncInv();return true}
+function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
+function syncInv(){
+ if(!invHas('arm'))eqArmor=false;if(!invHas('boots'))eqBoots=false;
+ if(P){for(let wi=0;wi<4;wi++)P.own[wi]=invHas(HBW[wi])?1:0;P.own[4]=1;P.arm=eqArmor?1:0;P.boots=eqBoots?1:0}
+ for(let i=0;i<HB_N;i++){const s=hotbar[i];if(!s)continue;if(invCount(s.id)<=0){hotbar[i]=null;continue}if(i<2&&!isHandId(s.id)){hotbar[i]=null;continue}if(i>=2&&isHandId(s.id)){hotbar[i]=null;continue} /* antorcha solo en manos (orden 2026-12-08) */s.n=hbStackable(s.id)?invCount(s.id):1}
+ syncWeapon();if(P){P.lamp=(hotbar[0]&&hotbar[0].id==='lamp')||(hotbar[1]&&hotbar[1].id==='lamp')?1:0;if(P.lamp&&P.lampOn===undefined)P.lampOn=1}
+ renderHotbar();if(invOpen)renderInventory();if(typeof updateConstructBtn==='function')updateConstructBtn();
+}
+function syncWeapon(){if(!P)return;const h=hotbar[activeHand];const wi=h&&isWeaponId(h.id)?hbWi(h.id):4;if(P.wi!==wi){P.mag[P.wi]=P.ammo;P.wi=wi;P.ammo=wi===4?0:P.mag[wi];P.rl=0}}
+function hbCanAdd(id){return invCanAdd(id)}
+function hbAdd(id){const ok=invAdd(id);return ok}
+function equipToHand(id,hand){if(!isHandId(id)||!invHas(id))return false;const other=1-hand;if(hotbar[other]&&hotbar[other].id===id)hotbar[other]=null;hotbar[hand]={id,n:1};activeHand=hand;sel=hand;syncInv();return true}
+function equipHandAuto(id){let hand=activeHand;if(hotbar[hand]&&hotbar[hand].id!==id&&!hotbar[1-hand])hand=1-hand;return equipToHand(id,hand)}
+function isEquipableId(id){return isHandId(id)||id==='arm'||id==='boots'||hbStackable(id)||id==='trapo'||id==='trapo_sucio'}
+function equipQuickAuto(id){if(id==='antorcha'||isHandId(id))return false;if((!hbStackable(id)&&id!=='trapo'&&id!=='trapo_sucio')||!invHas(id))return false;let slot=hotbar.findIndex((s,i)=>i>=2&&s&&s.id===id);if(slot<0)slot=hotbar.findIndex((s,i)=>i>=2&&!s);if(slot<0){sErr();toast('Barra rápida llena');return false}hotbar[slot]={id,n:invCount(id)};if(id==='trapo'||id==='trapo_sucio'){const ii=inv.findIndex(s=>s&&s.id===id);if(ii>=0)hotbar[slot].invIdx=ii}sel=slot;syncInv();return true}
+function isEquippedId(id){return hotbar.some(s=>s&&s.id===id)||(id==='arm'&&eqArmor)||(id==='boots'&&eqBoots)}
+function unequipId(id,slot){let changed=false;if(typeof slot==='number'){if(hotbar[slot]&&hotbar[slot].id===id){hotbar[slot]=null;changed=true}}else{for(let i=0;i<HB_N;i++)if(hotbar[i]&&hotbar[i].id===id){hotbar[i]=null;changed=true}if(id==='arm'&&eqArmor){eqArmor=false;changed=true}if(id==='boots'&&eqBoots){eqBoots=false;changed=true}}if(changed){syncInv();toast('Desequipado')}return changed}
+function equipFromInventory(id){if(!invHas(id)||!isEquipableId(id))return false;if(isHandId(id)){const ok=equipHandAuto(id);if(ok)toast(hbItem(id).n+' equipada');return ok}if(id==='arm'){eqArmor=true;syncInv();toast('Chaleco equipado');return true}if(id==='boots'){eqBoots=true;syncInv();toast('Calzado equipado');return true}if(hbStackable(id)||id==='trapo'||id==='trapo_sucio'){const ok=equipQuickAuto(id);if(ok)toast(hbItem(id).n+' en la barra rápida');return ok}return false}
+function hbSelect(i,fromClick){if(i<0||i>=HB_N)return;sel=i;const id=hotbar[i]&&hotbar[i].id;if(typeof constructMode!=='undefined'&&constructMode&&fromClick&&id&&(id==='antorcha'||id==='cama'||id==='trapo'||id==='lavabo'||id==='mesaTrabajo'||id==='puerta'||id==='muro'||(typeof FLOOR_TILE!=='undefined'&&FLOOR_TILE[id])))exitConstructMode();
+ /* Los objetos colocables solo se pegan al cursor con clic en su ranura;
+    la ruedita y las teclas solo navegan y apagan el modo de colocación. */
+ if(typeof torchMode!=='undefined'){if(fromClick&&id==='antorcha'){torchMode=true;torchSlot=i;buildMode=false;doorMode=false;if(typeof floorMode!=='undefined')floorMode=null;if(typeof bedMode!=='undefined')bedMode=false}else torchMode=false}
+ if(typeof FLOOR_TILE!=='undefined'&&fromClick&&id&&FLOOR_TILE[id]){floorMode=id;floorLatch=true;floorRot=0;buildMode=false;doorMode=false}else if(typeof floorMode!=='undefined')floorMode=null;
+ if(typeof bedMode!=='undefined'){if(fromClick&&id==='cama'){bedMode=true;bedSlot=i;buildMode=false;doorMode=false}else bedMode=false}
+ if(typeof trapoMode!=='undefined'){if(fromClick&&id==='trapo'){trapoMode=true;buildMode=false;doorMode=false}else trapoMode=false}
+ if(typeof lavaboMode!=='undefined'){if(fromClick&&id==='lavabo'){lavaboMode=true;lavaboSlot=i;buildMode=false;doorMode=false}else lavaboMode=false}
+ if(typeof mesaMode!=='undefined'){if(fromClick&&id==='mesaTrabajo'){mesaMode=true;mesaSlot=i;buildMode=false;doorMode=false}else mesaMode=false}
+ if(fromClick&&id==='trapo_sucio'&&typeof showSign==='function')showSign('Trapo ensangrentado, debes lavarlo',P.x,P.y-44);
+ if(i<2){activeHand=i;syncWeapon()}
+ if(gameMode==='supervivencia'&&typeof hammerEquipped==='function'){if(fromClick&&id==='muro'&&hammerEquipped())buildMode=true;else buildMode=false}
+ if(fromClick&&id==='puerta'){doorMode=true;doorLatch=true;buildMode=false}else if(typeof doorMode!=='undefined')doorMode=false;
+ renderHotbar()}
+function hbSlotOfWeapon(wi){return hotbar.findIndex(s=>s&&s.id===HBW[wi])}
+try{$('hotbar').addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();hbSelect((sel+(e.deltaY>0?1:-1)+HB_N)%HB_N)},{passive:false})}catch(e){}
+function useItem(id){
+ if(isWeaponId(id)||isToolId(id)){if(equipHandAuto(id))toast(hbItem(id).n+(id==='lamp'?' equipada':' equipada'));return}
+ if(id==='med'||id==='med2'){
+  if(invCount(id)<=0)return;
+  if(P.hp>=100){sErr();toast('Salud al máximo');return}
+  if(id==='med')P.hp=Math.min(100,P.hp+30);else P.hp=100;
+  invRemove(id,1);P.useT=.5;P.useKind='med';toast(hbItem(id).n+' usado');sRel();return}
+ const FRUIT_EAT={limon:[7,2],cereza:[8,2],pera:[9,2],manzana:[10,3],naranja:[11,3],platano:[12,3],mango:[13,4],coco:[14,4],frutaLunar:[15,6]};
+ if(FRUIT_EAT[id]){if(invCount(id)<=0)return;const fe=FRUIT_EAT[id];P.hunger=Math.min(100,(P.hunger===undefined?100:P.hunger)+fe[0]);P.hp=Math.min(100,P.hp+fe[1]);invRemove(id,1);P.useT=.4;P.useKind='med';toast(hbItem(id).n+' comida');sRel();return}
+ if(id==='coffee'){
+  if(invCount(id)<=0)return;
+  if(P.st>=100){sErr();toast('Estamina al máximo');return}
+  P.st=100;invRemove(id,1);P.useT=.5;P.useKind='pick';toast('Termo de café usado');sRel();return}
+ if(id==='arm'){eqArmor=true;syncInv();toast('Chaleco equipado');return}
+ if(id==='boots'){eqBoots=true;syncInv();toast('Calzado equipado');return}
+}
+function hbUse(i){if(hotbar[i]&&hotbar[i].id==='muro'){if(typeof constructMode!=='undefined'&&constructMode)exitConstructMode();toggleBuildMode();return}if(hotbar[i]&&hotbar[i].id==='puerta'){if(typeof constructMode!=='undefined'&&constructMode)exitConstructMode();sel=i;toggleDoorMode();renderHotbar();return}if(i<2){if(hotbar[i]&&hotbar[i].id==='lamp'&&P){P.lampOn=P.lampOn===0?1:0;playAU('flashlight');hbSelect(i,true);return}hbSelect(i,true);return}const s=hotbar[i];if(!s)return;if(s.id==='antorcha'||s.id==='cama'||s.id==='trapo'||s.id==='lavabo'||s.id==='mesaTrabajo'||(typeof FLOOR_TILE!=='undefined'&&FLOOR_TILE[s.id])){hbSelect(i,true);return}sel=i;useItem(s.id);renderHotbar()}
+function renderHotbar(){const hb=$('hotbar');if(!hb)return;hb.innerHTML='';hotbar.forEach((s,i)=>{const d=document.createElement('div');d.className='slot'+(i<2?' hand':'')+(i===activeHand&&i<2?' active-hand':'')+(s?'':' empty')+(i===sel?' sel':'');d.dataset.slot=i;const ar=document.createElement('div');ar.className='sel-arrow';d.appendChild(ar);const nm=document.createElement('span');nm.className='slot-num';nm.textContent=String(i+1);d.appendChild(nm);if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);if(s.id==='lamp'&&P&&P.lampOn===0&&typeof drawItemArt==='function'&&drawItemArt(cv,'lampOff',false)){}else drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='hb-count';ct.textContent='x'+s.n;d.appendChild(ct)}}hb.appendChild(d)})}
+function handTip(i){return i===0?'MANO IZQ: Disponible para equipar':'MANO DER: Disponible para equipar'}
+$('hotbar').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot,sl=hotbar[i];const tip=$('hbTip');if(discardOpen){tip.hidden=true;return}if(sl){const it=hbItem(sl.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(sl.n>1?' x'+sl.n:'')+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';tip.hidden=false}else if(i<2){tip.innerHTML='<span class="hb-tip-title"><b>'+handTip(i)+'</b></span>';tip.hidden=false}else tip.hidden=true});
+$('hotbar').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.slot'):null;if(to!==s)$('hbTip').hidden=true});
+/* ---------- PANEL DE INVENTARIO ---------- */
+let invOpen=false,invPrevSt='play',invHover=-1,invSel=-1,invCtxIdx=-1;
+function drawTabIcon(cv,tab){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,64);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ if(tab==='personaje'){R(22,7,20,19,PALETTE.skin);R(22,7,20,6,PALETTE.brown700);R(22,7,6,19,PALETTE.skin);R(27,16,3,3,PALETTE.brown900);R(35,16,3,3,PALETTE.brown900);R(29,22,6,2,PALETTE.brown300);R(14,28,36,22,PALETTE.steelDark);R(14,28,11,22,PALETTE.steel);R(40,28,10,22,PALETTE.steelDark);R(14,48,36,4,PALETTE.brown700);R(17,52,12,9,PALETTE.steelDark);R(35,52,12,9,PALETTE.steelDark);R(8,29,6,16,PALETTE.skin);R(50,29,6,16,PALETTE.skin)}
+ else if(tab==='inventario'){R(18,18,28,38,PALETTE.brown300);R(20,20,24,34,PALETTE.goldDark);R(20,20,24,7,PALETTE.staminaGold);R(26,10,12,8,PALETTE.brown300);R(28,12,8,3,PALETTE.staminaGold);R(25,34,14,14,PALETTE.staminaGold);R(25,34,14,3,PALETTE.gold);R(29,40,6,4,PALETTE.brown300);R(13,26,5,20,PALETTE.brown300);R(46,26,5,20,PALETTE.brown300);R(20,52,24,4,PALETTE.brown300)}
+ else if(tab==='estadisticas'){R(10,44,10,12,PALETTE.brown300);R(24,32,10,24,PALETTE.staminaGold);R(38,20,10,36,PALETTE.gold);R(8,56,48,3,PALETTE.brown500);R(24,32,10,4,PALETTE.gold);R(38,20,10,4,PALETTE.goldLight)}
+ else if(tab==='coleccionables'){c.fillStyle=PALETTE.staminaGold;c.beginPath();c.moveTo(32,6);c.lineTo(39,24);c.lineTo(58,25);c.lineTo(43,37);c.lineTo(48,56);c.lineTo(32,45);c.lineTo(16,56);c.lineTo(21,37);c.lineTo(6,25);c.lineTo(25,24);c.closePath();c.fill();c.fillStyle=PALETTE.gold;c.beginPath();c.moveTo(32,12);c.lineTo(37,25);c.lineTo(50,26);c.lineTo(40,34);c.lineTo(43,47);c.lineTo(32,39);c.lineTo(21,47);c.lineTo(24,34);c.lineTo(14,26);c.lineTo(27,25);c.closePath();c.fill();R(29,18,5,5,PALETTE.goldLight)}
+ else{c.save();c.translate(32,32);c.rotate(-.7);R(-22,-20,30,11,PALETTE.disabled);R(-22,-20,30,3,PALETTE.parchment);R(-22,-12,6,6,PALETTE.metal);R(-3,-9,7,34,PALETTE.brown500);R(-3,-9,3,34,PALETTE.skinDark);c.restore();R(34,42,22,6,PALETTE.metal);R(38,48,14,4,PALETTE.steelDark);R(40,52,10,4,PALETTE.brown700)}}
+let invCat='all';
+const INV_CATS={armas:id=>isWeaponId(id)||id==='ammo'||['balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle'].includes(id),comida:id=>['manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','coffee'].includes(id),materiales:id=>['log','tablon','piedra','menaCobre','menaHierro','arena','cemento','bloqueMarmol','bloqueArcilla','muro','puerta','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','fibra','tela','yesca','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','ceramica'].includes(id),equipo:id=>['arm','boots','lamp','axe','hachaPiedra','martillo','picoCobre','picoHierro','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','antorcha','cama','trapo','trapo_sucio','lavabo','mesaTrabajo'].includes(id)};
+function invCatOf(id){for(const k in INV_CATS)if(INV_CATS[k](id))return k;return 'varios'}
+function renderInventory(){
+ const g=$('invGrid');if(!g)return;g.innerHTML='';
+ const list=invCat==='all'?inv.map((s,i)=>[s,i]):inv.map((s,i)=>[s,i]).filter(([s])=>s&&invCatOf(s.id)===invCat);
+ list.forEach(([s,i])=>{const d=document.createElement('div');d.className='inv-slot'+(s?'':' empty')+(i===invHover?' hover':'');d.dataset.inv=i;if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x'+s.n;d.appendChild(ct)}}g.appendChild(d)});
+ for(let k=list.length;k<INV_N;k++){const d=document.createElement('div');d.className='inv-slot empty';d.dataset.inv=-1;g.appendChild(d)}
+ updateInvPreview();if(invTab==='personaje')renderChar();
+}
+function updateInvPreview(){const pv=$('invPreviewCv');if(!pv)return;const c=pv.getContext('2d');const W=pv.width,H=pv.height;c.clearRect(0,0,W,H);const s=invSel>=0?inv[invSel]:null;if(s&&!(typeof drawItemArt==='function'&&drawItemArt(pv,s.id,true))){const tmp=document.createElement('canvas');tmp.width=64;tmp.height=40;drawShopIcon(tmp,s.id);c.imageSmoothingEnabled=false;c.drawImage(tmp,0,0,W,H)}}
+function setInvHover(i){invHover=i;if(document.querySelectorAll)document.querySelectorAll('.inv-slot').forEach((el,j)=>el.classList.toggle('hover',j===i));updateInvPreview()}
+function invTipShow(i,el){const s=inv[i];const tip=$('invTip');if(discardOpen){tip.hidden=true;return}if(!s){tip.hidden=true;return}const it=hbItem(s.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+it.d+'</span>';const invEl=$('inventory'),ir=invEl.getBoundingClientRect(),r=el.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false}
+function openInventory(){if(typeof hideGameTooltips==='function')hideGameTooltips();else if(typeof hideDismantle==='function')hideDismantle();if(st!=='play'&&st!=='shop')return;invPrevSt=st;st='inventory';invOpen=true;md=0;closeDiscard();if(document.querySelectorAll)document.querySelectorAll('[data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true));if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{const cv=b.querySelector('canvas');if(cv)drawTabIcon(cv,b.dataset.tab)});drawToolIcons();setInvTab(invTab);$('inventory').hidden=false;$('hotbar').hidden=false}
+function closeInventory(){if(!invOpen)return;invOpen=false;$('inventory').hidden=true;$('invTip').hidden=true;$('invCtx').hidden=true;$('charCtx').hidden=true;hbGhostHide();dragId=null;st=invPrevSt||'play';$('wrap').focus()}
+function invUseSlot(i){const s=inv[i];if(!s)return;invSel=i;useItem(s.id);if(!inv[i])invSel=-1;renderInventory()}
+function invGroup(i){const s=inv[i];if(!s)return;const id=s.id;let total=0;inv.forEach((x,j)=>{if(x&&x.id===id){total+=x.n;if(j!==i)inv[j]=null}});inv[i]={id,n:total};syncInv();toast(hbItem(id).n+' agrupado x'+total)}
+function sortInv(){const items=inv.filter(Boolean);inv=items.concat(Array(INV_N-items.length).fill(null));invSel=items.length?0:-1;syncInv();toast('Inventario ordenado')}
+function groupInvAll(){const seen={};inv.forEach((s,i)=>{if(!s)return;if(seen[s.id]!==undefined){inv[seen[s.id]].n+=s.n;inv[i]=null}else seen[s.id]=i});syncInv();toast('Items agrupados')}
+function drawToolIcons(){const sc=$('invSortBtn')&&$('invSortBtn').querySelector('canvas');if(sc){const c=sc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(6,8,24,7);c.fillRect(6,20,17,7);c.fillRect(6,32,10,7);c.beginPath();c.moveTo(33,6);c.lineTo(44,6);c.lineTo(38.5,20);c.closePath();c.fill();c.beginPath();c.moveTo(33,42);c.lineTo(44,42);c.lineTo(38.5,28);c.closePath();c.fill()}const gc=$('invGroupBtn')&&$('invGroupBtn').querySelector('canvas');if(gc){const c=gc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(5,27,17,17);c.fillRect(26,27,17,17);c.fillRect(15,5,17,17);c.fillStyle=PALETTE.gold;c.fillRect(20,10,7,7);c.fillRect(10,32,7,7);c.fillRect(31,32,7,7)}}
+if(document.querySelectorAll)document.querySelectorAll('.inv-cat').forEach(b=>{b.onclick=()=>{invCat=b.dataset.cat;document.querySelectorAll('.inv-cat').forEach(x=>x.classList.toggle('active',x===b));renderInventory()};b.addEventListener('mouseover',()=>{const tip=$('invTip');const names={all:'TODO',armas:'ARMAS',comida:'COMIDA',materiales:'FABRICACIÓN',equipo:'EQUIPO',varios:'VARIOS'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.cat]+'</b></span>';const ir=$('inventory').getBoundingClientRect(),r=b.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false});b.addEventListener('mouseout',()=>{$('invTip').hidden=true})});
+$('invSortBtn').onclick=sortInv;
+$('invGroupBtn').onclick=groupInvAll;
+$('invClose').onclick=closeInventory;
+$('invGrid').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(inv[i]){invSel=i;invTipShow(i,s)}else $('invTip').hidden=true;setInvHover(i)});
+$('invGrid').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.inv-slot'):null;if(to!==s){$('invTip').hidden=true;setInvHover(-1)}});
+$('invUseBtn').onclick=()=>{if(invSel>=0)invUseSlot(invSel)};
+$('invDropBtn').onclick=()=>{if(invSel>=0)openDiscardInv(invSel)};
+$('invCtxUnequip').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCtxIdx]){unequipId(inv[invCtxIdx].id);renderInventory()}};
+$('invCtxEquip').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCtxIdx]){invSel=invCtxIdx;equipFromInventory(inv[invCtxIdx].id);renderInventory()}};
+$('invCtxDrop').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)openDiscardInv(invCtxIdx)};
+$('invCtxGroup').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)invGroup(invCtxIdx)};
+if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{b.addEventListener('mouseover',e=>{const tip=$('invTip');const names={personaje:'PERSONAJE (K)',inventario:'INVENTARIO (I)',coleccionables:'COLECCIONABLES',crafting:'CRAFTING (L)',estadisticas:'ESTADÍSTICAS'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.tab]+'</b></span>';const ir=$('inventory').getBoundingClientRect(),r=b.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false});b.addEventListener('mouseout',()=>{$('invTip').hidden=true});b.addEventListener('click',()=>{if(b.dataset.tab==='coleccionables')toast('Próximamente');else setInvTab(b.dataset.tab)})});
+const CRAFT_LEVEL=1;
+const RECIPES=[
+ {out:'tablon',n:4,lvl:1,req:{log:2}},
+ {out:'hachaPiedra',n:1,lvl:1,req:{tablon:1,piedra:2}},
+ {out:'muro',n:1,lvl:1,station:'mesa',req:{tablon:4}},
+ {out:'picoCobre',n:1,lvl:1,req:{tablon:1,menaCobre:4}},
+ {out:'picoHierro',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
+ {out:'martillo',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
+ {out:'puerta',n:1,lvl:1,station:'mesa',req:{tablon:3}},
+ {out:'cemento',n:1,lvl:1,req:{piedra:2,arena:1}},
+ {out:'baldosaMadera',n:1,lvl:1,station:'mesa',req:{tablon:2}},
+ {out:'baldosaCemento',n:1,lvl:1,station:'mesa',req:{cemento:2,arena:2}},
+ {out:'baldosaMarmol',n:1,lvl:1,station:'mesa',req:{bloqueMarmol:2,arena:2}},
+ {out:'baldosaCeramica',n:1,lvl:1,station:'mesa',req:{bloqueArcilla:2,arena:3}},
+ {out:'antorcha',n:1,lvl:1,req:{tablon:2,yesca:1}},
+ {out:'picoPiedra',n:1,lvl:1,req:{tablon:1,piedra:3}},
+ {out:'picoPlata',n:1,lvl:1,req:{tablon:2,menaPlata:4}},
+ {out:'picoAcero',n:1,lvl:1,req:{tablon:2,menaAcero:4}},
+ {out:'picoOro',n:1,lvl:1,req:{tablon:2,menaOro:4}},
+ {out:'picoCristal',n:1,lvl:1,req:{tablon:2,cristalCuarzo:4}},
+ {out:'tela',n:1,lvl:1,req:{fibra:4}},
+ {out:'cama',n:1,lvl:1,station:'mesa',req:{tela:3,log:4}},
+ {out:'ceramica',n:1,lvl:1,req:{bloqueArcilla:1}},
+ {out:'lavabo',n:1,lvl:1,station:'mesa',req:{ceramica:3}},
+ {out:'mesaTrabajo',n:1,lvl:1,tool:'martillo',req:{tablon:6}}];
+function reqText(req){return Object.keys(req).map(k=>hbItem(k).n+' x'+req[k]).join(' · ')}
+let craftQty={};
+function maxCraft(r){if(r.tool&&!invHas(r.tool))return 0;if(isUniqueId(r.out))return invHas(r.out)?0:1;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));return Math.max(0,m)}
+function canCraft(r,q){q=q||1;if(r.tool&&!invHas(r.tool))return false;if(isUniqueId(r.out)&&invHas(r.out))return false;return Object.keys(r.req).every(k=>invCount(k)>=r.req[k]*q)}
+function doCraft(i){const r=RECIPES[i];const q=Math.max(1,Math.min(craftQty[i]||1,maxCraft(r)||1));if(!r||!canCraft(r,q)){sErr();return}for(const k in r.req)invRemove(k,r.req[k]*q);invAdd(r.out,r.n*q);sPickup();toast(hbItem(r.out).n+' fabricado');const tb=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb){tb.classList.add('glow');setTimeout(()=>tb.classList.remove('glow'),500)}renderCrafting();renderInventory();if(typeof renderWorkbench==='function')renderWorkbench()}
+function showCraftTip(r,rowEl){const tip=$('craftTip');if(!tip)return;const keys=Object.keys(r.req).concat(r.tool?[r.tool]:[]);const n=Math.min(4,keys.length);let h='<div class="craft-tip-title">ITEMS REQUERIDOS</div><div class="craft-tip-grid ct'+n+'">';keys.slice(0,4).forEach(k=>{const need=r.req[k]||1;const ok=invCount(k)>=need;h+='<div class="craft-tip-item'+(ok?'':' lack')+'"><span class="craft-ico"><canvas width="64" height="40" data-icon="'+k+'"></canvas></span><span class="craft-tip-name">'+hbItem(k).n+'</span><span class="craft-tip-qty">x'+r.req[k]+'</span></div>'});h+='</div>';tip.innerHTML=h;tip.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));const host=rowEl.closest('.wb-panel')||$('inventory');if(tip.parentElement!==host)host.appendChild(tip);const ir=host.getBoundingClientRect(),rr=rowEl.getBoundingClientRect();const btn=rowEl.querySelector('.craft-btn')||rowEl.querySelector('.craft-hint');const br=btn?btn.getBoundingClientRect():rr;tip.hidden=false;let lx=br.right-ir.left+10;if(ir.left+lx+tip.offsetWidth>window.innerWidth-8)lx=rr.left-ir.left-tip.offsetWidth-10;tip.style.left=Math.max(4,Math.min(lx,window.innerWidth-ir.left-tip.offsetWidth-8))+'px';tip.style.top=Math.max(4,Math.min(rr.top-ir.top+rr.height/2-tip.offsetHeight/2,Math.max(4,ir.height-tip.offsetHeight-4)))+'px'}
+function hideCraftTip(){const tip=$('craftTip');if(tip)tip.hidden=true}
+/* Lista de recetas compartida: sin estación = fabricación normal del
+   inventario; station 'mesa' = solo en la ventana de la mesa de trabajo. */
+function craftRowsHTML(station){let h='';RECIPES.forEach((r,i)=>{if(r.lvl>CRAFT_LEVEL)return;if((r.station||null)!==(station||null))return;const nm=hbItem(r.out).n+(r.n>1?' x'+r.n:'');h+='<div class="craft-row" data-recipe="'+i+'"><span class="craft-ico"><canvas width="64" height="40" data-icon="'+r.out+'"></canvas></span><div class="craft-info"><b>'+nm+'</b></div>'+'<span class="craft-btnwrap"><button class="craft-btn" data-craft="'+i+'"'+(canCraft(r)?'':' disabled')+'>FABRICAR</button>'+(maxCraft(r)>1?'<span class="craft-cant"><button class="cq-btn" data-q="-1" data-i="'+i+'">&lt;</button><span>CANT. '+(craftQty[i]||1)+'</span><button class="cq-btn" data-q="1" data-i="'+i+'">&gt;</button></span>':'')+'</span>'+'</div>'});return h}
+function bindCraftRows(cp,rerender,hoverFn){cp.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));cp.querySelectorAll('[data-craft]').forEach(b=>b.onclick=e=>{e.stopPropagation();doCraft(+b.dataset.craft)});cp.querySelectorAll('.cq-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.i;const mx=maxCraft(RECIPES[i])||1;let v=(craftQty[i]||1)+(+b.dataset.q);if(v<1)v=mx;if(v>mx)v=1;craftQty[i]=v;rerender()});cp.querySelectorAll('.craft-row').forEach(row=>{const r=RECIPES[+row.dataset.recipe];row.addEventListener('mouseenter',()=>hoverFn(r,row));row.addEventListener('mouseleave',hideCraftTip);row.addEventListener('click',()=>hoverFn(r,row))})}
+function renderCrafting(){const cp=$('craftPanel');if(!cp)return;hideCraftTip();cp.innerHTML='<div class="craft-lvl">HABILIDAD DE FABRICACIÓN · NIVEL '+CRAFT_LEVEL+' / 10</div>'+craftRowsHTML(null);bindCraftRows(cp,renderCrafting,showCraftTip)}
+function renderStats(){const m=$('statMoney'),d=$('statDays'),k=$('statKills'),c=$('statCollect');if(m)m.textContent='$ '+money;if(d)d.textContent=String(typeof survDay!=='undefined'&&survDay?survDay:1);if(k)k.textContent=String(kills);if(c)c.textContent='0'}
+function setInvTab(t){invTab=t;if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('invMain').hidden=t!=='inventario'&&t!=='crafting';$('invSide').hidden=t!=='inventario';$('charView').hidden=t!=='personaje';const sv=$('statsView');if(sv)sv.hidden=t!=='estadisticas';const cp=$('craftPanel');if(cp)cp.hidden=t!=='crafting';$('invGrid').hidden=t==='crafting';const cats=$('invCats');if(cats)cats.hidden=t!=='inventario';$('invTitle').textContent=t==='crafting'?'CRAFTING':t==='personaje'?'PERSONAJE':t==='estadisticas'?'ESTADISTICAS':'INVENTARIO';if(t==='personaje')renderChar();else if(t==='crafting')renderCrafting();else if(t==='estadisticas')renderStats();else renderInventory()}
+function drawBigChar(){drawBigCharTo($('charCv'),myChar)}
+function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,540);c.translate(180,540);c.scale(1.32,1.04);c.translate(-180,-540);const U=3;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*U,y*U,w*U,h*U)};const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0]*U,pts[0][1]*U);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]*U,pts[i][1]*U);c.closePath();c.fill()};
+ const skin=ch.skin,skinL=shade(skin,.22),skinD=shade(skin,-.3),shirt=ch.shirt,shirtL=shade(shirt,.28),shirtD=shade(shirt,-.35),shirtO=shade(shirt,-.55),pants=ch.pants,pantsL=shade(pants,.28),pantsD=shade(pants,-.35),hair=ch.hair,hairL=shade(hair,.3),hairD=shade(hair,-.35);
+ /* sombra suave bajo los pies */
+ c.fillStyle='rgba(74,47,20,.18)';c.beginPath();c.ellipse(180,512,86,13,0,0,Math.PI*2);c.fill();
+ /* prenda inferior según estilo */
+ const bs=ch.bottomStyle||0;
+ if(bs===3){R(43,112,13,50,skinD);R(64,112,13,50,skinD);R(45,114,9,46,skin);R(66,114,9,46,skin);P([[40,104],[80,104],[86,128],[34,128]],pantsD);P([[42,106],[78,106],[83,126],[37,126]],pants);R(44,108,10,16,pantsL);R(52,112,2,12,pantsD);R(66,112,2,12,pantsD)}
+ else if(bs===1){R(44,104,13,58,pantsD);R(63,104,13,58,pantsD);R(46,106,9,54,pants);R(65,106,9,54,pants);R(47,108,2,48,pantsL);R(66,108,2,48,pantsL)}
+ else if(bs===2){R(39,104,19,58,pantsD);R(62,104,19,58,pantsD);R(41,106,15,54,pants);R(64,106,15,54,pants);R(41,108,2,48,'#f0e8d8');R(77,108,2,48,'#f0e8d8');R(39,152,19,8,pantsD);R(62,152,19,8,pantsD)}
+ else{R(41,104,17,58,pantsD);R(62,104,17,58,pantsD);R(43,106,13,54,pants);R(64,106,13,54,pants);R(45,108,3,48,pantsL);R(66,108,3,48,pantsL);R(40,122,8,15,pantsD);R(72,122,8,15,pantsD);R(41,124,6,3,pantsL);R(73,124,6,3,pantsL);R(41,155,17,6,pantsD);R(62,155,17,6,pantsD);R(43,155,13,2,pantsL);R(64,155,13,2,pantsL)}
+ const shoeC=ch.shoes||PALETTE.brown700;
+ const bootC=eqBoots?PALETTE.brown500:shoeC,bootL=eqBoots?PALETTE.skinDark:shade(shoeC,.3),bootD=eqBoots?PALETTE.ink:shade(shoeC,-.45);
+ R(39,160,20,9,bootD);R(61,160,20,9,bootD);R(39,160,20,4,bootC);R(61,160,20,4,bootC);R(37,167,23,5,bootC);R(60,167,23,5,bootC);R(37,171,23,3,PALETTE.brown900);R(60,171,23,3,PALETTE.brown900);R(44,162,8,2,bootD);R(68,162,8,2,bootD);R(44,165,8,2,bootD);R(68,165,8,2,bootD);
+ /* brazos: manga enrollada, antebrazo y mano */
+ R(30,68,12,34,shirtD);R(78,68,12,34,shirtD);R(31,70,9,30,shirt);R(80,70,9,30,shirt);R(30,96,12,6,shirtL);R(78,96,12,6,shirtL);
+ R(31,102,9,24,skinD);R(80,102,9,24,skinD);R(32,103,7,22,skin);R(81,103,7,22,skin);R(31,125,9,10,skin);R(80,125,9,10,skin);R(33,131,1,4,skinD);R(36,131,1,4,skinD);R(83,131,1,4,skinD);R(86,131,1,4,skinD);
+ /* torso con cuello, botones, bolsillos y pliegues */
+ P([[40,64],[80,64],[78,108],[42,108]],shirtD);P([[42,66],[78,66],[76,106],[44,106]],shirt);R(42,66,12,40,shirtL);R(68,66,8,40,shirtD);
+ P([[54,64],[66,64],[60,76]],skin);P([[52,64],[58,64],[60,76],[54,70]],shirtD);P([[68,64],[62,64],[60,76],[66,70]],shirtD);
+ R(59,79,2,2,shirtO);R(59,87,2,2,shirtO);R(59,95,2,2,shirtO);R(59,102,2,2,shirtO);
+ R(45,82,10,9,shirtD);R(65,82,10,9,shirtD);R(46,83,8,2,shirtL);R(66,83,8,2,shirtL);
+ R(50,92,2,12,shirtD);R(70,92,2,12,shirtD);
+ if(bs===0&&ch.sex==='M'){R(41,106,38,6,PALETTE.brown700);R(57,107,6,4,PALETTE.staminaGold);R(59,108,2,2,PALETTE.brown300)}
+ if(eqArmor){P([[39,62],[81,62],[79,108],[41,108]],PALETTE.steelDark);P([[41,64],[79,64],[77,106],[43,106]],PALETTE.steelDark);R(41,64,13,42,PALETTE.steel);R(68,64,9,42,PALETTE.steelDark);R(41,79,36,3,PALETTE.steelDark);R(41,93,36,3,PALETTE.steelDark);R(59,64,2,42,PALETTE.steelDark);R(34,62,12,13,PALETTE.steelDark);R(74,62,12,13,PALETTE.steelDark);R(34,62,12,3,PALETTE.steel);R(74,62,12,3,PALETTE.steel);R(41,104,36,3,PALETTE.steelDark)}
+ /* cuello y cabeza */
+ R(54,52,12,13,skinD);R(55,52,10,11,skin);
+ R(42,36,4,10,skin);R(74,36,4,10,skinD);
+ P([[45,24],[75,24],[76,48],[70,58],[50,58],[44,48]],skinD);P([[47,26],[73,26],[74,47],[69,56],[51,56],[46,47]],skin);R(47,26,10,28,skinL);R(67,26,6,28,skinD);
+ R(50,38,6,4,PALETTE.parchmentLight);R(64,38,6,4,PALETTE.parchmentLight);R(52,39,3,3,ch.eyes||PALETTE.brown900);R(66,39,3,3,ch.eyes||PALETTE.brown900);R(53,40,1,1,PALETTE.brown900);R(67,40,1,1,PALETTE.brown900);R(49,35,8,2,hairD);R(63,35,8,2,hairD);R(59,42,2,6,skinD);R(56,51,8,2,PALETTE.brown300);
+ if(ch.sex==='F'){R(49,37,2,1,PALETTE.ink);R(69,37,2,1,PALETTE.ink);R(57,51,6,1,'#b85a6a')}
+ if(ch.beard){P([[47,46],[73,46],[70,58],[50,58]],hairD);R(56,50,8,3,skin);R(57,51,6,1,PALETTE.brown300)}
+ if(ch.glasses){R(48,36,10,1,PALETTE.ink);R(62,36,10,1,PALETTE.ink);R(48,36,1,7,PALETTE.ink);R(57,36,1,7,PALETTE.ink);R(62,36,1,7,PALETTE.ink);R(71,36,1,7,PALETTE.ink);R(58,38,4,1,PALETTE.ink)}
+ /* pelo según estilo, con volumen y mechones */
+ if(ch.shirtStyle===1){R(59,66,2,40,shirtO);P([[52,64],[60,72],[68,64],[64,64],[60,69],[56,64]],shirtD)}else if(ch.shirtStyle===2){P([[50,64],[70,64],[66,58],[54,58]],shirtD);R(52,94,16,9,shirtD);R(52,94,16,2,shirtO)}
+ if(ch.hairStyle===4){P([[43,25],[45,13],[60,9],[75,13],[77,25],[72,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[60,12],[73,15],[75,23],[62,19],[50,21]],hair);R(74,20,6,26,hair);R(73,18,8,4,'#c02818');R(43,24,4,8,hair)}
+ else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
+ else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[77,40],[74,52],[77,64],[72,74],[67,64],[70,50],[69,28],[51,28],[50,50],[53,64],[48,74],[43,64],[46,52],[43,40]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,38],[72,50],[74,62],[71,70],[68,62],[69,48],[68,27],[52,27],[51,48],[52,62],[49,70],[46,62],[48,50],[46,38]],hair);R(46,17,10,3,hairL);R(47,30,2,10,hairL);R(48,42,2,10,hairL);R(47,54,2,8,hairD);R(71,30,2,10,hairD);R(70,42,2,10,hairD);R(71,54,2,8,hairL)}
+ else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
+ else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}}
+function drawHandIcon(cv,side){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};const skin=PALETTE.skin,skinD=PALETTE.skinDark,out=PALETTE.ink;
+ /* palma con dedos; el pulgar va del lado de la mano */
+ R(24,16,16,18,out);R(25,17,14,16,skin);R(25,17,5,16,PALETTE.skin);
+ R(24,6,4,12,out);R(25,7,2,10,skin);R(29,4,4,14,out);R(30,5,2,12,skin);R(34,5,4,13,out);R(35,6,2,11,skin);R(38,8,3,10,out);R(39,9,1,8,skin);
+ if(side===0){R(18,20,6,10,out);R(19,21,4,8,skin)}else{R(40,20,6,10,out);R(41,21,4,8,skin)}
+ R(27,26,10,2,skinD)}
+function renderChar(){$('charName').textContent=(myChar.name||'').toUpperCase();drawBigChar();
+ $('charTabEquipo').classList.toggle('active',charSub==='equipo');$('charTabStats').classList.toggle('active',charSub==='stats');
+ $('charEquip').hidden=charSub!=='equipo';$('charStats').hidden=charSub!=='stats';
+ const slots=[{k:'casco',label:'CASCO',id:null},{k:'chaleco',label:'CHALECO',id:eqArmor?'arm':null,own:invHas('arm')},{k:'piernas',label:'PIERNAS',id:null},{k:'calzado',label:'CALZADO',id:eqBoots?'boots':null,own:invHas('boots')},{k:'hand0',label:'MANO IZQ',id:hotbar[0]&&hotbar[0].id,hand:0},{k:'hand1',label:'MANO DER',id:hotbar[1]&&hotbar[1].id,hand:1},{k:'amuleto',label:'AMULETO',id:null,wide:true}];
+ const g=$('charEquip');g.innerHTML='';
+ slots.forEach(sl=>{const d=document.createElement('div');d.className='char-slot'+(sl.wide?' wide':'')+(sl.id?'':' empty');d.dataset.key=sl.k;d.setAttribute('aria-label',sl.label);if(sl.id){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,sl.id)}else if(sl.hand!==undefined){const cv=document.createElement('canvas');cv.width=64;cv.height=40;cv.className='hand-ico';d.appendChild(cv);drawHandIcon(cv,sl.hand)}g.appendChild(d)});
+ const _mid=activeMeleeId();const wname=_mid?MELEE_NAME[_mid]:P.wi===4?'SIN ARMA':WP[P.wi].n;
+ $('charStats').innerHTML='<div><span>Vida</span><b>'+Math.ceil(P.hp)+' / 100</b></div><div><span>Estamina</span><b>'+Math.ceil(P.st)+' / 100</b></div>'+(gameMode==='supervivencia'?'<div><span>Hambre</span><b>'+Math.ceil(Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger)))+' / 100</b></div>':'')+'<div><span>Arma</span><b>'+wname+(_mid?' · Daño '+MELEE_DMG[_mid]:P.wi===4?'':' · Daño '+effDmg(P.wi))+'</b></div><div><span>Casco</span><b>sin equipar</b></div><div><span>Chaleco</span><b>'+(P.arm?'ARMADURA · -25% daño':'sin equipar')+'</b></div><div><span>Piernas</span><b>sin equipar</b></div><div><span>Calzado</span><b>'+(P.boots?'BOTAS · +10% vel. · -30% gasto':'sin equipar')+'</b></div><div><span>Amuleto</span><b>sin equipar</b></div><div><span>'+(gameMode==='supervivencia'?'Día':'Oleada')+'</span><b>'+(gameMode==='supervivencia'?survDay:wave)+'</b></div><div><span>Abatidos</span><b>'+kills+'</b></div><div><span>Dinero</span><b>$'+money+'</b></div>'}
+$('charTabEquipo').onclick=()=>{charSub='equipo';renderChar()};
+$('charTabStats').onclick=()=>{charSub='stats';renderChar()};
+$('charEquip').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const k=s.dataset.key;
+ if(k==='chaleco'&&invHas('arm')){eqArmor=!eqArmor;syncInv();toast(eqArmor?'Chaleco equipado':'Chaleco desequipado')}
+ else if(k==='calzado'&&invHas('boots')){eqBoots=!eqBoots;syncInv();toast(eqBoots?'Calzado equipado':'Calzado desequipado')}
+ else if(k==='casco'||k==='piernas'||k==='amuleto')toast('Ranura vacía por ahora')});
+function charSlotItem(k){if(k==='hand0')return hotbar[0]&&hotbar[0].id;if(k==='hand1')return hotbar[1]&&hotbar[1].id;if(k==='chaleco')return eqArmor?'arm':null;if(k==='calzado')return eqBoots?'boots':null;return null}
+function charSlotTip(k){if(k==='hand0')return handTip(0);if(k==='hand1')return handTip(1);return {casco:'CASCO',chaleco:'CHALECO',piernas:'PIERNAS',calzado:'CALZADO',amuleto:'AMULETO'}[k]||''}
+$('charEquip').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.char-slot');const tip=$('invTip');if(!s){tip.hidden=true;return}const id=charSlotItem(s.dataset.key);if(id){const it=hbItem(id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+'</b></span><span class="hb-tip-desc">'+it.d+'</span>'}else{tip.innerHTML='<span class="hb-tip-title"><b>'+charSlotTip(s.dataset.key)+'</b></span>'}const ir=$('inventory').getBoundingClientRect(),r=s.getBoundingClientRect();tip.style.left=(r.left-ir.left+r.width/2)+'px';tip.style.top=(r.top-ir.top)+'px';tip.hidden=false});
+$('charEquip').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.char-slot'):null;if(to!==s)$('invTip').hidden=true});
+$('charEquip').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;const k=s.dataset.key;const has=(k==='hand0'&&hotbar[0])||(k==='hand1'&&hotbar[1])||(k==='chaleco'&&eqArmor)||(k==='calzado'&&eqBoots);if(!has)return;charCtxKey=k;const ctx=$('charCtx'),ir=$('inventory').getBoundingClientRect(),r=s.getBoundingClientRect();ctx.style.left=(r.left-ir.left+r.width/2)+'px';ctx.style.top=(r.top-ir.top)+'px';ctx.hidden=false});
+$('charCtxCancel').onclick=()=>{$('charCtx').hidden=true};
+$('charCtxUnequip').onclick=()=>{$('charCtx').hidden=true;if(charCtxKey==='hand0')hotbar[0]=null;else if(charCtxKey==='hand1')hotbar[1]=null;else if(charCtxKey==='chaleco')eqArmor=false;else if(charCtxKey==='calzado')eqBoots=false;charCtxKey=null;syncInv();toast('Desequipado')};
+/* ---------- ARRASTRE (inventario <-> barra) ---------- */
+let dragId=null,dragFromType=null,dragFromIdx=-1,dragX=0,dragY=0,dragMoved=false;
+function hbGhostShow(x,y){const g=$('hbGhost');if(!dragId){g.hidden=true;return}if(!g.firstChild||g.dataset.id!==dragId){g.innerHTML='';const cv=document.createElement('canvas');cv.width=64;cv.height=40;g.appendChild(cv);drawShopIcon(cv,dragId);g.dataset.id=dragId}const r=$('wrap').getBoundingClientRect();g.style.left=(x-r.left)+'px';g.style.top=(y-r.top)+'px';g.hidden=false}
+function hbGhostHide(){$('hbGhost').hidden=true;$('hbGhost').innerHTML='';$('hbGhost').dataset.id=''}
+function canPlaceQuick(id,slot){if(slot<2)return isHandId(id);return !isHandId(id)} /* antorcha solo mano izq/der */
+function dropOnQuick(slot){
+ if(!dragId)return;
+ if(!canPlaceQuick(dragId,slot)){sErr();toast(dragId==='antorcha'?'La antorcha solo va en la mano izquierda o derecha':slot<2?'Solo armas y herramientas en las manos':'Equípalo en una mano');return}
+ const old=hotbar[slot]?hotbar[slot].id:null;
+ if(old===dragId){dragId=null;hbGhostHide();return}
+ if(dragFromType==='hb'&&dragFromIdx>=0&&dragFromIdx!==slot){
+  const fromId=hotbar[dragFromIdx]?hotbar[dragFromIdx].id:null;
+  if(old&&!canPlaceQuick(old,dragFromIdx)){sErr();toast('No cabe en esa ranura');return}
+  hotbar[slot]={id:dragId,n:1};hotbar[dragFromIdx]=old?{id:old,n:1}:null;dragId=null;hbGhostHide();syncInv();return;
+ }
+ hotbar[slot]={id:dragId,n:1};syncInv();
+ if(old){dragId=old;dragFromType='carry';dragFromIdx=-1;dragMoved=true;hbGhostShow(dragX,dragY)}
+ else{dragId=null;hbGhostHide()}
+}
+$('invGrid').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;dragId=inv[i].id;dragFromType='inv';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;invSel=i;e.preventDefault()});
+$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;invCtxIdx=i;invSel=i;const ctx=$('invCtx');const eq=isEquippedId(inv[i].id);$('invCtxUnequip').style.display=eq?'':'none';$('invCtxEquip').style.display=!eq&&isEquipableId(inv[i].id)?'':'none';const ir=$('inventory').getBoundingClientRect();ctx.style.left=(e.clientX-ir.left)+'px';ctx.style.top=(e.clientY-ir.top)+'px';ctx.hidden=false});
+$('hotbar').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot;if(dragId&&dragFromType==='carry'){dropOnQuick(i);e.preventDefault();return}if(!hotbar[i])return;dragId=hotbar[i].id;dragFromType='hb';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;e.preventDefault()});
+addEventListener('mousemove',e=>{if(!dragId||dragFromType==='carry')return;if(Math.hypot(e.clientX-dragX,e.clientY-dragY)>6){dragMoved=true;hbGhostShow(e.clientX,e.clientY)}else hbGhostHide()});
+addEventListener('mousemove',e=>{if(dragId&&dragFromType==='carry')hbGhostShow(e.clientX,e.clientY)});
+addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhostHide();const slotEl=e.target.closest&&e.target.closest('.slot');const invEl=e.target.closest&&e.target.closest('.inv-slot');
+ if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
+ else if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
+ else if(invEl&&dragFromType==='hb'){hotbar[dragFromIdx]=null;syncInv();dragId=null}
+ else if(invEl&&dragFromType==='inv'&&dragMoved){const ti=+invEl.dataset.inv;if(ti!==dragFromIdx&&!inv[ti]){inv[ti]=inv[dragFromIdx];inv[dragFromIdx]=null;invSel=ti;syncInv()}dragId=null}
+ else if(!dragMoved){if(dragFromType==='inv'){invSel=dragFromIdx;renderInventory()}else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
+ else dragId=null;
+ dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
+addEventListener('mousedown',e=>{if(typeof dismantleTarget!=='undefined'&&dismantleTarget&&e.target&&e.target.id!=='dismantleBtn'&&e.target.id!=='paintBtn'&&!(e.target.closest&&e.target.closest('#dismantleBtn'))&&!(e.target.closest&&e.target.closest('#paintBtn')))hideDismantle()});
+addEventListener('contextmenu',e=>{if(typeof hideRepairSign==='function')hideRepairSign();if(typeof hideWash==='function')hideWash();
+ if(typeof moveObj!=='undefined'&&moveObj){cancelMove()}else if(st==='play'&&gameMode==='supervivencia'&&typeof buildTileAtMouse==='function'){const[tx,ty]=buildTileAtMouse();const t=M[ty]&&M[ty][tx];const cheb=Math.max(Math.abs(tx-Math.floor(P.x/T)),Math.abs(ty-Math.floor(P.y/T)));const near=cheb<=1,near2=cheb<=2;const ft=typeof floorAt==='function'?floorAt(tx,ty):0;let onFloor=false;if(ft){const vr=FLOOR_RECTS[floorVar[tx+','+ty]||0]||FLOOR_RECTS[0];const px=mx+camX-tx*T,py=my+camY-ty*T;onFloor=px>=vr[0]&&px<vr[0]+vr[2]&&py>=vr[1]&&py<vr[1]+vr[3]}if(typeof constructMode!=='undefined'&&constructMode){if(near2&&typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)showDismantle(tx,ty,'mesa');else if(near2&&typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)showDismantle(tx,ty,'lavabo');else if(near2&&typeof bedAt==='function'&&bedAt(tx,ty)>=0)showDismantle(tx,ty,'bed');else if(near&&ft&&onFloor)showDismantle(tx,ty,'floor');else if(near&&(t===90||t===92||t===93))showDismantle(tx,ty,'wall');else hideDismantle();if(near&&t===90)showPaintBtn(tx,ty);else hidePaintBtn()}else{hideDismantle();hidePaintBtn()}}if(buildMode){buildMode=false}if(typeof doorMode!=='undefined')doorMode=false;if(typeof floorMode!=='undefined')floorMode=null;if(typeof bedMode!=='undefined')bedMode=false;if(typeof torchMode!=='undefined')torchMode=false;if(typeof lavaboMode!=='undefined')lavaboMode=false;if(typeof trapoMode!=='undefined'&&!(typeof cleanTarget!=='undefined'&&cleanTarget))trapoMode=false;if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
+/* ---------- DESCARTAR OBJETOS ---------- */
+let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb';
+function discardItem(){if(discardSlot<0)return null;return discardSource==='inv'?inv[discardSlot]:hotbar[discardSlot]}
+function discardMax(){const s=discardItem();return s?s.n:0}
+function discardPlace(){const pop=$('discardPop');const host=discardSource==='inv'?$('invGrid'):$('hotbar');const slotEl=host&&host.children[discardSlot];const w=$('wrap').getBoundingClientRect();const r=slotEl&&slotEl.getBoundingClientRect?slotEl.getBoundingClientRect():{left:w.left+w.width/2,top:w.top+w.height,width:0,height:0};const cx=r.left-w.left+r.width/2;const pw=pop.offsetWidth||0,ww=w.width||640;pop.style.left=Math.max(pw/2+4,Math.min(ww-pw/2-4,cx))+'px';pop.style.top=(r.top-w.top-6)+'px'}
+function openDiscard(i){const s=hotbar[i];if(!s)return;discardSource='hb';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('discardPopUnequip').style.display='';$('hbTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function openDiscardInv(i){const s=inv[i];if(!s)return;discardSource='inv';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('discardPopUnequip').style.display=isEquippedId(s.id)?'':'none';$('invTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function closeDiscard(){discardSlot=-1;discardOpen=false;$('discardPop').hidden=true}
+function discardQtySet(n){discardQty=Math.max(1,Math.min(discardMax(),n));$('discardPopQty').textContent=''+discardQty}
+function discardConfirm(){const s=discardItem();if(!s){closeDiscard();return}const id=s.id;if(discardSource==='inv'){s.n-=discardQty;if(s.n<=0)inv[discardSlot]=null;syncInv()}else{invRemove(id,discardQty)}closeDiscard();renderHotbar();if(invOpen)renderInventory()}
+$('discardPopUnequip').onclick=()=>{const s=discardItem();if(!s){closeDiscard();return}if(discardSource==='hb')unequipId(s.id,discardSlot);else unequipId(s.id);closeDiscard();renderHotbar();if(invOpen)renderInventory()};
+$('discardPopMinus').onclick=()=>discardQtySet(discardQty<=1?discardMax():discardQty-1);
+$('discardPopPlus').onclick=()=>discardQtySet(discardQty+1);
+$('discardPopOk').onclick=discardConfirm;
+$('discardPopCancel').onclick=closeDiscard;
+$('discardPopX').onclick=closeDiscard;
+function discardSel(btn){$('discardPopOk').classList.toggle('sel',btn==='ok');$('discardPopCancel').classList.toggle('sel',btn==='cancel')}
+$('discardPopOk').addEventListener('mouseenter',()=>discardSel('ok'));
+$('discardPopCancel').addEventListener('mouseenter',()=>discardSel('cancel'));
+$('discardPopOk').addEventListener('focus',()=>discardSel('ok'));
+$('discardPopCancel').addEventListener('focus',()=>discardSel('cancel'));
+$('hotbar').addEventListener('contextmenu',e=>{e.preventDefault();if(dragId)return;const s=e.target.closest&&e.target.closest('.slot');if(!s)return;openDiscard(+s.dataset.slot)});
+addEventListener('mousedown',e=>{if(discardOpen){const pop=$('discardPop');if(pop.contains&&!pop.contains(e.target))closeDiscard()}if(invOpen){const ctx=$('invCtx');if(ctx&&!ctx.hidden&&!ctx.contains(e.target))ctx.hidden=true}});

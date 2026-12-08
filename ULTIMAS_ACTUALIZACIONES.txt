@@ -1,0 +1,10 @@
+2026-12-08 17:12:11
+- Al guardar partida ya se toma la captura del mundo y se pone en la ranura: antes salía SIN IMAGEN porque las imágenes de árboles y objetos contaminaban el canvas al abrir el juego desde la carpeta local
+
+2026-12-08 17:07:49
+- El icono del martillo de modo construcción, encima del minimapa, ahora es el martillo elegido por Stiven: cabeza negra con mango café más oscuro, pixel art generado por IA y un poco más grande
+
+2026-12-08 16:43:28
+- El menú principal ya no muestra el texto viejo VERSION 2026.11.30: solo queda ÚLTIMA ACTUALIZACIÓN con fecha, hora y minutos
+- El icono del martillo de modo construcción ahora solo sale encima del minimapa, a la izquierda; ya no en la esquina superior izquierda ni bajo la barra de acceso rápido, y GOD MODE pasó a la esquina inferior derecha
+- Ya no se puede colocar ningún objeto encima del personaje (mesa, cama, lavabo, muros, puertas, baldosas ni antorchas): si pisaría al jugador el fantasma sale rojo y no se coloca, también al mover objetos en modo construir

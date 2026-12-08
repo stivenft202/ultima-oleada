@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Última actualización: 2026-12-08 17:15:09 (America/Bogota) -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE LAST WAVE</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css?v=20261208171509">
+<link rel="stylesheet" href="css/tokens.css?v=20261208171509">
+<link rel="stylesheet" href="css/layout.css?v=20261208171509">
+<link rel="stylesheet" href="css/hud.css?v=20261208171509">
+<link rel="stylesheet" href="css/inventory.css?v=20261208171509">
+<link rel="stylesheet" href="css/components.css?v=20261208171509">
+<link rel="stylesheet" href="css/menus.css?v=20261208171509">
+<link rel="stylesheet" href="css/shop.css?v=20261208171509">
+<link rel="stylesheet" href="css/design-system.css?v=20261208171509"></head><body>
+<div id="wrap" tabindex="0"><canvas id="c" width="640" height="360"></canvas>
+<div class="ui">
+ <div class="hud"><div class="hud-bar-row" data-tip="SALUD"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div><span id="fpsTxt" hidden></span></div><div class="hud-bar-row" data-tip="RESISTENCIA"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" data-tip="HAMBRE" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
+ <button id="gearBtn" title="Pausa"><img id="gearImg" alt=""></button><div class="tr"><div id="kl"><canvas id="klIco" width="16" height="16"></canvas><span id="klT">Abatidos: 0</span></div><div id="wv">Oleada: 1</div><div id="mn"><canvas id="mnIco" width="16" height="16"></canvas><span id="mnT">$ 0</span></div><div id="zc"><canvas id="zcIco" width="16" height="16"></canvas><span id="zcT">Zombis: 10</span></div><div id="streak" hidden></div><div id="clock"><canvas id="clockIco" width="16" height="16"></canvas><span id="clockT">08:00</span><canvas id="wxIco" width="16" height="16"></canvas></div></div>
+ <div id="toast"></div>
+ <div id="sign"></div>
+ <div id="fade"></div>
+ <div id="hotbar" hidden></div><div id="hbTip" hidden></div><div id="hbGhost" hidden></div>
+ <div id="mmWrap" hidden><div id="minimap"><canvas id="mmCv" width="144" height="144"></canvas><div id="mmZoom"><button id="mmIn" title="Acercar el minimapa">+</button><button id="mmOut" title="Alejar el minimapa">−</button></div></div><button id="mmToggle" title="Cerrar el minimapa">✕</button></div>
+ <div id="chestInv" hidden><div id="chestTitle">COFRE</div><button id="chestClose" aria-label="Cerrar cofre">×</button><div id="chestGrid"></div></div>
+ <div id="inventory" hidden>
+  <div id="invTabs">
+   <button class="inv-tab" data-tab="personaje"><canvas width="64" height="64"></canvas></button>
+   <button class="inv-tab active" data-tab="inventario"><canvas width="64" height="64"></canvas></button>
+   <button class="inv-tab" data-tab="crafting"><canvas width="64" height="64"></canvas></button>
+   <button class="inv-tab" data-tab="coleccionables"><canvas width="64" height="64"></canvas></button>
+   <button class="inv-tab" data-tab="estadisticas"><canvas width="64" height="64"></canvas></button>
+  </div>
+  <div id="invTitle">INVENTARIO</div><div id="invMain"><div id="invCats"><button class="inv-cat active" data-cat="all"><canvas width="96" height="96" data-caticon="catAll"></canvas></button><button class="inv-cat" data-cat="armas"><canvas width="96" height="96" data-caticon="catArmas"></canvas></button><button class="inv-cat" data-cat="comida"><canvas width="96" height="96" data-caticon="catComida"></canvas></button><button class="inv-cat" data-cat="materiales"><canvas width="96" height="96" data-caticon="catMateriales"></canvas></button><button class="inv-cat" data-cat="equipo"><canvas width="96" height="96" data-caticon="catEquipo"></canvas></button><button class="inv-cat" data-cat="varios"><canvas width="96" height="96" data-caticon="catVarios"></canvas></button></div><div id="invGrid"></div><div id="craftPanel" hidden></div><div id="craftTip" hidden></div></div>
+  <div id="invSide"><div id="invPreview"><canvas id="invPreviewCv" width="192" height="120"></canvas></div><div id="invTools"><button id="invSortBtn" data-tip="Ordenar inventario"><canvas width="48" height="48"></canvas></button><button id="invGroupBtn" data-tip="Agrupar items"><canvas width="48" height="48"></canvas></button></div><div id="invBtns"><button id="invUseBtn">USAR</button><button id="invDropBtn">DESCARTAR</button></div></div>
+  <div id="charView" hidden>
+   <div id="charLeft"><div id="charName">DANTE</div><canvas id="charCv" width="360" height="540"></canvas></div>
+   <div id="charRight"><div id="charSubTabs"><button id="charTabEquipo" class="active">EQUIPO</button><button id="charTabStats">STATS</button></div><div id="charEquip"></div><div id="charStats" hidden></div></div>
+  </div>
+  <div id="statsView" hidden>
+   <div class="stat-box">
+    <div><span>Dinero</span><b id="statMoney">$ 0</b></div>
+    <div><span>Días con vida</span><b id="statDays">1</b></div>
+    <div><span>Enemigos abatidos</span><b id="statKills">0</b></div>
+    <div><span>Coleccionables encontrados</span><b id="statCollect">0</b></div>
+   </div>
+   <div class="stat-box"></div>
+  </div>
+  <button id="invClose">×</button>
+  <div id="invTip" hidden></div>
+  <div id="invCtx" hidden><button id="invCtxUnequip">Desequipar</button><button id="invCtxEquip">Equipar</button><button id="invCtxDrop">Descartar</button><button id="invCtxGroup">Agrupar</button></div>
+  <div id="charCtx" hidden><button id="charCtxUnequip">Desequipar</button><button id="charCtxCancel">Cancelar</button></div>
+ </div>
+ <div id="discardPop" hidden><div id="discardPopHead"><div id="discardPopName"></div><button id="discardPopX">×</button></div><div class="opt-row" id="discardPopQtyRow"><button class="opt-btn" id="discardPopMinus">−</button><span id="discardPopQty">1</span><button class="opt-btn" id="discardPopPlus">+</button></div><button class="b" id="discardPopUnequip">DESEQUIPAR</button><button class="b" id="discardPopOk">DESCARTAR</button><button class="b" id="discardPopCancel">CANCELAR</button></div>
+ <div id="godMode" hidden>GOD MODE</div>
+ <div id="godInv" hidden><div id="godInvTitle">OBJETOS · MODO DIOS</div><div id="godInvGrid"></div><div id="godInvHint">Clic: llevar 1 · Clic derecho: elegir cantidad · V: llevar todo</div><button id="godInvClose">✕</button><div id="godTip" hidden></div><div id="godQty" hidden><div id="godQtyName"></div><div class="god-qty-row"><button id="godQtyMinus">&lt;</button><span>CANT. <b id="godQtyN">1</b></span><button id="godQtyPlus">&gt;</button></div><div class="god-qty-row"><button id="godQtyOk">LLEVAR</button><button id="godQtyCancel">CANCELAR</button></div></div></div><div id="godTp" hidden><div id="godTpTitle">TELETRANSPORTAR · MODO DIOS</div><button class="menu-btn" data-tp="desierto">DESIERTO</button><button class="menu-btn" data-tp="inicio">BIOMA INICIAL</button><button class="menu-btn" data-tp="cueva">CUEVA · MINA DE COBRE O HIERRO</button><button class="menu-btn" data-tp="escalera">SUPERFICIE · CERCA DE UNA ESCALERA</button><button class="menu-btn" data-tp="pruebas">ZONA DE PRUEBAS</button><button id="godTpClose">✕</button></div><div id="godBar" hidden><div id="godBarGrid"><button class="god-btn" data-god="0">0</button><button class="god-btn" data-god="1">1</button><button class="god-btn" data-god="2">2</button><button class="god-btn" data-god="3">3</button><button class="god-btn" data-god="4">4</button><button class="god-btn" data-god="5">5</button><button class="god-btn" data-god="6">6</button><button class="god-btn" data-god="7">7</button><button class="god-btn" data-god="8">8</button><button class="god-btn" data-god="9">9</button><button class="god-btn" data-god="10">10</button><button class="god-btn" data-god="11">11</button></div><div id="godBarTip" hidden></div></div>
+ <div class="ov" id="sleepWin" hidden><div class="sleep-panel"><div class="sleep-title">CAMA</div><button id="sleepClose">✕</button><div class="sleep-body"><canvas id="sleepBedCv" width="128" height="256"></canvas><div class="sleep-hours"><button id="sleepUp">▲</button><div id="sleepHoursTxt">8 HORAS</div><button id="sleepDown">▼</button><div class="sleep-hint">Usa la rueda del mouse o las flechitas</div></div></div><button id="sleepBtn">DORMIR</button></div></div>
+ <div class="ov" id="workbenchWin" hidden><div class="wb-panel"><div class="wb-title">MESA DE TRABAJO BASICA</div><button id="wbClose" aria-label="Cerrar mesa de trabajo">✕</button><div class="wb-lvl" id="wbLvl">HABILIDAD DE FABRICACION · NIVEL 1 / 10</div><div class="wb-body"><div id="wbList"></div></div></div></div>
+ <div class="ov" id="paintWin" hidden><div class="paint-panel"><div class="paint-title">PINTAR PAREDES</div><button id="paintClose">✕</button><div id="paintGrid"></div><button id="paintRemove" class="b">Quitar pintura</button></div></div>
+ <div id="sleepFade"></div>
+ <div id="speedMode" hidden></div>
+ <div id="intro"><div id="introText">ST PRODUCTIONS</div></div>
+ <div class="ov" id="godMenu" hidden><h1>COMANDOS DEL MODO DIOS</h1><div id="godList"></div><small>ESC para cerrar</small></div>
+ <div class="ov" id="menu"><div id="menuUpdate"></div><div class="menu-layout"><div class="menu-left"><h1>THE LAST WAVE</h1>
+  <div class="char-title">TU PERSONAJE</div>
+  <div id="charSel"></div>
+  <small id="recMenu"></small></div>
+  <div class="menu-right">
+  <button class="b" id="play">JUGAR</button>
+  <button class="b" id="btnContinue" hidden>CARGAR PARTIDA</button>
+  <button class="menu-btn" id="btnMenuControls">CONTROLES</button>
+  <button class="menu-btn" id="btnMenuOptions">OPCIONES</button>
+  
+  <button class="menu-btn" id="btnMenuExit">SALIR DEL JUEGO</button></div></div></div>
+ <div class="ov" id="charCreate" hidden><div class="cc-panel"><div class="cc-head"><h1>CREAR PERSONAJE</h1><button id="ccClose">✕</button></div><div class="cc-body"><div class="cc-left"><canvas id="ccPortrait" width="360" height="540"></canvas><canvas id="ccFigure" width="96" height="128"></canvas></div><div class="cc-right"><div id="ccRows"></div><div class="cc-btns"><button class="menu-btn" id="ccRandom">ALEATORIO</button><button class="b" id="ccDone">LISTO</button></div></div></div></div></div>
+ <div class="ov" id="biome" hidden><h1>ELEGIR MODO DE JUEGO</h1><small>Tu personaje aparecerá en un punto aleatorio de la isla</small><div class="mode-row"><div class="mode-opt" id="modeWaves"><span>OLEADAS</span><canvas id="modeWavesCv" width="96" height="96"></canvas></div><div class="mode-opt sel" id="modeSurv"><span>SUPERVIVENCIA</span><canvas id="modeSurvCv" width="96" height="96"></canvas></div></div><div class="seed-row"><span>SEMILLA</span><input id="seedInput" type="text" inputmode="numeric" maxlength="10" placeholder="ALEATORIA"><button class="menu-btn seed-btn" id="seedRandom">GENERAR SEMILLA</button></div><small>Escribe un número para repetir un mundo; vacío = semilla aleatoria</small><div class="biome-list"><button class="b" id="biomeStart">EMPEZAR</button></div><button class="menu-btn" id="biomeBack">VOLVER</button></div>
+ <div class="ov" id="dead" hidden><h1>HAS MUERTO</h1><div id="dres"></div><div id="recDead"></div><button class="menu-btn" id="btnDeadMenu">MENU PRINCIPAL</button></div><div id="deadText" hidden><h1>HAS MUERTO</h1><div id="dres2"></div><button class="menu-btn" id="btnDeadMenu2">MENU PRINCIPAL</button></div>
+ <div class="ov" id="shop" hidden><div class="sh-wrap"><div class="sh-panel"><div id="shNoMoney" hidden>DINERO INSUFICIENTE</div><div class="sh-title"><h1>TIENDA</h1></div><small id="shInfo"><span id="shInfoT"></span><canvas id="shIco" width="16" height="16"></canvas><span id="shInfoM"></span></small><div id="shBought"><span class="shb-title">TUS COMPRAS</span> · <span id="shBoughtList"></span></div><div class="sh-scroll"><div id="shItems" class="shop-grid"></div><div class="sh-below"><div id="shArmor" class="shop-grid"></div><div id="shUpgTitle" class="sh-upg-title"></div><div id="shUpg" class="shop-grid"></div><div id="shMsg"></div></div></div><button class="b" id="nextWave">SIGUIENTE OLEADA →</button><div id="shGod" style="display:none">GOD MODE</div></div></div></div>
+ <div class="ov" id="save" hidden><h1>OLEADA LIMPIA</h1><button class="b" id="btnSaveGame">GUARDAR PROGRESO</button><button class="b" id="btnNoSave">CONTINUAR SIN GUARDAR</button><button class="b" id="btnSaveExit">SALIR</button></div>
+ <div class="ov" id="saveConfirm" hidden><h1>¿DESEAS SALIR DEL JUEGO?</h1><small>Perderás todo el progreso</small><button class="b" id="btnConfirmExit">SÍ, SALIR</button><button class="menu-btn" id="btnCancelExit">VOLVER</button></div>
+ <button id="repairSign" hidden>Arreglar valla</button><div id="rotateHint" hidden><span class="rh-ico">↻</span><span>ROTAR</span><span class="rh-key"><svg viewBox="0 0 20 28" width="100%" height="100%"><path d="M13 4a6 6 0 1 0 1 12c-1 4-3 6-6 8l-2-3c2-1 3-3 4-5A6 6 0 0 1 13 4z" fill="#4a2f14"/></svg></span><span class="rh-key"><svg viewBox="0 0 20 28" width="100%" height="100%"><circle cx="10" cy="19" r="5" fill="#4a2f14"/></svg></span></div><div class="ov" id="survSave" hidden><h1 id="survSaveTitle">GUARDAR PARTIDA</h1><div id="survSlots"></div><button class="menu-btn" id="btnSurvBack">VOLVER</button></div><div id="overwritePop" hidden><span>¿Sobreescribir la partida?</span><div class="ow-btns"><button id="owYes">SI</button><button id="owNo">NO</button></div></div><div class="ov" id="pause" hidden><h1>PAUSA</h1><button class="menu-btn" id="btnResume">CONTINUAR</button><button class="menu-btn" id="btnSaveSurv" hidden>GUARDAR</button><button class="menu-btn" id="btnControls">CONTROLES</button><button class="menu-btn" id="btnOptions">OPCIONES</button>
+<button class="menu-btn" id="btnMainMenu">MENU PRINCIPAL</button><button class="menu-btn" id="btnExit">SALIR DEL JUEGO</button></div>
+ <div class="ov" id="controls" hidden><h1>CONTROLES</h1><div class="ctrl-tabs"><button class="ctrl-tab sel" id="ctrlTabPc">PC</button><button class="ctrl-tab" id="ctrlTabPad">MANDO</button></div><small id="padStatus" hidden></small><div id="ctrlList" class="ctrl-grid"></div><button class="menu-btn" id="btnResetKeys">RESTABLECER TECLAS</button><button class="menu-btn" id="btnControlsBack">VOLVER</button></div>
+ <div class="ov" id="options" hidden><h1>OPCIONES</h1><div class="opt-row"><span>Volumen música</span><input type="range" id="volMusicSlider" min="0" max="100" value="90"><span id="volMusicLabel">90%</span></div><div class="opt-row"><span>Volumen efectos</span><input type="range" id="volSlider" min="0" max="100" value="90"><span id="volLabel">90%</span></div><div class="opt-row"><span>Sonido de ambiente</span><input type="range" id="volAmbSlider" min="0" max="100" value="90"><span id="volAmbLabel">90%</span></div><div class="opt-row"><span>Reloj</span><button class="opt-btn on" id="clockBtn">VISIBLE</button></div><div class="opt-row"><span>Pantalla</span><button class="opt-btn" id="dispModeBtn">VENTANA</button></div><div class="opt-row"><span>Resolución</span><button class="opt-btn" id="dispResBtn">AUTOMÁTICA</button></div><div class="opt-row"><span>Dificultad</span><button class="opt-btn" id="diffEasy">FÁCIL</button><button class="opt-btn on" id="diffNormal">NORMAL</button><button class="opt-btn" id="diffHard">DIFÍCIL</button></div><div class="opt-row" id="optRowDens" data-tip="Cuántos zombis trae cada oleada. 10 es lo normal. 50 es una horda demasiado densa desde la primera oleada y crece mucho más rápido con cada oleada."><span>Densidad de hordas</span><button class="opt-btn" id="densMinus">−</button><span id="densLabel">10</span><button class="opt-btn" id="densPlus">+</button></div><div class="opt-row" id="optRowRes" data-tip="Cuántos recursos y objetos aparecen en el mapa. Más recursos = más fácil."><span>Cantidad de recursos</span><button class="opt-btn" id="resMinus">−</button><span id="resLabel">5</span><button class="opt-btn" id="resPlus">+</button></div><small id="optNewNote" hidden>Estos 4 ajustes solo se aplican al iniciar una nueva partida</small><button class="menu-btn" id="btnOptionsBack">VOLVER</button></div>
+ <div class="ov" id="help" hidden><h1>AYUDA</h1><div class="book"><div class="book-page"><h3>SOBREVIVE</h3><ul><li><b>WASD / flechas:</b> moverte</li><li><b>Ratón:</b> apuntar · <b>Clic:</b> disparar</li><li><b>R:</b> recargar</li><li><b>Espacio:</b> correr (gasta energía)</li><li>Cada oleada trae más zombis</li><li><b>JEFE</b> cada 5 oleadas</li><li>Entre oleadas: <b>TIENDA</b></li><li>La munición NO es infinita: cómprala</li></ul></div><div class="book-page"><h3>Y MÁS</h3><ul><li>El <b>JEFE</b> tira bolas naranjas: esquívalas</li><li>El zombi naranja <b>EXPLOTA</b> si se acerca</li><li><b>Barriles rojos:</b> explotan con 1 bala</li><li><b>Puños:</b> débiles, solo emergencias</li><li><b>Cajas:</b> rómpelas, a veces dan cosas</li><li>Mata seguido: la <b>RACHA</b> da dinero extra</li><li><b>Bloq Mayús:</b> MODO DIOS</li><li><b>Clic derecho</b> en la barra: descartar</li></ul></div></div><button class="menu-btn" id="btnHelpBack">VOLVER</button></div>
+ <div class="ov" id="wxWheel" hidden><h1>CLIMA</h1><small>Elige el clima (modo DIOS)</small><div class="wx-wheel"><button class="wx-btn" id="wxSun"><canvas id="wxIcoSun" width="16" height="16"></canvas><span>SOL</span></button><button class="wx-btn" id="wxRain"><canvas id="wxIcoRain" width="16" height="16"></canvas><span>LLUVIA</span></button><button class="wx-btn" id="wxSnow"><canvas id="wxIcoSnow" width="16" height="16"></canvas><span>NIEVE</span></button></div><small>ESC para cerrar</small></div>
+ <div class="ov" id="timePanel" hidden><h1>CAMBIAR HORA</h1><div id="timeDisplay" hidden>07:00</div><div class="time-rollers"><div class="time-roller"><button class="time-arrow" id="timeHUp">▲</button><div class="time-box" id="timeHBox">07</div><button class="time-arrow" id="timeHDown">▼</button><span>HORAS</span></div><div class="time-colon">:</div><div class="time-roller"><button class="time-arrow" id="timeMUp">▲</button><div class="time-box" id="timeMBox">00</div><button class="time-arrow" id="timeMDown">▼</button><span>MINUTOS</span></div></div><div class="time-quick"><button class="time-q" id="timeQ7">07:00</button><button class="time-q" id="timeQ12">12:00</button><button class="time-q" id="timeQ18">18:00</button><button class="time-q" id="timeQ0">00:00</button></div><div class="time-actions"><button class="time-ok" id="timeOk">CONFIRMAR</button><button class="time-cancel" id="timeCancel">CANCELAR</button></div></div>
+ <div class="ov" id="exit" hidden><h1>GRACIAS POR JUGAR</h1><small>Has salido del juego. Puedes cerrar esta pestaña.</small></div>
+</div></div>
+<script src="js/core.js?v=20261208171509"></script>
+<script src="js/platform.js?v=20261208171509"></script>
+<script src="js/sprites_pilot.js?v=20261208171509"></script>
+<script src="js/world.js?v=20261208171509"></script>
+<script src="js/audio.js?v=20261208171509"></script>
+<script src="js/data.js?v=20261208171509"></script>
+<script src="js/sfx.js?v=20261208171509"></script>
+<script src="js/save.js?v=20261208171509"></script>
+<script src="js/game.js?v=20261208171509"></script>
+<script src="js/gore.js?v=20261208171509"></script>
+<script src="js/entities.js?v=20261208171509"></script>
+<script src="js/input.js?v=20261208171509"></script>
+<script src="js/characters.js?v=20261208171509"></script>
+<script src="js/clock.js?v=20261208171509"></script>
+<script src="js/ui/item-art.js?v=20261208171509"></script>
+<script src="js/ui/ui-components.js?v=20261208171509"></script>
+<script src="js/ui/shop-ui.js?v=20261208171509"></script>
+<script src="js/ui/inventory-ui.js?v=20261208171509"></script>
+<script src="js/ui/menu-ui.js?v=20261208171509"></script>
+<script src="js/combat.js?v=20261208171509"></script>
+<script src="js/update.js?v=20261208171509"></script>
+<script src="js/renderer.js?v=20261208171509"></script>
+<script src="js/design-system.js?v=20261208171509"></script>
+<script src="js/main.js?v=20261208171509"></script></body></html>
