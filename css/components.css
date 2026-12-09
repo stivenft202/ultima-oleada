@@ -1,0 +1,29 @@
+.menu-btn{display:block;width:calc(30 * var(--u));background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);color:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-300);padding:calc(1.2 * var(--u)) calc(2 * var(--u));font:inherit;font-size:var(--fs-16);cursor:pointer;box-shadow:inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 calc(-.25 * var(--u)) 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent);margin:calc(.5 * var(--u)) 0;text-shadow:none}
+.menu-btn:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold)}
+.menu-btn:active{filter:brightness(.85);transform:translateY(calc(.15 * var(--u)));box-shadow:inset 0 calc(.25 * var(--u)) calc(.5 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent),0 calc(.15 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent)}
+.opt-row{display:flex;align-items:center;gap:calc(1 * var(--u));font-size:var(--fs-16)}
+.opt-row input[type=range]{width:calc(22 * var(--u))}
+.opt-row .opt-btn{background:linear-gradient(180deg,var(--gold-light),var(--stamina-gold) 45%,var(--brown-300));color:var(--brown-700);border:calc(.2 * var(--u)) solid var(--brown-300);padding:calc(.8 * var(--u)) calc(1.2 * var(--u));font:inherit;font-size:var(--fs-12);cursor:pointer;box-shadow:inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 calc(-.2 * var(--u)) 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 calc(.3 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent);text-shadow:none}
+.opt-row .opt-btn:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold)}
+.opt-row .opt-btn:active{filter:brightness(.85);transform:translateY(calc(.1 * var(--u)))}
+.opt-row .opt-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold) 45%,var(--stamina-gold));box-shadow:inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 67%,transparent),inset 0 calc(-.2 * var(--u)) 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 0 calc(.8 * var(--u)) color-mix(in srgb,var(--gold) 53%,transparent),0 calc(.3 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent)}
+/* Tooltip de ayuda de los ajustes nuevos (v2026-11-24): solo aparece al
+   pasar el mouse por encima de la fila; el texto vive en data-tip.
+   La última fila lo muestra hacia arriba para no salirse del overlay. */
+.opt-row[data-tip]{position:relative}
+.opt-row[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + calc(.6 * var(--u)));z-index:5;width:calc(36 * var(--u));background:color-mix(in srgb,var(--cream) 96%,transparent);color:var(--brown-700);border:calc(.2 * var(--u)) solid var(--brown-300);padding:calc(1 * var(--u));font-size:var(--fs-12);line-height:1.5;text-align:left;pointer-events:none;box-shadow:0 calc(.4 * var(--u)) calc(1 * var(--u)) color-mix(in srgb,var(--brown-900) 80%,transparent)}
+.opt-row.tip-up[data-tip]:hover::after{top:auto;bottom:calc(100% + calc(.6 * var(--u)))}
+/* Ajustes nuevos bloqueados a mitad de partida (opciones desde la pausa). */
+.opt-row.disabled{opacity:.55}
+.opt-row .opt-btn:disabled{cursor:not-allowed;filter:grayscale(.6) brightness(.8)}
+.opt-row .opt-btn:disabled:hover{filter:grayscale(.6) brightness(.8)}
+.ov{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(8 * var(--u)),color-mix(in srgb,var(--brown-900) 13%,transparent) calc(8 * var(--u)) calc(8.3 * var(--u))),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brown-900) 13%,transparent) 0 calc(.2 * var(--u)),transparent calc(.2 * var(--u)) calc(4 * var(--u))),linear-gradient(180deg,color-mix(in srgb,var(--ink) 95%,transparent),color-mix(in srgb,var(--brown-900) 96%,transparent));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.4 * var(--u));text-align:center;pointer-events:auto;padding:calc(2 * var(--u));line-height:1.7}
+.ov h1{font-size:var(--fs-32);margin:0;color:var(--gold);text-shadow:calc(.3 * var(--u)) calc(.3 * var(--u)) 0 var(--brown-900),0 0 calc(1.2 * var(--u)) color-mix(in srgb,var(--gold) 33%,transparent)}
+.ov small{font-size:var(--fs-12);opacity:.85}
+.b{background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);color:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-300);padding:calc(1.1 * var(--u)) calc(2 * var(--u));font:inherit;font-size:var(--fs-16);cursor:pointer;box-shadow:inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),inset 0 calc(-.25 * var(--u)) 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent);text-shadow:none}
+.b:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border-color:var(--gold);transform:translateY(calc(-.15 * var(--u)))}
+.b:active{filter:brightness(.85);transform:translateY(calc(.15 * var(--u)));box-shadow:inset 0 calc(.25 * var(--u)) calc(.5 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent),0 calc(.15 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent)}
+.shb-item canvas,.slot canvas,#am canvas,.tr canvas,#shInfo canvas,#wammo canvas{background:transparent}
+/* ---------- MENÚ 9 — PERGAMINO CLARO Y CAFÉ · TIENDA 8 — MADERA OSCURA Y DORADO (v2026-11-21c) ---------- */
+/* El fondo de los overlays nunca se queda corto: si el contenido es más alto que la pantalla, se desplaza dentro del overlay y el fondo lo cubre todo. */
+.ov{overflow-y:auto}

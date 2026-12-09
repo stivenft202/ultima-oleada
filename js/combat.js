@@ -1,0 +1,66 @@
+/* combat.js — Combate: disparos, daño y oleadas.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+function padEdge(name,val){const e=!!val&&!PD.prev[name];PD.prev[name]=!!val;return e}
+function padFocusables(){if(typeof document==='undefined'||!document.querySelectorAll)return[];const out=[];const roots=[];document.querySelectorAll('.ov').forEach(r=>{if(!r.hidden)roots.push(r)});if(typeof discardOpen!=='undefined'&&discardOpen){const d=$('discardPop');if(d&&!d.hidden)roots.push(d)}for(const r of roots){r.querySelectorAll('button,input[type=range],.char-opt').forEach(el=>{if(el.disabled)return;let n=el,vis=true;while(n){if(n.hidden){vis=false;break}n=n.parentElement}if(!vis)return;const rc=el.getBoundingClientRect?el.getBoundingClientRect():null;if(rc&&(rc.width<=0||rc.height<=0))return;out.push(el)})}return out}
+function padSetFocus(el){if(PD.focusEl&&PD.focusEl.classList)PD.focusEl.classList.remove('pad-focus');PD.focusEl=el||null;if(el){if(el.classList)el.classList.add('pad-focus');if(el.focus)try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(e2){}}if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(e){}}}
+function padEnsureFocus(){const list=padFocusables();if(!list.length){padSetFocus(null);return list}if(!PD.focusEl||list.indexOf(PD.focusEl)<0){const pref=['play','btnResume','nextWave','btnSaveGame','btnDeadMenu','timeOk','ctrlTabPc','biomePlaya'];let el=null;for(const id of pref){el=list.find(x=>x.id===id);if(el)break}padSetFocus(el||list[0])}return list}
+function padMoveFocus(dx,dy){const list=padEnsureFocus();if(!list.length)return;const cur=PD.focusEl;if(cur&&cur.type==='range'&&dx!==0){const step=dx>0?5:-5;cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,(+cur.value||0)+step));if(typeof Event!=='undefined')cur.dispatchEvent(new Event('input',{bubbles:true}));else if(cur.oninput)cur.oninput();return}const ci=list.indexOf(cur);if(ci<0){padSetFocus(list[0]);return}const cr=cur.getBoundingClientRect(),cx=cr.left+cr.width/2,cy=cr.top+cr.height/2;let best=null,bs=1e18;for(const el of list){if(el===cur)continue;const r=el.getBoundingClientRect(),ex=r.left+r.width/2,ey=r.top+r.height/2,vx=ex-cx,vy=ey-cy;if(dx>0&&vx<=4)continue;if(dx<0&&vx>=-4)continue;if(dy>0&&vy<=4)continue;if(dy<0&&vy>=-4)continue;const score=Math.abs(dx?vx:vy)+Math.abs(dx?vy:vx)*2.2;if(score<bs){bs=score;best=el}}if(!best){const step=(dx+dy)>0?1:-1;best=list[(ci+step+list.length)%list.length]}padSetFocus(best)}
+function padConfirm(){const list=padEnsureFocus();if(!list.length)return;const el=PD.focusEl;if(el&&el.type!=='range'&&el.click)el.click()}
+function padBack(){if(typeof discardOpen!=='undefined'&&discardOpen){closeDiscard();return}if(typeof capturing!=='undefined'&&capturing){capturing=null;renderCtrlList();return}if(typeof timePanelOpen!=='undefined'&&timePanelOpen){closeTimePanel(false);return}if(typeof wxWheelOpen!=='undefined'&&wxWheelOpen){closeWxWheel();return}const vis=id=>{const e=$(id);return e&&!e.hidden};if(vis('controls')){$('btnControlsBack').click();return}if(vis('options')){$('btnOptionsBack').click();return}if(vis('help')){$('btnHelpBack').click();return}if(vis('biome')){$('biomeBack').click();return}if(vis('saveConfirm')){$('btnCancelExit').click();return}if(st==='pause'){pause();return}if(st==='dead'){$('btnDeadMenu').click();return}}
+function pad(){let g=null;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads)if(p&&p.connected){g=p;break}}catch(e){}if(!g){PD.x=PD.y=PD.rx=PD.ry=PD.fire=PD.run=0;PD.connected=false;PD.prev={};PD.prevRaw=[];if(typeof renderPadStatus==='function')renderPadStatus();return}const was=PD.connected;PD.connected=true;PD.id=g.id||'Mando';if(!was&&typeof renderPadStatus==='function')renderPadStatus();const dz=v=>{v=+v||0;const a=Math.abs(v);return a<.18?0:Math.sign(v)*Math.min(1,(a-.18)/.82)};const ax=i=>typeof g.axes[i]==='number'?g.axes[i]:0;const bv=i=>{const b=g.buttons[i];return b?(b.value||0):0};const b=i=>{const bt=g.buttons[i];return!!bt&&(bt.pressed||bt.value>.35)};
+ let lx=dz(ax(0)),ly=dz(ax(1)),rx=dz(ax(2)),ry=dz(ax(3));
+ let du=b(12),dd=b(13),dl=b(14),dr=b(15);
+ if(!du&&!dd&&!dl&&!dr&&g.axes.length>=8){dl=ax(6)<-.5;dr=ax(6)>.5;du=ax(7)<-.5;dd=ax(7)>.5}
+ PD.x=Math.max(-1,Math.min(1,lx+(dr?1:0)-(dl?1:0)));PD.y=Math.max(-1,Math.min(1,ly+(dd?1:0)-(du?1:0)));PD.rx=rx;PD.ry=ry;
+ const rawEdges=[];for(let i=0;i<g.buttons.length;i++){const pr=b(i);rawEdges[i]=pr&&!(PD.prevRaw&&PD.prevRaw[i]);if(!PD.prevRaw)PD.prevRaw=[];PD.prevRaw[i]=pr}
+ if(typeof capturingPad!=='undefined'&&capturingPad){const ci=rawEdges.findIndex(Boolean);if(ci>=0){const other=Object.keys(PAD_BIND).find(k=>k!==capturingPad&&PAD_BIND[k]===ci);if(other)PAD_BIND[other]=PAD_BIND[capturingPad];PAD_BIND[capturingPad]=ci;savePadKeys();const ck=capturingPad;capturingPad=null;renderCtrlList();const c2=$('ctrlList');if(c2&&c2.querySelectorAll)for(const b2 of c2.querySelectorAll('button'))if(b2.dataset&&b2.dataset.padAction===ck){padSetFocus(b2);break}}return}
+ if(typeof window!=='undefined'&&(window.__introActive||Date.now()<(window.__introGuardUntil||0))){if(window.__introActive&&rawEdges.some(Boolean))window.__introEnd(true);return}
+ const bd=k=>b(PAD_BIND[k]);
+ PD.fire=bd('fire')?1:0;PD.run=(bd('run')||b(10))?1:0;
+ const eAction=padEdge('action',bd('action')),eConfirm=padEdge('confirm',bd('confirm')),eBack=padEdge('back',bd('back')),ePause=padEdge('pause',bd('pause')),eReload=padEdge('reload',bd('reload')),eUse=padEdge('use',bd('use')),ePrev=padEdge('prev',bd('prev')),eNext=padEdge('next',bd('next')),eUi=padEdge('ui',bd('ui'));
+ const navX=(dr||lx>.55)?1:(dl||lx<-.55)?-1:0,navY=(dd||ly>.55)?1:(du||ly<-.55)?-1:0;
+ const any=PD.x||PD.y||PD.rx||PD.ry||PD.fire||PD.run||eAction||eConfirm||eBack||ePause||eReload||eUse||ePrev||eNext||eUi||navX||navY;
+ if(any)dev='pad';else if(dev!=='pad'&&PD.focusEl)padSetFocus(null);
+ if(st==='play'){
+  if(ePause){pause();return}
+  if(eAction)tryInteract();
+  if(eReload)reload();
+  if(eUse)hbUse(sel);
+  if(ePrev)hbSelect((sel-1+HB_N)%HB_N);
+  if(eNext)hbSelect((sel+1)%HB_N);
+  if(eUi)setUiVisible(!uiVisible);
+  return;
+ }
+ if(dev!=='pad')return;
+ if(Math.abs(PD.ry)>.05){const sc=!$('controls').hidden?$('ctrlList'):(!$('shop').hidden?document.querySelector('.sh-scroll'):null);if(sc)sc.scrollTop+=PD.ry*16}
+ if(!$('controls').hidden&&(ePrev||eNext)){setCtrlTab(ctrlTab==='pc'?'pad':'pc');padSetFocus(ctrlTab==='pad'?$('ctrlTabPad'):$('ctrlTabPc'));return}
+ if(ePause){if(st==='pause')pause();else padConfirm();return}
+ if(eBack){padBack();return}
+ if(eConfirm){padConfirm();return}
+ if(navX||navY){const dir=navX+','+navY,now=Date.now();if(dir!==PD.navDir){PD.navDir=dir;PD.navT=now+280;padMoveFocus(navX,navY)}else if(now>=PD.navT){PD.navT=now+150;padMoveFocus(navX,navY)}}else{PD.navDir='';padEnsureFocus()}
+}
+try{addEventListener('gamepadconnected',e=>{PD.connected=true;PD.id=e.gamepad&&e.gamepad.id?e.gamepad.id:'Mando';dev='pad';toast('Mando conectado');if(typeof renderPadStatus==='function')renderPadStatus()});addEventListener('gamepaddisconnected',()=>{PD.connected=false;PD.x=PD.y=PD.rx=PD.ry=PD.fire=PD.run=0;if(typeof renderPadStatus==='function')renderPadStatus()})}catch(e){}
+/* ---------- ACTUALIZAR ---------- */
+/* Puñetazo: alcance ~40 px, daño 12, arco de ~60° en la dirección de
+   apuntado. No gasta munición. También daña objetos destructibles. */
+function punch(){if(P.cd>0||P.rl>0)return;P.cd=WP[4].rate;P.fl=.06;sPunch();
+ const px=P.x+Math.cos(aim)*30,py=P.y-12+Math.sin(aim)*30;
+ for(const z of Z){if(z.dead)continue;
+  const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);
+  if(d<40+ZT[z.t].r){let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+   if(da<Math.PI/3){z.hp-=WP[4].dmg;z.f=.1;z.lastW=4;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,WP[4].dmg,z);z.kx+=Math.cos(aim)*120;z.ky+=Math.sin(aim)*120;
+    blood(z.x,z.y-12,Math.cos(aim)*60,Math.sin(aim)*60,6);sHit();
+    if(z.hp<=0){z.dead=1;z.kb={vx:Math.cos(aim)*120,vy:Math.sin(aim)*120}}else tryDismemberZombie(z,4,false)}}}
+ const tx=Math.floor(px/T),ty=Math.floor(py/T);
+ if(tx>=0&&ty>=0&&tx<MW&&ty<MH)hitTileDmg(tx,ty,1);
+ for(let i=0;i<6;i++){const a=aim+rr(-.5,.5);Pa.push({x:px,y:py,vx:Math.cos(a)*120,vy:Math.sin(a)*120,l:.15,c:'#d9a878',s:3})}}
+function shoot(){if(activeMeleeId()){meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
+ const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
+ if(P.ammo<=0&&!godMode){if(resOf(P.wi)<=0)playNoAmmo();else reload();return}
+ if(!godMode)P.ammo--;P.cd=w.rate;
+ const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW&&_muzzleW.wi===P.wi&&performance.now()-_muzzleW.t<250)?_muzzleW:null;
+ const _ox=_mz?_mz.x:P.x+Math.cos(aim)*14,_oy=_mz?_mz.y:P.y-12+Math.sin(aim)*14;
+ for(let k=0;k<w.pel;k++){const a=aim+rr(-w.spread,w.spread),c=Math.cos(a),s=Math.sin(a);const off=w.pel===2?(k===0?-2.5:2.5):0;
+  Bu.push({x:_ox-s*off,y:_oy+c*off,vx:c*w.spd,vy:s*w.spd,l:.8,dmg:effDmg(P.wi),pierce:w.pierce||0,hit:[],w:P.wi});}
+ P.fl=.06;P.rec=[.45,1,.3,.8][P.wi]||.4;shake=w.pel>1?5:3;playShot(P.wi);
+ Pa.push({x:P.x,y:P.y-12,vx:-Math.sin(aim)*50+rr(-20,20),vy:Math.cos(aim)*50,l:.4,c:'#d9b13b',s:2});Pa.push({x:P.x+Math.cos(aim+1.57)*6,y:P.y-12+Math.sin(aim+1.57)*6,vx:Math.cos(aim+1.57)*60+rr(-20,20),vy:Math.sin(aim+1.57)*60+30,l:.45,c:'#d9b13b',s:1,k:'c'});if(!P.ammo&&!godMode)reload()}

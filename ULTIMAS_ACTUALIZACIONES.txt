@@ -1,0 +1,8 @@
+2026-12-08 21:46:28
+- Los zombis normales ahora llegan con aspecto variado: 6 variantes nuevas dibujadas por código (misma figura, distinta ropa y cabello), cada zombi nace con una al azar
+
+2026-12-08 21:06:32
+- Los cactus (saguaro) solo aparecen en el bioma desierto; fuera del desierto ya no sale ninguno en el mundo normal
+
+2026-12-08 19:14:33
+- Con la mano izquierda o derecha seleccionada ya no sale el selector de baldosa en el suelo; solo sale de la ranura 3 en adelante
