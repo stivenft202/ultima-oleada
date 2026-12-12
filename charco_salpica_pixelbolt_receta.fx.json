@@ -1,0 +1,354 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "charco-salpica",
+ "width": 48,
+ "height": 32,
+ "palette": {
+  "o": "#121436",
+  "d": "#1f3878",
+  "e": "#2b66ad",
+  "m": "#3fa6d6",
+  "b": "#94e6ee",
+  "h": "#f2fffb"
+ },
+ "symbols": {
+  "crown-big": [
+   ".o.......o.",
+   "ohbo...obmo",
+   "ohbo...obmo",
+   ".ohbo.obmo.",
+   ".ohbbobbmo.",
+   "ohbbbhbbmmo",
+   "oebbbbbmmeo",
+   "oeemmmmmeeo",
+   ".ooeeeeeoo.",
+   "...ooooo...",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "..........."
+  ],
+  "crown-big-low": [
+   "...........",
+   "...........",
+   "...........",
+   ".o.......o.",
+   "ohbo...obmo",
+   ".ohbooobmo.",
+   "oebbhhhbmeo",
+   "oeembbbmeeo",
+   ".ooeeeeeoo.",
+   "...ooooo...",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "..........."
+  ],
+  "crown-mid": [
+   ".o.....o.",
+   "ohbo.obmo",
+   ".ohbobmo.",
+   ".ohbhbmo.",
+   "ohbbbbmmo",
+   "oebbbbmeo",
+   ".ooeeeoo.",
+   "...ooo...",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   "........."
+  ],
+  "crown-mid-low": [
+   ".........",
+   ".........",
+   ".o.....o.",
+   "ohbo.obmo",
+   "oebbhbbeo",
+   "oeembmmeo",
+   ".ooeeeoo.",
+   "...ooo...",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   "........."
+  ],
+  "crown-small": [
+   "h.....h",
+   "bo...ob",
+   "ohb.bmo",
+   ".obhbo.",
+   "oebbbeo",
+   ".oeeeo.",
+   "..ooo..",
+   ".......",
+   ".......",
+   ".......",
+   ".......",
+   ".......",
+   "......."
+  ],
+  "droplet": [
+   "..o..",
+   ".oho.",
+   "ohbmo",
+   "obmeo",
+   ".ooo."
+  ],
+  "droplet-big": [
+   "..oo..",
+   ".ohbo.",
+   "ohbbmo",
+   "obbmeo",
+   ".omeo.",
+   "..oo.."
+  ],
+  "none": [
+   "."
+  ],
+  "ripple-mid-0": [
+   "....ooooo....",
+   "..oohhhhboo..",
+   ".ohhbooobbbo.",
+   "obboo...ooeeo",
+   ".oeeeoooeeeo.",
+   "..ooeeeeeoo..",
+   "....ooooo...."
+  ],
+  "ripple-mid-1": [
+   ".................",
+   "....ooooooooo....",
+   "..oohhhhhhhbboo..",
+   ".ohhbbooooobbbbo.",
+   "obbooo.....oooeeo",
+   ".oeeeeoooooeeeeo.",
+   "..ooeeeeeeeeeoo..",
+   "....ooooooooo....",
+   "................."
+  ],
+  "ripple-mid-2": [
+   "......ooooooo......",
+   "...ooobbbbbbbooo...",
+   ".oobbbbbbbbbbmmmoo.",
+   "obbbooooooooooommmo",
+   "obbo...........oeeo",
+   "oeeeoooooooooooeeeo",
+   ".ooeeeeeeeeeeeeeoo.",
+   "...oooeeeeeeeooo...",
+   "......ooooooo......"
+  ],
+  "ripple-mid-3": [
+   ".....................",
+   ".....ddddddddddd.....",
+   "...ddbbbbbmmmmmmdd...",
+   ".ddbbmmmmmdmmmmmmmdd.",
+   "dbbmdddddd.ddddddmmmd",
+   "dmmd.............deed",
+   "deeedddddd.ddddddeeed",
+   ".ddeeeeeeedeeeeeeedd.",
+   "...ddeeeeeeeeeeedd...",
+   ".....ddddddddddd.....",
+   "....................."
+  ],
+  "ripple-mid-4": [
+   ".......................",
+   ".......................",
+   "......eeeeeeeeeee......",
+   "...eeeeee.....eeeeee...",
+   "..ee...............ee..",
+   ".ee.................ee.",
+   "..ee...............ee..",
+   "...eeeeee.....eeeeee...",
+   "......eeeeeeeeeee......",
+   ".......................",
+   "......................."
+  ],
+  "splash-jet-rise": [
+   ".....ooo.....",
+   "....ohbmo....",
+   "....ohbmo....",
+   ".....obo.....",
+   "...ooobooo...",
+   ".oohohbmoboo.",
+   "ohhbohbmobbbo",
+   "obbooebeooeeo",
+   "oeeeeoooeeeeo",
+   ".ooeeeeeeeoo.",
+   "...ooooooo...",
+   ".............",
+   ".............",
+   ".............",
+   "............."
+  ],
+  "splash-jet-pinch": [
+   "........ooo........",
+   ".......ohbmo.......",
+   ".......obmeo.......",
+   "........ooo........",
+   "...................",
+   ".......ooooo.......",
+   "...oooohobohoooo...",
+   "..ohhhhbobobbbbbo..",
+   ".ohbbooohbmooobbbo.",
+   "obboo..oebeo..ooeeo",
+   ".oeeeoooooooooeeeo.",
+   "..oeeeeeeeeeeeeeo..",
+   "...ooooeeeeeoooo...",
+   ".......ooooo.......",
+   "...................",
+   "...................",
+   "...................",
+   "...................",
+   "..................."
+  ]
+ },
+ "effects": {
+  "salpica": {
+   "frames": 12,
+   "duration": [
+    55,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    110
+   ],
+   "loop": false,
+   "seed": 7,
+   "emitters": [
+    {
+     "name": "corona",
+     "at": [
+      24,
+      26
+     ],
+     "burst": 1,
+     "start": 0,
+     "speed": 0,
+     "life": 12,
+     "play": "once",
+     "shapes": [
+      [
+       "crown-small",
+       "crown-mid",
+       "crown-big",
+       "crown-big-low",
+       "splash-jet-rise",
+       "splash-jet-pinch",
+       "ripple-mid-0",
+       "ripple-mid-1",
+       "ripple-mid-2",
+       "ripple-mid-3",
+       "ripple-mid-4",
+       "none"
+      ]
+     ]
+    },
+    {
+     "name": "gotas",
+     "at": [
+      24,
+      24
+     ],
+     "burst": 5,
+     "start": 1,
+     "ring": {
+      "radius": 6,
+      "arc": [
+       200,
+       340
+      ],
+      "even": true,
+      "outward": true
+     },
+     "angle": [
+      -15,
+      15
+     ],
+     "speed": [
+      1.5,
+      2.0
+     ],
+     "kick": [
+      0,
+      -0.7
+     ],
+     "gravity": [
+      0,
+      1
+     ],
+     "rest": true,
+     "ground": 7,
+     "life": 7,
+     "shapes": [
+      [
+       "none",
+       "droplet-big",
+       "droplet-big",
+       "droplet",
+       "droplet",
+       "droplet",
+       "none"
+      ]
+     ]
+    }
+   ]
+  },
+  "onda": {
+   "frames": 10,
+   "duration": 90,
+   "loop": true,
+   "seed": 11,
+   "emitters": [
+    {
+     "name": "anillo",
+     "at": [
+      24,
+      24
+     ],
+     "burst": 1,
+     "start": 0,
+     "speed": 0,
+     "life": 10,
+     "play": "once",
+     "shapes": [
+      [
+       "ripple-mid-0",
+       "ripple-mid-1",
+       "ripple-mid-2",
+       "ripple-mid-3",
+       "ripple-mid-4",
+       "none",
+       "none",
+       "none",
+       "none",
+       "none"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
