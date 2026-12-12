@@ -1,3 +1,11 @@
+2026-12-12 12:14:58
+- CORRECCIÓN HOJAS VOLANDO (orden de Stiven): la hoja que llega al suelo se queda ahí, fija donde cayó, y ya no se desvanece frente al jugador; solo desaparece cuando queda fuera de su visión (fuera de pantalla con margen, como los charcos)
+- Orden de dibujo corregido: la hoja en el aire va encima del personaje y los zombis; la hoja en el suelo se dibuja debajo, así que al pisarla queda bajo los pies
+- Tope de 140 hojas en el suelo (un evento deja 10-16 y hay máximo 3 al día): la limpieza normal sale de las que están fuera de vista; solo si se superan 140 todas a la vista a la vez se retiran las más viejas visibles, caso extremo tras días sin moverse de la zona
+- Si el evento se corta (lluvia, fin de horario), las hojas en el aire se retiran gradual como antes, pero las que ya están en el suelo se quedan
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado forzando el evento con el botón DIOS 13 con video y capturas: hoja en el aire sobre el personaje, hojas en el suelo pisadas bajo los pies, siguen ahí mirándolas y desaparecen al alejarse fuera de vista; cero errores de consola
+
 2026-12-12 11:47:14
 - HOJAS VOLANDO (evento ambiental, orden de Stiven): hojas sueltas cayendo poco a poco con la brisa, sin venir de un árbol en concreto, repartidas en un rango considerable alrededor del jugador, pocas, con vaivén y giro suaves y sombrita en el suelo; se desvanecen al llegar al suelo o salir de vista. Sprites Pixelbolt (hoja hojas_viento: 3 tonos x 8 formas de aleteo, receta hojas_viento_pixelbolt_receta.fx.json); el movimiento va por código
 - Solo entre las 12:00 y las 16:00 de juego, solo en pradera o jungla y solo con clima soleado: si llueve o nieva no sucede, y si empieza a llover/nevar durante el evento las hojas se retiran sin corte brusco
@@ -11,10 +19,3 @@
 - Revisado: el aviso solo salía al encenderla a mano (clic o E con antorcha/mechero); la granada y la dinamita en cadena no lo mostraban y quedan igual
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado encendiendo una dinamita en el juego: sin aviso, cero errores de consola
-
-2026-12-12 09:00:43
-- EXPLOSIONES DE GRANADA Y DINAMITA con Pixelbolt (orden de Stiven): una sola explosión unida y orgánica generada con la guía de explosiones de Pixelbolt (32 frames): destello, bola de fuego que crece con brasas, sube, se enfría a rojo y se vuelve humo gris que se disipa; sustituye al anillo y la elipse dibujados por código
-- Mismo efecto para granada y dinamita, a escala según su radio (granada 112, dinamita 210); la dinamita en cadena explota con su retardo de siempre y cada explosión se voltea según su posición para no verse idénticas
-- Solo cambia el aspecto visual y el humo posterior: daño, radios y tiempos de mecha intactos. El barril explosivo NO se tocó (usa otro sistema), queda pendiente de la orden de Stiven
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado en modo DIOS en OLEADAS con video: granadas a grupos de zombis y dinamitas en cadena; cero errores de consola
