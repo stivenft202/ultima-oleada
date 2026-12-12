@@ -1,3 +1,11 @@
+2026-12-12 12:44:28
+- NIEBLA BAJA (evento ambiental, orden de Stiven): bancos de niebla semitransparentes que derivan lento sobre el suelo, entre los árboles, sin tapar al personaje ni a los zombis. Hoja Pixelbolt niebla_baja (128x64 por frame, 16 frames; receta niebla_baja_pixelbolt_receta.fluid.json, guía de humo/vapor adaptada con emisores bajos y anchos, velo blanco-grisáceo con alfa); cada banco se dibuja estirado con máscara suave para que no se note ningún borde
+- Reglas: al amanecer, 40% de los días (sorteo con semilla) hay niebla entre las 05:30 y las 08:30 de juego entrando y saliendo gradual; si una lluvia termina entre las 05:00 y las 17:00, 50% de probabilidad de niebla durante 90 min de juego. Nunca con lluvia o nieve cayendo, nunca a mediodía soleado, nunca en cueva ni búnker
+- Tope de 10 bancos grandes a la vez, reciclados a barlovento fuera de vista para no bajar los FPS
+- Botón DIOS 14 fuerza la niebla solo para probarla (amanecer soleado); en juego normal respeta horario, clima y sorteo diario
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado forzando la niebla en modo DIOS con video caminando entre los bancos al amanecer y un zombi emergiendo de la niebla; cero errores de consola
+
 2026-12-12 12:14:58
 - CORRECCIÓN HOJAS VOLANDO (orden de Stiven): la hoja que llega al suelo se queda ahí, fija donde cayó, y ya no se desvanece frente al jugador; solo desaparece cuando queda fuera de su visión (fuera de pantalla con margen, como los charcos)
 - Orden de dibujo corregido: la hoja en el aire va encima del personaje y los zombis; la hoja en el suelo se dibuja debajo, así que al pisarla queda bajo los pies
@@ -13,9 +21,3 @@
 - Botón DIOS 13 fuerza el evento solo para probarlo (soleado, mediodía); en juego normal respeta horario, bioma, clima y tope diario
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado forzando el evento en modo DIOS con video en diferentes zooms (alejado, normal y acercado) en pradera a mediodía soleado; cero errores de consola
-
-2026-12-12 09:35:55
-- CORRECCIÓN DINAMITA (orden de Stiven): al encender una dinamita ya NO sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
-- Revisado: el aviso solo salía al encenderla a mano (clic o E con antorcha/mechero); la granada y la dinamita en cadena no lo mostraban y quedan igual
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado encendiendo una dinamita en el juego: sin aviso, cero errores de consola
