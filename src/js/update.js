@@ -198,6 +198,74 @@ function leafTick(dt){
  leafGroundPrune();
  if(leafEv.active<=0&&!leaves.some(l=>l.h>0)){leafEv.fading=false;leafEv.forced=false}
 }
+/* Niebla baja (evento ambiental, orden de Stiven 2026-12-12): bancos
+   de niebla semitransparentes que derivan lento sobre el suelo, entre
+   los árboles. Hoja Pixelbolt niebla_baja (128x64 por frame, rejilla
+   4x4, 16 frames; receta niebla_baja_pixelbolt_receta.fluid.json,
+   guía de humo/vapor adaptada: emisores bajos y anchos, velo
+   blanco-grisáceo con alfa en la paleta). El movimiento (deriva,
+   reciclado de bancos, intensidad) va por código.
+   REGLAS concretas (ajustables por Stiven):
+   - Amanecer: cada día se sortea con semilla; 40% de los días hay
+     niebla entre las 05:30 y las 08:30 de juego, entrando y saliendo
+     gradual (intensidad 0->1->0), nunca de golpe.
+   - Tras lluvia: si una sesión de lluvia termina entre las 05:00 y
+     las 17:00, 50% de probabilidad de niebla durante 90 min de juego.
+   - Nunca con lluvia o nieve cayendo, nunca a mediodía soleado
+     (fuera de la ventana de amanecer / tras lluvia), nunca en
+     cueva, búnker ni zona de pruebas.
+   - Tope: 10 bancos grandes a la vez, reciclados a barlovento. */
+let fogBanks=[],fogEv={day:-1,dawn:false,intensity:0,forced:false,afterRainUntil:-1,prevWeather:'sunny',wind:9};
+const FOG_MAX=10;
+function fogPlanForDay(day){
+ const rng=wxRng((((typeof mapSeed!=='undefined'?mapSeed:7)*2654435761)^(day*2246822519)^0x4E494542)>>>0);
+ return rng()<.40;
+}
+function fogTarget(){
+ if(inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))return 0;
+ if(weather==='rain'||weather==='snow')return 0;
+ if(fogEv.forced)return 1;
+ if(gameMin>=330&&gameMin<510&&fogEv.dawn){
+  const inT=Math.min(1,(gameMin-330)/45),outT=Math.min(1,(510-gameMin)/45);
+  return Math.max(0,Math.min(inT,outT));
+ }
+ if(fogEv.afterRainUntil>0&&gameMin<fogEv.afterRainUntil){
+  return Math.min(1,(fogEv.afterRainUntil-gameMin)/30);
+ }
+ return 0;
+}
+function fogSpawn(upwind){
+ const w=rr(430,780),h=w*rr(.24,.32);
+ fogBanks.push({x:P.x+(upwind?-VW*.75:rr(-VW*.8,VW*.8)),y:P.y+rr(-VH*.65,VH*.65),
+  w:w,h:h,a:rr(.8,1.1),ph:Math.random()*16,flip:Math.random()<.5?-1:1,vy:rr(-2.5,2.5)});
+}
+function godFog(){ /* forzar la niebla solo para la prueba (botón DIOS 14) */
+ setWeather('sunny');gameMin=430;fogEv.forced=true;
+ while(fogBanks.length<FOG_MAX)fogSpawn(false);
+ toast('NIEBLA BAJA (PILOTO DIOS)')}
+function fogTick(dt){
+ const day=wxDayIndex();
+ if(fogEv.day!==day){fogEv.day=day;fogEv.dawn=fogPlanForDay(day);fogEv.afterRainUntil=-1}
+ /* Fin de una sesión de lluvia: sorteo de niebla tras lluvia. */
+ if(fogEv.prevWeather==='rain'&&weather==='sunny'&&gameMin>=300&&gameMin<1020){
+  if(Math.random()<.5)fogEv.afterRainUntil=gameMin+90;
+ }
+ fogEv.prevWeather=weather;
+ const target=fogTarget();
+ const rate=fogEv.forced?.25:.02; /* natural: entra/sale en ~50 s reales */
+ fogEv.intensity+=Math.max(-rate*dt,Math.min(rate*dt,target-fogEv.intensity));
+ if(fogEv.intensity<=0.001){fogEv.intensity=0;if(fogBanks.length)fogBanks.length=0;return}
+ while(fogBanks.length<FOG_MAX)fogSpawn(fogBanks.length>4);
+ for(const b of fogBanks){
+  b.x+=fogEv.wind*dt;b.y+=b.vy*dt+Math.sin(performance.now()/4000+b.ph)*2*dt;
+  /* Reciclado: banco que sale por sotavento o queda muy lejos vuelve
+     a barlovento, fuera de vista; nunca aparece de golpe en pantalla. */
+  if(b.x-b.w/2>P.x+VW*.95||Math.hypot(b.x-P.x,b.y-P.y)>1700){
+   b.x=P.x-VW*.8-b.w/2;b.y=P.y+rr(-VH*.65,VH*.65);b.ph=Math.random()*16;
+  }
+  if(Math.abs(b.y-P.y)>VH*.95)b.y=P.y+rr(-VH*.6,VH*.6);
+ }
+}
 function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDDLE_DELAY_MIN+2);
  /* Piloto DIOS: siembra unos charcos chiquitos cerca del jugador en
     suelo válido; de ahí crecen gradual como los naturales. */
@@ -231,7 +299,7 @@ function upd(dt){
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?14:20)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
- updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
+ updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'#9ac8f0',1,'p'))}}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
