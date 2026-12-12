@@ -1,3 +1,6 @@
+2026-12-12 14:50:37
+- RECARGA DEL RIFLE: ahora suena igual que la escopeta, el mismo archivo de recarga (antes seguía sonando el sonido sintético anterior; el disparo ya era el de la escopeta)
+
 2026-12-12 14:41:39
 - ARMA DE DOS MANOS AL ARRASTRAR OTRA: si tienes un arma de dos manos en ambas ranuras de abajo y arrastras desde el inventario otra arma o herramienta encima, la de dos manos ya NO se pega al cursor: simplemente sale de las manos y queda en el inventario, sin duplicarse ni perderse (ni siquiera con el inventario lleno, porque el arma ya vivía ahí y la barra es solo el acceso)
 - LANZACOHETES DE UN SOLO DISPARO: cargador 1 siempre (la mejora de cargador no lo sube); disparas, recargas con R si tienes cohetes, disparas, recargas; ya no recarga solo al disparar y sin cohetes la R no recarga. Su tooltip dice «Daño 300 · Cargador 1 · Dos manos»
@@ -8,11 +11,3 @@
 2026-12-12 14:18:47
 - NIEBLA SIN BORDE RECTO: la máscara de cada banco ahora se apaga por completo antes de llegar a los cuatro bordes del sprite, así la silueta es natural y ya no se ve el corte en línea recta al final del banco; sigue naciendo fuera de vista y entrando gradual, sin aparecer de golpe
 - ARMAS DE DOS MANOS CON AMBAS MANOS: escopeta, subfusil, rifle, revólver, fusil de caza, ametralladora ligera, pistola de bengalas, escopeta recortada, lanzallamas, lanzacohetes, ballesta, bate y hacha de combate se sostienen con una mano en la empuñadura/culata y la otra en el cañón o el mango, apuntando siempre al frente; al caminar y correr los brazos ya no se balancean (las piernas sí, normal). La katana sigue de una mano
-
-2026-12-12 13:37:03
-- NIEBLA SIN POPPING: ningún banco aparece de golpe dentro de la vista; al reciclarse nace fuera de pantalla con margen (a barlovento o por delante si te desplazas rápido) y entra derivando, con desvanecido gradual de ~3 s por banco; la siembra inicial también entra gradual
-- LLUVIA TRANSPARENTE: las gotas ya no son azules sólidas, van casi transparentes en el mismo tono grisáceo de los charcos, igual las salpicaduras
-- TOOLTIP LANZALLAMAS: «Daño 12 · Depósito 100 · Combustible» (sin «por chorro») y «Dos manos» con mayúscula, igual «Una mano» en las demás armas; la ventana del tooltip se ajusta al contenido, más pequeña y sin vacío (ajuste general de tooltips)
-- LLAMA A VELOCIDAD NATURAL: la llama del zombi ardiendo pasa de 70 a 110 ms por frame (ciclo de 1,76 s) y el chorro del lanzallamas aletea más natural; todo va por reloj real, así que a 144 FPS no se acelera ni hace falta limitar los FPS
-- EXPLOSIÓN DEL COHETE: el impacto del lanzacohetes usa la explosión Pixelbolt de la granada y la dinamita, a escala de su radio 150; daño 300 y radio intactos
-- DINAMITA COLOCADA SIN CARTEL: al colocarla ya no sale el aviso; solo aparece el botón E clásico de ayuda sobre ella si las ayudas están activadas en opciones, y con las ayudas desactivadas no sale nada
