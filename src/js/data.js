@@ -28,7 +28,7 @@ let vol=.9,volMusic=.9,volAmb=.9,musicOn=true,ambG=null,ambOG=null,rainG=null;
 function setMusic(on){musicOn=on;const b=$('musicBtn');if(b){b.textContent=on?'ENCENDIDA':'APAGADA';b.classList.toggle('on',on)}setMenuMusic()}
 function setVol(v){vol=Math.max(0,Math.min(1,v));if(out)out.gain.value=mute?0:vol;const s=$('volSlider'),l=$('volLabel');if(s)s.value=Math.round(vol*100);if(l)l.textContent=Math.round(vol*100)+'%';saveVolPrefs()}
 function setVolMusic(v){volMusic=Math.max(0,Math.min(1,v));if(outMusic)outMusic.gain.value=mute?0:volMusic;const s=$('volMusicSlider'),l=$('volMusicLabel');if(s)s.value=Math.round(volMusic*100);if(l)l.textContent=Math.round(volMusic*100)+'%';saveVolPrefs();setMenuMusic()}
-function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;const s=$('volAmbSlider'),l=$('volAmbLabel');if(s)s.value=Math.round(volAmb*100);if(l)l.textContent=Math.round(volAmb*100)+'%';saveVolPrefs();if(typeof setCaveAmbience==='function')setCaveAmbience();if(typeof setBunkerAmbience==='function')setBunkerAmbience()}
+function setVolAmb(v){volAmb=Math.max(0,Math.min(1,v));if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;const s=$('volAmbSlider'),l=$('volAmbLabel');if(s)s.value=Math.round(volAmb*100);if(l)l.textContent=Math.round(volAmb*100)+'%';saveVolPrefs();if(typeof setCaveAmbience==='function')setCaveAmbience();if(typeof setBunkerAmbience==='function')setBunkerAmbience();if(typeof cricketsTick==='function')cricketsTick()}
 function saveVolPrefs(){try{if(typeof localStorage!=='undefined'){localStorage.setItem('ultima_oleada_vol',String(vol));localStorage.setItem('ultima_oleada_volMusic',String(volMusic));localStorage.setItem('ultima_oleada_volAmb',String(volAmb))}}catch(e){}}
 function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_vol');if(s!==null){const v=parseFloat(s);if(isFinite(v))vol=Math.max(0,Math.min(1,v))}const m=localStorage.getItem('ultima_oleada_volMusic');if(m!==null){const v=parseFloat(m);if(isFinite(v))volMusic=Math.max(0,Math.min(1,v))}const a=localStorage.getItem('ultima_oleada_volAmb');if(a!==null){const v=parseFloat(a);if(isFinite(v))volAmb=Math.max(0,Math.min(1,v))}}}catch(e){}}
 /* Sonido de lluvia en bucle con CANDADO: solo este controlador toca rainG.
@@ -553,7 +553,7 @@ function tryMine(){
  if(best.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}
  P.useT=.3;P.useKind='pick';sPickup();return true;
 }
-function tryInteract(){if(typeof tryDynamiteInteract==='function'&&tryDynamiteInteract())return;/* La E NO coloca antorchas en pared (orden de Stiven 2026-12-11): solo el clic directo en el muro. */if(typeof inTestZone!=='undefined'&&inTestZone&&tryTestSign())return;if(typeof tryWorkbenchInteract==='function'&&tryWorkbenchInteract())return;if(typeof tryLavaboInteract==='function'&&tryLavaboInteract())return;if(typeof tryBedInteract==='function'&&tryBedInteract())return;if(tryPickupLogs())return;/* picar minerales NO es con E (orden 2026-12-08 19:00): solo clic mantenido con el pico apto equipado */if(tryCaveGather())return;if(tryGatherNode())return;
+function tryInteract(){if(typeof tryDynamiteInteract==='function'&&tryDynamiteInteract())return;/* La E NO coloca antorchas en pared (orden de Stiven 2026-12-11): solo el clic directo en el muro. */if(typeof inTestZone!=='undefined'&&inTestZone&&tryTestSign())return;if(typeof tryWorkbenchInteract==='function'&&tryWorkbenchInteract())return;if(typeof tryLavaboInteract==='function'&&tryLavaboInteract())return;if(typeof tryBedInteract==='function'&&tryBedInteract())return;if(typeof tryCampfireInteract==='function'&&tryCampfireInteract())return;if(tryPickupLogs())return;if(typeof tryPickupStones==='function'&&tryPickupStones())return;/* picar minerales NO es con E (orden 2026-12-08 19:00): solo clic mantenido con el pico apto equipado */if(tryCaveGather())return;if(tryGatherNode())return;
  {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
   for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
   if(bf){shakeFruit(bf[0],bf[1]);return}}
@@ -585,7 +585,7 @@ function renderGodMenu(){const el=$('godList');if(!el)return;el.innerHTML=GOD_CM
 let signT=null,signAnchor=null;
 function showSign(text,wx,wy,ms){
  const el=$('sign');if(!el){toast(text);return}
- el.textContent=text;signAnchor=(typeof wx==='number')?[wx,wy]:null;
+ el.textContent=text;el.classList.toggle('sign-long',text.length>60);signAnchor=(typeof wx==='number')?[wx,wy]:null;
  el.classList.add('show');updateSignPos();
  if(signT)clearTimeout(signT);
  signT=setTimeout(()=>{el.classList.remove('show');signAnchor=null},(typeof ms==='number'&&ms>0)?ms:4200);

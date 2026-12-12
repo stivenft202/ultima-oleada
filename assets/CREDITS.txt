@@ -21,3 +21,19 @@ sin autor escrito en el código. Licencia: verificar licencia y origen.
 Fuentes locales: Press Start 2P y Oswald, ambas SIL Open Font License 1.1.
 Textos completos incluidos en assets/fonts/PressStart2P-OFL.txt
 y assets/fonts/Oswald-OFL.txt.
+
+Fogata encendida: "Campfire 02" de HECKFRICKER (Freesound 729396),
+https://freesound.org/people/HECKFRICKER/sounds/729396/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-12.
+Loop real de 60 s con crossfade (assets/audio/sounds/fogata.ogg),
+elegido por Stiven entre 4 candidatos CC0. El crédito no es obligatorio;
+se registra igual.
+
+Grillos de noche: "Night Crickets Ambience on Rural Property" de
+OwlStorm (Freesound 320145),
+https://freesound.org/people/OwlStorm/sounds/320145/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-12
+(el autor indica que sus sonidos son CC0; crédito opcional a
+Ashe Kirk / Owlish Media). Loop real de 42 s con crossfade
+(assets/audio/ambient/grillos_noche.ogg), preparado desde la vista
+previa HQ de Freesound.

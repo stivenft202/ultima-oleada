@@ -66,7 +66,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .hb-tip-title{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold)}
 .hb-tip-desc{font-size:var(--fs-12);color:var(--cream)} /* tooltip ajustado al contenido (2026-12-12): descripción un paso menor, sin ventana gigante con vacío */
 .hb-tip-hands{display:block;font-size:var(--fs-12);color:#efe0bd} /* sin lowercase: «Dos manos»/«Una mano» con mayúscula, orden de Stiven */
-#sign{background:var(--parchment);color:var(--ink);border:var(--bw-4) solid var(--gold-dark);border-radius:var(--r-sm);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-24);box-shadow:var(--shadow-pixel)}
+#sign{background:var(--parchment);color:var(--ink);border:calc(.22 * var(--u)) solid var(--brown-500);border-radius:calc(.7 * var(--u));padding:calc(.45 * var(--u)) calc(.9 * var(--u));font-size:var(--fs-12);box-shadow:var(--shadow-pixel)} /* cartel pequeño de un renglón (2026-12-12) */
 .toast,#toast{font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);text-shadow:var(--ts-ui);z-index:var(--z-toast)}
 /* Aviso de primera oleada: cartel oscuro centrado en mitad de pantalla */
 #waveIntro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:var(--z-toast);max-width:92%;padding:var(--sp-4) var(--sp-6);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-4) solid var(--gold-dark);box-shadow:var(--shadow-pixel),inset 0 0 0 var(--bw-2) var(--brown-500);font-family:var(--font-pixel);font-size:var(--fs-16);line-height:1.6;text-align:center;text-shadow:none;pointer-events:none;opacity:0;white-space:nowrap;transition:opacity .45s ease,transform .45s ease}

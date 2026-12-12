@@ -83,6 +83,68 @@ function setBunkerAmbience(){try{
   _bkAmb.g.gain.setTargetAtTime(0,AC.currentTime,.4);
  }
 }catch(e){}}
+/* ---------- GRILLOS DE NOCHE (orden de Stiven 2026-12-12) ----------
+   Grabación real "Night Crickets Ambience on Rural Property" de
+   OwlStorm (Freesound 320145, CC0; ver CREDITS.txt), loop de 42 s con
+   crossfade en audio/ambient/grillos_noche.ogg. Solo suenan DE NOCHE
+   (19:00-05:00 de juego), solo en PRADERA (bioma 0) o SELVA/jungla
+   (bioma 3), y nunca con lluvia ni nieve. No es continuo: entra por
+   episodios aleatorios (no siempre): al cumplirse las condiciones se
+   sortea si habrá episodio (55%), empieza tras 5-40 s, dura 45-120 s
+   y luego hay una pausa de 60-180 s antes de volver a sortear. Si
+   llueve, nieva, amanece o el jugador sale del bioma, se apaga con
+   fundido y el sorteo se reinicia. Volumen = ambiente (volAmb). */
+const CRICKETS_AMB='assets/audio/ambient/grillos_noche.ogg';
+let _cricketsEl=null,_cricketsVol=0,_cricketsLastT=0;
+let _cricketsState='espera',_cricketsNextAt=0; /* espera|sonando|pausa */
+function cricketsConditionsOk(){
+ try{
+  if(typeof st==='undefined'||st!=='play'||!P||P.dead||P.dying)return false;
+  if(typeof inCave!=='undefined'&&inCave)return false;
+  if(typeof inBunker!=='undefined'&&inBunker)return false;
+  if(typeof inTestZone!=='undefined'&&inTestZone)return false;
+  if(typeof sleepMute!=='undefined'&&sleepMute)return false;
+  if(mute||volAmb<=0)return false;
+  if(typeof weather!=='undefined'&&(weather==='rain'||weather==='snow'))return false;
+  const night=(gameMin>=19*60||gameMin<5*60);
+  if(!night)return false;
+  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);
+  const tile=M[ty]&&M[ty][tx];
+  if(tile===20||tile===32||tile===41||tile===43||tile===37||tile===38||tile===39||tile===40)return false; /* playa/desierto/pantano/agua no son pradera ni selva */
+  const b=(typeof BM!=='undefined'&&BM)?BM[ty*MW+tx]:((typeof biomeAt==='function')?biomeAt(tx,ty):0);
+  return b===0||b===3; /* 0 pradera, 3 selva (jungla) */
+ }catch(e){return false}
+}
+function cricketsTick(){
+ try{
+  const now=performance.now()/1000;
+  const dt=_cricketsLastT?Math.min(.25,now-_cricketsLastT):0;
+  _cricketsLastT=now;
+  const ok=cricketsConditionsOk();
+  if(!ok){_cricketsState='espera';_cricketsNextAt=0}
+  else if(_cricketsState==='espera'&&!_cricketsNextAt){
+   /* sorteo del episodio: no siempre suenan */
+   if(Math.random()<.55){_cricketsState='sonando';_cricketsNextAt=now+5+Math.random()*35;_cricketsUntil=_cricketsNextAt+45+Math.random()*75}
+   else{_cricketsState='pausa';_cricketsNextAt=now+60+Math.random()*120}
+  }
+  let want=0;
+  if(ok&&_cricketsState==='sonando'){
+   if(now>=_cricketsNextAt&&now<_cricketsUntil)want=.30*volAmb;
+   else if(now>=_cricketsUntil){_cricketsState='pausa';_cricketsNextAt=now+60+Math.random()*120}
+  }else if(ok&&_cricketsState==='pausa'&&now>=_cricketsNextAt){_cricketsState='espera';_cricketsNextAt=0}
+  /* fundido de entrada/salida de unos 3 s */
+  const step=dt/3;
+  _cricketsVol+=Math.max(-step,Math.min(step,want-_cricketsVol));
+  if(_cricketsVol<.001)_cricketsVol=0;
+  if(_cricketsVol>0){
+   if(!_cricketsEl){_cricketsEl=new Audio(CRICKETS_AMB);_cricketsEl.loop=true;_cricketsEl.preload='auto'}
+   _cricketsEl.volume=Math.min(1,_cricketsVol);
+   if(_cricketsEl.paused){const p=_cricketsEl.play();if(p&&p.catch)p.catch(()=>{})}
+  }else if(_cricketsEl&&!_cricketsEl.paused)_cricketsEl.pause();
+ }catch(e){}
+}
+let _cricketsUntil=0;
+function cricketsState(){return{playing:!!(_cricketsEl&&!_cricketsEl.paused),volume:+_cricketsVol.toFixed(3),state:_cricketsState,conditions:cricketsConditionsOk(),src:(_cricketsEl?_cricketsEl.src:CRICKETS_AMB).slice(0,40)}}
 let menuMusic=null;
 function setMenuMusic(){try{if(menuMusic&&!menuMusic.paused)menuMusic.pause()}catch(e){}}
 /* Insignia GOD MODE: en la tienda va sobre el hueco octagonal de la imagen;
@@ -1320,7 +1382,7 @@ function workbenchAt(tx,ty){return placedWorkbenches.findIndex(w=>w.ty===ty&&(w.
 function mesaTiles(tx,ty){return [[tx,ty],[tx+1,ty]]}
 function mesaOk(tx,ty){if(inCave||gameMode!=='supervivencia')return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(Math.hypot(tx+.5-ptx,ty-pty)>5)return false;return mesaTiles(tx,ty).every(([x,y])=>!(x===ptx&&y===pty)&&bedTileOk(x,y))}
 function mesaTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){mesaMode=false;return}if(!mesaMode)return;const slot=hotbar[mesaSlot];if(!slot||slot.id!=='mesaTrabajo'){mesaMode=false;return}if(!md){mesaLatch=false;return}if(mesaLatch||_mouseOverUI)return;mesaLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedWorkbenches.push({tx,ty});wbClickGuardUntil=Date.now()+500;invRemove('mesaTrabajo',1);if(invCount('mesaTrabajo')<=0)mesaMode=false;sPickup();P.useT=.3;P.useKind='pick'}
-function drawWorkbenchAt(tx,ty,cx,cy,alpha){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+29,30,5,0,0,6.3);X.fill();if(alpha>=1&&st==='play'&&typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-13&&my<y+32&&typeof hoverRing==='function')hoverRing(x+32,y+29,34,8);if(_mesaImg&&_mesaImg.complete&&_mesaImg.naturalWidth){X.imageSmoothingEnabled=false;X.drawImage(_mesaImg,x,y-13,64,45)}else{X.fillStyle='#e8cf9e';X.fillRect(x+2,y-8,60,34);X.fillStyle='#c49a5a';X.fillRect(x+2,y+20,60,6);X.fillStyle='#5a5a62';X.fillRect(x+12,y+2,14,6);X.fillStyle='#b8b8c0';X.fillRect(x+34,y-4,6,20)}X.restore()}
+function drawWorkbenchAt(tx,ty,cx,cy,alpha){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+29,30,5,0,0,6.3);X.fill();if(alpha>=1&&st==='play'&&typeof hoverRing==='function'&&((typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-13&&my<y+32)||(typeof nearPlayer==='function'&&nearPlayer(tx*T+32,ty*T+16,2.6*T))))hoverRing(x+32,y+29,34,8);if(_mesaImg&&_mesaImg.complete&&_mesaImg.naturalWidth){X.imageSmoothingEnabled=false;X.drawImage(_mesaImg,x,y-13,64,45)}else{X.fillStyle='#e8cf9e';X.fillRect(x+2,y-8,60,34);X.fillStyle='#c49a5a';X.fillRect(x+2,y+20,60,6);X.fillStyle='#5a5a62';X.fillRect(x+12,y+2,14,6);X.fillStyle='#b8b8c0';X.fillRect(x+34,y-4,6,20)}X.restore()}
 function nearWorkbench(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return placedWorkbenches.some(w=>mesaTiles(w.tx,w.ty).some(([x,y])=>Math.max(Math.abs(x-ptx),Math.abs(y-pty))<=1))}
 function tryWorkbenchInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||workbenchWinOpen)return false;if(!nearWorkbench())return false;openWorkbenchWin();return true}
 function showWorkbenchReq(r,rowEl){wbSelRecipe=RECIPES.indexOf(r);const list=$('wbList');if(list)list.querySelectorAll('.craft-row').forEach(row=>row.classList.toggle('sel',+row.dataset.recipe===wbSelRecipe));if(rowEl&&typeof showCraftTip==='function')showCraftTip(r,rowEl)}
@@ -1731,8 +1793,8 @@ try{
    Encendida: barrita verde de 5 horas de juego (3 troncos = 33% cada
    uno), llama Pixelbolt (la misma hoja aprobada), luz un poco mayor
    que la antorcha (128 -> 150) y sonido de fuego real en bucle con
-   volumen por distancia hasta 8 tiles (lanzallamas_llama.ogg, real
-   CC0 de Nox_Sound, ya en el juego; ver manifiesto de licencias).
+   volumen por distancia hasta 8 tiles (fogata.ogg: "Campfire 02" de
+   HECKFRICKER, CC0, loop real de 60 s; ver CREDITS.txt).
    Lluvia encima 5 s, granada, dinamita o zombi naranja explotando
    cerca la apagan. Con E encendida: cartelito 1 Apagar, 2 Depositar
    leña, 3 COCINAR (pollo crudo, inactivo por ahora). Colisión: nadie
@@ -1851,11 +1913,11 @@ function campfireSoundTick(){
   let cv2=0;
   if(st==='play'&&P&&!inCave)for(const c of placedCampfires)if(c.lit||c.dying>0){
    const d=Math.hypot(c.tx*T+16-P.x,c.ty*T+16-P.y);
-   if(d<8*T)cv2=Math.max(cv2,(1-d/(8*T))*.55); /* radio máximo 8 tiles */
+   if(d<8*T)cv2=Math.max(cv2,(1-d/(8*T))*.75); /* radio máximo 8 tiles; .75 porque la grabación elegida es suave */
   }
   if(typeof mute!=='undefined'&&mute)cv2=0;
   if(cv2>0){
-   if(!_campSndEl){if(typeof SND==='undefined'||!SND.lanzallamas_llama)return;_campSndEl=new Audio(SND.lanzallamas_llama);_campSndEl.loop=true;_campSndEl.preload='auto'}
+   if(!_campSndEl){if(typeof SND==='undefined'||!SND.fogata)return;_campSndEl=new Audio(SND.fogata);_campSndEl.loop=true;_campSndEl.preload='auto'}
    _campSndEl.volume=Math.min(1,cv2*(typeof vol!=='undefined'?vol:1));
    if(_campSndEl.paused){const p=_campSndEl.play();if(p&&p.catch)p.catch(()=>{})}
   }else if(_campSndEl&&!_campSndEl.paused){_campSndEl.pause();_campSndEl.currentTime=0}
@@ -1878,7 +1940,7 @@ function campfireMenuEl(){
  let el=document.getElementById('campfireMenu');
  if(el)return el;
  el=document.createElement('div');el.id='campfireMenu';
- el.style.cssText='position:absolute;z-index:36;display:none;gap:6px;background:var(--parchment,#efe0bd);border:2px solid var(--brown-500,#7a5a34);border-radius:8px;padding:6px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
+ el.style.cssText='position:absolute;z-index:36;display:none;gap:6px;background:var(--brown-700,#3a2410);border:2px solid var(--brown-300,#8a6a3a);border-radius:8px;padding:6px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
  const tip=campfireTipEl();
  const mk=(idx,label,fn,disabled)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);

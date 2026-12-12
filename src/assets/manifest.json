@@ -1,6 +1,7 @@
 {
  "CREDITS.txt": {
-  "bytes": 995
+  "bytes": 1957,
+  "mime": "text/plain"
  },
  "audio/ambient/Rain1.ogg": {
   "bytes": 1035949,
@@ -865,5 +866,13 @@
  "images/fogata_iconos.png": {
   "bytes": 10660,
   "mime": "image/png"
+ },
+ "audio/sounds/fogata.ogg": {
+  "bytes": 1759574,
+  "mime": "audio/ogg"
+ },
+ "audio/ambient/grillos_noche.ogg": {
+  "bytes": 817095,
+  "mime": "audio/ogg"
  }
 }

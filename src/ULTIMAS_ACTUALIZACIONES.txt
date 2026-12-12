@@ -1,3 +1,11 @@
+2026-12-12 18:33:02
+- SONIDO DE FOGATA NUEVO: el elegido 1, «Campfire 02» de HECKFRICKER (CC0), loop real de 60 segundos sin corte, volumen por distancia hasta 8 tiles; reemplaza el loop corto de 3 segundos
+- HIERBA BAJO COLOCABLES: al poner la fogata sobre una mata de hierba, esa hierba desaparece y la llama nunca queda debajo de una hierbita; misma regla en cama, mesa de trabajo, lavabo, antorcha de suelo y montoncitos (los muros ya no tenían hierba en su tile)
+- CARTEL DE LA FOGATA CAFÉ OSCURO: el cartel de los 3 iconos (Apagar, Depositar leña y COCINAR) ahora tiene el fondo café oscuro del juego y los iconos conservan su fondo propio
+- ANILLO AL ACERCARSE: la fogata, la arcilla, la arena, la yesca y los demás montoncitos e interactuables se resaltan con el anillo crema al acercarse, sin pasar el cursor por encima
+- DESCRIPCIONES SIN SPOILER: arena, arcilla, yesca, cerámica y cemento dicen «Material de fabricación» y el ladrillo «Material de construcción»; ya no dicen dónde se consiguen ni para qué sirven en concreto
+- GRILLOS DE NOCHE: grabación real CC0 de OwlStorm en pradera y selva de noche, por episodios aleatorios (no siempre), nunca con lluvia ni nieve, con fundido de entrada y salida y volumen de ambiente
+
 2026-12-12 18:07:06
 - LLAMA DE LA FOGATA PROPORCIONADA: la llama Pixelbolt ahora es pequeña, acorde a los 4 troncos y al sprite del personaje; la luz que da no cambia
 - RECETAS EN FABRICACIÓN NORMAL: ladrillo x2 con arcilla x3 y cerámica x2 con arcilla x2 (ya no solo en la mesa); rollo de tela con fibra x4 y cemento con piedra x2 + arena x1 ya estaban y quedan verificados. La fogata prefabricada dice «Cocina o ilumina el entorno»
@@ -11,14 +19,3 @@
 - PLAYA Y BIOMAS SIN FRANJAS NI DIENTES: la transición pradera-playa ya no lleva franjas claras con bordes rectos ni parches; la arena de la playa se mezcla por pasos translúcidos y el borde hierba-arena es un degradado ondulado continuo con motas, igual en pradera-desierto, bosque/jungla-arena, pradera-pantano, bosque-pantano, pradera-jungla, pradera-bosque, jungla-bosque y hierba-tierra de ruinas, mina y senderos
 - FOGATA SIN DISPARO: colocar la fogata prefabricada ya no dispara el arma equipada, tampoco al colocar cama, lavabo, mesa o antorcha; el clic queda bloqueado para disparar hasta soltarlo
 - ENCENDER LA FOGATA: con 3 troncos se enciende clicando el icono de encender o con E, con mechero o antorcha en el inventario aunque no estén equipados, y encender tampoco dispara el arma equipada
-
-2026-12-12 17:16:13
-- FOGATA NUEVA: en fabricación básica con botón PRE-FABRICAR (se crea sin gastar objetos y sale como «Fogata prefabricada»); clic en el inventario la pega al cursor con fantasma verde/rojo y solo va en tierra o hierba, nunca en baldosa de base ni gris de ruinas, ni a menos de 4 tiles de otra. Puesta quedan 4 troncos cortos con el texto fijo TRONCOS: 0 / 3; con E metes UN tronco por pulsación hasta 3, sale el icono de encender y el clic enciende solo con mechero o antorcha (sin fuego avisa en pequeño «No tienes fuentes de iluminación»). Encendida: llama Pixelbolt, luz un poco mayor que la antorcha, sonido de fuego real que se oye hasta 8 tiles y barrita verde de 5 horas de juego; lluvia encima 5 segundos, granada, dinamita o zombi naranja explotando cerca la apagan. Con E encendida sale el cartelito 1. Apagar, 2. Depositar leña y 3. COCINAR con pollo crudo inactivo por ahora; al acabarse queda una llamita pequeña y vuelve a TRONCOS: 0 / 3. Nadie se para encima, se guarda en la partida y está en el inventario DIOS
-- PIEDRAS SOLO CON E: las piedras del suelo ya no se recogen al pasar por encima, solo pulsando E junto a ellas (los troncos ya eran con E; frutas, yesca y botín de zombis/cajas se siguen recogiendo al pasar, como hasta ahora)
-- AVISO DE INVENTARIO LLENO PEQUEÑO: el cartel crema ahora es mucho más pequeño y de un solo renglón ajustado al texto, y los demás avisos del mismo tipo quedaron igual de contenidos
-- COSTA SIN DIENTES: entre hierba y arena ya no hay dientes rectangulares ni franja-marco; la transición es un degradado suave con motas y la hierba se recorta a la forma orgánica de la costa desde antes, sin escalones metidos en la arena
-- CHARCOS SIN ÁRBOLES: los charcos de lluvia solo nacen en suelo libre natural, nunca sobre árboles ni bajo su copa ni sobre objetos
-- RÍOS Y LAGOS VIVOS: el agua ya no es azul plano; tiene profundidad con manchas horneadas, corriente con vetas que fluyen en el río, ondulación y brillo en el lago y espuma que late en las orillas, animado por tiempo real sin tocar la lógica del agua
-- SIN HIERBAS BLANCAS EN NIEVE: quitadas las matas pálidas cuando nieva
-
-
