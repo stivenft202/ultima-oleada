@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-11 21:29';
+const LAST_UPDATE_TEXT='2026-12-11 21:48';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
