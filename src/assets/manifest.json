@@ -845,5 +845,9 @@
  "images/charco_salpica_pixelbolt.png": {
   "bytes": 1499,
   "mime": "image/png"
+ },
+ "images/explosion_pixelbolt.png": {
+  "bytes": 9771,
+  "mime": "image/png"
  }
 }
