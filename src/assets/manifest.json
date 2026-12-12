@@ -849,5 +849,9 @@
  "images/explosion_pixelbolt.png": {
   "bytes": 9771,
   "mime": "image/png"
+ },
+ "images/hojas_viento_pixelbolt.png": {
+  "bytes": 703,
+  "mime": "image/png"
  }
 }
