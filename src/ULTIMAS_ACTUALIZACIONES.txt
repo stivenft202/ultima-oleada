@@ -1,3 +1,12 @@
+2026-12-11 21:29:41
+- INCENDIO DE MUROS DE MADERA (orden de Stiven): si un zombi en llamas toca un muro de madera (solo madera: piedra, ladrillo y hierro nunca) durante 2,5 segundos seguidos, ese tile de muro se incendia; si se separa, el contador decae
+- El tile incendiado arde con la MISMA llama Pixelbolt v7 del zombi, UNA sola llama unida que crece por fases: fase 1 chiquita, a los 3 s fase 2 más alta, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3 (ya no las 3 lengüitas de antes en los muros)
+- Propagación lenta tile a tile: después de 40 a 60 segundos ardiendo (sorteado en cada tile) el fuego salta a UN muro vecino de madera, y así sucesivamente; eliminada la propagación rápida anterior
+- Deterioro poco a poco: 1,5 de daño por segundo, la madera típica tarda unos 80 s en caer (casi siempre propaga antes de caer); al caer quedan restos visibles: valla caída con cenizas y tablones carbonizados, que se guardan en la partida de supervivencia junto con los muros ardiendo
+- Lluvia: un muro aislado ardiendo se apaga a los 3 s, dentro de una base cercada sigue ardiendo; el sonido continuo de arder suena también por muros, sin duplicarse
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado jugando: contacto e incendio, fases de la llama en el tile, salto al vecino (reloj acelerado en la prueba y rango 40-60 muestreado en código), deterioro medido 1,5/s, restos con cenizas, piedra no arde, lluvia apaga, guardado/carga; video del proceso; cero errores de consola
+
 2026-12-11 20:36:00
 - Llama del zombi ardiendo AHORA con la hoja de sprites Pixelbolt v7 aprobada por Stiven (16 frames de simulación de fuego, un frame cada 70 ms): UNA sola llama unida que lame hacia arriba y cambia de forma en cada frame, ya no el iglú naranja dibujado por caminos
 - Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta; el tamaño lo da la fase y el movimiento lo dan los frames; sonido continuo de arder y propagación sin cambios
@@ -10,8 +19,3 @@
 - LICENCIA: la hoja se llama 360_F_... (Adobe Stock) y no hay evidencia de licencia, así que la imagen NO se incrustó: los frames son números trazados a mano por código, no píxeles del stock; si Stiven confirma que la compró, se puede incrustar la hoja tal cual
 - Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta; el tamaño lo da la fase y el movimiento lo dan los frames
 - Verificado en el juego con secuencia de 9 capturas (la llama cambia de alto: 102 a 154 px en fase 2), zoom en las 3 fases, video del ciclo, y regresión completa: muerte a los ~21 s, cadáver quemado, explosivo nunca arde, muro en llamas y jugador ardiendo intactos; cero errores de consola
-
-2026-12-11 19:30:33
-- Llama del zombi ardiendo ARREGLADA de raíz (ya no se divide en 3 llamitas al crecer): antes eran 3 lenguas con parpadeo propio y cada una se movía por su lado; ahora es UNA sola llama calcada de la referencia (zombi verde con llama grande), un solo camino con 3 puntas que nacen del mismo cuerpo, con centro casi blanco y bordes naranja/amarillo
-- Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta sin exagerar
-- Verificado jugando con el lanzallamas y con zoom en las 3 fases: una sola masa continua en cada una, sin lenguas sueltas; sin cambios en lo demás
