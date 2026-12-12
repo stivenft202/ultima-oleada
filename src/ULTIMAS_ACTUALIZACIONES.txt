@@ -1,3 +1,11 @@
+2026-12-12 11:47:14
+- HOJAS VOLANDO (evento ambiental, orden de Stiven): hojas sueltas cayendo poco a poco con la brisa, sin venir de un árbol en concreto, repartidas en un rango considerable alrededor del jugador, pocas, con vaivén y giro suaves y sombrita en el suelo; se desvanecen al llegar al suelo o salir de vista. Sprites Pixelbolt (hoja hojas_viento: 3 tonos x 8 formas de aleteo, receta hojas_viento_pixelbolt_receta.fx.json); el movimiento va por código
+- Solo entre las 12:00 y las 16:00 de juego, solo en pradera o jungla y solo con clima soleado: si llueve o nieva no sucede, y si empieza a llover/nevar durante el evento las hojas se retiran sin corte brusco
+- Aleatorio y raro: el plan del día sortea de 0 a 3 eventos (35% ninguno); si sucede, se ve máximo otras dos veces ese día, o ninguna
+- Botón DIOS 13 fuerza el evento solo para probarlo (soleado, mediodía); en juego normal respeta horario, bioma, clima y tope diario
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado forzando el evento en modo DIOS con video en diferentes zooms (alejado, normal y acercado) en pradera a mediodía soleado; cero errores de consola
+
 2026-12-12 09:35:55
 - CORRECCIÓN DINAMITA (orden de Stiven): al encender una dinamita ya NO sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
 - Revisado: el aviso solo salía al encenderla a mano (clic o E con antorcha/mechero); la granada y la dinamita en cadena no lo mostraban y quedan igual
@@ -10,10 +18,3 @@
 - Solo cambia el aspecto visual y el humo posterior: daño, radios y tiempos de mecha intactos. El barril explosivo NO se tocó (usa otro sistema), queda pendiente de la orden de Stiven
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado en modo DIOS en OLEADAS con video: granadas a grupos de zombis y dinamitas en cadena; cero errores de consola
-
-2026-12-11 22:02:25
-- CORRECCIÓN DE CHARCOS (orden de Stiven): los charcos se veían muy azules, como slimes; ahora tiran a TRANSPARENTES, se ve el suelo de debajo a través del agua y solo queda un brillo/onda sutil en la superficie
-- La salpicadura al pisarlos también va en tono transparente (hoja desaturada, aclarada y con alfa baja), sin gotas azules sólidas
-- Todo lo demás del piloto queda igual: salen tras minutos de juego de lluvia, crecen gradual, se secan lento y fuera de la vista del jugador, solo en suelo natural, piloto en modo DIOS botón 12, sin sonido de salpicadura todavía
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado en modo DIOS con capturas comparativas antes azul vs después transparente y video; cero errores de consola
