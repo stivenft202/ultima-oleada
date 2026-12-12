@@ -1859,34 +1859,47 @@ function campfireSoundTick(){
   }else if(_campSndEl&&!_campSndEl.paused){_campSndEl.pause();_campSndEl.currentTime=0}
  }catch(e){}
 }
+/* Iconos de la fogata generados con IA (2026-12-12, hoja
+   fogata_iconos.png: apagar / depositar leña / cocinar), SIN texto
+   debajo: el nombre sale solo en el tooltip del juego al pasar el
+   cursor (cartel crema estilo menú). Nada de title de Windows. */
+let _campIconImg=null;
+function campIconImg(){if(_campIconImg)return _campIconImg;const im=new Image();im.src='__ASSET__images/fogata_iconos.png__';_campIconImg=im;return im}
+function campfireTipEl(){
+ let tip=document.getElementById('campfireTip');
+ if(tip)return tip;
+ tip=document.createElement('div');tip.id='campfireTip';
+ tip.style.cssText='position:absolute;z-index:37;display:none;pointer-events:none;background:#efe0bd;border:2px solid #7a5a34;border-radius:5px;padding:2px 9px;font-family:Oswald,sans-serif;font-size:12px;font-weight:700;color:#4a3421;transform:translate(-50%,-130%);white-space:nowrap;box-shadow:0 2px 0 rgba(42,29,18,.35)';
+ document.getElementById('wrap').appendChild(tip);return tip;
+}
 function campfireMenuEl(){
  let el=document.getElementById('campfireMenu');
  if(el)return el;
  el=document.createElement('div');el.id='campfireMenu';
  el.style.cssText='position:absolute;z-index:36;display:none;gap:6px;background:var(--parchment,#efe0bd);border:2px solid var(--brown-500,#7a5a34);border-radius:8px;padding:6px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
- const mk=(num,label,draw,fn,disabled)=>{
-  const b=document.createElement('button');b.type='button';b.title=label;
-  b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,#f7ecd2,#e8d3a8);border:2px solid #7a5a34;border-radius:6px;padding:4px 6px;cursor:'+(disabled?'default':'pointer')+';opacity:'+(disabled?.45:1)+';font-family:var(--font-desc,sans-serif);font-size:11px;font-weight:700;color:#4a3421';
-  const cv=document.createElement('canvas');cv.width=32;cv.height=32;b.appendChild(cv);
-  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw(g);
-  const sp=document.createElement('span');sp.textContent=num+'. '+label;b.appendChild(sp);
-  if(!disabled)b.onclick=e=>{e.stopPropagation();fn()};
+ const tip=campfireTipEl();
+ const mk=(idx,label,fn,disabled)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);
+  b.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f7ecd2,#e8d3a8);border:2px solid #7a5a34;border-radius:6px;padding:4px;cursor:'+(disabled?'default':'pointer')+';opacity:'+(disabled?.45:1);
+  const cv=document.createElement('canvas');cv.width=48;cv.height=48;cv.style.background='transparent';b.appendChild(cv); /* el CSS global pinta los canvas de negro */
+  const draw=()=>{const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,48,48);const im=campIconImg();if(im.complete&&im.naturalWidth)g.drawImage(im,idx*64,0,64,64,0,0,48,48)};
+  draw();const im=campIconImg();if(!im.complete)im.addEventListener('load',draw);
+  b.addEventListener('mouseenter',e=>{tip.textContent=label;tip.style.display='block';
+   const r=document.getElementById('wrap').getBoundingClientRect();
+   tip.style.left=((e.clientX-r.left)/r.width*100)+'%';tip.style.top=((e.clientY-r.top)/r.height*100)+'%'});
+  b.addEventListener('mousemove',e=>{const r=document.getElementById('wrap').getBoundingClientRect();
+   tip.style.left=((e.clientX-r.left)/r.width*100)+'%';tip.style.top=((e.clientY-r.top)/r.height*100)+'%'});
+  b.addEventListener('mouseleave',()=>{tip.style.display='none'});
+  if(!disabled)b.onclick=e=>{e.stopPropagation();tip.style.display='none';fn()};
   el.appendChild(b);return b;
  };
- const R=(g,x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
- mk(1,'Apagar',g=>{R(g,13,4,6,12,'#e8742c');R(g,15,7,3,7,'#ffd166');R(g,8,22,16,4,'#6a4a2a');g.strokeStyle='#c0283a';g.lineWidth=3;g.beginPath();g.moveTo(6,6);g.lineTo(26,26);g.moveTo(26,6);g.lineTo(6,26);g.stroke()},
-  ()=>{if(_campMenuFor)campfireExtinguish(_campMenuFor,false);hideCampfireMenu()});
- mk(2,'Depositar leña',g=>{R(g,4,20,24,6,'#7a5a34');R(g,4,20,24,2,'#9a7648');R(g,2,18,6,10,'#d8b878');R(g,8,12,20,6,'#6a4a2a');R(g,6,10,6,10,'#c8a868')},
-  ()=>{const c=_campMenuFor;if(c&&c.lit){const need=c.fuel>=.999?0:Math.min(2,Math.max(1,Math.round((1-c.fuel)*3)));const have=invCount('log');const put=Math.min(need,have);if(put>0){invRemove('log',put);c.fuel=put>=need?1:Math.min(1,c.fuel+put/3);c.logs=3;sPickup()} /* con 33% o menos: 1 o máximo 2 troncos y la barrita queda llena */else if(need===0)showSign('La fogata ya está llena',P.x,P.y-44);else showSign('No tienes troncos',P.x,P.y-44)}hideCampfireMenu()});
- mk(3,'COCINAR',g=>{ /* pollo crudo: inactivo por ahora, solo se ve */
-   g.fillStyle='#e8a0a8';g.beginPath();g.ellipse(14,14,9,8,-.6,0,6.3);g.fill();
-   g.fillStyle='#f2c0c6';g.beginPath();g.ellipse(12,12,5,4,-.6,0,6.3);g.fill();
-   R(g,20,20,8,4,'#f2efe8');R(g,26,18,5,5,'#f2efe8');R(g,26,24,5,5,'#e8e0d0')},
-  null,true);
+ mk(0,'Apagar',()=>{if(_campMenuFor)campfireExtinguish(_campMenuFor,false);hideCampfireMenu()});
+ mk(1,'Depositar leña',()=>{const c=_campMenuFor;if(c&&c.lit){const need=c.fuel>=.999?0:Math.min(2,Math.max(1,Math.round((1-c.fuel)*3)));const have=invCount('log');const put=Math.min(need,have);if(put>0){invRemove('log',put);c.fuel=put>=need?1:Math.min(1,c.fuel+put/3);c.logs=3;sPickup()} /* con 33% o menos: 1 o máximo 2 troncos y la barrita queda llena */else if(need===0)showSign('La fogata ya está llena',P.x,P.y-44);else showSign('No tienes troncos',P.x,P.y-44)}hideCampfireMenu()});
+ mk(2,'COCINAR',null,true); /* pollo crudo: inactivo por ahora, solo se ve */
  document.getElementById('wrap').appendChild(el);
  return el;
 }
-function hideCampfireMenu(){const el=document.getElementById('campfireMenu');if(el)el.style.display='none';_campMenuFor=null}
+function hideCampfireMenu(){const el=document.getElementById('campfireMenu');if(el)el.style.display='none';const tip=document.getElementById('campfireTip');if(tip)tip.style.display='none';_campMenuFor=null}
 function showCampfireMenu(c){
  const el=campfireMenuEl();_campMenuFor=c;
  el.style.display='flex';
