@@ -331,6 +331,47 @@ function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDD
     suelo válido; de ahí crecen gradual como los naturales. */
  let seeded=0;for(let tr=0;tr<60&&seeded<6;tr++){const tx=Math.floor(P.x/T)+Math.round(rr(-6,6)),ty=Math.floor(P.y/T)+Math.round(rr(-4,4));if(!puddleOk(tx,ty))continue;const x=tx*T+rr(8,24),y=ty*T+rr(10,24);if(puddles.some(q=>Math.hypot(q.x-x,q.y-y)<30))continue;puddles.push({x:x,y:y,r:3,max:rr(14,25),seed:Math.random()*10,rippleT:rr(.2,1.4)});seeded++}
  toast('LLUVIA + CHARCOS (PILOTO DIOS)')}
+/* Goteo de cueva (ambiente sutil, 2026-12-12): de vez en cuando una
+   gota cae del techo de la cueva y deja una ondita al tocar el suelo.
+   REGLAS concretas (sin abusar, nada de lluvia subterránea):
+   - SOLO dentro de cuevas (también la mina garantizada, que comparte
+     el sistema de cuevas). Nunca en superficie, búnker ni zona de
+     pruebas.
+   - Una gota cada 2,8 a 6,5 s reales, máximo 3 a la vez contando la
+     ondita; la primera llega poco después de entrar (0,8-1,8 s).
+   - Cae cerca del jugador (34-118 px, donde alcanza su luz) y solo
+     sobre suelo de cueva, nunca sobre pared ni encima del personaje.
+   - La ondita reutiliza la hoja Pixelbolt charco_salpica (frames de
+     onda), en el mismo tono casi transparente de los charcos.
+   - SIN sonido propio: no hay un OGG real de gota en el juego y no se
+     genera audio falso; la ambiencia de cueva existente no se toca.
+   Todo por tiempo real (dt), igual a 60 que a 144 FPS. */
+let caveDrips=[],caveDripT=1.2,caveDripWas=false;
+function caveDripSpawn(){
+ for(let tr=0;tr<14;tr++){
+  const a=Math.random()*6.283,d=rr(34,118);
+  const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;
+  const tx=Math.floor(x/T),ty=Math.floor(y/T),t=M[ty]&&M[ty][tx];
+  if(t!==82&&t!==84&&t!==85&&t!==86&&t!==87&&t!==88&&t!==89)continue; /* solo suelo de cueva */
+  caveDrips.push({x:x,y:y,t:0,fall:rr(.42,.58),h:rr(44,68),ripple:false});
+  return true;
+ }
+ return false;
+}
+function caveDripTick(dt){
+ if(!inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){
+  if(caveDrips.length)caveDrips.length=0;caveDripWas=false;return;
+ }
+ if(!caveDripWas){caveDripWas=true;caveDripT=Math.min(caveDripT,rr(.8,1.8))}
+ caveDripT-=dt;
+ if(caveDripT<=0){caveDripT=rr(2.8,6.5);if(caveDrips.length<3)caveDripSpawn()}
+ for(let i=caveDrips.length-1;i>=0;i--){const d=caveDrips[i];d.t+=dt;
+  if(!d.ripple&&d.t>=d.fall){ /* tocó el suelo: ondita + 3 microgotas */
+   d.ripple=true;d.t=0;
+   for(let k=0;k<3;k++)Pa.push({x:d.x+rr(-2,2),y:d.y-1,vx:rr(-26,26),vy:rr(-42,-16),l:rr(.16,.26),c:'rgba(210,230,238,.8)',s:1.4,k:'g'});
+  }else if(d.ripple&&d.t>=.85)caveDrips.splice(i,1);
+ }
+}
 /* Truenos con realismo: el rayo se ve al instante y el trueno llega
    después, según la distancia (más lejos = más tarde y más suave). A veces
    se oye un trueno lejano sin rayo visible, como en una tormenta real. */
@@ -359,7 +400,7 @@ function upd(dt){
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?14:20)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
- updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
+ updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(typeof caveDripTick==='function')caveDripTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
@@ -491,5 +532,5 @@ function upd(dt){
   else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
   else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
   Pk.splice(i,1)}}
- {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
+ {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else if(p.k==='g'){p.vy+=300*dt;p.vx*=_dO;p.vy*=Math.pow(.98,dt*60)} /* 'g': chispas/microgotas con gravedad, por tiempo real */else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'||p.k==='g'){} /* las chispas no dejan calcomanía en el suelo */else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}

@@ -139,6 +139,49 @@ function drawPuddleFx(cx,cy){
   X.globalAlpha=1;try{X.filter='none'}catch(e){}
  }
 }
+/* Goteo de cueva (2026-12-12): la gota cae del techo (estela corta
+   casi transparente, mismo tono que la lluvia/charcos, nada de azul
+   sólido) con su sombrita creciendo en el suelo, y al tocar deja la
+   ondita de la hoja Pixelbolt charco_salpica (frames de onda 12-16).
+   Dos pasadas como las hojas: groundPass=true dibuja sombra y ondita
+   en capa de suelo (bajo los pies); false dibuja la gota en el aire,
+   encima del personaje. La lógica vive en caveDripTick (update.js). */
+function drawCaveDrips(cx,cy,groundPass){
+ if(typeof caveDrips==='undefined'||!inCave||!caveDrips.length)return;
+ if(typeof inBunker!=='undefined'&&inBunker)return;
+ for(const d of caveDrips){
+  const sx=Math.round(d.x-cx),sy=Math.round(d.y-cy);
+  if(sx<-60||sx>VW+60||sy<-90||sy>VH+60)continue;
+  if(groundPass){
+   if(!d.ripple){ /* sombrita que crece y se marca al acercarse */
+    const p=Math.min(1,d.t/d.fall);
+    X.fillStyle='rgba(10,14,16,'+(0.08+0.16*p).toFixed(3)+')';
+    X.beginPath();X.ellipse(sx,sy,2+5*p,1+2*p,0,0,6.3);X.fill();
+   }else{ /* ondita Pixelbolt al tocar el suelo */
+    const p=Math.min(.999,d.t/.85);
+    const im=puddleImg();
+    if(im&&im.complete&&im.naturalWidth){
+     const idx=12+Math.floor(p*5),w=36,h=24;
+     X.imageSmoothingEnabled=false;
+     try{X.filter='saturate(.3) brightness(1.3)'}catch(e){}
+     X.globalAlpha=.55*(1-p*.55);
+     X.drawImage(im,(idx%11)*48,Math.floor(idx/11)*32,48,32,sx-Math.round(w/2),sy-h+9,w,h);
+     X.globalAlpha=1;try{X.filter='none'}catch(e){}
+    }else{ /* respaldo mientras carga la hoja: anillo que se abre */
+     X.strokeStyle='rgba(210,230,238,'+(0.5*(1-p)).toFixed(3)+')';X.lineWidth=1;
+     X.beginPath();X.ellipse(sx,sy,3+13*p,(3+13*p)*.42,0,0,6.3);X.stroke();
+    }
+   }
+  }else if(!d.ripple){
+   const p=Math.min(1,d.t/d.fall);
+   const hy=Math.round(sy-d.h*(1-p*p)); /* acelera al caer, por tiempo real */
+   const len=Math.round(4+7*p);
+   R(sx-1,hy-len,3,len,'rgba(190,214,222,.55)'); /* estela */
+   R(sx-1,hy-2,3,4,'rgba(232,246,250,.95)'); /* cabeza de la gota */
+   R(sx,hy-2,1,1,'#ffffff'); /* brillo */
+  }
+ }
+}
 /* Hojas volando (evento ambiental 2026-12-12): hoja Pixelbolt
    hojas_viento (16x16 por frame, rejilla 8x3: verde/clara/otoño, 8
    formas de aleteo por tono). Cada hoja gira y se balancea por código
@@ -1765,7 +1808,7 @@ function render(){
    camX+=_dx*_k;camY+=_dy*_k;
    if(Math.abs(_tx2-camX)<.05)camX=_tx2;
    if(Math.abs(_ty2-camY)<.05)camY=_ty2}}
- const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
+ const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,true); /* goteo cueva: sombra y ondita en capa suelo */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
  /* Espuma del mar: sigue la costa suave y se mueve (olas vivas, no rejilla). */
  if(_pon)_t0=performance.now();
  if(!inCave&&!inTestZone&&coastNearView(cx,cy)){X.save();X.lineWidth=2;X.strokeStyle='rgba(190,225,245,0.45)';X.setLineDash([16,26]);X.lineDashOffset=-Date.now()/45;X.beginPath();let _st=false,_f0x=0,_f0y=0,_f0v=false,_fLv=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);const _v=fx>=-40&&fx<=VW+40&&fy>=-40&&fy<=VH+40;if(i===0){_f0x=fx;_f0y=fy;_f0v=_v}if(!_v){_st=false;_fLv=false;continue}if(!_st){X.moveTo(fx,fy);_st=true}else X.lineTo(fx,fy);_fLv=_v}if(_f0v&&_fLv)X.lineTo(_f0x,_f0y);X.stroke();X.restore()}
@@ -1868,7 +1911,7 @@ drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&
   disc(X,sx,sy,5,'rgba(122,184,58,.35)');disc(X,sx,sy,4,'#7ab83a');disc(X,sx,sy,2,'#c8f05a');R(sx-1,sy-1,2,2,'#e8ffb0')}
  for(const o of Bo){const ox2=Math.round(o.x-cx),oy2=Math.round(o.y-cy);disc(X,ox2,oy2,12,'rgba(232,116,44,.30)');disc(X,ox2,oy2,9,'#e8742c');disc(X,ox2,oy2,5,'#ffd166');R(ox2-2,oy2-2,4,4,'#fff3b0')}
  for(const b of Bu){if(b.boom>0){drawRocketBullet(b,cx,cy);continue}const bx=b.x-cx,by=b.y-cy,tx=bx-b.vx*.02,ty=by-b.vy*.02;Ln(bx,by,tx,ty,'#ffe9a0',2);Ln(bx,by,tx,ty,'#ffffff',1)}
- if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
+ if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,false); /* gota en el aire, encima del personaje */if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else if(p.k==='g'){Ln(px,py,px-p.vx*.028,py-p.vy*.028,p.c,1.5);R(px-1,py-1,2,2,p.c)} /* chispa: trazo corto según su velocidad */else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
  if(Dm.length){X.font='8px "Press Start 2P",monospace';X.textAlign='center';for(const d of Dm){const dx=Math.round(d.x-cx),dy=Math.round(d.y-cy);X.fillStyle='rgba(0,0,0,.65)';X.fillText(d.n,dx+1,dy+1);X.fillStyle='rgba(255,209,102,'+Math.min(1,d.l/.3)+')';X.fillText(d.n,dx,dy)}}
  if(!inCave)for(const w of Wx){if(w.k==='r'){if(typeof rainShelteredAt==='function'&&rainShelteredAt(w.x,w.y+6))continue;R(w.x-cx,w.y-cy,1,6,'rgba(190,214,222,.38)') /* gota casi transparente, mismo tono que los charcos; nada de azul sólido */}else{const ss=w.vy>45?2:1;R(w.x-cx,w.y-cy,ss,ss,'#f0f0f0')}}
  if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;const fx=_mz?_mz.x-cx:P.x-cx+Math.cos(aim)*18,fy=_mz?_mz.y-cy:P.y-12-cy+Math.sin(aim)*18;disc(X,Math.round(fx),Math.round(fy),7,'rgba(255,243,176,.35)');Ln(fx-8,fy,fx+8,fy,'#fff3b0',2);Ln(fx,fy-8,fx,fy+8,'#fff3b0',2);Ln(fx-5,fy-5,fx+5,fy+5,'#ffe9a0',1);Ln(fx-5,fy+5,fx+5,fy-5,'#ffe9a0',1);R(Math.round(fx)-2,Math.round(fy)-2,4,4,'#ffffff');if(typeof WP!=='undefined'&&WP[P.wi]&&WP[P.wi].kind==='flame')drawFlameJet(fx,fy,aim)}

@@ -1327,7 +1327,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-12 14:55';
+const LAST_UPDATE_TEXT='2026-12-12 15:33';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
@@ -7854,7 +7854,24 @@ function harvestMine(m){const info=MINE_INFO[m.type];const rare=info.tier>=6;con
    pruebas): si quedaba un picado a medias, no debe sobrevivir al cambio
    ni bloquear el hacha en el otro mapa. */
 function clearMiningState(){if(typeof mining!=='undefined')mining=null;if(typeof miningTarget!=='undefined')miningTarget=null;if(typeof P!=='undefined'&&P)P.mining=null}
-function miningTick(dt){if(typeof mineRespawnTick==='function')mineRespawnTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();for(let i=0;i<5;i++)Pa.push({x:m.x+rr(-8,8),y:m.y-8+rr(-4,4),vx:rr(-50,50),vy:rr(-70,-10),l:.3,c:'#ffd166',s:2})}if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
+/* Chispitas al minar (2026-12-12): ráfaga corta en el punto de
+   impacto, sincronizada con el golpe del pico (mining.ph>=0.66, el
+   mismo instante del sonido minar). El color sigue al mineral:
+   cobre naranja, carbón gris claro, hierro gris, plata casi blanca,
+   acero azul grisáceo, oro amarillo, cristal celeste, obsidiana
+   violeta. 7 chispas + 3 pedacitos de roca + un destello breve, con
+   gravedad y vida corta (0,18-0,45 s), sin exagerar. Solo aspecto:
+   tiempos, rendimiento y reservas de la mina no cambian. */
+const MINE_SPARK_COL={cobre:['#e8873a','#ffc07a'],carbon:['#9a9aa6','#e2e2ea'],hierro:['#c8ccd4','#ffffff'],plata:['#e8ecf2','#ffffff'],acero:['#9ab0c4','#d7e6f2'],oro:['#ffd166','#fff3b0'],cristal:['#9ad8e8','#e8fbff'],obsidiana:['#9a8ae8','#d8ccff']};
+function mineSparks(m){
+ const c=MINE_SPARK_COL[m.type]||['#c8ccd4','#ffffff'];
+ const ix=m.x+rr(-5,5),iy=m.y-10+rr(-3,3);
+ Pa.push({x:ix,y:iy,vx:0,vy:0,l:.1,c:c[1],s:3,k:'g'}); /* destello del impacto */
+ for(let i=0;i<7;i++){const a=rr(0,6.283),sp=rr(35,95);
+  Pa.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-45,l:rr(.18,.34),c:i%2?c[0]:c[1],s:1.6,k:'g'})}
+ for(let i=0;i<3;i++)Pa.push({x:ix,y:iy,vx:rr(-45,45),vy:rr(-70,-25),l:rr(.3,.45),c:i%2?'#8a7a62':'#6a5a46',s:2.4,k:'g'}); /* pedacitos de roca */
+}
+function miningTick(dt){if(typeof mineRespawnTick==='function')mineRespawnTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();mineSparks(m)} /* chispas del color del mineral, en el golpe */if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
 let moveShootLock=0;function moveTick(){if(!moveObj)return;if(!md){moveLatch=false;return}if(moveLatch||_mouseOverUI)return;moveLatch=true;const[tx,ty]=buildTileAtMouse();if(moveObj.kind==='bed'){if(!bedOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedBeds.push({tx,ty,rot:bedRot});moveShootLock=.35}else if(moveObj.kind==='mesa'){if(!mesaOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedWorkbenches.push({tx,ty});wbClickGuardUntil=Date.now()+500}else{if(!lavaboOk(tx,ty)){showSign('Colócalo en el suelo',P.x,P.y-44);return}placedLavabos.push({tx,ty})}if(typeof constructLatch!=='undefined')constructLatch=true;moveObj=null;moveShootLock=.35;sPickup();P.useT=.3;P.useKind='pick'}
 /* Icono LAVAR TRAPO al pulsar E junto al lavabo. */
 let washTarget=null,washBusy=false;
@@ -8350,7 +8367,7 @@ function updDead(dt){
      else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0&&Math.hypot(z.x-b.x,z.y-12-b.y)<ZT[z.t].r){if(b.boom&&typeof rocketBlast==='function'){rocketBlast(z.x,z.y-12);dead=true;break}z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,b.dmg,z);blood(z.x,z.y-12,b.vx,b.vy,9);b.hit.push(z);if(b.ignite)igniteZombie(z,5);if(z.hp<=0){z.dead=1;z.kb=b}if(b.pierce>0)b.pierce--;else dead=true;break}}}
     if(dead||b.l<=0)Bu.splice(i,1)}
   for(let i=Sp.length-1;i>=0;i--){const s2=Sp[i];s2.l-=dt;s2.x+=s2.vx*dt;s2.y+=s2.vy*dt;if(s2.l<=0||sol(s2.x,s2.y))Sp.splice(i,1)}
-  const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=Pa.length-1;i>=0;i--){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else{p.vx*=_dO;p.vy*=_dO} /* frenado por tiempo real, igual a 60 que a 144 FPS */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c);Pa.splice(i,1)}}
+  const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=Pa.length-1;i>=0;i--){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else if(p.k==='g'){p.vy+=300*dt;p.vx*=_dO;p.vy*=Math.pow(.98,dt*60)} /* 'g': chispas/microgotas con gravedad, por tiempo real */else{p.vx*=_dO;p.vy*=_dO} /* frenado por tiempo real, igual a 60 que a 144 FPS */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'||p.k==='g'){} /* las chispas no dejan calcomanía en el suelo */else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c);Pa.splice(i,1)}}
   for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];d.l-=dt;d.y-=18*dt;if(d.l<=0)Dm.splice(i,1)}updateLimbs(dt);reap();
   if(st==='dying'&&deathT>=deathDelay){st='dead';updateRec();if(gameMode==='supervivencia'){$('dres2').textContent='¡HAS SOBREVIVIDO '+survDay+(survDay===1?' DÍA!':' DÍAS!');$('deadText').hidden=false}else{const dr=$('dres');dr.textContent='Abatidos: '+kills;dr.classList.remove('surv');$('recDead').hidden=false;$('dead').hidden=false}}
 }
@@ -9649,6 +9666,47 @@ function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDD
     suelo válido; de ahí crecen gradual como los naturales. */
  let seeded=0;for(let tr=0;tr<60&&seeded<6;tr++){const tx=Math.floor(P.x/T)+Math.round(rr(-6,6)),ty=Math.floor(P.y/T)+Math.round(rr(-4,4));if(!puddleOk(tx,ty))continue;const x=tx*T+rr(8,24),y=ty*T+rr(10,24);if(puddles.some(q=>Math.hypot(q.x-x,q.y-y)<30))continue;puddles.push({x:x,y:y,r:3,max:rr(14,25),seed:Math.random()*10,rippleT:rr(.2,1.4)});seeded++}
  toast('LLUVIA + CHARCOS (PILOTO DIOS)')}
+/* Goteo de cueva (ambiente sutil, 2026-12-12): de vez en cuando una
+   gota cae del techo de la cueva y deja una ondita al tocar el suelo.
+   REGLAS concretas (sin abusar, nada de lluvia subterránea):
+   - SOLO dentro de cuevas (también la mina garantizada, que comparte
+     el sistema de cuevas). Nunca en superficie, búnker ni zona de
+     pruebas.
+   - Una gota cada 2,8 a 6,5 s reales, máximo 3 a la vez contando la
+     ondita; la primera llega poco después de entrar (0,8-1,8 s).
+   - Cae cerca del jugador (34-118 px, donde alcanza su luz) y solo
+     sobre suelo de cueva, nunca sobre pared ni encima del personaje.
+   - La ondita reutiliza la hoja Pixelbolt charco_salpica (frames de
+     onda), en el mismo tono casi transparente de los charcos.
+   - SIN sonido propio: no hay un OGG real de gota en el juego y no se
+     genera audio falso; la ambiencia de cueva existente no se toca.
+   Todo por tiempo real (dt), igual a 60 que a 144 FPS. */
+let caveDrips=[],caveDripT=1.2,caveDripWas=false;
+function caveDripSpawn(){
+ for(let tr=0;tr<14;tr++){
+  const a=Math.random()*6.283,d=rr(34,118);
+  const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;
+  const tx=Math.floor(x/T),ty=Math.floor(y/T),t=M[ty]&&M[ty][tx];
+  if(t!==82&&t!==84&&t!==85&&t!==86&&t!==87&&t!==88&&t!==89)continue; /* solo suelo de cueva */
+  caveDrips.push({x:x,y:y,t:0,fall:rr(.42,.58),h:rr(44,68),ripple:false});
+  return true;
+ }
+ return false;
+}
+function caveDripTick(dt){
+ if(!inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){
+  if(caveDrips.length)caveDrips.length=0;caveDripWas=false;return;
+ }
+ if(!caveDripWas){caveDripWas=true;caveDripT=Math.min(caveDripT,rr(.8,1.8))}
+ caveDripT-=dt;
+ if(caveDripT<=0){caveDripT=rr(2.8,6.5);if(caveDrips.length<3)caveDripSpawn()}
+ for(let i=caveDrips.length-1;i>=0;i--){const d=caveDrips[i];d.t+=dt;
+  if(!d.ripple&&d.t>=d.fall){ /* tocó el suelo: ondita + 3 microgotas */
+   d.ripple=true;d.t=0;
+   for(let k=0;k<3;k++)Pa.push({x:d.x+rr(-2,2),y:d.y-1,vx:rr(-26,26),vy:rr(-42,-16),l:rr(.16,.26),c:'rgba(210,230,238,.8)',s:1.4,k:'g'});
+  }else if(d.ripple&&d.t>=.85)caveDrips.splice(i,1);
+ }
+}
 /* Truenos con realismo: el rayo se ve al instante y el trueno llega
    después, según la distancia (más lejos = más tarde y más suave). A veces
    se oye un trueno lejano sin rayo visible, como en una tormenta real. */
@@ -9677,7 +9735,7 @@ function upd(dt){
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?14:20)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
- updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
+ updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(typeof caveDripTick==='function')caveDripTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
@@ -9809,7 +9867,7 @@ function upd(dt){
   else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
   else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
   Pk.splice(i,1)}}
- {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
+ {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else if(p.k==='g'){p.vy+=300*dt;p.vx*=_dO;p.vy*=Math.pow(.98,dt*60)} /* 'g': chispas/microgotas con gravedad, por tiempo real */else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'||p.k==='g'){} /* las chispas no dejan calcomanía en el suelo */else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}
 /* ---------- DIBUJO ---------- */
 const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -9950,6 +10008,49 @@ function drawPuddleFx(cx,cy){
   X.globalAlpha=f.kind==='onda'?.45:.55;
   X.drawImage(im,(idx%11)*48,Math.floor(idx/11)*32,48,32,sx-Math.round(w/2),sy-h+8,w,h);
   X.globalAlpha=1;try{X.filter='none'}catch(e){}
+ }
+}
+/* Goteo de cueva (2026-12-12): la gota cae del techo (estela corta
+   casi transparente, mismo tono que la lluvia/charcos, nada de azul
+   sólido) con su sombrita creciendo en el suelo, y al tocar deja la
+   ondita de la hoja Pixelbolt charco_salpica (frames de onda 12-16).
+   Dos pasadas como las hojas: groundPass=true dibuja sombra y ondita
+   en capa de suelo (bajo los pies); false dibuja la gota en el aire,
+   encima del personaje. La lógica vive en caveDripTick (update.js). */
+function drawCaveDrips(cx,cy,groundPass){
+ if(typeof caveDrips==='undefined'||!inCave||!caveDrips.length)return;
+ if(typeof inBunker!=='undefined'&&inBunker)return;
+ for(const d of caveDrips){
+  const sx=Math.round(d.x-cx),sy=Math.round(d.y-cy);
+  if(sx<-60||sx>VW+60||sy<-90||sy>VH+60)continue;
+  if(groundPass){
+   if(!d.ripple){ /* sombrita que crece y se marca al acercarse */
+    const p=Math.min(1,d.t/d.fall);
+    X.fillStyle='rgba(10,14,16,'+(0.08+0.16*p).toFixed(3)+')';
+    X.beginPath();X.ellipse(sx,sy,2+5*p,1+2*p,0,0,6.3);X.fill();
+   }else{ /* ondita Pixelbolt al tocar el suelo */
+    const p=Math.min(.999,d.t/.85);
+    const im=puddleImg();
+    if(im&&im.complete&&im.naturalWidth){
+     const idx=12+Math.floor(p*5),w=36,h=24;
+     X.imageSmoothingEnabled=false;
+     try{X.filter='saturate(.3) brightness(1.3)'}catch(e){}
+     X.globalAlpha=.55*(1-p*.55);
+     X.drawImage(im,(idx%11)*48,Math.floor(idx/11)*32,48,32,sx-Math.round(w/2),sy-h+9,w,h);
+     X.globalAlpha=1;try{X.filter='none'}catch(e){}
+    }else{ /* respaldo mientras carga la hoja: anillo que se abre */
+     X.strokeStyle='rgba(210,230,238,'+(0.5*(1-p)).toFixed(3)+')';X.lineWidth=1;
+     X.beginPath();X.ellipse(sx,sy,3+13*p,(3+13*p)*.42,0,0,6.3);X.stroke();
+    }
+   }
+  }else if(!d.ripple){
+   const p=Math.min(1,d.t/d.fall);
+   const hy=Math.round(sy-d.h*(1-p*p)); /* acelera al caer, por tiempo real */
+   const len=Math.round(4+7*p);
+   R(sx-1,hy-len,3,len,'rgba(190,214,222,.55)'); /* estela */
+   R(sx-1,hy-2,3,4,'rgba(232,246,250,.95)'); /* cabeza de la gota */
+   R(sx,hy-2,1,1,'#ffffff'); /* brillo */
+  }
  }
 }
 /* Hojas volando (evento ambiental 2026-12-12): hoja Pixelbolt
@@ -11578,7 +11679,7 @@ function render(){
    camX+=_dx*_k;camY+=_dy*_k;
    if(Math.abs(_tx2-camX)<.05)camX=_tx2;
    if(Math.abs(_ty2-camY)<.05)camY=_ty2}}
- const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
+ const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,true); /* goteo cueva: sombra y ondita en capa suelo */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
  /* Espuma del mar: sigue la costa suave y se mueve (olas vivas, no rejilla). */
  if(_pon)_t0=performance.now();
  if(!inCave&&!inTestZone&&coastNearView(cx,cy)){X.save();X.lineWidth=2;X.strokeStyle='rgba(190,225,245,0.45)';X.setLineDash([16,26]);X.lineDashOffset=-Date.now()/45;X.beginPath();let _st=false,_f0x=0,_f0y=0,_f0v=false,_fLv=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);const _v=fx>=-40&&fx<=VW+40&&fy>=-40&&fy<=VH+40;if(i===0){_f0x=fx;_f0y=fy;_f0v=_v}if(!_v){_st=false;_fLv=false;continue}if(!_st){X.moveTo(fx,fy);_st=true}else X.lineTo(fx,fy);_fLv=_v}if(_f0v&&_fLv)X.lineTo(_f0x,_f0y);X.stroke();X.restore()}
@@ -11681,7 +11782,7 @@ drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&
   disc(X,sx,sy,5,'rgba(122,184,58,.35)');disc(X,sx,sy,4,'#7ab83a');disc(X,sx,sy,2,'#c8f05a');R(sx-1,sy-1,2,2,'#e8ffb0')}
  for(const o of Bo){const ox2=Math.round(o.x-cx),oy2=Math.round(o.y-cy);disc(X,ox2,oy2,12,'rgba(232,116,44,.30)');disc(X,ox2,oy2,9,'#e8742c');disc(X,ox2,oy2,5,'#ffd166');R(ox2-2,oy2-2,4,4,'#fff3b0')}
  for(const b of Bu){if(b.boom>0){drawRocketBullet(b,cx,cy);continue}const bx=b.x-cx,by=b.y-cy,tx=bx-b.vx*.02,ty=by-b.vy*.02;Ln(bx,by,tx,ty,'#ffe9a0',2);Ln(bx,by,tx,ty,'#ffffff',1)}
- if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
+ if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,false); /* gota en el aire, encima del personaje */if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else if(p.k==='g'){Ln(px,py,px-p.vx*.028,py-p.vy*.028,p.c,1.5);R(px-1,py-1,2,2,p.c)} /* chispa: trazo corto según su velocidad */else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
  if(Dm.length){X.font='8px "Press Start 2P",monospace';X.textAlign='center';for(const d of Dm){const dx=Math.round(d.x-cx),dy=Math.round(d.y-cy);X.fillStyle='rgba(0,0,0,.65)';X.fillText(d.n,dx+1,dy+1);X.fillStyle='rgba(255,209,102,'+Math.min(1,d.l/.3)+')';X.fillText(d.n,dx,dy)}}
  if(!inCave)for(const w of Wx){if(w.k==='r'){if(typeof rainShelteredAt==='function'&&rainShelteredAt(w.x,w.y+6))continue;R(w.x-cx,w.y-cy,1,6,'rgba(190,214,222,.38)') /* gota casi transparente, mismo tono que los charcos; nada de azul sólido */}else{const ss=w.vy>45?2:1;R(w.x-cx,w.y-cy,ss,ss,'#f0f0f0')}}
  if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;const fx=_mz?_mz.x-cx:P.x-cx+Math.cos(aim)*18,fy=_mz?_mz.y-cy:P.y-12-cy+Math.sin(aim)*18;disc(X,Math.round(fx),Math.round(fy),7,'rgba(255,243,176,.35)');Ln(fx-8,fy,fx+8,fy,'#fff3b0',2);Ln(fx,fy-8,fx,fy+8,'#fff3b0',2);Ln(fx-5,fy-5,fx+5,fy+5,'#ffe9a0',1);Ln(fx-5,fy+5,fx+5,fy-5,'#ffe9a0',1);R(Math.round(fx)-2,Math.round(fy)-2,4,4,'#ffffff');if(typeof WP!=='undefined'&&WP[P.wi]&&WP[P.wi].kind==='flame')drawFlameJet(fx,fy,aim)}

@@ -1,12 +1,9 @@
+2026-12-12 15:33:56
+- GOTEO EN CUEVAS: de vez en cuando una gota cae del techo de la cueva y deja una ondita al tocar el suelo (una cada 2,8 a 6,5 segundos, máximo 3 a la vez, cerca de tu luz); solo en cuevas y en la mina garantizada, nunca en superficie ni en el búnker. Sin sonido propio todavía: no hay un audio real de gota en el juego y la ambiencia de cueva sigue igual
+- CHISPITAS AL MINAR: al golpear una mina con el pico salen chispas pequeñas del color del mineral (cobre naranja, hierro gris, oro amarillo, cristal celeste, obsidiana violeta y demás) con pedacitos de roca, en el instante del golpe; tiempos, rendimiento y reservas de las minas no cambian
+
 2026-12-12 14:55:52
 - DISPARO DEL RIFLE: vuelve a su sonido propio rifle-shot, distinto del de la escopeta; la recarga del rifle sigue sonando igual que la escopeta (mismo archivo de recarga)
 
 2026-12-12 14:50:37
 - RECARGA DEL RIFLE: ahora suena igual que la escopeta, el mismo archivo de recarga (antes seguía sonando el sonido sintético anterior; el disparo ya era el de la escopeta)
-
-2026-12-12 14:41:39
-- ARMA DE DOS MANOS AL ARRASTRAR OTRA: si tienes un arma de dos manos en ambas ranuras de abajo y arrastras desde el inventario otra arma o herramienta encima, la de dos manos ya NO se pega al cursor: simplemente sale de las manos y queda en el inventario, sin duplicarse ni perderse (ni siquiera con el inventario lleno, porque el arma ya vivía ahí y la barra es solo el acceso)
-- LANZACOHETES DE UN SOLO DISPARO: cargador 1 siempre (la mejora de cargador no lo sube); disparas, recargas con R si tienes cohetes, disparas, recargas; ya no recarga solo al disparar y sin cohetes la R no recarga. Su tooltip dice «Daño 300 · Cargador 1 · Dos manos»
-- ANIMACIÓN DE RECARGA DEL LANZACOHETES: la recarga dura los 3 s de su sonido, por reloj real; el personaje baja el tubo, coge el cohete de la cintura con la mano de apoyo, lo mete por detrás empujando y vuelve a apuntar, y no puede disparar hasta que terminan los 3 s
-- SONIDO DEL RIFLE: ahora suena igual que la escopeta, el mismo archivo de disparo
-- RECARGA DEL LANZALLAMAS: sonido propio nuevo de 2 s (el de recarga del lanzacohetes acortado 1 s, un poco más grave y con otro ecualizado, para que no suene idéntico) y la recarga dura esos 2 s; su tooltip sigue «Daño 12 · Depósito 100 · Combustible · Dos manos»
