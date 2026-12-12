@@ -1446,7 +1446,7 @@ const TG_JUNGLE={b:'#1f3a22',m:'#2f5a30',t:'#5f8f42',h:19};
 const TG_FOREST={b:'#2c3d24',m:'#445c30',t:'#74904a',h:16};
 const TG_REED={b:'#2a3320',m:'#4a5a30',t:'#93a55c',h:22};
 const TG_DRY={b:'#6a6a3a',m:'#9a9a58',t:'#c9c17c',h:11};
-const TG_SNOW={b:'#8a9a8e',m:'#b8c4b4',t:'#e4ece2',h:9}; /* matas pálidas con nieve */
+/* TG_SNOW retirado 2026-12-12: nada de matas blancas con nieve. */
 const TG_DUNE={b:'#8a8a52',m:'#b4ac72',t:'#d8ce96',h:13}; /* hierba de duna fina */
 /* Caché de datos fijos de hierba por baldosa: posición, altura, paleta,
    fase y semilla no cambian entre cuadros; solo el doblez es dinámico.
@@ -1505,7 +1505,7 @@ function collectTufts(cx,cy){
    for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
    if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*8;_ff=ff}
    let u=_tuftPool[n];if(!u){u={x:0,y:0,h:0,pal:null,ph:0,bend:0,alpha:1,gust:0,t:0,seed:0};_tuftPool[n]=u}
-   u.x=f.x;u.y=f.y;u.h=f.h*(1-_ff*.35);u.pal=(typeof weather!=='undefined'&&weather==='snow'&&f.form!=='dry')?TG_SNOW:f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1-_ff*.72;u.gust=gust;u.t=t;u.seed=f.seed;u.form=f.form;u.flip=f.flip;u.tone=f.tone;u.fcol=f.fcol;
+   u.x=f.x;u.y=f.y;u.h=f.h*(1-_ff*.35);u.pal=f.pal; /* sin hierbas blancas cuando nieva (orden 2026-12-12): la mata conserva su color, nunca pálida */u.ph=f.ph;u.bend=bend;u.alpha=1-_ff*.72;u.gust=gust;u.t=t;u.seed=f.seed;u.form=f.form;u.flip=f.flip;u.tone=f.tone;u.fcol=f.fcol;
    _tuftOut[n]=u;n++;
   }
  }
@@ -1561,24 +1561,65 @@ function drawTuft(u,cx,cy){
    Tope de trazos por frame para no afectar el rendimiento. */
 function drawWaterShimmer(cx,cy){
  if(inCave||inTestZone||!M)return;
+ /* Ríos y lagos vivos (orden 2026-12-12): corriente con vetas que
+    fluyen en el río, ondulación y brillo en el lago, espuma donde el
+    agua toca tierra. Todo por tiempo real (Date.now), igual a 60 que
+    a 144 FPS, con tope de trazos por frame. La profundidad va
+    horneada en el chunk (shoreBands); aquí solo se anima la superficie.
+    Sin tocar lógica de agua, colisiones ni pesca. */
  const t=Date.now()/1000;
  const tx0=Math.max(0,Math.floor(cx/T)),tx1=Math.min(MW-1,Math.floor((cx+VW)/T));
  const ty0=Math.max(0,Math.floor(cy/T)),ty1=Math.min(MH-1,Math.floor((cy+VH)/T));
+ const isWater=tt=>tt===43||tt===37||tt===40||tt===39||tt===100;
  let n=0;
- for(let ty=ty0;ty<=ty1&&n<260;ty++)for(let tx=tx0;tx<=tx1&&n<260;tx++){
-  const tt=M[ty][tx];if(tt!==43&&tt!==37&&tt!==40&&tt!==39&&tt!==100)continue;
-  const sp=tt===37||tt===39?.55:.32; /* el río corre más que el lago */
-  const col=(tt===40||tt===100)?'216,180,255':'190,225,250';
-  for(let k=0;k<2&&n<260;k++){
+ for(let ty=ty0;ty<=ty1&&n<520;ty++)for(let tx=tx0;tx<=tx1&&n<520;tx++){
+  const tt=M[ty][tx];if(!isWater(tt))continue;
+  const river=tt===37||tt===39;
+  const col=(tt===40||tt===100)?'216,180,255':'198,232,252';
+  /* vetas de corriente / ondulación: 3 por tile, se desplazan y
+     respiran; en el río corren más rápido y más largas */
+  for(let k=0;k<3&&n<520;k++){
+   const sp=river?.9:.38;
    const ph=(t*sp+hsU(tx,ty,1001+k*7))%1;
-   const a=.34*Math.sin(ph*Math.PI);
+   const a=(river?.5:.42)*Math.sin(ph*Math.PI);
    if(a<.03)continue;
-   const len=6+Math.round(hsU(tx,ty,1004+k*7)*5);
-   const px=Math.round(tx*T+3+hsU(tx,ty,1002+k*7)*14+ph*12-cx);
-   const py=Math.round(ty*T+7+hsU(tx,ty,1003+k*7)*17+Math.sin((t+hsU(tx,ty,1005+k*7)*6.283)*1.6)*1.2-cy);
-   X.fillStyle='rgba(10,20,50,'+(a*.45).toFixed(3)+')';X.fillRect(px,py+2,len,1);
-   X.fillStyle='rgba('+col+','+a.toFixed(3)+')';X.fillRect(px,py,len,1);
+   const len=(river?11:7)+Math.round(hsU(tx,ty,1004+k*7)*(river?13:8));
+   const px=Math.round(tx*T+2+hsU(tx,ty,1002+k*7)*10+ph*(river?20:12)-cx);
+   const py=Math.round(ty*T+5+hsU(tx,ty,1003+k*7)*20+Math.sin((t*(river?2.2:1.3)+hsU(tx,ty,1005+k*7)*6.283))*1.4-cy);
+   X.fillStyle='rgba(12,44,84,'+(a*.5).toFixed(3)+')';X.fillRect(px,py+2,len,2);
+   X.fillStyle='rgba('+col+','+a.toFixed(3)+')';X.fillRect(px,py,len,2);
    n++;
+  }
+  /* mancha profunda que deriva lento: el agua gana volumen */
+  if(n<520&&hsU(tx,ty,1007)>.45){
+   const px=Math.round(tx*T+16+Math.sin(t*.25+hsU(tx,ty,1008)*6.283)*7-cx);
+   const py=Math.round(ty*T+16+Math.cos(t*.19+hsU(tx,ty,1009)*6.283)*5-cy);
+   X.fillStyle='rgba(14,50,96,.13)';X.beginPath();X.ellipse(px,py,17,8,0,0,6.3);X.fill();n++;
+  }
+  /* destello de brillo ocasional */
+  if(n<520&&hsU(tx,ty,1010)>.72){
+   const ph2=(t*.7+hsU(tx,ty,1011))%1;const a2=.55*Math.sin(ph2*Math.PI);
+   if(a2>.05){const px=Math.round(tx*T+6+hsU(tx,ty,1012)*20-cx),py=Math.round(ty*T+6+hsU(tx,ty,1013)*20-cy);
+    X.fillStyle='rgba(255,255,255,'+a2.toFixed(3)+')';X.fillRect(px,py,3,2);X.fillRect(px+1,py-1,1,4);n++}
+  }
+  /* espuma en la orilla: donde el vecino es tierra, puntitos que
+     laten con la ondulación, sin franja recta */
+  const dirs=[[0,-1],[0,1],[-1,0],[1,0]];
+  for(let d=0;d<4&&n<520;d++){
+   const nt=M[ty+dirs[d][1]]&&M[ty+dirs[d][1]][tx+dirs[d][0]];
+   if(nt===undefined||isWater(nt)||nt===38)continue;
+   for(let s2=0;s2<4;s2++){
+    const ph3=(t*.55+hsU(tx*3+s2,ty*3+d,1020+d*7+s2))%1;
+    const a3=.5*Math.sin(ph3*Math.PI);if(a3<.06)continue;
+    const off=2+ph3*5; /* la espuma entra y sale */
+    let px,py;
+    if(d===0){px=tx*T+4+s2*7+hsU(tx,ty,1030+s2)*3-cx;py=ty*T+off-cy}
+    else if(d===1){px=tx*T+4+s2*7+hsU(tx,ty,1030+s2)*3-cx;py=ty*T+T-off-2-cy}
+    else if(d===2){px=tx*T+off-cx;py=ty*T+4+s2*7+hsU(tx,ty,1040+s2)*3-cy}
+    else{px=tx*T+T-off-3-cx;py=ty*T+4+s2*7+hsU(tx,ty,1040+s2)*3-cy}
+    X.fillStyle='rgba(240,250,255,'+a3.toFixed(3)+')';
+    X.fillRect(Math.round(px),Math.round(py),3,2);n++;
+   }
   }
  }
 }
@@ -1634,6 +1675,80 @@ function drawTorchGhost(cx,cy){
  const fy=gy+13;R(gx+14,fy+2,4,15,'#4a2f16');R(gx+13,fy+1,6,3,'#6a4a2a');R(gx+14,fy-4,4,6,ok?'#e8742c':'#8a8a8a');R(gx+15,fy-6,2,4,ok?'#ffd166':'#b0b0b0');
 }
 function drawLavabos(cx,cy){if(typeof placedLavabos==='undefined'||inCave)return;for(const l of placedLavabos){const x=Math.round(l.tx*T-cx),y=Math.round(l.ty*T-cy);if(x<-60||x>VW+60||y<-60||y>VH+60)continue;R(x+3,y+12,26,9,'#f2efe8');R(x+3,y+12,26,3,'#ffffff');R(x+6,y+15,20,4,'#cfd8dc');R(x+13,y+21,6,7,'#d8d4ca');R(x+14,y+4,3,8,'#b8b4aa');R(x+14,y+4,9,3,'#b8b4aa');R(x+21,y+7,3,3,'#9a968c')}}
+/* Fogata colocada (2026-12-12): 4 troncos cortos en cruz sobre ceniza,
+   llama Pixelbolt (hoja aprobada) cuando arde, texto fijo
+   TRONCOS: n / 3 sin encender, icono de encender con 3 troncos
+   (ENCENDER al pasar el mouse; sin mechero/antorcha avisa en pequeño)
+   y barrita verde de combustible cuando está encendida. */
+function drawCampfireAt(sx,sy,c,alpha){
+ X.save();if(alpha!==undefined)X.globalAlpha=alpha;
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(sx,sy+3,15,5,0,0,6.3);X.fill();
+ X.fillStyle='#8a8174';X.beginPath();X.ellipse(sx,sy+1,12,5,0,0,6.3);X.fill();
+ X.fillStyle='#6e6558';X.beginPath();X.ellipse(sx,sy+1,8,3.4,0,0,6.3);X.fill();
+ const log=(x,y,w,h,col)=>{R(Math.round(x),Math.round(y),w,h,col)};
+ log(sx-13,sy-3,11,5,'#7a5a34');log(sx-13,sy-3,11,2,'#9a7648');log(sx-14,sy-4,3,7,'#d8b878');
+ log(sx+2,sy-3,11,5,'#6a4a2a');log(sx+2,sy-3,11,2,'#8a6538');log(sx+12,sy-4,3,7,'#c8a868');
+ log(sx-9,sy+2,10,4,'#6a4a2a');log(sx-9,sy+2,10,2,'#8a6538');
+ log(sx,sy+2,10,4,'#7a5a34');log(sx,sy+2,10,2,'#9a7648');
+ const n=c.logs||0;
+ for(let i=0;i<Math.min(3,n);i++){const lx=sx-7+i*7;log(lx,sy-7,5,6,'#5a3f22');log(lx,sy-7,5,2,'#c8a868')}
+ if(c.lit||c.dying>0){
+  /* Llama proporcionada a los 4 troncos (ancho ~28 px) y al sprite
+     (orden 2026-12-12): escala .46 = llama de ~40x21 px, antes .88
+     (~76 px, más ancha que el personaje). La LUZ no cambia: el
+     punchLight de 150 px sigue igual en la capa de oscuridad. */
+  const sc=c.dying>0?.24:.46;
+  glowLight(X,sx,sy-6,46,'255,170,70',.30);
+  drawBurnFlames(sx,sy+8,sc,(c.tx||0)*3+(c.ty||0));
+  /* brasas */
+  const t=performance.now()/1000;
+  for(let i=0;i<5;i++){const ph=(t*.5+i*.37)%1;X.fillStyle='rgba(255,180,80,'+(0.8*(1-ph)).toFixed(2)+')';X.fillRect(Math.round(sx-5+((i*37)%11)+Math.sin(t*3+i)*2),Math.round(sy-8-ph*14),2,2)}
+ }
+ X.restore();
+}
+function _campSign(sx,sy,text,small){
+ X.save();X.font='700 '+(small?9:10)+'px Oswald, sans-serif';X.textAlign='center';X.textBaseline='middle';
+ const w=Math.ceil(X.measureText(text).width)+12,h=small?15:17;
+ X.fillStyle='#efe0bd';X.strokeStyle='#7a5a34';X.lineWidth=2;
+ X.beginPath();X.roundRect(sx-w/2,sy-h/2,w,h,5);X.fill();X.stroke();
+ X.fillStyle='#4a3421';X.fillText(text,sx,sy+1);X.restore();
+}
+function drawCampfires(cx,cy){
+ if(typeof placedCampfires==='undefined'||inCave||!placedCampfires.length)return;
+ for(const c of placedCampfires){
+  const sx=Math.round(c.tx*T+16-cx),sy=Math.round(c.ty*T+20-cy);
+  if(sx<-70||sx>VW+70||sy<-90||sy>VH+70)continue;
+  drawCampfireAt(sx,sy,c,1);
+ }
+}
+/* Carteles de la fogata (TRONCOS, icono de encender, barrita) en capa
+   ALTA, después de hierba alta, árboles, objetos del suelo y
+   personajes (orden 2026-12-12): antes se dibujaban con la base y la
+   hierba alta de delante tapaba el texto TRONCOS. */
+function drawCampfireSigns(cx,cy){
+ if(typeof placedCampfires==='undefined'||inCave||!placedCampfires.length)return;
+ for(const c of placedCampfires){
+  const sx=Math.round(c.tx*T+16-cx),sy=Math.round(c.ty*T+20-cy);
+  if(sx<-70||sx>VW+70||sy<-90||sy>VH+70)continue;
+  if(c.lit||c.dying>0){
+   /* barrita verde encima: baja con el tiempo de juego (5 horas) */
+   const bw=34,bx=sx-bw/2,by=sy-34;
+   X.fillStyle='rgba(42,29,18,.75)';X.fillRect(bx-1,by-1,bw+2,7);
+   X.fillStyle='#3a2c1c';X.fillRect(bx,by,bw,5);
+   X.fillStyle='#58c84e';X.fillRect(bx,by,Math.max(0,Math.round(bw*(c.fuel||0))),5);
+   X.fillStyle='rgba(255,255,255,.35)';X.fillRect(bx,by,Math.max(0,Math.round(bw*(c.fuel||0))),2);
+  }else if((c.logs||0)>=3){
+   /* icono de encender encima */
+   const hov=typeof mx!=='undefined'&&Math.hypot(mx-sx,my-(sy-30))<22;
+   X.save();X.fillStyle=hov?'#f7ecd2':'#efe0bd';X.strokeStyle='#7a5a34';X.lineWidth=2;
+   X.beginPath();X.arc(sx,sy-30,10,0,6.3);X.fill();X.stroke();X.restore();
+   R(sx-3,sy-37,6,10,'#e8742c');R(sx-2,sy-34,4,7,'#ffd166');R(sx-1,sy-31,2,4,'#fff3b0');
+   if(hov)_campSign(sx,sy-52,(typeof campfireHasFire==='function'&&campfireHasFire())?'ENCENDER':'No tienes fuentes de iluminación',!(typeof campfireHasFire==='function'&&campfireHasFire()));
+  }else{
+   _campSign(sx,sy-30,'TRONCOS: '+(c.logs||0)+' / 3',false);
+  }
+ }
+}
 function drawBeds(cx,cy){if(typeof placedBeds==='undefined'||typeof drawBedAt!=='function'||inCave)return;for(const b of placedBeds){const x=b.tx*T-cx,y=b.ty*T-cy;if(x<-80||x>VW+80||y<-80||y>VH+80)continue;drawBedAt(b.tx,b.ty,b.rot,cx,cy,1)}}
 function drawSleepingPlayer(cx,cy){const s=sleepSeq;if(!s)return;const b=s.bed;const x=Math.round(b.tx*T-cx),y=Math.round(b.ty*T-cy);const o=myChar;const open=sleepEyesOpen();const skin=o.skin,skinD=shade(skin,-.3),hair=o.hair;
  if(b.rot){R(x+9,y+6,14,13,skinD);R(x+10,y+7,12,11,skin);R(x+9,y+5,14,5,hair);if(open){R(x+13,y+12,2,2,'#141210');R(x+18,y+12,2,2,'#141210')}else{R(x+12,y+13,3,1,'#141210');R(x+18,y+13,3,1,'#141210')}R(x+14,y+16,5,2,'#8a5a38');R(x+8,y+20,16,7,o.shirt);R(x+5,y+26,22,34,'#8a4a3a');R(x+5,y+26,22,4,'#a05a48')}
@@ -1671,10 +1786,10 @@ function drawGatherNodes(cx,cy){
   const hov=hoverAt(x,y,26);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,n.big?15:10,3,0,0,6.3);X.fill();
   if(n.kind==='piedra'){R(x-8,y-4,9,7,'#7a7a72');R(x-8,y-4,9,2,'#9a9a92');R(x+1,y-2,7,6,'#6a6a62');if(n.big){R(x-4,y-10,11,8,'#8a8a82');R(x-4,y-10,11,2,'#a8a8a0')}}
-  else if(n.kind==='arena'){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x,y,13,6,0,0,6.3);X.fill();X.fillStyle='#e8d49a';X.beginPath();X.ellipse(x,y-3,8,4,0,0,6.3);X.fill();if(n.big){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x+9,y+1,7,4,0,0,6.3);X.fill()}}
-  else if(n.kind==='arcilla'){R(x-10,y-2,20,6,'#9a5a3a');R(x-7,y-5,13,4,'#b06a44');R(x-3,y-3,4,2,'#c47a50');if(n.big)R(x+2,y-8,9,5,'#a05f3c')}
+  else if(n.kind==='arena'){X.fillStyle='#c9a85e';X.beginPath();X.ellipse(x,y+1,14,6,0,0,6.3);X.fill();X.fillStyle='#e8d49a';X.beginPath();X.ellipse(x-2,y-3,9,5,0,0,6.3);X.fill();X.fillStyle='#f4e4ae';X.beginPath();X.ellipse(x-3,y-5,5,3,0,0,6.3);X.fill();R(x+5,y-2,3,2,'#fff0c0');R(x-9,y,2,2,'#fff0c0');if(n.big){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x+10,y+2,7,4,0,0,6.3);X.fill()}}
+  else if(n.kind==='arcilla'){X.fillStyle='#7e4526';X.beginPath();X.ellipse(x,y+2,13,5,0,0,6.3);X.fill();R(x-11,y-3,22,6,'#9a5a3a');R(x-8,y-7,15,5,'#b06a44');R(x-4,y-10,8,4,'#c47a50');R(x-2,y-9,3,2,'#e0a878');R(x+6,y-4,3,2,'#8a4f30');if(n.big){R(x+4,y-9,9,6,'#a05f3c');R(x+6,y-11,5,3,'#c47a50')}}
   else if(n.kind==='cemento'){R(x-9,y-3,18,7,'#a8a8a2');R(x-6,y-7,12,5,'#bcbcb4');R(x-2,y-5,4,3,'#d0d0c8');if(n.big)R(x+3,y-10,8,6,'#b0b0a8')}
-  else if(n.kind==='yesca'){R(x-9,y-1,18,3,'#8a7a3a');R(x-6,y-5,3,6,'#a8944a');R(x-1,y-7,3,8,'#c9b86a');R(x+4,y-5,3,6,'#a8944a');if(n.big){R(x-11,y-4,3,5,'#8a7a3a');R(x+8,y-4,3,5,'#8a7a3a')}}
+  else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894');R(x+6,y-5,3,3,'#8a7a3a');if(n.big){R(x-13,y-5,3,6,'#8a7a3a');R(x+10,y-5,3,6,'#8a7a3a');R(x-1,y-15,3,5,'#e8d894')}}
   else if(n.kind==='fibra'){const v=(n.tx*7+n.ty*13)%4;
    /* Plantitas de fibra: verde lima claro con puntas crema, más altas y
       visibles que la hierba decorativa, sin romper la estética. */
@@ -1702,7 +1817,7 @@ function drawSurfaceMines(cx,cy){
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){X.save();X.translate(x,y-34);X.rotate(-0.5);X.fillStyle='#7a5a34';X.fillRect(-1.5,-8,3,16);X.fillStyle='#c8c8d0';X.fillRect(-8,-11,16,3);X.fillRect(-8,-11,2,5);X.fillRect(6,-11,2,5);X.restore()}}
  }
 }
-function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30))hoverRing(x,y+3,20,8)}}
+function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30))hoverRing(x,y+3,20,8)}}
 function drawCaveMines(cx,cy){
  if(typeof curMines==='undefined')return;
  const COL={cobre:'#c87a3a',carbon:'#2a2a30',hierro:'#c8c8d0',plata:'#e8e8f4',acero:'#9ab0c4',oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#4a4a66'};
@@ -1855,7 +1970,7 @@ function render(){
  drawWaterShimmer(cx,cy);drawCaveRiverAnim(cx,cy);
  for(const L of Limbs)drawLimb(L,cx,cy); /* mutilados SIEMPRE en capa de abajo: sobre el suelo, bajo nodos, objetos Y-sort, personaje y zombis (Stiven 2026-12-10) */for(const cp of (typeof corpses!=='undefined'?corpses:[]))drawZombieCorpse(cp,cx,cy);
  drawGatherNodes(cx,cy);
-drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')drawSleepingPlayer(cx,cy);
+drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof drawCampfires==='function')drawCampfires(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')drawSleepingPlayer(cx,cy);
  /* Ondas del estanque: anillos que se expanden y se desvanecen. */
  _E.length=0;_E.push(P);for(let i=0;i<Z.length;i++)_E.push(Z[i]);const E=_E.sort((a,b)=>a.y-b.y);
  const tufts=collectTufts(cx,cy);let ti=0;
@@ -1968,6 +2083,7 @@ if((hotbar[0]&&hotbar[0].id==='antorcha')||(hotbar[1]&&hotbar[1].id==='antorcha'
 if(P.mecheroOn&&((hotbar[0]&&hotbar[0].id==='mechero')||(hotbar[1]&&hotbar[1].id==='mechero')))punchLight(lc,lx,ly,58+Math.sin(Date.now()/90)*4,.8);
 if(inCave&&typeof curTorches!=='undefined')for(const tc of curTorches){const txp=tc.x-cx,typ=tc.y-cy;if(txp<-140||txp>VW+140||typ<-140||typ>VH+140)continue;punchLight(lc,txp,typ+4,104+Math.sin(Date.now()/110+tc.ph*7)*7,.84)}
 if(typeof inBunker!=='undefined'&&inBunker&&typeof bunkerLights!=='undefined')for(const L of bunkerLights){const txp=L[0]*T+16-cx,typ=L[1]*T+16-cy;if(txp<-220||txp>VW+220||typ<-220||typ>VH+220)continue;punchLight(lc,txp,typ,190,.55)}
+if(typeof placedCampfires!=='undefined'&&!inCave)for(const cf of placedCampfires){if(!cf.lit&&!(cf.dying>0))continue;const txp=cf.tx*T+16-cx,typ=cf.ty*T+14-cy;if(txp<-200||txp>VW+200||typ<-200||typ>VH+200)continue;punchLight(lc,txp,typ,(cf.dying>0?70:150)+Math.sin(Date.now()/120+cf.tx*3)*8,.86)} /* fogata: ilumina un poco más que la antorcha */
 if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(!curCave||pt.cave!==curCave.idx):pt.cave!==-1)continue;if(pt.lit===false)continue;const fp=pt.fall?Math.min(1,(Date.now()-pt.fall.t0)/220):1;const ftx=pt.fall?pt.fall.fx+(pt.fall.tx-pt.fall.fx)*fp:pt.tx,fty=pt.fall?pt.fall.fy+(pt.fall.ty-pt.fall.fy)*fp:pt.ty;const txp=ftx*T+16-cx,typ=fty*T+(pt.ground?13:7)-cy;if(txp<-140||txp>VW+140||typ<-140||typ>VH+140)continue;punchLight(lc,txp,typ+4,104+Math.sin(Date.now()/110+pt.tx*3+pt.ty)*7,.84)}
   /* Fase 6: luces extra con tope (explosiones, bolas del jefe, ácido). */
   for(const f of FxL)punchLight(lc,f.x-cx,f.y-cy,f.r,.85*(f.l/.14));
@@ -1992,6 +2108,7 @@ if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(
  if(!inCave&&flash>0){X.fillStyle='rgba(255,255,255,'+(flash*.5)+')';X.fillRect(0,0,VW,VH)}
  if(_pon)_t0=performance.now();if(typeof buildVignette==='function')buildVignette();if(vigCv)X.drawImage(vigCv,lx-(vigCv.width>>1),ly-(vigCv.height>>1));else{const vigS=Math.hypot(VW,VH)*2.1;X.drawImage(vigSpr,lx-vigS/2,ly-vigS/2,vigS,vigS)}if(_pon)_perf.sec.vig=performance.now()-_t0;
  if(typeof drawLadderPrompt==='function')drawLadderPrompt(cx,cy);
+ if(typeof drawCampfireSigns==='function')drawCampfireSigns(cx,cy); /* TRONCOS legible sobre hierba y objetos */
  /* La crucecita blanca de la mira (teclado) se oculta mientras se ve la
     vista previa verde/roja de la antorcha: ahí manda el sprite, no la
     cruz (orden de Stiven 2026-12-11). Con mando se conserva su mira.
