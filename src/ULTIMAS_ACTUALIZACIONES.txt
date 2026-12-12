@@ -1,3 +1,10 @@
+2026-12-12 09:00:43
+- EXPLOSIONES DE GRANADA Y DINAMITA con Pixelbolt (orden de Stiven): una sola explosión unida y orgánica generada con la guía de explosiones de Pixelbolt (32 frames): destello, bola de fuego que crece con brasas, sube, se enfría a rojo y se vuelve humo gris que se disipa; sustituye al anillo y la elipse dibujados por código
+- Mismo efecto para granada y dinamita, a escala según su radio (granada 112, dinamita 210); la dinamita en cadena explota con su retardo de siempre y cada explosión se voltea según su posición para no verse idénticas
+- Solo cambia el aspecto visual y el humo posterior: daño, radios y tiempos de mecha intactos. El barril explosivo NO se tocó (usa otro sistema), queda pendiente de la orden de Stiven
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado en modo DIOS en OLEADAS con video: granadas a grupos de zombis y dinamitas en cadena; cero errores de consola
+
 2026-12-11 22:02:25
 - CORRECCIÓN DE CHARCOS (orden de Stiven): los charcos se veían muy azules, como slimes; ahora tiran a TRANSPARENTES, se ve el suelo de debajo a través del agua y solo queda un brillo/onda sutil en la superficie
 - La salpicadura al pisarlos también va en tono transparente (hoja desaturada, aclarada y con alfa baja), sin gotas azules sólidas
@@ -13,12 +20,3 @@
 - Piloto en modo DIOS: botón 12 de la barra DIOS fuerza lluvia y adelanta la formación de charcos para probarlo sin esperar el clima
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado jugando en modo DIOS con video: lluvia sin charcos al principio, charcos tras minutos de juego, salpicadura al pisarlos caminando y corriendo, secado lento tras cesar sin desaparición brusca en pantalla; cero errores de consola
-
-2026-12-11 21:29:41
-- INCENDIO DE MUROS DE MADERA (orden de Stiven): si un zombi en llamas toca un muro de madera (solo madera: piedra, ladrillo y hierro nunca) durante 2,5 segundos seguidos, ese tile de muro se incendia; si se separa, el contador decae
-- El tile incendiado arde con la MISMA llama Pixelbolt v7 del zombi, UNA sola llama unida que crece por fases: fase 1 chiquita, a los 3 s fase 2 más alta, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3 (ya no las 3 lengüitas de antes en los muros)
-- Propagación lenta tile a tile: después de 40 a 60 segundos ardiendo (sorteado en cada tile) el fuego salta a UN muro vecino de madera, y así sucesivamente; eliminada la propagación rápida anterior
-- Deterioro poco a poco: 1,5 de daño por segundo, la madera típica tarda unos 80 s en caer (casi siempre propaga antes de caer); al caer quedan restos visibles: valla caída con cenizas y tablones carbonizados, que se guardan en la partida de supervivencia junto con los muros ardiendo
-- Lluvia: un muro aislado ardiendo se apaga a los 3 s, dentro de una base cercada sigue ardiendo; el sonido continuo de arder suena también por muros, sin duplicarse
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado jugando: contacto e incendio, fases de la llama en el tile, salto al vecino (reloj acelerado en la prueba y rango 40-60 muestreado en código), deterioro medido 1,5/s, restos con cenizas, piedra no arde, lluvia apaga, guardado/carga; video del proceso; cero errores de consola
