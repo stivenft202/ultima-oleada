@@ -1,0 +1,145 @@
+{
+ "format": "pixelforge-fluid",
+ "version": 1,
+ "name": "niebla-baja",
+ "width": 128,
+ "height": 64,
+ "palette": {
+  "f": "#dde3ea26",
+  "F": "#e6ebf240",
+  "V": "#f2f5f95c",
+  "W": "#fbfcfd73"
+ },
+ "effects": {
+  "niebla-baja": {
+   "frames": 16,
+   "duration": 160,
+   "loop": true,
+   "seed": 41,
+   "buoyancy": 0.02,
+   "weight": 0.35,
+   "vorticity": 0.55,
+   "dissipation": 0.05,
+   "cooling": 0.01,
+   "drag": 0.03,
+   "emitters": [
+    {
+     "name": "banco-1",
+     "at": [
+      18,
+      52
+     ],
+     "radius": 17,
+     "rate": 1,
+     "density": 0.34,
+     "temperature": 0.08,
+     "falloff": 0.85,
+     "velocity": [
+      0.65,
+      -0.06
+     ],
+     "noise": 1.1,
+     "flicker": 0.35,
+     "pulse": {
+      "amplitude": 0.7,
+      "period": 16
+     }
+    },
+    {
+     "name": "banco-2",
+     "at": [
+      50,
+      45
+     ],
+     "radius": 17,
+     "rate": 1,
+     "density": 0.34,
+     "temperature": 0.08,
+     "falloff": 0.85,
+     "velocity": [
+      0.65,
+      -0.06
+     ],
+     "noise": 1.1,
+     "flicker": 0.35,
+     "pulse": {
+      "amplitude": 0.7,
+      "period": 16,
+      "phase": 5
+     }
+    },
+    {
+     "name": "banco-3",
+     "at": [
+      82,
+      52
+     ],
+     "radius": 17,
+     "rate": 1,
+     "density": 0.34,
+     "temperature": 0.08,
+     "falloff": 0.85,
+     "velocity": [
+      0.65,
+      -0.06
+     ],
+     "noise": 1.1,
+     "flicker": 0.35,
+     "pulse": {
+      "amplitude": 0.7,
+      "period": 16,
+      "phase": 10
+     }
+    },
+    {
+     "name": "banco-4",
+     "at": [
+      114,
+      45
+     ],
+     "radius": 17,
+     "rate": 1,
+     "density": 0.34,
+     "temperature": 0.08,
+     "falloff": 0.85,
+     "velocity": [
+      0.65,
+      -0.06
+     ],
+     "noise": 1.1,
+     "flicker": 0.35,
+     "pulse": {
+      "amplitude": 0.7,
+      "period": 16,
+      "phase": 13
+     }
+    }
+   ],
+   "look": [
+    {
+     "field": "density",
+     "colors": [
+      "f",
+      "F",
+      "V",
+      "W"
+     ],
+     "thresholds": [
+      0.07,
+      0.18,
+      0.38,
+      0.75
+     ],
+     "dither": 0.75,
+     "pattern": "bayer4"
+    }
+   ],
+   "cleanup": {
+    "strays": true
+   }
+  }
+ },
+ "sheet": {
+  "columns": 4
+ }
+}
