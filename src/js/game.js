@@ -483,7 +483,7 @@ function grenadeTick(dt){
   const g=grenades[i];g.t+=dt;
   if(g.t>=GRENADE_FUSE){grenades.splice(i,1);grenadeExplode(g)}
  }
- for(let i=grenadeFx.length-1;i>=0;i--){grenadeFx[i].t+=dt;if(grenadeFx[i].t>.55)grenadeFx.splice(i,1)}
+ for(let i=grenadeFx.length-1;i>=0;i--){grenadeFx[i].t+=dt;if(grenadeFx[i].t>1.344)grenadeFx.splice(i,1)} /* explosión Pixelbolt: 32 frames x 42 ms, con humo posterior */
 }
 
 /* ---------- DINAMITA + MECHERO (orden Stiven 2026-12-10) ----------
@@ -835,7 +835,6 @@ try{
 function drawGrenadeAim(){
  if(st!=='play')return;
  if(typeof drawDynamite==='function')drawDynamite();
- if(inCave&&!(typeof inBunker!=='undefined'&&inBunker))return;
  /* granadas en vuelo / en el suelo con la mecha parpadeando */
  for(const g of grenades){
   const p=Math.min(1,g.t/g.flight);
@@ -846,16 +845,15 @@ function drawGrenadeAim(){
   X.fillStyle='#8a919c';X.fillRect(x-camX-2,y-camY-10,4,4);
   if(p>=1&&Math.floor(g.t*10)%2===0){X.fillStyle='#ff3b30';X.beginPath();X.arc(x-camX,y-camY-12,2.5,0,7);X.fill()}
  }
- /* onda de la explosión */
+ /* Explosión Pixelbolt (2026-12-12): una sola bola de fuego unida que
+    crece, sube, se enfría y se vuelve humo (drawExplosionFx en
+    renderer.js), a escala según el radio: granada 112, dinamita 210
+    (fx.big). Sustituye al anillo y la elipse dibujados por código.
+    Daño, radios y mechas sin cambios. */
  for(const fx of grenadeFx){
-  const p=fx.t/.55;
-  X.save();X.globalAlpha=(1-p)*.85;
-  X.strokeStyle='#ffd166';X.lineWidth=5*(1-p)+1;
-  const _fr=fx.big?DYN_R:GRENADE_R;X.beginPath();X.ellipse(fx.x-camX,fx.y-camY,_fr*p,_fr*p*.72,0,0,7);X.stroke();
-  X.globalAlpha=(1-p)*.5;X.fillStyle='#ff9a3a';
-  X.beginPath();X.ellipse(fx.x-camX,fx.y-camY,44*(1-p*.4),32*(1-p*.4),0,0,7);X.fill();
-  X.restore();
+  if(typeof drawExplosionFx==='function')drawExplosionFx(fx,camX,camY);
  }
+ if(inCave&&!(typeof inBunker!=='undefined'&&inBunker))return; /* la mira no va en cueva; la explosión sí se ve */
  if(!grenadeAim||!activeGrenade())return;
  const[tx,ty]=grenadeTarget();
  const sx=P.x,sy=P.y-16;
