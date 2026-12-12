@@ -1,0 +1,17 @@
+2026-12-11 20:36:00
+- Llama del zombi ardiendo AHORA con la hoja de sprites Pixelbolt v7 aprobada por Stiven (16 frames de simulación de fuego, un frame cada 70 ms): UNA sola llama unida que lame hacia arriba y cambia de forma en cada frame, ya no el iglú naranja dibujado por caminos
+- Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta; el tamaño lo da la fase y el movimiento lo dan los frames; sonido continuo de arder y propagación sin cambios
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado jugando con el lanzallamas: prende en fase 1, fase 2 a los 3,13 s de juego, tirada alta a fase 3 y tirada baja se queda en fase 2, muerte con cadáver quemado, bucle de arder suena y se apaga; video del zombi ardiendo; cero errores de consola
+
+2026-12-11 19:53:00
+- Llama del zombi ardiendo AHORA ANIMADA por frames (9 frames trazados de la hoja 3x3 que pasó Stiven): la llama crece, se dobla a un lado y vuelve sin saltos, en un ciclo fluido de 1 segundo; sigue siendo UNA sola llama unida, nunca 3 llamitas
+- Orden del ciclo (letras de la hoja): H (baja y redonda) -> I -> A (doble punta) -> D -> B (fina) -> F (la más alta, lengua a la derecha) -> G (muesca izquierda) -> C (la más ancha) -> E -> vuelve a H; entre frames se interpola para que el cambio sea continuo
+- LICENCIA: la hoja se llama 360_F_... (Adobe Stock) y no hay evidencia de licencia, así que la imagen NO se incrustó: los frames son números trazados a mano por código, no píxeles del stock; si Stiven confirma que la compró, se puede incrustar la hoja tal cual
+- Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta; el tamaño lo da la fase y el movimiento lo dan los frames
+- Verificado en el juego con secuencia de 9 capturas (la llama cambia de alto: 102 a 154 px en fase 2), zoom en las 3 fases, video del ciclo, y regresión completa: muerte a los ~21 s, cadáver quemado, explosivo nunca arde, muro en llamas y jugador ardiendo intactos; cero errores de consola
+
+2026-12-11 19:30:33
+- Llama del zombi ardiendo ARREGLADA de raíz (ya no se divide en 3 llamitas al crecer): antes eran 3 lenguas con parpadeo propio y cada una se movía por su lado; ahora es UNA sola llama calcada de la referencia (zombi verde con llama grande), un solo camino con 3 puntas que nacen del mismo cuerpo, con centro casi blanco y bordes naranja/amarillo
+- Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta sin exagerar
+- Verificado jugando con el lanzallamas y con zoom en las 3 fases: una sola masa continua en cada una, sin lenguas sueltas; sin cambios en lo demás
