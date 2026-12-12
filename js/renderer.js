@@ -1695,12 +1695,16 @@ function drawCampfireAt(sx,sy,c,alpha){
  const n=c.logs||0;
  for(let i=0;i<Math.min(3,n);i++){const lx=sx-7+i*7;log(lx,sy-7,5,6,'#5a3f22');log(lx,sy-7,5,2,'#c8a868')}
  if(c.lit||c.dying>0){
-  const sc=c.dying>0?.42:.88;
-  glowLight(X,sx,sy-8,52*sc+14,'255,170,70',.30);
+  /* Llama proporcionada a los 4 troncos (ancho ~28 px) y al sprite
+     (orden 2026-12-12): escala .46 = llama de ~40x21 px, antes .88
+     (~76 px, más ancha que el personaje). La LUZ no cambia: el
+     punchLight de 150 px sigue igual en la capa de oscuridad. */
+  const sc=c.dying>0?.24:.46;
+  glowLight(X,sx,sy-6,46,'255,170,70',.30);
   drawBurnFlames(sx,sy+8,sc,(c.tx||0)*3+(c.ty||0));
   /* brasas */
   const t=performance.now()/1000;
-  for(let i=0;i<5;i++){const ph=(t*.5+i*.37)%1;X.fillStyle='rgba(255,180,80,'+(0.8*(1-ph)).toFixed(2)+')';X.fillRect(Math.round(sx-6+((i*37)%13)+Math.sin(t*3+i)*2),Math.round(sy-12-ph*22),2,2)}
+  for(let i=0;i<5;i++){const ph=(t*.5+i*.37)%1;X.fillStyle='rgba(255,180,80,'+(0.8*(1-ph)).toFixed(2)+')';X.fillRect(Math.round(sx-5+((i*37)%11)+Math.sin(t*3+i)*2),Math.round(sy-8-ph*14),2,2)}
  }
  X.restore();
 }
@@ -1717,9 +1721,20 @@ function drawCampfires(cx,cy){
   const sx=Math.round(c.tx*T+16-cx),sy=Math.round(c.ty*T+20-cy);
   if(sx<-70||sx>VW+70||sy<-90||sy>VH+70)continue;
   drawCampfireAt(sx,sy,c,1);
+ }
+}
+/* Carteles de la fogata (TRONCOS, icono de encender, barrita) en capa
+   ALTA, después de hierba alta, árboles, objetos del suelo y
+   personajes (orden 2026-12-12): antes se dibujaban con la base y la
+   hierba alta de delante tapaba el texto TRONCOS. */
+function drawCampfireSigns(cx,cy){
+ if(typeof placedCampfires==='undefined'||inCave||!placedCampfires.length)return;
+ for(const c of placedCampfires){
+  const sx=Math.round(c.tx*T+16-cx),sy=Math.round(c.ty*T+20-cy);
+  if(sx<-70||sx>VW+70||sy<-90||sy>VH+70)continue;
   if(c.lit||c.dying>0){
    /* barrita verde encima: baja con el tiempo de juego (5 horas) */
-   const bw=34,bx=sx-bw/2,by=sy-46;
+   const bw=34,bx=sx-bw/2,by=sy-34;
    X.fillStyle='rgba(42,29,18,.75)';X.fillRect(bx-1,by-1,bw+2,7);
    X.fillStyle='#3a2c1c';X.fillRect(bx,by,bw,5);
    X.fillStyle='#58c84e';X.fillRect(bx,by,Math.max(0,Math.round(bw*(c.fuel||0))),5);
@@ -1773,10 +1788,10 @@ function drawGatherNodes(cx,cy){
   const hov=hoverAt(x,y,26);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,n.big?15:10,3,0,0,6.3);X.fill();
   if(n.kind==='piedra'){R(x-8,y-4,9,7,'#7a7a72');R(x-8,y-4,9,2,'#9a9a92');R(x+1,y-2,7,6,'#6a6a62');if(n.big){R(x-4,y-10,11,8,'#8a8a82');R(x-4,y-10,11,2,'#a8a8a0')}}
-  else if(n.kind==='arena'){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x,y,13,6,0,0,6.3);X.fill();X.fillStyle='#e8d49a';X.beginPath();X.ellipse(x,y-3,8,4,0,0,6.3);X.fill();if(n.big){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x+9,y+1,7,4,0,0,6.3);X.fill()}}
-  else if(n.kind==='arcilla'){R(x-10,y-2,20,6,'#9a5a3a');R(x-7,y-5,13,4,'#b06a44');R(x-3,y-3,4,2,'#c47a50');if(n.big)R(x+2,y-8,9,5,'#a05f3c')}
+  else if(n.kind==='arena'){X.fillStyle='#c9a85e';X.beginPath();X.ellipse(x,y+1,14,6,0,0,6.3);X.fill();X.fillStyle='#e8d49a';X.beginPath();X.ellipse(x-2,y-3,9,5,0,0,6.3);X.fill();X.fillStyle='#f4e4ae';X.beginPath();X.ellipse(x-3,y-5,5,3,0,0,6.3);X.fill();R(x+5,y-2,3,2,'#fff0c0');R(x-9,y,2,2,'#fff0c0');if(n.big){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x+10,y+2,7,4,0,0,6.3);X.fill()}}
+  else if(n.kind==='arcilla'){X.fillStyle='#7e4526';X.beginPath();X.ellipse(x,y+2,13,5,0,0,6.3);X.fill();R(x-11,y-3,22,6,'#9a5a3a');R(x-8,y-7,15,5,'#b06a44');R(x-4,y-10,8,4,'#c47a50');R(x-2,y-9,3,2,'#e0a878');R(x+6,y-4,3,2,'#8a4f30');if(n.big){R(x+4,y-9,9,6,'#a05f3c');R(x+6,y-11,5,3,'#c47a50')}}
   else if(n.kind==='cemento'){R(x-9,y-3,18,7,'#a8a8a2');R(x-6,y-7,12,5,'#bcbcb4');R(x-2,y-5,4,3,'#d0d0c8');if(n.big)R(x+3,y-10,8,6,'#b0b0a8')}
-  else if(n.kind==='yesca'){R(x-9,y-1,18,3,'#8a7a3a');R(x-6,y-5,3,6,'#a8944a');R(x-1,y-7,3,8,'#c9b86a');R(x+4,y-5,3,6,'#a8944a');if(n.big){R(x-11,y-4,3,5,'#8a7a3a');R(x+8,y-4,3,5,'#8a7a3a')}}
+  else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894');R(x+6,y-5,3,3,'#8a7a3a');if(n.big){R(x-13,y-5,3,6,'#8a7a3a');R(x+10,y-5,3,6,'#8a7a3a');R(x-1,y-15,3,5,'#e8d894')}}
   else if(n.kind==='fibra'){const v=(n.tx*7+n.ty*13)%4;
    /* Plantitas de fibra: verde lima claro con puntas crema, más altas y
       visibles que la hierba decorativa, sin romper la estética. */
@@ -1804,7 +1819,7 @@ function drawSurfaceMines(cx,cy){
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){X.save();X.translate(x,y-34);X.rotate(-0.5);X.fillStyle='#7a5a34';X.fillRect(-1.5,-8,3,16);X.fillStyle='#c8c8d0';X.fillRect(-8,-11,16,3);X.fillRect(-8,-11,2,5);X.fillRect(6,-11,2,5);X.restore()}}
  }
 }
-function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30))hoverRing(x,y+3,20,8)}}
+function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30))hoverRing(x,y+3,20,8)}}
 function drawCaveMines(cx,cy){
  if(typeof curMines==='undefined')return;
  const COL={cobre:'#c87a3a',carbon:'#2a2a30',hierro:'#c8c8d0',plata:'#e8e8f4',acero:'#9ab0c4',oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#4a4a66'};
@@ -2095,6 +2110,7 @@ if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(
  if(!inCave&&flash>0){X.fillStyle='rgba(255,255,255,'+(flash*.5)+')';X.fillRect(0,0,VW,VH)}
  if(_pon)_t0=performance.now();if(typeof buildVignette==='function')buildVignette();if(vigCv)X.drawImage(vigCv,lx-(vigCv.width>>1),ly-(vigCv.height>>1));else{const vigS=Math.hypot(VW,VH)*2.1;X.drawImage(vigSpr,lx-vigS/2,ly-vigS/2,vigS,vigS)}if(_pon)_perf.sec.vig=performance.now()-_t0;
  if(typeof drawLadderPrompt==='function')drawLadderPrompt(cx,cy);
+ if(typeof drawCampfireSigns==='function')drawCampfireSigns(cx,cy); /* TRONCOS legible sobre hierba y objetos */
  /* La crucecita blanca de la mira (teclado) se oculta mientras se ve la
     vista previa verde/roja de la antorcha: ahí manda el sprite, no la
     cruz (orden de Stiven 2026-12-11). Con mando se conserva su mira.
