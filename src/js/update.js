@@ -234,14 +234,57 @@ function fogTarget(){
  }
  return 0;
 }
-function fogSpawn(upwind){
+/* Anti-popping (corrección 2026-12-12, orden de Stiven): ningún banco
+   aparece de golpe dentro de la vista. Dos vías, nunca un salto:
+   - Siembra inicial (la niebla empieza / botón DIOS 14): los bancos
+     nacen repartidos alrededor del jugador pero con fade=0 y entran
+     gradual en ~3 s (además la intensidad global ya sube gradual).
+   - Reciclado y reposiciones con la niebla ya activa: el banco nace
+     FUERA de la pantalla con margen (a barlovento, o por delante si el
+     jugador se desplaza rápido, para que entre por el borde al avanzar)
+     y también con fade=0 como doble seguro. Antes el reciclado
+     vertical teletransportaba el banco a |y-P.y|<=VH*.6 (dentro de la
+     vista) y la siembra caía en ±VW*.8/±VH*.65 ya visible: de ahí el
+     golpe al desplazarse. */
+function fogViewXY(){
+ /* Vista OBJETIVO centrada en el jugador (la cámara suave va
+    retrasada al desplazarse rápido: reciclar respecto a la vista
+    retrasada podía dejar el banco dentro de la vista al alcanzarla). */
+ let vx=P.x-VW/2,vy=P.y-12-VH/2;
+ if(typeof MW!=='undefined')vx=Math.max(0,Math.min(MW*T-VW,vx));
+ if(typeof MH!=='undefined')vy=Math.max(0,Math.min(MH*T-VH,vy));
+ return [vx,vy];
+}
+function fogPlaceOutside(b){
+ const [vx,vy]=fogViewXY();
+ const pvx=fogEv.pvx||0,pvy=fogEv.pvy||0,ps=Math.hypot(pvx,pvy);
+ const margin=rr(50,190);
+ /* Lado de nacimiento: si el jugador se mueve, por delante de su
+    marcha (entra por el borde al avanzar); quieto o lento, a
+    barlovento (izquierda, el viento deriva hacia +x). */
+ let side='left';
+ if(ps>70){
+  if(Math.abs(pvx)>=Math.abs(pvy))side=pvx>0?'right':'left';
+  else side=pvy>0?'bottom':'top';
+ }else if(Math.random()<.22)side=Math.random()<.5?'top':'bottom';
+ if(side==='left'){b.x=vx-margin-b.w/2;b.y=vy+rr(-VH*.15,VH*1.15)}
+ else if(side==='right'){b.x=vx+VW+margin+b.w/2;b.y=vy+rr(-VH*.15,VH*1.15)}
+ else if(side==='top'){b.x=vx+rr(-VW*.15,VW*1.15);b.y=vy-margin-b.h/2}
+ else{b.x=vx+rr(-VW*.15,VW*1.15);b.y=vy+VH+margin+b.h/2}
+ b.fade=0;b.ph=Math.random()*16;
+}
+function fogSpawn(seed){
  const w=rr(430,780),h=w*rr(.24,.32);
- fogBanks.push({x:P.x+(upwind?-VW*.75:rr(-VW*.8,VW*.8)),y:P.y+rr(-VH*.65,VH*.65),
-  w:w,h:h,a:rr(.8,1.1),ph:Math.random()*16,flip:Math.random()<.5?-1:1,vy:rr(-2.5,2.5)});
+ const b={x:P.x,y:P.y,w:w,h:h,a:rr(.8,1.1),ph:Math.random()*16,
+  flip:Math.random()<.5?-1:1,vy:rr(-2.5,2.5),fade:0};
+ if(seed){ /* siembra inicial: repartido, invisible, fade gradual */
+  b.x=P.x+rr(-VW*.75,VW*.75);b.y=P.y+rr(-VH*.7,VH*.7);
+ }else fogPlaceOutside(b);
+ fogBanks.push(b);
 }
 function godFog(){ /* forzar la niebla solo para la prueba (botón DIOS 14) */
  setWeather('sunny');gameMin=430;fogEv.forced=true;
- while(fogBanks.length<FOG_MAX)fogSpawn(false);
+ while(fogBanks.length<FOG_MAX)fogSpawn(true);
  toast('NIEBLA BAJA (PILOTO DIOS)')}
 function fogTick(dt){
  const day=wxDayIndex();
@@ -254,16 +297,33 @@ function fogTick(dt){
  const target=fogTarget();
  const rate=fogEv.forced?.25:.02; /* natural: entra/sale en ~50 s reales */
  fogEv.intensity+=Math.max(-rate*dt,Math.min(rate*dt,target-fogEv.intensity));
- if(fogEv.intensity<=0.001){fogEv.intensity=0;if(fogBanks.length)fogBanks.length=0;return}
- while(fogBanks.length<FOG_MAX)fogSpawn(fogBanks.length>4);
+ if(fogEv.intensity<=0.001){fogEv.intensity=0;if(fogBanks.length)fogBanks.length=0;fogEv.px=P.x;fogEv.py=P.y;return}
+ /* Velocidad del jugador (suavizada) para reciclar por delante de su
+    marcha; un salto enorme en un tick es teletransporte: la niebla
+    se desvanece y reaparece gradual, nunca de golpe en el sitio nuevo. */
+ if(dt>0&&fogEv.px!==undefined){
+  const jx=P.x-fogEv.px,jy=P.y-fogEv.py;
+  if(Math.hypot(jx,jy)>VW*.8){for(const b of fogBanks)b.fade=0;fogEv.pvx=0;fogEv.pvy=0}
+  else{fogEv.pvx=(fogEv.pvx||0)*.8+(jx/dt)*.2;fogEv.pvy=(fogEv.pvy||0)*.8+(jy/dt)*.2}
+ }
+ fogEv.px=P.x;fogEv.py=P.y;
+ /* Siembra inicial con fade; reposiciones ya con niebla activa nacen
+    fuera de pantalla (fogPlaceOutside). */
+ const seeding=fogBanks.length===0;
+ while(fogBanks.length<FOG_MAX)fogSpawn(seeding);
+ const [vx,vy]=fogViewXY();
  for(const b of fogBanks){
   b.x+=fogEv.wind*dt;b.y+=b.vy*dt+Math.sin(performance.now()/4000+b.ph)*2*dt;
-  /* Reciclado: banco que sale por sotavento o queda muy lejos vuelve
-     a barlovento, fuera de vista; nunca aparece de golpe en pantalla. */
-  if(b.x-b.w/2>P.x+VW*.95||Math.hypot(b.x-P.x,b.y-P.y)>1700){
-   b.x=P.x-VW*.8-b.w/2;b.y=P.y+rr(-VH*.65,VH*.65);b.ph=Math.random()*16;
+  if(b.fade===undefined)b.fade=1; /* bancos de partidas viejas en sesión */
+  b.fade=Math.min(1,b.fade+dt/3); /* entrada gradual ~3 s, por tiempo real */
+  /* Reciclado SOLO cuando el banco quedó totalmente fuera de la vista
+     ampliada (margen 260 px): nunca se mueve un banco que se esté
+     viendo, ni siquiera un borde. Al reciclar nace fuera de pantalla
+     con margen y fade=0 (fogPlaceOutside): entra derivando o al
+     avanzar el jugador, sin popping en ninguna dirección. */
+  if(b.x+b.w/2<vx-260||b.x-b.w/2>vx+VW+260||b.y+b.h/2<vy-260||b.y-b.h/2>vy+VH+260){
+   fogPlaceOutside(b);
   }
-  if(Math.abs(b.y-P.y)>VH*.95)b.y=P.y+rr(-VH*.6,VH*.6);
  }
 }
 function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDDLE_DELAY_MIN+2);
@@ -301,10 +361,10 @@ function upd(dt){
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
  updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
-  if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'#9ac8f0',1,'p'))}}
+  if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
  if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
- {if(inCave)Wx.length=0;let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.k==='r'&&rainShelteredAt(w.x,w.y+6)){_wxFree.push(w)}else if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ&&!rainShelteredAt(w.x,camY+VH-4))Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'#9ac8f0',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
+ {if(inCave)Wx.length=0;let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.k==='r'&&rainShelteredAt(w.x,w.y+6)){_wxFree.push(w)}else if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ&&!rainShelteredAt(w.x,camY+VH-4))Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'rgba(190,214,222,.35)',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
  if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?198:180):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
  let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?198:180);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
@@ -431,5 +491,5 @@ function upd(dt){
   else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
   else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
   Pk.splice(i,1)}}
- {let pn=0;for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=.94;p.vy*=.94;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=.96;p.vy*=.96;p.s+=12*dt}else{p.vx*=.93;p.vy*=.93}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
+ {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'){}else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}
