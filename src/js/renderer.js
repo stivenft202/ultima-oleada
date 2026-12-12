@@ -138,25 +138,36 @@ function drawPuddleFx(cx,cy){
    formas de aleteo por tono). Cada hoja gira y se balancea por código
    (rotación + vaivén) y proyecta una sombrita en el suelo que se
    acerca conforme cae: así se lee la altura en vista cenital. La
-   lógica (horario, bioma, clima, tope diario) vive en leafTick. */
+   lógica (horario, bioma, clima, tope diario) vive en leafTick.
+   ORDEN DE DIBUJO (corrección 2026-12-12, orden de Stiven): dos
+   pasadas. groundPass=true dibuja SOLO las hojas en el suelo (h=0),
+   en capa de suelo ANTES que personaje/zombis: al pisarlas quedan
+   bajo los pies. groundPass=false dibuja SOLO las del aire (h>0),
+   DESPUÉS de las entidades: vuelan por encima del personaje. */
 let _leafImg=null;
 function leafImg(){if(_leafImg)return _leafImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/hojas_viento_pixelbolt.png__';_leafImg=im;return im}
 leafImg(); /* precarga */
-function drawLeaves(cx,cy){
+function drawLeaves(cx,cy,groundPass){
  if(typeof leaves==='undefined'||inCave||!leaves.length)return;
  const im=leafImg();if(!im||!im.complete||!im.naturalWidth)return;
  X.imageSmoothingEnabled=false;
  for(const L of leaves){
+  const onGround=L.h<=0;
+  if(onGround!==!!groundPass)continue; /* cada pasada, solo su capa */
   const gx=Math.round(L.x-cx),gy=Math.round(L.y-cy);
   if(gx<-60||gx>VW+60||gy<-220||gy>VH+60)continue;
-  /* sombra en el suelo, más tenue cuanto más alta va la hoja */
-  X.fillStyle='rgba(20,30,16,'+(0.20*Math.max(0,1-L.h/220)*L.alpha).toFixed(3)+')';
+  /* sombra en el suelo, más tenue cuanto más alta va la hoja; en el
+     suelo queda una sombrita suave de contacto bajo la hoja */
+  X.fillStyle='rgba(20,30,16,'+((onGround?0.12:0.20*Math.max(0,1-L.h/220))*L.alpha).toFixed(3)+')';
   X.beginPath();X.ellipse(gx,gy,L.size*.30,L.size*.13,0,0,6.3);X.fill();
-  const sx=gx+Math.sin(L.age*L.swayF+L.ph)*7,sy=gy-L.h;
-  const f=L.variant*8+((Math.floor(performance.now()/130+L.ph*8)%8)+8)%8;
+  /* En el suelo la hoja está fija: posición, giro y forma congelados
+     al aterrizar (restX/restRot/restFrame), sin vaivén. */
+  const sx=onGround?gx+(L.restX||0):gx+Math.sin(L.age*L.swayF+L.ph)*7;
+  const sy=onGround?gy:gy-L.h;
+  const f=L.variant*8+(onGround?((L.restFrame||0)%8):((Math.floor(performance.now()/130+L.ph*8)%8)+8)%8);
   X.save();
   X.translate(Math.round(sx),Math.round(sy));
-  X.rotate(L.rot+Math.sin(L.age*L.swayF+L.ph)*.35);
+  X.rotate(L.rot+(onGround?(L.restRot||0):Math.sin(L.age*L.swayF+L.ph)*.35));
   X.globalAlpha=Math.max(0,Math.min(1,L.alpha));
   X.drawImage(im,(f%8)*16,Math.floor(f/8)*16,16,16,-L.size/2,-L.size/2,L.size,L.size);
   X.restore();
@@ -1624,7 +1635,7 @@ function render(){
    camX+=_dx*_k;camY+=_dy*_k;
    if(Math.abs(_tx2-camX)<.05)camX=_tx2;
    if(Math.abs(_ty2-camY)<.05)camY=_ty2}}
- const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
+ const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
  /* Espuma del mar: sigue la costa suave y se mueve (olas vivas, no rejilla). */
  if(_pon)_t0=performance.now();
  if(!inCave&&!inTestZone&&coastNearView(cx,cy)){X.save();X.lineWidth=2;X.strokeStyle='rgba(190,225,245,0.45)';X.setLineDash([16,26]);X.lineDashOffset=-Date.now()/45;X.beginPath();let _st=false,_f0x=0,_f0y=0,_f0v=false,_fLv=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);const _v=fx>=-40&&fx<=VW+40&&fy>=-40&&fy<=VH+40;if(i===0){_f0x=fx;_f0y=fy;_f0v=_v}if(!_v){_st=false;_fLv=false;continue}if(!_st){X.moveTo(fx,fy);_st=true}else X.lineTo(fx,fy);_fLv=_v}if(_f0v&&_fLv)X.lineTo(_f0x,_f0y);X.stroke();X.restore()}
@@ -1727,7 +1738,7 @@ drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&
   disc(X,sx,sy,5,'rgba(122,184,58,.35)');disc(X,sx,sy,4,'#7ab83a');disc(X,sx,sy,2,'#c8f05a');R(sx-1,sy-1,2,2,'#e8ffb0')}
  for(const o of Bo){const ox2=Math.round(o.x-cx),oy2=Math.round(o.y-cy);disc(X,ox2,oy2,12,'rgba(232,116,44,.30)');disc(X,ox2,oy2,9,'#e8742c');disc(X,ox2,oy2,5,'#ffd166');R(ox2-2,oy2-2,4,4,'#fff3b0')}
  for(const b of Bu){if(b.boom>0){drawRocketBullet(b,cx,cy);continue}const bx=b.x-cx,by=b.y-cy,tx=bx-b.vx*.02,ty=by-b.vy*.02;Ln(bx,by,tx,ty,'#ffe9a0',2);Ln(bx,by,tx,ty,'#ffffff',1)}
- if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy);for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'#9ac8f0');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
+ if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'#9ac8f0');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
  if(Dm.length){X.font='8px "Press Start 2P",monospace';X.textAlign='center';for(const d of Dm){const dx=Math.round(d.x-cx),dy=Math.round(d.y-cy);X.fillStyle='rgba(0,0,0,.65)';X.fillText(d.n,dx+1,dy+1);X.fillStyle='rgba(255,209,102,'+Math.min(1,d.l/.3)+')';X.fillText(d.n,dx,dy)}}
  if(!inCave)for(const w of Wx){if(w.k==='r'){if(typeof rainShelteredAt==='function'&&rainShelteredAt(w.x,w.y+6))continue;R(w.x-cx,w.y-cy,1,6,'#7ab8e8')}else{const ss=w.vy>45?2:1;R(w.x-cx,w.y-cy,ss,ss,'#f0f0f0')}}
  if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;const fx=_mz?_mz.x-cx:P.x-cx+Math.cos(aim)*18,fy=_mz?_mz.y-cy:P.y-12-cy+Math.sin(aim)*18;disc(X,Math.round(fx),Math.round(fy),7,'rgba(255,243,176,.35)');Ln(fx-8,fy,fx+8,fy,'#fff3b0',2);Ln(fx,fy-8,fx,fy+8,'#fff3b0',2);Ln(fx-5,fy-5,fx+5,fy+5,'#ffe9a0',1);Ln(fx-5,fy+5,fx+5,fy-5,'#ffe9a0',1);R(Math.round(fx)-2,Math.round(fy)-2,4,4,'#ffffff');if(typeof WP!=='undefined'&&WP[P.wi]&&WP[P.wi].kind==='flame')drawFlameJet(fx,fy,aim)}
