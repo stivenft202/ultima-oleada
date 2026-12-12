@@ -841,5 +841,9 @@
  "items/smg.webp": {
   "bytes": 4752,
   "mime": "image/webp"
+ },
+ "images/charco_salpica_pixelbolt.png": {
+  "bytes": 1499,
+  "mime": "image/png"
  }
 }
