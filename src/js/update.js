@@ -73,8 +73,13 @@ function puddleTick(dt){
 /* Hojas volando (evento ambiental, orden de Stiven 2026-12-12): hojas
    sueltas cayendo poco a poco con la brisa, sin venir de un árbol en
    concreto: nacen repartidas en un rango considerable alrededor del
-   jugador, pocas, con vaivén y giro suaves, y se desvanecen al llegar
-   al suelo o salir de vista. Sprites Pixelbolt (hoja hojas_viento,
+   jugador, pocas, con vaivén y giro suaves. CORRECCIÓN 2026-12-12
+   (orden de Stiven): al llegar al suelo la hoja QUEDA ahí, fija donde
+   cayó, sin desvanecerse frente al jugador; solo desaparece cuando
+   queda fuera de su visión (fuera de pantalla con margen, como los
+   charcos). En el aire sí va encima del personaje; en el suelo se
+   dibuja DEBAJO de personaje/zombis (al pisarla queda bajo los pies).
+   Sprites Pixelbolt (hoja hojas_viento,
    receta hojas_viento_pixelbolt_receta.fx.json: 3 tonos x 8 formas de
    aleteo); el movimiento (caída, brisa, vaivén, giro) va por código.
    Reglas: SOLO entre las 12:00 y las 16:00 de juego, SOLO en pradera
@@ -84,6 +89,22 @@ function puddleTick(dt){
    eventos (35% ninguno, 30% uno, 20% dos, 15% tres); si sucede, se
    ve máximo otras dos veces ese día, o ninguna. */
 let leaves=[],leafEv={day:-1,plan:[],done:0,active:0,spawnLeft:0,spawnT:0,wind:14,fading:false,forced:false};
+/* Tope de hojas en el suelo: un evento deja 10-16 y hay máximo 3 al
+   día (48/día si el jugador no se mueve de la zona). 140 ≈ 3 días
+   completos quedándose en el mismo sitio. La limpieza normal es solo
+   fuera de vista; el tope solo obliga a retirar una visible en el
+   caso extremo de superar 140 hojas TODAS a la vista a la vez. */
+const LEAF_GROUND_MAX=140;
+function leafOnScreen(L){return L.x>camX-80&&L.x<camX+VW+80&&L.y>camY-80&&L.y<camY+VH+80}
+function leafGroundPrune(){
+ let ground=leaves.filter(l=>l.h<=0);
+ while(ground.length>LEAF_GROUND_MAX){
+  ground.sort((a,b)=>(b.groundT||0)-(a.groundT||0)); /* más vieja primero */
+  let victim=ground.find(l=>!leafOnScreen(l))||ground[0];
+  leaves.splice(leaves.indexOf(victim),1);
+  ground=leaves.filter(l=>l.h<=0);
+ }
+}
 function leafPlanForDay(day){
  const rng=wxRng((((typeof mapSeed!=='undefined'?mapSeed:7)*2654435761)^(day*2246822519)^0x4C454146)>>>0);
  const r=rng(),n=r<.35?0:r<.65?1:r<.85?2:3,times=[];
@@ -138,7 +159,7 @@ function leafTick(dt){
    leafEv.spawnT-=dt;
    if(leafEv.spawnT<=0){leafEv.spawnT=rr(.35,.8);
     const n=Math.min(leafEv.spawnLeft,Math.random()<.4?2:1);
-    for(let i=0;i<n&&leaves.length<26;i++){leafSpawn();leafEv.spawnLeft--}}
+    for(let i=0;i<n&&leaves.filter(l=>l.h>0).length<26;i++){leafSpawn();leafEv.spawnLeft--}}
   }
  }
  for(let i=leaves.length-1;i>=0;i--){const L=leaves[i];L.age+=dt;
@@ -147,14 +168,35 @@ function leafTick(dt){
    L.x+=(leafEv.wind+Math.sin(L.age*L.swayF+L.ph)*14)*dt;
    L.y+=(L.vy+Math.cos(L.age*L.swayF*.8+L.ph)*6)*dt;
    L.rot+=L.rotV*dt;
+   if(L.h===0){ /* aterrizó: queda fija donde cayó (sin vaivén ni giro) */
+    L.groundT=0;
+    L.restX=Math.sin(L.age*L.swayF+L.ph)*7;
+    L.restRot=Math.sin(L.age*L.swayF+L.ph)*.35;
+    L.restFrame=Math.floor(L.ph*8)%8;
+   }
   }else L.groundT+=dt;
   let a=Math.min(1,L.age); /* aparece gradual, nunca de golpe */
-  if(L.groundT>0)a*=Math.max(0,1-L.groundT/2.5);
-  if(leafEv.fading)L.fade=(L.fade===undefined?1:L.fade)-dt*.45;
+  if(L.h>0){
+   /* Solo las que van en el aire se retiran desvaneciéndose si el
+      evento se corta (lluvia/nieve, fin de horario, cueva). */
+   if(leafEv.fading)L.fade=(L.fade===undefined?1:L.fade)-dt*.45;
+  }else if(L.fade!==undefined&&L.fade<1){
+   /* Ya en el suelo NO se desvanece: si venía medio transparente del
+      aire, recupera su opacidad poco a poco y se queda. */
+   L.fade=Math.min(1,L.fade+dt*.8);
+  }
   L.alpha=a*(L.fade===undefined?1:Math.max(0,L.fade));
-  if(L.alpha<=0||L.groundT>2.5||Math.hypot(L.x-P.x,L.y-P.y)>950)leaves.splice(i,1);
+  if(L.h>0){
+   if(L.alpha<=0||Math.hypot(L.x-P.x,L.y-P.y)>950)leaves.splice(i,1);
+  }else if(!inCave&&!(typeof inBunker!=='undefined'&&inBunker)&&!(typeof inTestZone!=='undefined'&&inTestZone)&&!leafOnScreen(L)){
+   /* Hoja en el suelo: SOLO desaparece fuera de la visión del
+      jugador (fuera de pantalla con 80 px de margen), nunca frente
+      a él. Bajo tierra no se limpia: al salir sigue donde cayó. */
+   leaves.splice(i,1);
+  }
  }
- if(leafEv.active<=0&&!leaves.length){leafEv.fading=false;leafEv.forced=false}
+ leafGroundPrune();
+ if(leafEv.active<=0&&!leaves.some(l=>l.h>0)){leafEv.fading=false;leafEv.forced=false}
 }
 function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDDLE_DELAY_MIN+2);
  /* Piloto DIOS: siembra unos charcos chiquitos cerca del jugador en
