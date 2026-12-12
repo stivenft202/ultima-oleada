@@ -60,11 +60,13 @@ function drawFlameAt(x,y,w,h,seed){const t=performance.now()/1000;const fl=Math.
 let _burnFlameImg=null;
 function burnFlameImg(){if(_burnFlameImg)return _burnFlameImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/llama_zombi_pixelbolt.png__';_burnFlameImg=im;return im}
 /* Charcos de lluvia (piloto Pixelbolt, 2026-12-11): cuerpo del charco
-   en el suelo (elipse azul con brillo) y salpicadura/ondas con la hoja
-   Pixelbolt charco_salpica (48x32 por frame, rejilla 11x2: salpica
-   0-11, onda 12-21). La lógica (formación tras minutos de juego de
-   lluvia, crecimiento gradual, secado lento fuera de vista) vive en
-   puddleTick (update.js). */
+   en el suelo casi TRANSPARENTE (corrección de Stiven 22:02: nada de
+   masa azul tipo slime; se ve el suelo de debajo, solo un velo húmedo
+   con brillo/onda sutil) y salpicadura/ondas con la hoja Pixelbolt
+   charco_salpica (48x32 por frame, rejilla 11x2: salpica 0-11, onda
+   12-21), también en tono transparente. La lógica (formación tras
+   minutos de juego de lluvia, crecimiento gradual, secado lento fuera
+   de vista) vive en puddleTick (update.js). */
 let _puddleImg=null;
 function puddleImg(){if(_puddleImg)return _puddleImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/charco_salpica_pixelbolt.png__';_puddleImg=im;return im}
 function drawPuddles(cx,cy){
@@ -72,10 +74,13 @@ function drawPuddles(cx,cy){
  for(const q of puddles){const sx=Math.round(q.x-cx),sy=Math.round(q.y-cy);
   if(sx<-50||sx>VW+50||sy<-30||sy>VH+30)continue;
   const rx=q.r,ry=Math.max(2,q.r*.42);
-  X.fillStyle='rgba(31,56,120,.55)';X.beginPath();X.ellipse(sx,sy,rx,ry,0,0,6.3);X.fill();
-  X.fillStyle='rgba(63,166,214,.5)';X.beginPath();X.ellipse(sx,sy-1,rx*.78,ry*.72,0,0,6.3);X.fill();
-  X.fillStyle='rgba(148,230,238,.55)';X.beginPath();X.ellipse(sx-rx*.25,sy-ry*.35,rx*.34,Math.max(1,ry*.3),0,0,6.3);X.fill();
-  X.strokeStyle='rgba(242,255,251,.35)';X.lineWidth=1;X.beginPath();X.ellipse(sx,sy,rx*.92,ry*.85,0,Math.PI*1.05,Math.PI*1.55);X.stroke();
+  /* Velo de agua casi transparente: el suelo se sigue viendo debajo.
+     Solo un oscurecimiento húmedo muy leve en el borde, un tinte
+     grisáceo apenas perceptible en el centro y un brillo sutil. */
+  X.fillStyle='rgba(40,52,48,.14)';X.beginPath();X.ellipse(sx,sy,rx,ry,0,0,6.3);X.fill();
+  X.fillStyle='rgba(190,214,222,.16)';X.beginPath();X.ellipse(sx,sy-1,rx*.8,ry*.74,0,0,6.3);X.fill();
+  X.fillStyle='rgba(255,255,255,.20)';X.beginPath();X.ellipse(sx-rx*.25,sy-ry*.35,rx*.34,Math.max(1,ry*.3),0,0,6.3);X.fill();
+  X.strokeStyle='rgba(255,255,255,.28)';X.lineWidth=1;X.beginPath();X.ellipse(sx,sy,rx*.92,ry*.85,0,Math.PI*1.05,Math.PI*1.55);X.stroke();
  }
 }
 function drawPuddleFx(cx,cy){
@@ -88,9 +93,12 @@ function drawPuddleFx(cx,cy){
   let idx,w,h;
   if(f.kind==='salpica'){idx=Math.floor(p*12);w=f.big?62:50;h=Math.round(w*32/48)}
   else{idx=12+Math.floor(p*5);w=42;h=28}
-  X.globalAlpha=f.kind==='onda'?.8:1;
+  /* Salpicadura en tono transparente: hoja desaturada y aclarada con
+     filtro y alfa baja, para que no salgan gotas azules sólidas. */
+  try{X.filter='saturate(.3) brightness(1.3)'}catch(e){}
+  X.globalAlpha=f.kind==='onda'?.45:.55;
   X.drawImage(im,(idx%11)*48,Math.floor(idx/11)*32,48,32,sx-Math.round(w/2),sy-h+8,w,h);
-  X.globalAlpha=1;
+  X.globalAlpha=1;try{X.filter='none'}catch(e){}
  }
 }
 function drawBurnFlames(sx,sy,scale,seed){
