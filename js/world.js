@@ -1846,15 +1846,30 @@ function buildMap(seed){
     agua, cemento junto a ruinas y arbustos secos de yesca. */
  gatherNodes=[];gatherTaken={};
  {const landOk=(x,y)=>{const t=M[y]&&M[y][x];return (t===0||t===41||t===32||t===20)&&!(typeof waterPx==='function'&&waterPx(x*T+16,y*T+16))};
-  const nearWater=(x,y)=>{for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){const t=M[j]&&M[j][i];if(t===37||t===39||t===40||t===43||t===19||t===100)return true}return false};
+  /* Agua dulce (río 37/43, lago 39, poza de pantano 40): SIN el mar
+     (19). La arcilla húmeda va en orillas de río, lago y pantano
+     (documento RECETAS GENERAL), no en la playa. */
+  const nearFresh=(x,y)=>{for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){const t=M[j]&&M[j][i];if(t===37||t===39||t===40||t===43)return true}return false};
   const nearRuin2=(x,y)=>{for(let j=y-3;j<=y+3;j++)for(let i=x-3;i<=x+3;i++){const t=M[j]&&M[j][i];if(t===25||t===26||t===27)return true}return false};
-  const putNode=(kind,x,y,big)=>{if(gatherNodes.some(n=>Math.hypot(n.tx-x,n.ty-y)<3))return false;gatherNodes.push({tx:x,ty:y,x:x*T+16,y:y*T+20,kind,big:!!big});return true};
+  const putNode=(kind,x,y,big,minD)=>{if(gatherNodes.some(n=>Math.hypot(n.tx-x,n.ty-y)<(minD===undefined?3:minD)))return false;gatherNodes.push({tx:x,ty:y,x:x*T+16,y:y*T+20,kind,big:!!big});return true};
   const scatterNode=(kind,n,cond,bigP)=>{let c=0,g=0;while(c<n&&g++<9000){const x=1+(rnd()*(MW-2)|0),y=1+(rnd()*(MH-2)|0);if(cond(x,y)&&putNode(kind,x,y,rnd()<(bigP||0)))c++}};
+  /* Grupitos (orden 2026-12-12): un centro aleatorio válido y 2-4
+     montoncitos pegados alrededor (radio 1-3 tiles, todos cumpliendo
+     la condición de sitio), con los centros separados entre sí para
+     que no se amontonen en una sola zona. */
+  const clusterNode=(kind,centers,cond,bigP)=>{const cs=[];let c=0,g=0;while(c<centers&&g++<14000){const x=2+(rnd()*(MW-4)|0),y=2+(rnd()*(MH-4)|0);if(!cond(x,y))continue;if(cs.some(([cx,cy])=>Math.hypot(cx-x,cy-y)<9))continue;if(!putNode(kind,x,y,rnd()<(bigP||0),2))continue;cs.push([x,y]);c++;const extra=1+((rnd()*3)|0);for(let k=0;k<extra;k++){const a=rnd()*6.283,d=1.5+rnd()*2.2;const nx=Math.round(x+Math.cos(a)*d),ny=Math.round(y+Math.sin(a)*d);if(nx>0&&ny>0&&nx<MW-1&&ny<MH-1&&cond(nx,ny))putNode(kind,nx,ny,rnd()<(bigP||0),1.6)}}};
   scatterNode('piedra',300,(x,y)=>landOk(x,y)&&(BM[y*MW+x]!==1||rnd()<0.35),0.25);
-  scatterNode('arena',90,(x,y)=>M[y][x]===32&&landOk(x,y),0.3);
-  scatterNode('arcilla',80,(x,y)=>landOk(x,y)&&nearWater(x,y),0.25);
+  /* Arena: SOLO playa (20) y desierto (32), en grupitos. */
+  clusterNode('arena',24,(x,y)=>M[y][x]===20&&landOk(x,y),0.3); /* playa */
+  clusterNode('arena',24,(x,y)=>M[y][x]===32&&landOk(x,y),0.3); /* desierto */
+  /* Arcilla: orillas de río/lago (agua dulce cerca) y pantano (41 en
+     bioma 5); nunca playa, desierto ni mar. */
+  clusterNode('arcilla',42,(x,y)=>landOk(x,y)&&M[y][x]!==20&&M[y][x]!==32&&BM[y*MW+x]!==1&&(nearFresh(x,y)||(BM[y*MW+x]===5&&M[y][x]===41)),0.25);
   scatterNode('cemento',45,(x,y)=>landOk(x,y)&&nearRuin2(x,y),0.25);
-  scatterNode('yesca',80,(x,y)=>M[y][x]===32||(M[y][x]===0&&nearTile(x,y,32)),0.2);
+  /* Yesca en superficie: hierba seca de pradera/bosque/jungla y borde
+     de desierto; no pantano, no ruinas, no playa. En cuevas va aparte
+     (buildCaveMap). Su uso: antorcha = tablón x2 + yesca x1. */
+  clusterNode('yesca',52,(x,y)=>landOk(x,y)&&((M[y][x]===0&&BM[y*MW+x]!==5&&BM[y*MW+x]!==6)||M[y][x]===32),0.2);
   /* Plantitas de fibra: abundantes en todos los biomas menos el desierto. */
   scatterNode('fibra',900,(x,y)=>(M[y][x]===0||M[y][x]===41)&&BM[y*MW+x]!==1&&landOk(x,y),0);}
  /* Ningún objeto ni árbol sobre el agua (2026-12-05): las formas suaves
@@ -1982,6 +1997,16 @@ function buildMap(seed){
  genRuins(); /* bioma RUINAS: al final, con su propio rng (no desplaza rnd) */
  genBunker(); /* búnker piloto al norte de la escalera verde (solo supervivencia) */
  landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));
+ /* Limpieza final de montoncitos: el terreno pudo cambiar después de
+    sembrarlos (búnker, ruinas, conectividad); ninguno queda fuera de
+    su sitio (arena solo playa/desierto, arcilla solo orillas de agua
+    dulce/pantano, yesca solo hierba seca/desierto). */
+ {const _nf=(x,y)=>{for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++){const t=M[j]&&M[j][i];if(t===37||t===39||t===40||t===43)return true}return false};
+  gatherNodes=gatherNodes.filter(n=>{const t=M[n.ty]&&M[n.ty][n.tx];
+   if(n.kind==='arena')return t===20||t===32;
+   if(n.kind==='arcilla')return t!==20&&t!==32&&BM[n.ty*MW+n.tx]!==1&&(_nf(n.tx,n.ty)||(BM[n.ty*MW+n.tx]===5&&t===41));
+   if(n.kind==='yesca')return (t===0&&BM[n.ty*MW+n.tx]!==5&&BM[n.ty*MW+n.tx]!==6)||t===32;
+   return true})}
  chunkCache.clear();
 }
 const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===111||t===114||t===118||t===119||t===122||t===124)return false;return t>=2};
@@ -3691,7 +3716,7 @@ function buildCaveMap(cave,floor){
   }
  }
  if(cave.guarantee&&!mines.some(m=>m.type===cave.guarantee)){if(mines.length){const t0=mines[0].type;for(const m of mines)if(m.type===t0)m.type=cave.guarantee}else{const cm2=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(g[y][x]!==82)continue;let wl=false;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(g[y+dy]&&g[y+dy][x+dx]===83)wl=true;if(wl)cm2.push([x,y])}if(cm2.length){cm2.sort((a,b)=>Math.hypot(a[0]-cm2[0][0],a[1]-cm2[0][1])-Math.hypot(b[0]-cm2[0][0],b[1]-cm2[0][1]));let nG=0;for(const [mx,my] of cm2){if(nG>=3)break;if(mines.some(m=>m.tx===mx&&m.ty===my))continue;mines.push({tx:mx,ty:my,x:mx*T+16,y:my*T+20,type:cave.guarantee,hits:4,res:mineCyclesFor(cave.guarantee)});nG++}}}}
- const gather=[];{const nP=4+((rng()*7)|0),nA=rng()<0.6?2+((rng()*4)|0):0,nC=rng()<0.5?1+((rng()*3)|0):0;const sp2=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(g[y][x]!==82)continue;const d1=dist.get(x+','+y);if(d1===undefined||d1<8)continue;sp2.push([x,y])}sp2.sort(()=>rng()-.5);const put=(kind,n)=>{for(const [x,y] of sp2){if(gather.filter(gg=>gg.kind===kind).length>=n)break;if(gather.some(gg=>Math.hypot(gg.tx-x,gg.ty-y)<4))continue;gather.push({kind,tx:x,ty:y,x:x*T+16,y:y*T+20})}};put('piedra',nP);put('arena',nA);put('arcilla',nC)}
+ const gather=[];{const nP=4+((rng()*7)|0),nA=rng()<0.6?2+((rng()*4)|0):0,nC=rng()<0.5?1+((rng()*3)|0):0,nY=rng()<0.85?2+((rng()*4)|0):0; /* yesca también en cuevas (2026-12-12) */const sp2=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(g[y][x]!==82)continue;const d1=dist.get(x+','+y);if(d1===undefined||d1<8)continue;sp2.push([x,y])}sp2.sort(()=>rng()-.5);const put=(kind,n)=>{for(const [x,y] of sp2){if(gather.filter(gg=>gg.kind===kind).length>=n)break;if(gather.some(gg=>Math.hypot(gg.tx-x,gg.ty-y)<4))continue;gather.push({kind,tx:x,ty:y,x:x*T+16,y:y*T+20})}};put('piedra',nP);put('arena',nA);put('arcilla',nC);put('yesca',nY)}
  const cand=[];for(const [k,d] of dist){if(d<20)continue;const [x,y]=k.split(',').map(Number);if(g[y][x]!==82)continue;let open=true;for(let j=-1;j<=1&&open;j++)for(let i=-1;i<=1;i++)if(!g[y+j]||g[y+j][x+i]!==82)open=false;if(open)cand.push([x,y,d])}
  cand.sort((p,q)=>q[2]-p[2]);const spots=[];
  /* Minerales muy raros = más enemigos cuidándolos, sin abusar: +2 en
@@ -4480,4 +4505,12 @@ function placeMiniMineZones(){
    Pk.push({x:px,y:py,kind:'res',id:'piedra',n:1});
   }
  }
+ /* La tierra de la mini-zona (13) no es sitio de yesca/arena/arcilla:
+    los montoncitos que quedaron sobre ella se retiran. */
+ if(typeof gatherNodes!=='undefined')gatherNodes=gatherNodes.filter(n=>{
+  const t=M[n.ty]&&M[n.ty][n.tx];
+  if(n.kind==='yesca')return (t===0&&BM[n.ty*MW+n.tx]!==5&&BM[n.ty*MW+n.tx]!==6)||t===32;
+  if(n.kind==='arena')return t===20||t===32;
+  if(n.kind==='arcilla')return t===0||t===41;
+  return true});
 }
