@@ -69,6 +69,38 @@ function burnFlameImg(){if(_burnFlameImg)return _burnFlameImg;if(typeof document
    de vista) vive en puddleTick (update.js). */
 let _puddleImg=null;
 function puddleImg(){if(_puddleImg)return _puddleImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/charco_salpica_pixelbolt.png__';_puddleImg=im;return im}
+/* Explosión de granada y dinamita (Pixelbolt, 2026-12-12): hoja de
+   sprites generada con la guía de explosiones de Pixelbolt
+   (simulación de fluidos, MIT; receta nuestra en
+   explosion_pixelbolt_receta.fluid.json). UNA sola explosión unida y
+   orgánica: destello, bola de fuego que crece con brasas, sube, se
+   enfría a rojo y se vuelve humo gris que se disipa. 32 frames de
+   64x64 en rejilla 8x4, un frame cada 42 ms (1,34 s en total, sin
+   bucle). El tamaño lo da quien llama según el radio (granada 112,
+   dinamita 210); el volteo horizontal determinista por posición hace
+   que dos explosiones vecinas (cadena de dinamitas) no se vean
+   idénticas. Solo cambia el aspecto: daño, radios y mechas intactos.
+   El barril explosivo NO usa esta hoja (sistema propio en gore.js). */
+let _explosionImg=null;
+function explosionImg(){if(_explosionImg)return _explosionImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/explosion_pixelbolt.png__';_explosionImg=im;return im}
+explosionImg(); /* precarga: la primera explosión ya sale con su hoja */
+const EXPLOSION_DUR=1.344; /* 32 frames x 42 ms */
+function drawExplosionFx(fx,cx,cy){
+ const p=Math.min(.999,fx.t/EXPLOSION_DUR);
+ const w=fx.big?210:120; /* escala según radio: dinamita 210, granada 112 (la bola visible ocupa ~80% del cuadro) */
+ const sx=Math.round(fx.x-cx),sy=Math.round(fx.y-10-cy);
+ if(sx<-w||sx>VW+w||sy<-w||sy>VH+w)return;
+ const im=explosionImg();
+ if(!im||!im.complete||!im.naturalWidth){ /* aún cargando: resplandor breve */
+  disc(X,sx,sy,Math.round(30*(1-p)),'rgba(255,154,58,.5)');return}
+ const f=Math.min(31,Math.floor(fx.t/.042));
+ X.save();
+ X.imageSmoothingEnabled=false;
+ if(p>.85)X.globalAlpha=Math.max(0,1-(p-.85)/.15); /* humo final se disipa */
+ if(((Math.round(fx.x)*7+Math.round(fx.y)*13)%2+2)%2){X.translate(sx,0);X.scale(-1,1);X.translate(-sx,0)}
+ X.drawImage(im,(f%8)*64,Math.floor(f/8)*64,64,64,sx-Math.round(w/2),sy-Math.round(w/2),w,w);
+ X.restore();
+}
 function drawPuddles(cx,cy){
  if(typeof puddles==='undefined'||inCave)return;
  for(const q of puddles){const sx=Math.round(q.x-cx),sy=Math.round(q.y-cy);
