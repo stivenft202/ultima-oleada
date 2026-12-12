@@ -1,3 +1,9 @@
+2026-12-12 09:35:55
+- CORRECCIÓN DINAMITA (orden de Stiven): al encender una dinamita ya NO sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
+- Revisado: el aviso solo salía al encenderla a mano (clic o E con antorcha/mechero); la granada y la dinamita en cadena no lo mostraban y quedan igual
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado encendiendo una dinamita en el juego: sin aviso, cero errores de consola
+
 2026-12-12 09:00:43
 - EXPLOSIONES DE GRANADA Y DINAMITA con Pixelbolt (orden de Stiven): una sola explosión unida y orgánica generada con la guía de explosiones de Pixelbolt (32 frames): destello, bola de fuego que crece con brasas, sube, se enfría a rojo y se vuelve humo gris que se disipa; sustituye al anillo y la elipse dibujados por código
 - Mismo efecto para granada y dinamita, a escala según su radio (granada 112, dinamita 210); la dinamita en cadena explota con su retardo de siempre y cada explosión se voltea según su posición para no verse idénticas
@@ -11,12 +17,3 @@
 - Todo lo demás del piloto queda igual: salen tras minutos de juego de lluvia, crecen gradual, se secan lento y fuera de la vista del jugador, solo en suelo natural, piloto en modo DIOS botón 12, sin sonido de salpicadura todavía
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado en modo DIOS con capturas comparativas antes azul vs después transparente y video; cero errores de consola
-
-2026-12-11 21:48:08
-- PILOTO DE CHARCOS DE LLUVIA con Pixelbolt (orden de Stiven): los charcos NO salen apenas empieza a llover; aparecen tras unos minutos de tiempo de juego de lluvia sostenida, formándose poco a poco y creciendo gradual, nunca de golpe frente al jugador
-- Al cesar la lluvia tardan en desaparecer: secado lento (decenas de minutos de juego) y el charco que el jugador está mirando nunca se desvanece frente a él, la retirada final solo ocurre fuera de su vista
-- Charcos solo en suelo natural (tierra, hierba, caminos), nunca sobre agua, baldosas de base, dentro de base cercada refugio de lluvia, cueva ni búnker; superficie con brillo y ondas de gotas mientras llueve
-- Al pisarlos salpica un poco: corona de gotas y onda con la hoja Pixelbolt charco_salpica (receta propia desde la guía de agua rain-splash, MIT), jugador y zombis cercanos; sin sonido de salpicadura por ahora, no hay uno real en el juego y no se genera audio falso, queda pendiente un OGG real
-- Piloto en modo DIOS: botón 12 de la barra DIOS fuerza lluvia y adelanta la formación de charcos para probarlo sin esperar el clima
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado jugando en modo DIOS con video: lluvia sin charcos al principio, charcos tras minutos de juego, salpicadura al pisarlos caminando y corriendo, secado lento tras cesar sin desaparición brusca en pantalla; cero errores de consola
