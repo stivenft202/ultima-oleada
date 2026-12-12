@@ -861,5 +861,9 @@
  "images/niebla_baja_pixelbolt.png": {
   "bytes": 12402,
   "mime": "image/png"
+ },
+ "images/fogata_iconos.png": {
+  "bytes": 10660,
+  "mime": "image/png"
  }
 }
