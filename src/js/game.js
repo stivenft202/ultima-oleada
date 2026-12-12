@@ -543,7 +543,10 @@ function dynamiteClick(){
  if(!godMode)invRemove('dinamita',1);
  dyns.push({x:tx*T+16,y:ty*T+22,lit:false,t:0,cave:(typeof inBunker!=='undefined'&&inBunker)?'bunker':(inCave&&curCave?curCave.idx:-1)});
  P.useT=.35;P.useKind='pick';sPickup();syncInv();
- showSign(hasFireInInventory()?'Dinamita colocada · E o clic para encender la mecha':'Dinamita colocada · necesitas antorcha o mechero en el inventario para encenderla',P.x,P.y-44);
+ /* Sin cartel al colocarla (orden de Stiven 2026-12-12): solo el
+    botón E clásico de ayuda si las ayudas están activadas en
+    opciones (accHelp, ver helpIconTarget en main.js); con las
+    ayudas desactivadas no sale nada. */
 }
 function dynHere(d){const cur=(typeof inBunker!=='undefined'&&inBunker)?'bunker':(inCave&&curCave?curCave.idx:-1);return d.cave===cur}
 function tryDynamiteInteract(){
@@ -770,6 +773,7 @@ function drawWallFire(cx,cy){
 }
 function rocketBlast(x,y){
  if(typeof playAU==='function')playAU('lanzacohetes_explosion',1);else sBoom();flashLight(x,y,180);shake=Math.max(shake,10);stamp(x,y,26,'#1c1c1c');
+ grenadeFx.push({x:x,y:y,t:0,w:160}); /* explosión Pixelbolt de granada/dinamita a escala del radio 150 del cohete; solo aspecto, daño 300 y radio 150 intactos */
  for(let i=0;i<Math.round(30*fxQ);i++){const a=rr(0,6.28),sp=rr(40,260);Pa.push({x:x,y:y-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,l:rr(.3,.8),c:['#ffd166','#e8742c','#ff9a3a','#c0283a'][i%4],s:rr(3,6),k:'f'})}
  if(typeof chainDynamites==='function')chainDynamites(x,y,150);
  for(const z of Z){if(z.dead)continue;const d=Math.hypot(z.x-x,(z.y-12)-y);if(d>150+ZT[z.t].r)continue;const dmg=Math.max(40,Math.round(300*(1-d/200)));z.hp-=dmg;z.f=.15;z.lastW=11;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,dmg,z);const kb=300*(1-d/190);z.kx+=(z.x-x)/(d||1)*kb;z.ky+=(z.y-y)/(d||1)*kb;blood(z.x,z.y-12,(z.x-x)*2,(z.y-y)*2,10);if(z.hp<=0){z.dead=1;z.exploded=1;z.kb={vx:(z.x-x)*2.4,vy:(z.y-y)*2.4}}else tryDismemberZombie(z,11,d<50)}
