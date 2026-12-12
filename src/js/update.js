@@ -70,6 +70,92 @@ function puddleTick(dt){
   if(Math.abs(z.x-P.x)>VW*.6||Math.abs(z.y-P.y)>VH*.6)continue;
   for(const q of puddles){if(Math.abs(q.x-z.x)<q.r&&Math.hypot((z.x-q.x)/q.r,(z.y+4-q.y)/(q.r*.55))<1){puddleSplash(z.x,z.y+5,0);z._pudT=.45;break}}}
 }
+/* Hojas volando (evento ambiental, orden de Stiven 2026-12-12): hojas
+   sueltas cayendo poco a poco con la brisa, sin venir de un árbol en
+   concreto: nacen repartidas en un rango considerable alrededor del
+   jugador, pocas, con vaivén y giro suaves, y se desvanecen al llegar
+   al suelo o salir de vista. Sprites Pixelbolt (hoja hojas_viento,
+   receta hojas_viento_pixelbolt_receta.fx.json: 3 tonos x 8 formas de
+   aleteo); el movimiento (caída, brisa, vaivén, giro) va por código.
+   Reglas: SOLO entre las 12:00 y las 16:00 de juego, SOLO en pradera
+   o jungla, SOLO con clima soleado (si llueve o nieva no sucede, y si
+   empieza a llover/nevar durante el evento las hojas se retiran sin
+   corte brusco). Aleatorio y raro: el plan del día sortea 0 a 3
+   eventos (35% ninguno, 30% uno, 20% dos, 15% tres); si sucede, se
+   ve máximo otras dos veces ese día, o ninguna. */
+let leaves=[],leafEv={day:-1,plan:[],done:0,active:0,spawnLeft:0,spawnT:0,wind:14,fading:false,forced:false};
+function leafPlanForDay(day){
+ const rng=wxRng((((typeof mapSeed!=='undefined'?mapSeed:7)*2654435761)^(day*2246822519)^0x4C454146)>>>0);
+ const r=rng(),n=r<.35?0:r<.65?1:r<.85?2:3,times=[];
+ for(let i=0;i<n;i++){let t=720+rng()*210;
+  for(let k=0;k<8&&times.some(x=>Math.abs(x-t)<35);k++)t=720+rng()*210;
+  times.push(t)}
+ return times.sort((a,b)=>a-b);
+}
+function leafBiomeOk(){
+ if(inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))return false;
+ const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T),tile=M[ty]&&M[ty][tx];
+ if(tile===20||tile===32||tile===41||tile===43||tile===37)return false; /* playa/desierto/pantano/agua no son pradera */
+ const b=(typeof biomeAt==='function')?biomeAt(tx,ty):0;
+ return b===0||b===3; /* 0 pradera, 3 jungla */
+}
+function leafConditionsOk(){return weather==='sunny'&&gameMin>=720&&gameMin<960&&leafBiomeOk()}
+function startLeafEvent(forced){
+ leafEv.active=rr(20,30);leafEv.spawnLeft=Math.round(rr(10,16));leafEv.spawnT=0;
+ leafEv.wind=rr(10,22)*(Math.random()<.8?1:-1);leafEv.fading=false;leafEv.forced=!!forced;
+ if(!forced)leafEv.done++;
+}
+function godLeaves(){ /* forzar el evento solo para la prueba (botón DIOS 13) */
+ setWeather('sunny');if(gameMin<720||gameMin>=960)gameMin=780;
+ startLeafEvent(true);toast('HOJAS VOLANDO (PILOTO DIOS)')}
+function leafSpawn(){
+ const a=Math.random()*6.283,d=rr(120,480);
+ const r=Math.random();
+ leaves.push({x:P.x+Math.cos(a)*d-leafEv.wind*6,y:P.y+Math.sin(a)*d*.7,
+  h:rr(80,170),fall:rr(7,12),vy:rr(-4,7),age:0,groundT:0,alpha:0,
+  variant:r<.55?0:r<.85?1:2,size:rr(18,27),ph:Math.random()*6.283,
+  rot:Math.random()*6.283,rotV:rr(-1.6,1.6),swayF:rr(1.2,2.2)});
+}
+function leafTick(dt){
+ const day=wxDayIndex();
+ if(leafEv.day!==day){leafEv.day=day;leafEv.plan=leafPlanForDay(day);leafEv.done=0}
+ /* Disparo del plan: a su hora, solo si se cumplen horario, bioma y
+    clima; si no, se espera hasta 45 min de juego y luego se pierde. */
+ if(leafEv.active<=0&&leafEv.done<3&&leafEv.plan.length){
+  const t=leafEv.plan[0];
+  if(gameMin>=t){
+   if(leafConditionsOk()){leafEv.plan.shift();startLeafEvent(false)}
+   else if(gameMin>=960||gameMin>t+45)leafEv.plan.shift();
+  }
+ }
+ if(leafEv.active>0){
+  leafEv.active-=dt;
+  /* Si deja de cumplirse (lluvia/nieve, otro bioma, cueva, las 16:00)
+     el evento se retira sin corte: no nacen más y las que hay se
+     desvanecen poco a poco. El forzado de DIOS solo cede ante lluvia. */
+  if(leafEv.forced?(weather!=='sunny'||inCave):!leafConditionsOk())leafEv.fading=true;
+  if(!leafEv.fading&&leafEv.spawnLeft>0){
+   leafEv.spawnT-=dt;
+   if(leafEv.spawnT<=0){leafEv.spawnT=rr(.35,.8);
+    const n=Math.min(leafEv.spawnLeft,Math.random()<.4?2:1);
+    for(let i=0;i<n&&leaves.length<26;i++){leafSpawn();leafEv.spawnLeft--}}
+  }
+ }
+ for(let i=leaves.length-1;i>=0;i--){const L=leaves[i];L.age+=dt;
+  if(L.h>0){
+   L.h=Math.max(0,L.h-L.fall*dt);
+   L.x+=(leafEv.wind+Math.sin(L.age*L.swayF+L.ph)*14)*dt;
+   L.y+=(L.vy+Math.cos(L.age*L.swayF*.8+L.ph)*6)*dt;
+   L.rot+=L.rotV*dt;
+  }else L.groundT+=dt;
+  let a=Math.min(1,L.age); /* aparece gradual, nunca de golpe */
+  if(L.groundT>0)a*=Math.max(0,1-L.groundT/2.5);
+  if(leafEv.fading)L.fade=(L.fade===undefined?1:L.fade)-dt*.45;
+  L.alpha=a*(L.fade===undefined?1:Math.max(0,L.fade));
+  if(L.alpha<=0||L.groundT>2.5||Math.hypot(L.x-P.x,L.y-P.y)>950)leaves.splice(i,1);
+ }
+ if(leafEv.active<=0&&!leaves.length){leafEv.fading=false;leafEv.forced=false}
+}
 function godPuddles(){setWeather('rain');rainAccumMin=Math.max(rainAccumMin,PUDDLE_DELAY_MIN+2);
  /* Piloto DIOS: siembra unos charcos chiquitos cerca del jugador en
     suelo válido; de ahí crecen gradual como los naturales. */
@@ -103,7 +189,7 @@ function upd(dt){
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?14:20)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
- updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
+ updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'#9ac8f0',1,'p'))}}
  if(flash>0)flash=Math.max(0,flash-dt*2.5);
