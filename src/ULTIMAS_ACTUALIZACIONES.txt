@@ -1,3 +1,12 @@
+2026-12-12 18:07:06
+- LLAMA DE LA FOGATA PROPORCIONADA: la llama Pixelbolt ahora es pequeña, acorde a los 4 troncos y al sprite del personaje; la luz que da no cambia
+- RECETAS EN FABRICACIÓN NORMAL: ladrillo x2 con arcilla x3 y cerámica x2 con arcilla x2 (ya no solo en la mesa); rollo de tela con fibra x4 y cemento con piedra x2 + arena x1 ya estaban y quedan verificados. La fogata prefabricada dice «Cocina o ilumina el entorno»
+- MONTONCITOS DE ARCILLA en orillas de río, lago y pantano (arcilla húmeda, como dice RECETAS GENERAL), en grupitos aleatorios, recogibles con E como las piedras
+- YESCAS en superficie (hierba seca) y también dentro de las cuevas, aleatorias y recogibles con E; sirven para fabricar antorchas (tablón x2 + yesca x1)
+- MONTONCITOS DE ARENA en grupitos solo en playa y desierto, recogibles con E
+- CARTEL TRONCOS LEGIBLE: el texto TRONCOS de la fogata (y el icono de encender y la barrita) se dibuja encima de la hierba alta y de los objetos del suelo, ya no lo tapan
+- ICONOS DE LA FOGATA NUEVOS: Apagar, Depositar leña y COCINAR con iconos pixel art generados con IA, sin texto debajo; el nombre sale solo en el tooltip del juego al pasar el cursor, sin tooltip de Windows
+
 2026-12-12 17:42:55
 - PLAYA Y BIOMAS SIN FRANJAS NI DIENTES: la transición pradera-playa ya no lleva franjas claras con bordes rectos ni parches; la arena de la playa se mezcla por pasos translúcidos y el borde hierba-arena es un degradado ondulado continuo con motas, igual en pradera-desierto, bosque/jungla-arena, pradera-pantano, bosque-pantano, pradera-jungla, pradera-bosque, jungla-bosque y hierba-tierra de ruinas, mina y senderos
 - FOGATA SIN DISPARO: colocar la fogata prefabricada ya no dispara el arma equipada, tampoco al colocar cama, lavabo, mesa o antorcha; el clic queda bloqueado para disparar hasta soltarlo
@@ -11,12 +20,5 @@
 - CHARCOS SIN ÁRBOLES: los charcos de lluvia solo nacen en suelo libre natural, nunca sobre árboles ni bajo su copa ni sobre objetos
 - RÍOS Y LAGOS VIVOS: el agua ya no es azul plano; tiene profundidad con manchas horneadas, corriente con vetas que fluyen en el río, ondulación y brillo en el lago y espuma que late en las orillas, animado por tiempo real sin tocar la lógica del agua
 - SIN HIERBAS BLANCAS EN NIEVE: quitadas las matas pálidas cuando nieva
-
-
-2026-12-12 16:25:41
-- TERRENO MÁS SUAVE: el tono de la hierba ya cambia de forma continua y las manchas son más grandes y tenues, para que no se lea el cuadrado del tile ni dentro del mismo bioma
-- ZONA DE MINA Y PLAYA SIN MARCO: la tierra de las mini-zonas de mina ya no se bordea con una franja amarilla de arena ni los árboles de dentro se asientan sobre cuadrados amarillos, y la transición pradera/arena de la playa ya no lleva dientes amarillos sobre la hierba; la mezcla es natural, sin franja-marco
-- PIEDRITAS SIN «x1»: las piedras y minerales en el suelo ya no muestran el texto x1 encima
-- FLORES CONTENIDAS: máximo 3 tipos de flor por bioma y solo 1 tipo por zona, con densidad baja; nada de jardín arcoíris en la pradera
 
 
