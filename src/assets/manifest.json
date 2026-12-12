@@ -853,5 +853,9 @@
  "images/hojas_viento_pixelbolt.png": {
   "bytes": 703,
   "mime": "image/png"
+ },
+ "images/niebla_baja_pixelbolt.png": {
+  "bytes": 12402,
+  "mime": "image/png"
  }
 }
