@@ -494,18 +494,54 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
  /* Coraza visible sobre el torso si la lleva equipada. */
  if(pl&&o.armor){B(-7.6,-26.8,15.2,11.4,'#1e3a24');B(-6.8,-26,13.6,10,'#2a5a34');B(-6.8,-26,4.6,10,'#3f7a4a');B(3,-26,3.8,10,'#1e4426');B(-6.8,-17.4,13.6,1.2,'#14281a');B(-8.6,-26.4,2.4,4,'#2a5a34');B(6.2,-26.4,2.4,4,'#2a5a34')}
  /* Brazo derecho con el arma detallada (gira con el apuntado) o puño */
- if(o.gun&&!axeOn){const rlp=pl?(o.rlp===undefined?-1:o.rlp):-1,dip=rlp>=0?Math.sin(rlp*Math.PI):0;
+ if(o.gun&&!axeOn){const rlp=pl?(o.rlp===undefined?-1:o.rlp):-1;
+  /* Recarga del LANZACOHETES (orden 2026-12-12): dura los 3 s del sonido
+     y el gesto se lee en cenital por fases sobre rlp (0..1 = 0..3 s):
+     baja el tubo (0-0,15), la mano de apoyo va a la cintura a coger el
+     cohete (0,15-0,38), lo trae alineado detrás del tubo (0,38-0,62),
+     lo mete empujando (0,62-0,82) y la mano vuelve al guardamanos
+     mientras el tubo sube a apuntar (0,82-1). No se puede disparar
+     hasta que termina: shoot() ya bloquea con P.rl>0. */
+  const _rkR=rlp>=0&&o.wi===11;
+  const _sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
+  const dip=_rkR?(_sm(rlp/0.15)-_sm((rlp-0.85)/0.15)):(rlp>=0?Math.sin(rlp*Math.PI):0);
+  const _dipS=Math.cos(o.a||0)<0?-1:1; /* bajar = girar hacia el suelo, también apuntando a la izquierda */
   /* Fase 4: al recargar el arma baja; la escopeta bombea. Al disparar,
      el arma retrocede y el hombro se encoge según el arma. */
-  const a=o.a+dip*0.85+((pl&&o.idle)?Math.sin((o.t||0)*1.7)*0.035:0)+(o.useKind==='swap'?useK*0.7:0),spump=(rlp>=0&&o.wi===1)?Math.sin(rlp*Math.PI*4)*1.3:0;
-  const shx=(gunSide===0?-6.4:6.4)+lx,shy=-24.8+bob2+rec*0.9,hx=shx+Math.cos(a)*(4.5-rec*2.4+spump)+pump*0.3,hy=shy+Math.sin(a)*(4.5-rec*2.4)+dip*2.2-raise*0.5-pump*0.7;
+  const a=o.a+(_rkR?dip*0.88*_dipS:dip*0.85)+((pl&&o.idle&&!_rkR)?Math.sin((o.t||0)*1.7)*0.035:0)+(o.useKind==='swap'?useK*0.7:0),spump=(rlp>=0&&o.wi===1)?Math.sin(rlp*Math.PI*4)*1.3:0;
+  const shx=(gunSide===0?-6.4:6.4)+lx,shy=-24.8+bob2+rec*0.9,hx=shx+Math.cos(a)*(4.5-rec*2.4+spump)+pump*0.3,hy=shy+Math.sin(a)*(4.5-rec*2.4)+dip*(_rkR?4.6:2.2)-raise*0.5-pump*0.7;
   Ln2(shx,shy,hx,hy,shirt,3);Ln2(shx,shy-0.6,hx,hy-0.6,shirtL,1);
   const _gl0=GUN_LEN[o.wi]||14.4;
   /* Mano de apoyo SIEMPRE en el cañón/guardamanos en armas de dos manos
      (antes solo aparecía al recargar y el otro brazo colgaba y se
      balanceaba). Al recargar, esa mano trabaja sobre el arma. */
-  let supX=null,supY=null;
-  if(rlp>=0){/* mano de apoyo trabajando en el arma */
+  let supX=null,supY=null,_rkShow=false,_rkCx=0,_rkCy=0;
+  if(_rkR){/* mano de apoyo del lanzacohetes: cintura -> detrás del tubo -> empuja -> guardamanos */
+   const _sd=Math.max(5.5,Math.min(_gl0-3.2,_gl0*.55));
+   const _fore=[hx+Math.cos(a)*_sd-Math.sin(a)*1.5,hy+Math.sin(a)*_sd+Math.cos(a)*1.5];
+   const _waist=[(gunSide===0?11.5:-11.5)+lx,-10.5+bob2];
+   const _rear=[hx-Math.cos(a)*9.5-Math.sin(a)*4.4,hy-Math.sin(a)*9.5+Math.cos(a)*4.4];
+   const _push=[hx-Math.cos(a)*2.5-Math.sin(a)*4.4,hy-Math.sin(a)*2.5+Math.cos(a)*4.4];
+   const _lerp=(A,B,k)=>[A[0]+(B[0]-A[0])*_sm(k),A[1]+(B[1]-A[1])*_sm(k)];
+   let _hp;
+   if(rlp<0.15)_hp=_fore;
+   else if(rlp<0.38)_hp=_lerp(_fore,_waist,(rlp-0.15)/0.23);
+   else if(rlp<0.62)_hp=_lerp(_waist,_rear,(rlp-0.38)/0.24);
+   else if(rlp<0.82)_hp=_lerp(_rear,_push,(rlp-0.62)/0.20);
+   else _hp=_lerp(_push,_fore,(rlp-0.82)/0.18);
+   supX=_hp[0];supY=_hp[1];
+   /* el cohete aparece en la mano al cogerlo y desaparece dentro del
+      tubo al terminar de meterlo (se dibuja antes que el tubo) */
+   _rkShow=rlp>=0.30&&rlp<0.82;
+   _rkCx=supX+Math.cos(a)*5.6;_rkCy=supY+Math.sin(a)*5.6;
+   Ln2((gunSide===0?6.4:-6.4)+lx,-24.8+bob2,supX,supY,shirt,3);
+   Ln2((gunSide===0?6.4:-6.4)+lx,-25.4+bob2,supX,supY-0.6,shirtL,1);
+   if(_rkShow){const _tx=_rkCx-Math.cos(a)*7.5,_ty=_rkCy-Math.sin(a)*7.5,_nx=_rkCx+Math.cos(a)*7.5,_ny=_rkCy+Math.sin(a)*7.5;
+    Ln2(_tx,_ty,_nx,_ny,'#4a5a38',4.6);Ln2(_tx,_ty,_rkCx,_rkCy,'#8a9a68',2);
+    Ln2(_nx-Math.cos(a)*3.6,_ny-Math.sin(a)*3.6,_nx+Math.cos(a)*2.2,_ny+Math.sin(a)*2.2,'#e8742c',3.8); /* punta naranja, bien visible */
+    Ln2(_nx-Math.cos(a)*1.2,_ny-Math.sin(a)*1.2,_nx+Math.cos(a)*2.2,_ny+Math.sin(a)*2.2,'#ffd166',1.8);
+    Ln2(_tx-Math.sin(a)*3.4,_ty+Math.cos(a)*3.4,_tx+Math.sin(a)*3.4,_ty-Math.cos(a)*3.4,'#2c322e',2.2)}} /* aletas */
+  else if(rlp>=0){/* mano de apoyo trabajando en el arma */
    const mx2=hx+Math.cos(a)*5,my2=hy+Math.sin(a)*5+1.6+Math.sin(rlp*Math.PI*2)*1.1;
    Ln2((gunSide===0?6.4:-6.4)+lx,-24.8+bob2,mx2,my2,shirt,3);R2(mx2-1.6,my2-1.6,3.2,3.2,skin)}
   else if(twoH){const sd=Math.max(5.5,Math.min(_gl0-3.2,_gl0*.55));
@@ -2100,7 +2136,7 @@ function drawPilotChar(c,cx,gy,e,o){
  }
  /* objetos en la mano correcta */
  const handOf=side=>side===0?handL:handR;
- if(o.gun){const side=(o.gunHand===0?0:1),h=handOf(side),a=o.a||0;
+ if(o.gun){const side=(o.gunHand===0?0:1),h=handOf(side),_rlp=(o.pl&&o.rlp!==undefined)?o.rlp:-1,a=(o.a||0)+(_rlp>=0&&o.wi===11?Math.sin(_rlp*Math.PI)*0.62*(Math.cos(o.a||0)<0?-1:1):0); /* recarga lanzacohetes: tubo baja y sube en 3 s */
   Ln2(side===0?-7:7,shoulderY+1,h[0]+Math.cos(a)*3,h[1]+Math.sin(a)*3,shirt,3.2);
   if(twoH){const sd=Math.max(5.5,Math.min((GUN_LEN[o.wi]||14)-3.2,(GUN_LEN[o.wi]||14)*.55));
    const mx=h[0]+Math.cos(a)*(3+sd)-Math.sin(a)*1.5,my=h[1]+Math.sin(a)*(3+sd)+Math.cos(a)*1.5;
@@ -2300,7 +2336,7 @@ function drawPilotCharNew(c,cx,gy,e,o){
  /* objetos en la mano correcta, con deditos agarrando */
  const handOf=s2=>s2===0?handL:handR;
  const item=(h,draw)=>{c.save();c.translate(h[0],h[1]);draw();c.restore();hand(h[0],h[1],true,h[0]<0)};
- if(o.gun){const s2=o.gunHand===0?0:1,h=handOf(s2),a=o.a||0;
+ if(o.gun){const s2=o.gunHand===0?0:1,h=handOf(s2),_rlp=(o.pl&&o.rlp!==undefined)?o.rlp:-1,a=(o.a||0)+(_rlp>=0&&o.wi===11?Math.sin(_rlp*Math.PI)*0.62*(Math.cos(o.a||0)<0?-1:1):0); /* recarga lanzacohetes: tubo baja y sube en 3 s */
   seg(s2===0?-Q.sh+0.6:Q.sh-0.6,Q.sho+2,h[0]+Math.cos(a)*2.6,h[1]+Math.sin(a)*2.6,shirt,4);
   if(twoH){const sd=Math.max(5.5,Math.min((GUN_LEN[o.wi]||14.3)-3.2,(GUN_LEN[o.wi]||14.3)*.55));
    const mx=h[0]+Math.cos(a)*(2.6+sd)-Math.sin(a)*1.5,my=h[1]+Math.sin(a)*(2.6+sd)+Math.cos(a)*1.5;

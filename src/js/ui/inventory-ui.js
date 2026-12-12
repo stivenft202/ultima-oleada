@@ -89,7 +89,7 @@ function syncInv(){
  syncWeapon();if(P){P.lamp=(hotbar[0]&&hotbar[0].id==='lamp')||(hotbar[1]&&hotbar[1].id==='lamp')?1:0;if(P.lamp&&P.lampOn===undefined)P.lampOn=1}
  renderHotbar();if(invOpen)renderInventory();if(typeof updateConstructBtn==='function')updateConstructBtn();
 }
-function syncWeapon(){if(!P)return;const h=hotbar[activeHand];const wi=h&&isWeaponId(h.id)?hbWi(h.id):4;if(P.wi!==wi){P.mag[P.wi]=P.ammo;P.wi=wi;P.ammo=wi===4?0:P.mag[wi];P.rl=0}}
+function syncWeapon(){if(!P)return;if(P.mag&&P.mag[11]>1)P.mag[11]=1; /* lanzacohetes: cargador 1 también en partidas viejas con mejora */const h=hotbar[activeHand];const wi=h&&isWeaponId(h.id)?hbWi(h.id):4;if(P.wi!==wi){P.mag[P.wi]=P.ammo;P.wi=wi;P.ammo=wi===4?0:P.mag[wi];P.rl=0;P.rlEndT=0}if(P.wi===11&&P.ammo>1)P.ammo=1}
 function hbCanAdd(id){return invCanAdd(id)}
 function hbAdd(id){const ok=invAdd(id);return ok}
 function equipToHand(id,hand){if(!isHandId(id)||!invHas(id))return false;const other=1-hand;if(hotbar[other]&&hotbar[other].id===id)hotbar[other]=null;
@@ -325,11 +325,17 @@ function dropOnQuick(slot){
  }
  /* Se reemplaza un arma de dos manos: su espejo en la otra mano
     también sale, si no syncInv borraría lo recién soltado. */
- if(slot<2&&old&&needsBothHands(old)&&old!==dragId)hotbar[1-slot]=null;
+ const _oldTwo=slot<2&&old&&needsBothHands(old)&&old!==dragId;
+ if(_oldTwo)hotbar[1-slot]=null;
  hotbar[slot]={id:dragId,n:1};if(slot<2&&needsBothHands(dragId))hotbar[1-slot]={id:dragId,n:1}; /* dos manos: icono en ambas */
  syncInv();
- if(old){dragId=old;dragFromType='carry';dragFromIdx=-1;dragMoved=true;hbGhostShow(dragX,dragY)}
- else{dragId=null;hbGhostHide()}
+ /* Orden 2026-12-12: si la que estaba era de DOS manos, NO se pega al
+    cursor: simplemente sale de las manos y queda en el inventario (el
+    arma ya vivía ahí; la barra es solo el acceso, así que ni se duplica
+    ni se pierde, ni siquiera con el inventario lleno). Las demás armas
+    de una mano conservan el intercambio pegado al cursor de siempre. */
+ if(old&&!_oldTwo){dragId=old;dragFromType='carry';dragFromIdx=-1;dragMoved=true;hbGhostShow(dragX,dragY)}
+ else{dragId=null;dragFromType=null;dragFromIdx=-1;hbGhostHide()}
 }
 $('invGrid').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;dragId=inv[i].id;dragFromType='inv';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;invSel=i;e.preventDefault()});
 $('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;invCtxIdx=i;invSel=i;const ctx=$('invCtx');const eq=isEquippedId(inv[i].id);$('invCtxUnequip').style.display=eq?'':'none';$('invCtxEquip').style.display=!eq&&isEquipableId(inv[i].id)?'':'none';const ir=$('inventory').getBoundingClientRect();ctx.hidden=false;/* cartelito ajustado al texto, sin salirse del inventario */ctx.style.left=Math.max(2,Math.min(ir.width-ctx.offsetWidth-2,e.clientX-ir.left))+'px';ctx.style.top=Math.max(2,Math.min(ir.height-ctx.offsetHeight-2,e.clientY-ir.top))+'px'});

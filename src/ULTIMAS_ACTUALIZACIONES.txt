@@ -1,3 +1,10 @@
+2026-12-12 14:41:39
+- ARMA DE DOS MANOS AL ARRASTRAR OTRA: si tienes un arma de dos manos en ambas ranuras de abajo y arrastras desde el inventario otra arma o herramienta encima, la de dos manos ya NO se pega al cursor: simplemente sale de las manos y queda en el inventario, sin duplicarse ni perderse (ni siquiera con el inventario lleno, porque el arma ya vivía ahí y la barra es solo el acceso)
+- LANZACOHETES DE UN SOLO DISPARO: cargador 1 siempre (la mejora de cargador no lo sube); disparas, recargas con R si tienes cohetes, disparas, recargas; ya no recarga solo al disparar y sin cohetes la R no recarga. Su tooltip dice «Daño 300 · Cargador 1 · Dos manos»
+- ANIMACIÓN DE RECARGA DEL LANZACOHETES: la recarga dura los 3 s de su sonido, por reloj real; el personaje baja el tubo, coge el cohete de la cintura con la mano de apoyo, lo mete por detrás empujando y vuelve a apuntar, y no puede disparar hasta que terminan los 3 s
+- SONIDO DEL RIFLE: ahora suena igual que la escopeta, el mismo archivo de disparo
+- RECARGA DEL LANZALLAMAS: sonido propio nuevo de 2 s (el de recarga del lanzacohetes acortado 1 s, un poco más grave y con otro ecualizado, para que no suene idéntico) y la recarga dura esos 2 s; su tooltip sigue «Daño 12 · Depósito 100 · Combustible · Dos manos»
+
 2026-12-12 14:18:47
 - NIEBLA SIN BORDE RECTO: la máscara de cada banco ahora se apaga por completo antes de llegar a los cuatro bordes del sprite, así la silueta es natural y ya no se ve el corte en línea recta al final del banco; sigue naciendo fuera de vista y entrando gradual, sin aparecer de golpe
 - ARMAS DE DOS MANOS CON AMBAS MANOS: escopeta, subfusil, rifle, revólver, fusil de caza, ametralladora ligera, pistola de bengalas, escopeta recortada, lanzallamas, lanzacohetes, ballesta, bate y hacha de combate se sostienen con una mano en la empuñadura/culata y la otra en el cañón o el mango, apuntando siempre al frente; al caminar y correr los brazos ya no se balancean (las piernas sí, normal). La katana sigue de una mano
@@ -9,12 +16,3 @@
 - LLAMA A VELOCIDAD NATURAL: la llama del zombi ardiendo pasa de 70 a 110 ms por frame (ciclo de 1,76 s) y el chorro del lanzallamas aletea más natural; todo va por reloj real, así que a 144 FPS no se acelera ni hace falta limitar los FPS
 - EXPLOSIÓN DEL COHETE: el impacto del lanzacohetes usa la explosión Pixelbolt de la granada y la dinamita, a escala de su radio 150; daño 300 y radio intactos
 - DINAMITA COLOCADA SIN CARTEL: al colocarla ya no sale el aviso; solo aparece el botón E clásico de ayuda sobre ella si las ayudas están activadas en opciones, y con las ayudas desactivadas no sale nada
-
-2026-12-12 13:12:13
-- LLAMA DEL ZOMBI ARDIENDO con Pixelbolt: una sola llama unida que cambia por frames, fases 1 pequeña, 2 a los 3 s cubriendo la cabeza y 3 a los 10 s si la tirada 1-10 es mayor de 5; sonido continuo de arder, propagación y muerte sin cambio
-- INCENDIO DE MUROS DE MADERA: un zombi en llamas que toca un muro de madera 2,5 s seguidos incendia ese tile; solo arde madera, el fuego pasa a muros vecinos de madera cada 40-60 s, daña poco a poco hasta tumbarlo y deja cenizas; la lluvia apaga el muro aislado, la base cercada sigue ardiendo
-- CHARCOS DE LLUVIA: aparecen tras minutos de juego de lluvia sostenida, crecen poco a poco, se secan lento y fuera de la vista del jugador, solo en suelo natural, con salpicadura transparente al pisarlos (jugador y zombis); todavía sin sonido de salpicadura (botón DIOS 12 los fuerza para probarlos)
-- EXPLOSIONES DE GRANADA Y DINAMITA con Pixelbolt: una sola explosión unida, destello, bola que crece con brasas, sube, se enfría y se vuelve humo; solo aspecto, daño, radios y mechas intactos; el barril explosivo y el cohete no se cambiaron
-- DINAMITA: al encenderla ya no sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
-- HOJAS VOLANDO: evento ambiental 12:00-16:00 en pradera/jungla con soleado, máximo 3 veces al día; la hoja en el aire va encima del personaje y la que cae al suelo se queda ahí bajo los pies, solo desaparece fuera de la visión del jugador (botón DIOS 13 lo fuerza para probarlos)
-- NIEBLA BAJA: bancos de niebla semitransparentes que derivan lento sobre el suelo entre los árboles al amanecer (40% de los días, 05:30-08:30) y a veces tras lluvia, entrando y saliendo gradual; nunca con lluvia o nieve ni a mediodía soleado (botón DIOS 14 la fuerza para probarla)

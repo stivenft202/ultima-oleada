@@ -166,6 +166,10 @@
   "bytes": 48431,
   "mime": "audio/ogg"
  },
+ "audio/sounds/lanzallamas_recarga.ogg": {
+  "bytes": 32620,
+  "mime": "audio/ogg"
+ },
  "audio/sounds/lanzallamas_encendido.ogg": {
   "bytes": 10141,
   "mime": "audio/ogg"
