@@ -1,0 +1,845 @@
+{
+ "CREDITS.txt": {
+  "bytes": 995
+ },
+ "audio/ambient/Rain1.ogg": {
+  "bytes": 1035949,
+  "mime": "audio/ogg"
+ },
+ "audio/ambient/cave-ambience.ogg": {
+  "bytes": 595303,
+  "mime": "audio/ogg"
+ },
+ "audio/music/intro-buccaneers-haul.ogg": {
+  "bytes": 890108,
+  "mime": "audio/ogg"
+ },
+ "audio/music/menu-music.ogg": {
+  "bytes": 47248,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/ametralladora_disparo.ogg": {
+  "bytes": 6371,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/ametralladora_recarga.ogg": {
+  "bytes": 31754,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/ballesta_disparo.ogg": {
+  "bytes": 15485,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/ballesta_recarga.ogg": {
+  "bytes": 34883,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/bate_aire_2.ogg": {
+  "bytes": 14247,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/bate_aire_3.ogg": {
+  "bytes": 12449,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/bate_golpe.ogg": {
+  "bytes": 11962,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/bate_hit_enemigo_1.ogg": {
+  "bytes": 11458,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/bengala_disparo.ogg": {
+  "bytes": 21857,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/break-wood1.ogg": {
+  "bytes": 18699,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/break-wood2.ogg": {
+  "bytes": 17872,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/click.ogg": {
+  "bytes": 5463,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/cuchillo_caza.ogg": {
+  "bytes": 24613,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/dinamita1.ogg": {
+  "bytes": 104125,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/door-close.ogg": {
+  "bytes": 16722,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/door-open.ogg": {
+  "bytes": 15735,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/escopeta_recortada_disparo.ogg": {
+  "bytes": 15854,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/escopeta_recortada_recarga.ogg": {
+  "bytes": 33471,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/flashlight.ogg": {
+  "bytes": 5535,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/fusil_caza_disparo.ogg": {
+  "bytes": 24196,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/fusil_caza_recarga.ogg": {
+  "bytes": 27075,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grHurt1.ogg": {
+  "bytes": 15172,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grHurt2.ogg": {
+  "bytes": 14708,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grHurt3.ogg": {
+  "bytes": 13893,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grHurt4.ogg": {
+  "bytes": 15274,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grProx1.ogg": {
+  "bytes": 28594,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grProx2.ogg": {
+  "bytes": 19723,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grProx3.ogg": {
+  "bytes": 15175,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/grProx4.ogg": {
+  "bytes": 20235,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/hacha_combate.ogg": {
+  "bytes": 18354,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/hit-wood.ogg": {
+  "bytes": 4737,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/hombre_herido1.ogg": {
+  "bytes": 12627,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/hombre_herido2.ogg": {
+  "bytes": 11918,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/katana_corte.ogg": {
+  "bytes": 30215,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzacohetes_explosion.ogg": {
+  "bytes": 37855,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzacohetes_lanzamiento.ogg": {
+  "bytes": 35006,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzacohetes_recarga.ogg": {
+  "bytes": 48431,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzallamas_encendido.ogg": {
+  "bytes": 10141,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzallamas_llama.ogg": {
+  "bytes": 55072,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzallamas_loop.ogg": {
+  "bytes": 33510,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/limpar_sangre.ogg": {
+  "bytes": 40780,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/limpiar_sangre.ogg": {
+  "bytes": 94293,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/machete_corte.ogg": {
+  "bytes": 12927,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/mechero.ogg": {
+  "bytes": 7521,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/minar1.ogg": {
+  "bytes": 17310,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/minar2.ogg": {
+  "bytes": 11677,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/minar3.ogg": {
+  "bytes": 11079,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/mujer_herida1.ogg": {
+  "bytes": 14883,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/mujer_herida2.ogg": {
+  "bytes": 13878,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/mujer_herida3.ogg": {
+  "bytes": 13587,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/noAmmo.ogg": {
+  "bytes": 9120,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/pickup-card03.ogg": {
+  "bytes": 6221,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/pistolReload.ogg": {
+  "bytes": 10350,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/pistolShot.ogg": {
+  "bytes": 36090,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_abrir1.ogg": {
+  "bytes": 30118,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_abrir2.ogg": {
+  "bytes": 44974,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_madera_cerrada1.ogg": {
+  "bytes": 19891,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_madera_cerrada2.ogg": {
+  "bytes": 17313,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_metal_cerrada1.ogg": {
+  "bytes": 14185,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/puerta_metal_cerrada2.ogg": {
+  "bytes": 11688,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/punch1.ogg": {
+  "bytes": 11882,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/punch2.ogg": {
+  "bytes": 4367,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/revolver_disparo.ogg": {
+  "bytes": 19556,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/revolver_recarga.ogg": {
+  "bytes": 54348,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/rifle-shot.ogg": {
+  "bytes": 17018,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream1.ogg": {
+  "bytes": 31533,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream1_female.ogg": {
+  "bytes": 39307,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream2.ogg": {
+  "bytes": 32367,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream2_female.ogg": {
+  "bytes": 20671,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream3.ogg": {
+  "bytes": 17867,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/scream4.ogg": {
+  "bytes": 34275,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/shotgunReload.ogg": {
+  "bytes": 12363,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/shotgunShot.ogg": {
+  "bytes": 26280,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_dirt1.ogg": {
+  "bytes": 10861,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_dirt2.ogg": {
+  "bytes": 11231,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_grass1.ogg": {
+  "bytes": 8212,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_grass2.ogg": {
+  "bytes": 10162,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_metal2.ogg": {
+  "bytes": 8965,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_tile1.ogg": {
+  "bytes": 10612,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_tile2.ogg": {
+  "bytes": 8580,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/step_tile3.ogg": {
+  "bytes": 8602,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/subReload.ogg": {
+  "bytes": 19046,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/subShot.ogg": {
+  "bytes": 6746,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/talar01.ogg": {
+  "bytes": 11962,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/talar02.ogg": {
+  "bytes": 12627,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/talar03.ogg": {
+  "bytes": 11695,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/talar04.ogg": {
+  "bytes": 9772,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/tree-fall.ogg": {
+  "bytes": 83998,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_growl1.ogg": {
+  "bytes": 26860,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_growl2.ogg": {
+  "bytes": 22375,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_growl3.ogg": {
+  "bytes": 24104,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_growl4.ogg": {
+  "bytes": 23712,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_herido1.ogg": {
+  "bytes": 16236,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/zombie_herido2.ogg": {
+  "bytes": 16423,
+  "mime": "audio/ogg"
+ },
+ "fonts/Oswald-OFL.txt": {
+  "bytes": 4388
+ },
+ "fonts/PressStart2P-OFL.txt": {
+  "bytes": 4413
+ },
+ "fonts/oswald-sub.ttf": {
+  "bytes": 32512
+ },
+ "fonts/press-start-2p.ttf": {
+  "bytes": 115280
+ },
+ "images/antorcha_mano.png": {
+  "bytes": 66709,
+  "mime": "image/png"
+ },
+ "images/cohete_proyectil.png": {
+  "bytes": 283,
+  "mime": "image/png"
+ },
+ "images/intro/panel1.webp": {
+  "bytes": 136192,
+  "mime": "image/webp"
+ },
+ "images/intro/panel2.webp": {
+  "bytes": 129338,
+  "mime": "image/webp"
+ },
+ "images/intro/panel3.webp": {
+  "bytes": 79774,
+  "mime": "image/webp"
+ },
+ "images/intro/panel4.webp": {
+  "bytes": 131610,
+  "mime": "image/webp"
+ },
+ "images/intro/panel5.webp": {
+  "bytes": 119108,
+  "mime": "image/webp"
+ },
+ "images/intro/panel6.webp": {
+  "bytes": 116274,
+  "mime": "image/webp"
+ },
+ "images/intro/panel7.webp": {
+  "bytes": 95120,
+  "mime": "image/webp"
+ },
+ "images/intro/panel8.webp": {
+  "bytes": 97672,
+  "mime": "image/webp"
+ },
+ "images/llama_zombi_pixelbolt.png": {
+  "bytes": 17476,
+  "mime": "image/png"
+ },
+ "images/martillo_construccion.png": {
+  "bytes": 58225,
+  "mime": "image/png"
+ },
+ "images/mesaTrabajo.png": {
+  "bytes": 183449,
+  "mime": "image/png"
+ },
+ "images/mode-surv.webp": {
+  "bytes": 6940,
+  "mime": "image/webp"
+ },
+ "images/mode-waves.webp": {
+  "bytes": 6618,
+  "mime": "image/webp"
+ },
+ "images/pilot/apartamentos.png": {
+  "bytes": 60940,
+  "mime": "image/png"
+ },
+ "images/pilot/barrera.png": {
+  "bytes": 4023,
+  "mime": "image/png"
+ },
+ "images/pilot/camion.png": {
+  "bytes": 16292,
+  "mime": "image/png"
+ },
+ "images/pilot/camioneta.png": {
+  "bytes": 15315,
+  "mime": "image/png"
+ },
+ "images/pilot/caneca.png": {
+  "bytes": 5053,
+  "mime": "image/png"
+ },
+ "images/pilot/casaAzul.png": {
+  "bytes": 25855,
+  "mime": "image/png"
+ },
+ "images/pilot/casaGris.png": {
+  "bytes": 40540,
+  "mime": "image/png"
+ },
+ "images/pilot/casaRojo.png": {
+  "bytes": 35246,
+  "mime": "image/png"
+ },
+ "images/pilot/casaVerde.png": {
+  "bytes": 38153,
+  "mime": "image/png"
+ },
+ "images/pilot/comercial.png": {
+  "bytes": 75012,
+  "mime": "image/png"
+ },
+ "images/pilot/cono.png": {
+  "bytes": 7327,
+  "mime": "image/png"
+ },
+ "images/pilot/industrial.png": {
+  "bytes": 59195,
+  "mime": "image/png"
+ },
+ "images/pilot/oficinas.png": {
+  "bytes": 47352,
+  "mime": "image/png"
+ },
+ "images/pilot/pallets.png": {
+  "bytes": 26071,
+  "mime": "image/png"
+ },
+ "images/pilot/perfil.png": {
+  "bytes": 9163,
+  "mime": "image/png"
+ },
+ "images/pilot/perfilCasa.png": {
+  "bytes": 7376,
+  "mime": "image/png"
+ },
+ "images/pilot/sedan.png": {
+  "bytes": 30661,
+  "mime": "image/png"
+ },
+ "images/shop-bg.jpg": {
+  "bytes": 166995,
+  "mime": "image/jpeg"
+ },
+ "images/shop-bottom.jpg": {
+  "bytes": 23689,
+  "mime": "image/jpeg"
+ },
+ "images/shop-top.jpg": {
+  "bytes": 158094,
+  "mime": "image/jpeg"
+ },
+ "images/shop-wood-strip.jpg": {
+  "bytes": 68053,
+  "mime": "image/jpeg"
+ },
+ "images/trees/abedul.png": {
+  "bytes": 212292,
+  "mime": "image/png"
+ },
+ "images/trees/alamo.png": {
+  "bytes": 152806,
+  "mime": "image/png"
+ },
+ "images/trees/bambu.png": {
+  "bytes": 371305,
+  "mime": "image/png"
+ },
+ "images/trees/caoba.png": {
+  "bytes": 176130,
+  "mime": "image/png"
+ },
+ "images/trees/ceiba.png": {
+  "bytes": 480654,
+  "mime": "image/png"
+ },
+ "images/trees/cipres.png": {
+  "bytes": 130677,
+  "mime": "image/png"
+ },
+ "images/trees/jacaranda.png": {
+  "bytes": 441374,
+  "mime": "image/png"
+ },
+ "images/trees/manglar.png": {
+  "bytes": 306895,
+  "mime": "image/png"
+ },
+ "images/trees/mezquite.png": {
+  "bytes": 490007,
+  "mime": "image/png"
+ },
+ "images/trees/palmera.png": {
+  "bytes": 361141,
+  "mime": "image/png"
+ },
+ "images/trees/palmera_datilera.png": {
+  "bytes": 407185,
+  "mime": "image/png"
+ },
+ "images/trees/pino.png": {
+  "bytes": 289377,
+  "mime": "image/png"
+ },
+ "images/trees/platanera.png": {
+  "bytes": 306316,
+  "mime": "image/png"
+ },
+ "images/trees/roble.png": {
+  "bytes": 293378,
+  "mime": "image/png"
+ },
+ "images/trees/saguaro.png": {
+  "bytes": 141668,
+  "mime": "image/png"
+ },
+ "images/trees/sauce.png": {
+  "bytes": 376524,
+  "mime": "image/png"
+ },
+ "images/trees/seco1.png": {
+  "bytes": 239918,
+  "mime": "image/png"
+ },
+ "images/trees/seco5.png": {
+  "bytes": 231239,
+  "mime": "image/png"
+ },
+ "items/ammo0.webp": {
+  "bytes": 7868,
+  "mime": "image/webp"
+ },
+ "items/ammo1.webp": {
+  "bytes": 8050,
+  "mime": "image/webp"
+ },
+ "items/ammo2.webp": {
+  "bytes": 8800,
+  "mime": "image/webp"
+ },
+ "items/ammo3.webp": {
+  "bytes": 8952,
+  "mime": "image/webp"
+ },
+ "items/antorcha.webp": {
+  "bytes": 47340,
+  "mime": "image/webp"
+ },
+ "items/arena.webp": {
+  "bytes": 41772,
+  "mime": "image/webp"
+ },
+ "items/arm.webp": {
+  "bytes": 278,
+  "mime": "image/webp"
+ },
+ "items/axe.webp": {
+  "bytes": 3896,
+  "mime": "image/webp"
+ },
+ "items/balasCaza.webp": {
+  "bytes": 53506,
+  "mime": "image/webp"
+ },
+ "items/balasLMG.webp": {
+  "bytes": 82020,
+  "mime": "image/webp"
+ },
+ "items/balasRevolver.webp": {
+  "bytes": 46850,
+  "mime": "image/webp"
+ },
+ "items/baldosaCemento.webp": {
+  "bytes": 22426,
+  "mime": "image/webp"
+ },
+ "items/baldosaCeramica.webp": {
+  "bytes": 562,
+  "mime": "image/webp"
+ },
+ "items/baldosaMadera.webp": {
+  "bytes": 65002,
+  "mime": "image/webp"
+ },
+ "items/baldosaMarmol.webp": {
+  "bytes": 48694,
+  "mime": "image/webp"
+ },
+ "items/bengala.webp": {
+  "bytes": 47522,
+  "mime": "image/webp"
+ },
+ "items/bloqueArcilla.webp": {
+  "bytes": 44836,
+  "mime": "image/webp"
+ },
+ "items/bloqueMarmol.webp": {
+  "bytes": 35946,
+  "mime": "image/webp"
+ },
+ "items/boots.webp": {
+  "bytes": 8254,
+  "mime": "image/webp"
+ },
+ "items/cartuchosRecortada.webp": {
+  "bytes": 31024,
+  "mime": "image/webp"
+ },
+ "items/catAll.webp": {
+  "bytes": 9214,
+  "mime": "image/webp"
+ },
+ "items/catArmas.webp": {
+  "bytes": 16510,
+  "mime": "image/webp"
+ },
+ "items/catComida.webp": {
+  "bytes": 25354,
+  "mime": "image/webp"
+ },
+ "items/catEquipo.webp": {
+  "bytes": 23756,
+  "mime": "image/webp"
+ },
+ "items/catMateriales.webp": {
+  "bytes": 22088,
+  "mime": "image/webp"
+ },
+ "items/catVarios.webp": {
+  "bytes": 27882,
+  "mime": "image/webp"
+ },
+ "items/cemento.webp": {
+  "bytes": 68044,
+  "mime": "image/webp"
+ },
+ "items/cereza.webp": {
+  "bytes": 41370,
+  "mime": "image/webp"
+ },
+ "items/coco.webp": {
+  "bytes": 53770,
+  "mime": "image/webp"
+ },
+ "items/coffee.webp": {
+  "bytes": 4138,
+  "mime": "image/webp"
+ },
+ "items/cohete.webp": {
+  "bytes": 74888,
+  "mime": "image/webp"
+ },
+ "items/combustible.webp": {
+  "bytes": 54672,
+  "mime": "image/webp"
+ },
+ "items/engranaje.webp": {
+  "bytes": 198444,
+  "mime": "image/webp"
+ },
+ "items/esc.webp": {
+  "bytes": 4690,
+  "mime": "image/webp"
+ },
+ "items/flechas.webp": {
+  "bytes": 66310,
+  "mime": "image/webp"
+ },
+ "items/frutaLunar.webp": {
+  "bytes": 96428,
+  "mime": "image/webp"
+ },
+ "items/hachaPiedra.webp": {
+  "bytes": 332,
+  "mime": "image/webp"
+ },
+ "items/key.webp": {
+  "bytes": 8686,
+  "mime": "image/webp"
+ },
+ "items/lamp.webp": {
+  "bytes": 6100,
+  "mime": "image/webp"
+ },
+ "items/lamp_off.webp": {
+  "bytes": 4146,
+  "mime": "image/webp"
+ },
+ "items/limon.webp": {
+  "bytes": 48612,
+  "mime": "image/webp"
+ },
+ "items/mango.webp": {
+  "bytes": 10178,
+  "mime": "image/webp"
+ },
+ "items/manzana.webp": {
+  "bytes": 32656,
+  "mime": "image/webp"
+ },
+ "items/martillo.webp": {
+  "bytes": 160,
+  "mime": "image/webp"
+ },
+ "items/med.webp": {
+  "bytes": 2276,
+  "mime": "image/webp"
+ },
+ "items/med2.webp": {
+  "bytes": 148,
+  "mime": "image/webp"
+ },
+ "items/mesaTrabajo.webp": {
+  "bytes": 130656,
+  "mime": "image/webp"
+ },
+ "items/naranja.webp": {
+  "bytes": 43244,
+  "mime": "image/webp"
+ },
+ "items/pera.webp": {
+  "bytes": 38650,
+  "mime": "image/webp"
+ },
+ "items/picoCobre.webp": {
+  "bytes": 314,
+  "mime": "image/webp"
+ },
+ "items/picoHierro.webp": {
+  "bytes": 324,
+  "mime": "image/webp"
+ },
+ "items/pistol.webp": {
+  "bytes": 4788,
+  "mime": "image/webp"
+ },
+ "items/platano.webp": {
+  "bytes": 9206,
+  "mime": "image/webp"
+ },
+ "items/rif.webp": {
+  "bytes": 7490,
+  "mime": "image/webp"
+ },
+ "items/smg.webp": {
+  "bytes": 4752,
+  "mime": "image/webp"
+ }
+}
