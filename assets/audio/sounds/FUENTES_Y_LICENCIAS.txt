@@ -1,0 +1,87 @@
+SONIDOS DE LAS ARMAS NUEVAS — Última Oleada (2026-12-11)
+Descargados por el subagente de sonidos (paralelo al coordinador del juego).
+Todos son grabaciones REALES descargadas de Freesound (vista previa HQ),
+convertidas a OGG Vorbis con ffmpeg. Sin síntesis, sin MIDI, sin sonidos generados.
+Licencias verificadas en la página de cada sonido en Freesound.
+
+ARCHIVOS MÍOS QUE SIGUEN INTACTOS EN DISCO (11)
+------------------------------------------------
+1) lanzallamas.ogg — 1,923 s — 30.317 bytes
+   Original: "Blast + Flamethrower cooldown" de Breviceps
+   Fuente: https://freesound.org/people/Breviceps/sounds/447941/
+   Licencia: CC0 (dominio público)
+2) lanzacohetes_disparo.ogg — 1,409 s — 22.798 bytes
+   Original: "Rocket Launch" de Jarusca
+   Fuente: https://freesound.org/people/Jarusca/sounds/521377/
+   Licencia: CC0
+3) machete.ogg — 0,668 s — 11.571 bytes
+   Original: "Machete_06" de Jagadamba
+   Fuente: https://freesound.org/people/Jagadamba/sounds/275115/
+   Licencia: CC-BY 4.0 (atribución: Jagadamba)
+4) bate_beisbol.ogg — 0,658 s — 10.735 bytes
+   Original: "Hit by metal baseball bat" de trader_one
+   Fuente: https://freesound.org/people/trader_one/sounds/684607/
+   Licencia: CC0
+5) ballesta.ogg — 0,200 s — 7.402 bytes
+   Original: "Crossbow Shot" de LeMudCrab
+   Fuente: https://freesound.org/people/LeMudCrab/sounds/163453/
+   Licencia: CC0
+6) revolver.ogg — 0,902 s — 13.750 bytes
+   Original: "357 Magnum Revolver Gunshot" de Shark_Anthony
+   Fuente: https://freesound.org/people/Shark_Anthony/sounds/683186/
+   Licencia: CC0
+7) fusil_caza.ogg — 1,121 s — 13.442 bytes
+   Original: "Single Gunshot 4.2" de morganpurkis
+   Fuente: https://freesound.org/people/morganpurkis/sounds/384687/
+   Licencia: CC0
+8) ametralladora_ligera.ogg — 1,598 s — 20.977 bytes
+   Original: "Clean Machine Gun Burst" de qubodup
+   Fuente: https://freesound.org/people/qubodup/sounds/482122/
+   Licencia: CC0
+9) pistola_bengalas.ogg — 0,800 s — 12.350 bytes
+   Original: "FlareGun_Shot03" de marb7e
+   Fuente: https://freesound.org/people/marb7e/sounds/674377/
+   Licencia: CC-BY 4.0 (atribución: marb7e)
+10) katana.ogg — 0,757 s — 13.369 bytes
+    Original: "Sword Swing 1" de Nomagician
+    Fuente: https://freesound.org/people/Nomagician/sounds/840716/
+    Licencia: CC0
+11) escopeta_recortada.ogg — 1,183 s — 14.238 bytes
+    Original: "shotgun shoot" de MrGungus
+    Fuente: https://freesound.org/people/MrGungus/sounds/773873/
+    Licencia: CC0
+
+ARCHIVOS MÍOS REEMPLAZADOS EN DISCO POR EL COORDINADOR (3)
+----------------------------------------------------------
+El coordinador (que hace la update del juego en paralelo) escribió sus propias
+versiones con los mismos nombres de archivo, también descargas reales de
+Freesound y verificadas por correlación de onda. Los archivos que hay HOY en
+disco con estos nombres son LOS SUYOS, no los míos; su fuente está en su
+archivo FUENTES_Y_LICENCIAS_ARMAS_NUEVAS.txt (misma carpeta). Mis originales
+siguen guardados en /tmp/sonidos_nuevos/ogg/ (efímero).
+
+- cuchillo_caza.ogg — mío: "1_Knife_Slash_A" de lmbubec, Freesound 118792,
+  0,513 s, CC0. En disco ahora: versión del coordinador, "KNIFE - 4" de
+  SamuelGremaud, Freesound 573297, 0,95 s, CC0.
+- hacha_combate.ogg — mío: "Axe Slash 1" de smokebomb99, Freesound 147290,
+  0,720 s, CC0. En disco ahora: versión del coordinador, "wood impact axe
+  chop real int echo" de kyles, Freesound 454381, 1,00 s, CC0.
+- lanzacohetes_explosion.ogg — mío: "explosion_big_02" de derplayer,
+  Freesound 587193, 3,157 s recortado a 2,50 s con fundido, CC0. En disco
+  ahora: versión del coordinador, "Large explosion" de SamsterBirdies,
+  Freesound 592000, 2,50 s, CC0.
+
+COBERTURA — LAS 13 ARMAS NUEVAS DEL WORD (Tabla 2, ítems 5-17)
+--------------------------------------------------------------
+Lanzallamas, lanzacohetes (disparo + explosión), cuchillo de caza, machete,
+bate de béisbol, ballesta, revólver, fusil de caza, ametralladora ligera,
+pistola de bengalas, hacha de combate, katana y escopeta recortada:
+TODAS tienen sonido real descargado en OGG. Ninguna quedó sin sonido real,
+ninguna usa sintético ni MIDI. Además el coordinador aportó 18 variantes
+extra (disparos, recargas, cortes, llama, lanzamiento) en el mismo formato,
+también descargas reales de Freesound verificadas por correlación de onda
+(ver su archivo FUENTES_Y_LICENCIAS_ARMAS_NUEVAS.txt).
+
+NOTA: las 2 licencias CC-BY 4.0 de esta lista (machete de Jagadamba y
+pistola de bengalas de marb7e) exigen atribución al autor si el juego se
+distribuye. El resto es CC0, sin crédito obligatorio.
