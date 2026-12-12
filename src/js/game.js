@@ -515,7 +515,8 @@ function hasFireInInventory(){return invCount('antorcha')>0||invCount('mechero')
 function dynAtPoint(wx,wy){for(const d of dyns){if(d.lit||!dynHere(d))continue;if(Math.hypot(wx-d.x,wy-d.y)<26)return d}return null}
 function lightDynamite(d){d.lit=true;d.t=DYN_FUSE;P.useT=.4;P.useKind='pick';
  if(typeof tn==='function')tn(1800,.15,'sine',.1,900);
- showSign('¡Mecha encendida! ¡Corre!',d.x,d.y-18)}
+ /* Sin aviso al encender (orden Stiven 2026-12-12): fuera el cartel
+    de mecha encendida; la mecha arde y explota sin cartelito. */}
 /* Clic sobre una dinamita colocada: solo si hay fuego en inventario se
    enciende; sin fuego no sale icono ni texto y el clic no hace nada
    (se traga para no colocar otra encima). */
