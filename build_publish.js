@@ -44,7 +44,7 @@ for(const f of CSS_ORDER){let t=fs.readFileSync(path.join(SRC,'css',f),'utf8');t
    "contamina" el canvas y el navegador prohíbe exportarlo: por eso al
    guardar partida la miniatura salía vacía («SIN IMAGEN», 2026-12-08).
    Como data URL la imagen es del mismo origen y la captura funciona. */
-const EMBED_WORLD_IMG=/^images\/(trees|pilot)\/|^images\/(mesaTrabajo|antorcha_mano|llama_zombi_pixelbolt)\.png$/;
+const EMBED_WORLD_IMG=/^images\/(trees|pilot)\/|^images\/(mesaTrabajo|antorcha_mano|llama_zombi_pixelbolt|charco_salpica_pixelbolt)\.png$/;
 for(const f of JS_ORDER){let t=fs.readFileSync(path.join(SRC,'js',f),'utf8');t=t.replace(/__ASSET__([A-Za-z0-9_\/.\-]+)__/g,(m,p)=>EMBED_WORLD_IMG.test(p)?'data:image/png;base64,'+fs.readFileSync(path.join(SRC,'assets',p)).toString('base64'):'assets/'+p);const head='/* '+f+' — '+(HEADERS[f]||'')+'\n   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */\n';fs.writeFileSync(path.join(OUT,'js',f),head+t)}
 fs.copyFileSync(path.join(SRC,'assets','CREDITS.txt'),path.join(OUT,'assets','CREDITS.txt'));
 fs.copyFileSync(path.join(SRC,'ULTIMAS_ACTUALIZACIONES.txt'),path.join(OUT,'ULTIMAS_ACTUALIZACIONES.txt'));
