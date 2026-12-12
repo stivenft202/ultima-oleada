@@ -1,3 +1,7 @@
+2026-12-12 14:18:47
+- NIEBLA SIN BORDE RECTO: la máscara de cada banco ahora se apaga por completo antes de llegar a los cuatro bordes del sprite, así la silueta es natural y ya no se ve el corte en línea recta al final del banco; sigue naciendo fuera de vista y entrando gradual, sin aparecer de golpe
+- ARMAS DE DOS MANOS CON AMBAS MANOS: escopeta, subfusil, rifle, revólver, fusil de caza, ametralladora ligera, pistola de bengalas, escopeta recortada, lanzallamas, lanzacohetes, ballesta, bate y hacha de combate se sostienen con una mano en la empuñadura/culata y la otra en el cañón o el mango, apuntando siempre al frente; al caminar y correr los brazos ya no se balancean (las piernas sí, normal). La katana sigue de una mano
+
 2026-12-12 13:37:03
 - NIEBLA SIN POPPING: ningún banco aparece de golpe dentro de la vista; al reciclarse nace fuera de pantalla con margen (a barlovento o por delante si te desplazas rápido) y entra derivando, con desvanecido gradual de ~3 s por banco; la siembra inicial también entra gradual
 - LLUVIA TRANSPARENTE: las gotas ya no son azules sólidas, van casi transparentes en el mismo tono grisáceo de los charcos, igual las salpicaduras
@@ -14,10 +18,3 @@
 - DINAMITA: al encenderla ya no sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
 - HOJAS VOLANDO: evento ambiental 12:00-16:00 en pradera/jungla con soleado, máximo 3 veces al día; la hoja en el aire va encima del personaje y la que cae al suelo se queda ahí bajo los pies, solo desaparece fuera de la visión del jugador (botón DIOS 13 lo fuerza para probarlos)
 - NIEBLA BAJA: bancos de niebla semitransparentes que derivan lento sobre el suelo entre los árboles al amanecer (40% de los días, 05:30-08:30) y a veces tras lluvia, entrando y saliendo gradual; nunca con lluvia o nieve ni a mediodía soleado (botón DIOS 14 la fuerza para probarla)
-
-2026-12-12 12:44:28
-- NIEBLA BAJA (evento ambiental, orden de Stiven): bancos de niebla semitransparentes que derivan lento sobre el suelo, entre los árboles, sin tapar al personaje ni a los zombis. Hoja Pixelbolt niebla_baja (128x64 por frame, 16 frames; receta niebla_baja_pixelbolt_receta.fluid.json, guía de humo/vapor adaptada con emisores bajos y anchos, velo blanco-grisáceo con alfa); cada banco se dibuja estirado con máscara suave para que no se note ningún borde
-- Reglas: al amanecer, 40% de los días (sorteo con semilla) hay niebla entre las 05:30 y las 08:30 de juego entrando y saliendo gradual; si una lluvia termina entre las 05:00 y las 17:00, 50% de probabilidad de niebla durante 90 min de juego. Nunca con lluvia o nieve cayendo, nunca a mediodía soleado, nunca en cueva ni búnker
-- Tope de 10 bancos grandes a la vez, reciclados a barlovento fuera de vista para no bajar los FPS
-- Botón DIOS 14 fuerza la niebla solo para probarla (amanecer soleado); en juego normal respeta horario, clima y sorteo diario
-- Verificado forzando la niebla en modo DIOS con video caminando entre los bancos al amanecer y un zombi emergiendo de la niebla; cero errores de consola
