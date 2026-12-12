@@ -1,3 +1,10 @@
+2026-12-11 22:02:25
+- CORRECCIÓN DE CHARCOS (orden de Stiven): los charcos se veían muy azules, como slimes; ahora tiran a TRANSPARENTES, se ve el suelo de debajo a través del agua y solo queda un brillo/onda sutil en la superficie
+- La salpicadura al pisarlos también va en tono transparente (hoja desaturada, aclarada y con alfa baja), sin gotas azules sólidas
+- Todo lo demás del piloto queda igual: salen tras minutos de juego de lluvia, crecen gradual, se secan lento y fuera de la vista del jugador, solo en suelo natural, piloto en modo DIOS botón 12, sin sonido de salpicadura todavía
+- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
+- Verificado en modo DIOS con capturas comparativas antes azul vs después transparente y video; cero errores de consola
+
 2026-12-11 21:48:08
 - PILOTO DE CHARCOS DE LLUVIA con Pixelbolt (orden de Stiven): los charcos NO salen apenas empieza a llover; aparecen tras unos minutos de tiempo de juego de lluvia sostenida, formándose poco a poco y creciendo gradual, nunca de golpe frente al jugador
 - Al cesar la lluvia tardan en desaparecer: secado lento (decenas de minutos de juego) y el charco que el jugador está mirando nunca se desvanece frente a él, la retirada final solo ocurre fuera de su vista
@@ -15,9 +22,3 @@
 - Lluvia: un muro aislado ardiendo se apaga a los 3 s, dentro de una base cercada sigue ardiendo; el sonido continuo de arder suena también por muros, sin duplicarse
 - Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado jugando: contacto e incendio, fases de la llama en el tile, salto al vecino (reloj acelerado en la prueba y rango 40-60 muestreado en código), deterioro medido 1,5/s, restos con cenizas, piedra no arde, lluvia apaga, guardado/carga; video del proceso; cero errores de consola
-
-2026-12-11 20:36:00
-- Llama del zombi ardiendo AHORA con la hoja de sprites Pixelbolt v7 aprobada por Stiven (16 frames de simulación de fuego, un frame cada 70 ms): UNA sola llama unida que lame hacia arriba y cambia de forma en cada frame, ya no el iglú naranja dibujado por caminos
-- Fases intactas: fase 1 chiquita al empezar, a los 3 s fase 2 cubriéndole la cabeza, a los 10 s tirada de 1 a 10 y solo con más de 5 pasa a fase 3, un poco más alta; el tamaño lo da la fase y el movimiento lo dan los frames; sonido continuo de arder y propagación sin cambios
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado jugando con el lanzallamas: prende en fase 1, fase 2 a los 3,13 s de juego, tirada alta a fase 3 y tirada baja se queda en fase 2, muerte con cadáver quemado, bucle de arder suena y se apaga; video del zombi ardiendo; cero errores de consola
