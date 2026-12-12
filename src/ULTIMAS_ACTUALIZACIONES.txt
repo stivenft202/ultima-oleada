@@ -1,3 +1,9 @@
+2026-12-12 16:25:41
+- TERRENO MÁS SUAVE: el tono de la hierba ya cambia de forma continua y las manchas son más grandes y tenues, para que no se lea el cuadrado del tile ni dentro del mismo bioma
+- ZONA DE MINA Y PLAYA SIN MARCO: la tierra de las mini-zonas de mina ya no se bordea con una franja amarilla de arena ni los árboles de dentro se asientan sobre cuadrados amarillos, y la transición pradera/arena de la playa ya no lleva dientes amarillos sobre la hierba; la mezcla es natural, sin franja-marco
+- PIEDRITAS SIN «x1»: las piedras y minerales en el suelo ya no muestran el texto x1 encima
+- FLORES CONTENIDAS: máximo 3 tipos de flor por bioma y solo 1 tipo por zona, con densidad baja; nada de jardín arcoíris en la pradera
+
 2026-12-12 16:02:41
 - TERRENO SIN TABLERO: donde dos terrenos se tocan ya no hay corte cuadrado; el vecino entra con dientes de sierra pixelados entrelazados y esquinas redondeadas, y cada suelo lleva manchas suaves de ruido, en todos los biomas (pradera, selva, desierto, pantano, playa, tierra y caminos), horneado en el mapa sin coste al jugar
 - HIERBA CON VARIEDAD POR BIOMA: pradera con 5 formas de mata y florecitas, selva con helechos y hojas anchas, desierto solo matas secas escasas, pantano con juncos de espiga, playa con hierba de duna y nieve con matas pálidas; en manchones con claros, con espejo, tamaño y tono variados
@@ -7,6 +13,3 @@
 2026-12-12 15:33:56
 - GOTEO EN CUEVAS: de vez en cuando una gota cae del techo de la cueva y deja una ondita al tocar el suelo (una cada 2,8 a 6,5 segundos, máximo 3 a la vez, cerca de tu luz); solo en cuevas y en la mina garantizada, nunca en superficie ni en el búnker. Sin sonido propio todavía: no hay un audio real de gota en el juego y la ambiencia de cueva sigue igual
 - CHISPITAS AL MINAR: al golpear una mina con el pico salen chispas pequeñas del color del mineral (cobre naranja, hierro gris, oro amarillo, cristal celeste, obsidiana violeta y demás) con pedacitos de roca, en el instante del golpe; tiempos, rendimiento y reservas de las minas no cambian
-
-2026-12-12 14:55:52
-- DISPARO DEL RIFLE: vuelve a su sonido propio rifle-shot, distinto del de la escopeta; la recarga del rifle sigue sonando igual que la escopeta (mismo archivo de recarga)
