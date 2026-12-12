@@ -174,6 +174,52 @@ function drawLeaves(cx,cy,groundPass){
  }
  X.globalAlpha=1;
 }
+/* Niebla baja (evento ambiental 2026-12-12): hoja Pixelbolt
+   niebla_baja (128x64 por frame, rejilla 4x4, 16 frames en bucle
+   lento). Cada banco se dibuja estirado en horizontal (430-780 px de
+   ancho) con una máscara radial suave pre-renderizada por frame, para
+   que ningún borde rectangular se note: velo blanco-grisáceo muy
+   transparente sobre el suelo y entre los árboles, sin tapar al
+   personaje ni a los zombis. La lógica vive en fogTick (update.js). */
+let _fogImg=null,_fogMasked=null;
+function fogImg(){if(_fogImg)return _fogImg;if(typeof document==='undefined')return null;const im=new Image();im.src='__ASSET__images/niebla_baja_pixelbolt.png__';_fogImg=im;return im}
+fogImg(); /* precarga */
+function fogMaskedSheet(){
+ if(_fogMasked)return _fogMasked;
+ const im=fogImg();if(!im||!im.complete||!im.naturalWidth)return null;
+ const cv=document.createElement('canvas');cv.width=512;cv.height=256;
+ const g=cv.getContext('2d');g.drawImage(im,0,0);
+ g.globalCompositeOperation='destination-in';
+ for(let f=0;f<16;f++){
+  const ox=(f%4)*128,oy=Math.floor(f/4)*64;
+  const gr=g.createRadialGradient(ox+64,oy+34,8,ox+64,oy+34,74);
+  gr.addColorStop(0,'rgba(255,255,255,1)');
+  gr.addColorStop(.62,'rgba(255,255,255,.85)');
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.save();g.beginPath();g.rect(ox,oy,128,64);g.clip();
+  g.translate(ox+64,oy+34);g.scale(1,.52);g.translate(-(ox+64),-(oy+34));
+  g.fillStyle=gr;g.fillRect(ox-40,oy-60,208,190);g.restore();
+ }
+ _fogMasked=cv;return cv;
+}
+function drawFog(cx,cy){
+ if(typeof fogBanks==='undefined'||inCave||!fogBanks.length)return;
+ if(typeof fogEv==='undefined'||fogEv.intensity<=0.001)return;
+ const sheet=fogMaskedSheet();if(!sheet)return;
+ X.imageSmoothingEnabled=true; /* niebla suave, no píxel duro */
+ for(const b of fogBanks){
+  const sx=Math.round(b.x-cx),sy=Math.round(b.y-cy);
+  if(sx+b.w/2<0||sx-b.w/2>VW||sy+b.h/2<0||sy-b.h/2>VH)continue;
+  const f=((Math.floor(performance.now()/340+b.ph)%16)+16)%16;
+  X.save();
+  X.globalAlpha=Math.max(0,Math.min(1,fogEv.intensity*b.a));
+  if(b.flip<0){X.translate(sx,0);X.scale(-1,1);X.translate(-sx,0)}
+  X.drawImage(sheet,(f%4)*128,Math.floor(f/4)*64,128,64,
+   Math.round(sx-b.w/2),Math.round(sy-b.h/2),Math.round(b.w),Math.round(b.h));
+  X.restore();
+ }
+ X.globalAlpha=1;X.imageSmoothingEnabled=false;
+}
 function drawBurnFlames(sx,sy,scale,seed){
  const s=scale||1;
  disc(X,sx,sy-16,Math.round(18*s),'rgba(232,116,44,.16)');
@@ -1775,6 +1821,7 @@ if(typeof inBunker!=='undefined'&&inBunker){const _pulse=.09+.03*Math.sin(Date.n
 if(inCave&&typeof curTorches!=='undefined')for(const tc of curTorches){const txp=Math.round(tc.x-cx),typ=Math.round(tc.y-cy);if(txp<-60||txp>VW+60||typ<-60||typ>VH+60)continue;const fl=Math.sin(Date.now()/90+tc.ph*9);glowLight(X,txp,typ+2,34+fl*3,'255,170,70',.34);R(txp-2,typ+2,4,11,'#4a2f16');R(txp-3,typ+1,6,3,'#6a4a2a');R(txp-2,typ-4,4,6,'#e8742c');R(txp-1,typ-6,2,4,'#ffd166')}
 if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(!curCave||pt.cave!==curCave.idx):pt.cave!==-1)continue;const fp=pt.fall?Math.min(1,(Date.now()-pt.fall.t0)/220):1;const ftx=pt.fall?pt.fall.fx+(pt.fall.tx-pt.fall.fx)*fp:pt.tx,fty=pt.fall?pt.fall.fy+(pt.fall.ty-pt.fall.fy)*fp:pt.ty;const txp=Math.round(ftx*T+16-cx),typ=Math.round(fty*T+(pt.ground?13:7)-cy);if(txp<-60||txp>VW+60||typ<-60||typ>VH+60)continue;if(pt.lit===false){if(pt.dir){R(txp-8,typ+4,15,4,'#4a2f16');R(txp+5,typ+3,4,6,'#2a2a2a')}else{R(txp-2,typ+2,4,15,'#4a2f16');R(txp-2,typ-2,4,4,'#2a2a2a')}continue}const fl=Math.sin(Date.now()/90+pt.tx*5+pt.ty*3);glowLight(X,txp,typ+2,34+fl*3,'255,170,70',.34);R(txp-2,typ+2,4,pt.ground?15:11,'#4a2f16');R(txp-3,typ+1,6,3,'#6a4a2a');R(txp-2,typ-4,4,6,'#e8742c');R(txp-1,typ-6,2,4,'#ffd166');}
 
+ if(typeof drawFog==='function')drawFog(cx,cy); /* niebla baja: velo tras la oscuridad del amanecer, bajo la interfaz */
  drawTorchGhost(cx,cy);drawHoverHighlights(cx,cy);drawAmbience(cx,cy,dl);drawBuildGhost();if(typeof drawGrenadeAim==='function')drawGrenadeAim();drawConstructCursor();
  if(st==='dying'||st==='dead'){const ga=st==='dying'?Math.min(0.5,deathT/deathDelay*0.5):0.5;X.fillStyle='rgba(120,120,125,'+ga+')';X.fillRect(0,0,VW,VH)}
  if(!inCave&&bolt&&flash>.2){for(let i=0;i<bolt.length-1;i++){Ln(bolt[i][0],bolt[i][1],bolt[i+1][0],bolt[i+1][1],'#fff',2);Ln(bolt[i][0],bolt[i][1],bolt[i+1][0],bolt[i+1][1],'#ffe9a0',1)}}
