@@ -25,7 +25,17 @@ function rainShelteredAt(x,y){return rainShelter[(Math.floor(y/T)*MW+Math.floor(
 let puddles=[],puddleFx=[],puddleSpawnT=0,rainAccumMin=0,puddleDryMul=1;
 const PUDDLE_TILES=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,108];
 const PUDDLE_DELAY_MIN=4; /* minutos de juego de lluvia antes del primer charco */
-function puddleOk(tx,ty){if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const t=M[ty]&&M[ty][tx];if(!PUDDLE_TILES.includes(t))return false;if(typeof floorAt==='function'&&floorAt(tx,ty))return false;if(rainShelteredAt(tx*T+16,ty*T+16))return false;return true}
+function puddleOk(tx,ty){if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const t=M[ty]&&M[ty][tx];if(!PUDDLE_TILES.includes(t))return false;if(typeof floorAt==='function'&&floorAt(tx,ty))return false;if(rainShelteredAt(tx*T+16,ty*T+16))return false;
+ /* Solo suelo libre natural (orden 2026-12-12): si en el entorno 3x3
+    hay un árbol (la copa se lee encima del charco), un muro, una roca
+    o cualquier objeto, no nace charco ahí. */
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nt=M[ty+dy]&&M[ty+dy][tx+dx];if(!PUDDLE_TILES.includes(nt))return false;if(typeof floorAt==='function'&&floorAt(tx+dx,ty+dy))return false}
+ if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false;
+ if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;
+ if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;
+ if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;
+ if(typeof gatherNodes!=='undefined')for(const n of gatherNodes)if(Math.abs(n.tx-tx)<=1&&Math.abs(n.ty-ty)<=1)return false;
+ return true}
 function puddleOnScreen(q){return q.x>camX-40&&q.x<camX+VW+40&&q.y>camY-40&&q.y<camY+VH+40}
 function puddleSplash(x,y,big){if(puddleFx.length>60)return;puddleFx.push({x:x,y:y,t:0,dur:.94,kind:'salpica',big:big?1:0})}
 function puddleTick(dt){
@@ -49,7 +59,7 @@ function puddleTick(dt){
    }
   }
  }
- for(let i=puddles.length-1;i>=0;i--){const q=puddles[i];
+ for(let i=puddles.length-1;i>=0;i--){const q=puddles[i];if(!puddleOk(Math.floor(q.x/T),Math.floor(q.y/T))){puddles.splice(i,1);continue} /* purga charcos viejos sobre árboles/objetos */
   if(raining){q.r=Math.min(q.max,q.r+dt*1.1); /* crece gradual: ~15-20 min de juego a tamaño pleno */
    q.rippleT-=dt;if(q.rippleT<=0){q.rippleT=rr(.6,1.8);if(puddleOnScreen(q)&&puddleFx.length<=60)puddleFx.push({x:q.x+rr(-q.r*.5,q.r*.5),y:q.y+rr(-q.r*.22,q.r*.22),t:0,dur:.9,kind:'onda',big:0})}
   }else{
@@ -436,13 +446,14 @@ function upd(dt){
   P.faceLean=(P.faceLean===undefined?fxT:P.faceLean+(fxT-P.faceLean)*kk);
   P.faceSq=(P.faceSq===undefined?sqT:P.faceSq+(sqT-P.faceSq)*kk)}
  P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.burnT>0){P.burnT-=dt;P.hp-=P.burnDps*dt;if(Math.random()<dt*12)Pa.push({x:P.x+rr(-8,8),y:P.y-12+rr(-8,4),vx:rr(-10,10),vy:rr(-50,-20),l:rr(.25,.5),c:['#e8742c','#ffd166','#ff9a3a'][Math.floor(Math.random()*3)],s:rr(2,4),k:'f'})}if(P.rl>0){if(P.rlEndT&&(P.wi===10||P.wi===11)){const _now=performance.now(),_gap=_now-(P.rlLastT||_now);if(_gap>250)P.rlEndT+=_gap-250;/* pausa/pestaña oculta: no se regala la recarga, avanza como mucho 0,25 s */P.rlLastT=_now;P.rl=(P.rlEndT-_now)/1000}else P.rl-=dt;if(P.rl<=0){P.rl=0;P.rlEndT=0;const w=WP[P.wi];if(godMode)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,resOf(P.wi));P.ammo+=take;if(gameMode==='supervivencia')invRemove(WP[P.wi].ammo,take);else P.res[P.wi]-=take}}}
- if(((md&&dev==='kb')||PD.fire)&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof lavaboMode!=='undefined'&&lavaboMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode))shoot();
+ if(!md&&typeof placeShootLock!=='undefined')placeShootLock=false; /* soltar el clic libera el candado de colocables */
+ if(((md&&dev==='kb')||PD.fire)&&!(typeof placeShootLock!=='undefined'&&placeShootLock)&&!(typeof campfireReadyAtMouse==='function'&&campfireReadyAtMouse())&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof lavaboMode!=='undefined'&&lavaboMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof fogataMode!=='undefined'&&fogataMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode))shoot();
  /* Lanzallamas (2026-12-11): si se soltó el clic, se acabó el
     combustible, se recarga o se cambió de arma, el bucle de llama debe
     cortarse; el watchdog lo detecta por el tick frío (ver sfx.js). */
  if(typeof flameWatchdog==='function')flameWatchdog();
  if(!calmMode&&!inCave&&!inTestZone&&gameMode!=='supervivencia'){if(!hordeArmed){if(gameMin>=18*60){hordeArmed=true;spawnT=.25;toast('¡LA HORDA SE ACERCA!')}}else{spawnT-=dt;hordeFpsTick(dt);const iv=Math.max(.35,.9-wave*.05);if(spawnT<=0){spawnT=iv;enqueueHordeGroup()}}drainHordeQueue();}else if(!calmMode&&!inCave&&!inTestZone&&gameMode==='supervivencia')survSpawnTick(dt);
- buildTick();if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);
+ buildTick();if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);if(typeof campfireTick==='function')campfireTick(dt);
  if(gameMode==='supervivencia'&&!inCave){flowT=(flowT||0)-dt;if(flowT<=0){flowT=.4;computeFlow()}}
  for(const z of Z){let dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1,vx=dx/d,vy=dy/d;
   const zWander=z.test&&!testPlayerInPen();/* recinto: deambula sin perseguir hasta que el jugador entra */
@@ -518,7 +529,7 @@ function upd(dt){
   if(o.l<=0||sol(o.x,o.y)){if(o.l>0&&typeof damageWall==='function')damageWall(Math.floor(o.x/T),Math.floor(o.y/T),34,'fuego');burstOrange(o);Bo.splice(i,1);continue}
   if(!godMode&&!P.dead){const _odx=P.x-o.x,_ody=(P.y-12)-o.y;if(_odx*_odx+_ody*_ody<676){P.hp-=20*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}}
   for(let j=Z.length-1;j>=0;j--){const zz=Z[j];if(!zz.dead&&zz.t!==5){const _zdx=zz.x-o.x,_zdy=(zz.y-12)-o.y,_zr=ZT[zz.t].r+10;if(_zdx*_zdx+_zdy*_zdy<_zr*_zr){zz.hp-=40;zz.f=.15;zz.lastW=1;sGrowlHurt(zz.t);dmgNum(zz.x,zz.y-12,40,zz);blood(zz.x,zz.y-12,o.vx,o.vy,6);if(zz.hp<=0){zz.dead=1;zz.exploded=1;zz.kb={vx:o.vx*.2,vy:o.vy*.2}}burstOrange(o);Bo.splice(i,1);break}}}}
- for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
+ for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(pk.kind==='res'&&pk.id==='piedra')continue; /* piedras del suelo: SOLO con E (orden 2026-12-12), nunca al pasar por encima */const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
   /* El botiquín nunca se usa al instante: siempre va al inventario,
      también con la salud llena o en modo DIOS. Si no cabe, queda en el
      suelo y sale el cartel estándar. */
