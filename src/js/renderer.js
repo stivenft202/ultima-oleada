@@ -1446,6 +1446,8 @@ const TG_JUNGLE={b:'#1f3a22',m:'#2f5a30',t:'#5f8f42',h:19};
 const TG_FOREST={b:'#2c3d24',m:'#445c30',t:'#74904a',h:16};
 const TG_REED={b:'#2a3320',m:'#4a5a30',t:'#93a55c',h:22};
 const TG_DRY={b:'#6a6a3a',m:'#9a9a58',t:'#c9c17c',h:11};
+const TG_SNOW={b:'#8a9a8e',m:'#b8c4b4',t:'#e4ece2',h:9}; /* matas pálidas con nieve */
+const TG_DUNE={b:'#8a8a52',m:'#b4ac72',t:'#d8ce96',h:13}; /* hierba de duna fina */
 /* Caché de datos fijos de hierba por baldosa: posición, altura, paleta,
    fase y semilla no cambian entre cuadros; solo el doblez es dinámico.
    Se invalida si cambia la semilla del mapa o el tipo de baldosa. */
@@ -1457,21 +1459,29 @@ function _tuftFixed(tx,ty){
  if(bm===6){_tuftTileCache.set(key,{tt:tt,bm:bm,list:[]});return[]}
  if(e&&e.tt===tt&&e.bm===bm)return e.list;
  let kind=null;
- if(tt===0)kind='grass';else if(tt===41)kind='reed';else if(tt===32)kind='dry';
+ if(tt===0)kind=bm===1?'dry':bm===5?'reed':'grass'; /* desierto: seca escasa, nunca verde; pantano: juncos */
+ else if(tt===41)kind='reed';else if(tt===32)kind='dune'; /* arena/playa: hierba de duna */
  const list=[];
  if(kind){
   const p=tallPatch(tx,ty);
-  const thr=kind==='reed'?.52:kind==='dry'?.62:bm===3?.46:bm===4?.5:.55;
-  if(p>=thr){
-   const n=kind==='dry'?1:(p>thr+.25?3:2);
-   const prMax=kind==='reed'?.55:kind==='dry'?.6:.8;
+  /* manchones con claros: segundo ruido que apaga zonas enteras */
+  const patch=vnoise(tx/7,ty/7,4711);
+  const thr=kind==='reed'?.52:kind==='dry'?.72:kind==='dune'?.68:bm===3?.46:bm===4?.5:.55;
+  if(p>=thr&&patch>.32){
+   const n=(kind==='dry'||kind==='dune')?1:(p>thr+.25?3:2);
+   const prMax=kind==='reed'?.55:kind==='dry'?.35:kind==='dune'?.45:.8;
    for(let k=0;k<n;k++){
     const pr=hsU(tx,ty,930+k*7);if(pr>prMax)continue;
     const wx=tx*T+4+hsU(tx,ty,920+k*7)*24,wy=ty*T+13+hsU(tx,ty,921+k*7)*16;
     if(typeof waterPx==='function'&&(waterPx(wx,wy)||waterPx(wx,wy+5)))continue;
-    let pal=kind==='reed'?TG_REED:kind==='dry'?TG_DRY:bm===3?TG_JUNGLE:bm===4?TG_FOREST:TG_MEADOW;
-    if(kind==='grass'&&bm===0){const dx=wx-islandCX,dy=wy-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-sandW(Math.atan2(dy,dx))-46)pal=TG_DRY}
-    list.push({x:wx,y:wy,h:pal.h*(.75+hsU(tx,ty,922+k*7)*.5),pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,seed:tx*131+ty*17+k});
+    let pal=kind==='reed'?TG_REED:kind==='dry'?TG_DRY:kind==='dune'?TG_DUNE:bm===3?TG_JUNGLE:bm===4?TG_FOREST:TG_MEADOW;
+    let form='blades';
+    if(kind==='reed')form='reed';
+    else if(kind==='dry'||kind==='dune')form='dry';
+    else if(bm===3)form=hsU(tx,ty,950+k*7)<.5?'fern':'broad'; /* selva: helechos y hojas anchas */
+    else{const fv=hsU(tx,ty,950+k*7);form=fv<.3?'blades':fv<.5?'tall':fv<.68?'short':fv<.84?'fan':'flower'} /* pradera/bosque: 5 formas */
+    if(kind==='grass'&&bm===0){const dx=wx-islandCX,dy=wy-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-sandW(Math.atan2(dy,dx))-46){pal=TG_DUNE;form='dry'}}
+    list.push({x:wx,y:wy,h:pal.h*(.7+hsU(tx,ty,922+k*7)*.6),pal:pal,ph:hsU(tx,ty,923+k*7)*6.283,seed:tx*131+ty*17+k,form:form,flip:hsU(tx,ty,951+k*7)<.5?-1:1,tone:hsU(tx,ty,952+k*7)});
    }
   }
  }
@@ -1495,7 +1505,7 @@ function collectTufts(cx,cy){
    for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
    if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*8;_ff=ff}
    let u=_tuftPool[n];if(!u){u={x:0,y:0,h:0,pal:null,ph:0,bend:0,alpha:1,gust:0,t:0,seed:0};_tuftPool[n]=u}
-   u.x=f.x;u.y=f.y;u.h=f.h*(1-_ff*.35);u.pal=f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1-_ff*.72;u.gust=gust;u.t=t;u.seed=f.seed;
+   u.x=f.x;u.y=f.y;u.h=f.h*(1-_ff*.35);u.pal=(typeof weather!=='undefined'&&weather==='snow'&&f.form!=='dry')?TG_SNOW:f.pal;u.ph=f.ph;u.bend=bend;u.alpha=1-_ff*.72;u.gust=gust;u.t=t;u.seed=f.seed;u.form=f.form;u.flip=f.flip;u.tone=f.tone;
    _tuftOut[n]=u;n++;
   }
  }
@@ -1506,7 +1516,34 @@ let _wammoD=null;function _wammoDisp(v){if(_wammoD===v)return;_wammoD=v;$('wammo
 function drawTuft(u,cx,cy){
  const x=Math.round(u.x-cx),y=Math.round(u.y-cy);
  if(x<-20||x>VW+20||y<-26||y>VH+10)return;
- const sway=Math.sin(u.t*1.7+u.ph+u.x*.012)*2.2*u.gust+u.bend,blades=6;
+ const sway=Math.sin(u.t*1.7+u.ph+u.x*.012)*2.2*u.gust+u.bend;
+ const form=u.form||'blades',flip=u.flip||1;
+ /* formas por bioma (2026-12-12): helecho, hoja ancha, junco con
+    espiga, seca/duna fina, flor; el resto, briznas de alturas varias */
+ if(form==='fern'||form==='broad'||form==='reed'||form==='flower'){
+  X.globalAlpha=u.alpha;X.lineCap='round';
+  X.fillStyle='rgba(18,26,14,0.35)';X.beginPath();X.ellipse(x,y,7,2.5,0,0,6.283);X.fill();
+  if(form==='fern'){X.strokeStyle=u.pal.m;X.lineWidth=2;X.beginPath();
+   for(let b=0;b<5;b++){const dir=(b-2)*flip,hh=u.h*(1-Math.abs(b-2)*.16);X.moveTo(x,y);X.quadraticCurveTo(x+dir*3+sway*.3,y-hh*.7,x+dir*6+sway,y-hh)}
+   X.stroke();X.strokeStyle=u.pal.t;X.lineWidth=1;X.beginPath();
+   for(let b=0;b<5;b++){const dir=(b-2)*flip,hh=u.h*(1-Math.abs(b-2)*.16);for(let s=1;s<=3;s++){const px=x+dir*6*s/4+sway*s/4,py=y-hh*s/4;X.moveTo(px,py);X.lineTo(px+flip*3,py-2)}}
+   X.stroke()}
+  else if(form==='broad'){for(let b=0;b<4;b++){const dir=(b-1.5)*flip,lx=x+dir*3.4+sway*.5,ly=y-u.h*.55-((u.seed+b*7)%5);
+   X.fillStyle=b%2?u.pal.m:u.pal.b;X.beginPath();X.ellipse(lx,ly,5,2.6,dir*.35,0,6.283);X.fill();
+   X.strokeStyle=u.pal.t;X.lineWidth=1;X.beginPath();X.moveTo(lx-flip*4,ly);X.lineTo(lx+flip*4,ly-1);X.stroke()}}
+  else if(form==='reed'){X.strokeStyle=u.pal.m;X.lineWidth=2;X.beginPath();
+   for(let b=0;b<4;b++){const bx=x+(b-1.5)*2.4,hh=u.h*(.85+((u.seed+b*7)%10)/30);X.moveTo(bx,y);X.quadraticCurveTo(bx+sway*.25,y-hh*.6,bx+sway,y-hh)}
+   X.stroke();X.fillStyle='#6a4a2a';X.fillRect(Math.round(x+sway-1),Math.round(y-u.h-3),3,6);X.fillStyle=u.pal.t;X.fillRect(Math.round(x+sway),Math.round(y-u.h-3),1,6)}
+  else{ /* flor: tallo con florecita de color por semilla */
+   X.strokeStyle=u.pal.m;X.lineWidth=2;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+sway*.3,y-u.h*.6,x+sway,y-u.h);X.stroke();
+   const fc=['#e8e0f0','#f0c040','#e87aa0','#f0f0f0'][(u.seed>>2)%4];
+   X.fillStyle=fc;const fx=Math.round(x+sway),fy=Math.round(y-u.h);
+   X.fillRect(fx-2,fy-1,2,2);X.fillRect(fx+1,fy-1,2,2);X.fillRect(fx-1,fy-3,2,2);X.fillRect(fx-1,fy+1,2,2);
+   X.fillStyle='#d9b13b';X.fillRect(fx,fy,1,1)}
+  X.globalAlpha=1;return;
+ }
+ const blades=form==='dry'?4:form==='fan'?8:form==='short'?7:6;
+ if(form==='tall')u.h=u.h*1.25;else if(form==='short')u.h=u.h*.62;
  X.globalAlpha=u.alpha;X.lineCap='round';
  X.fillStyle='rgba(18,26,14,0.35)';X.beginPath();X.ellipse(x,y,7,2.5,0,0,6.283);X.fill();
  X.strokeStyle=u.pal.m;X.lineWidth=2;X.beginPath();
