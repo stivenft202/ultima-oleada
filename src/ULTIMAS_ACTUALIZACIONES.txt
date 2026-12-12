@@ -1,23 +1,23 @@
+2026-12-12 13:37:03
+- NIEBLA SIN POPPING: ningún banco aparece de golpe dentro de la vista; al reciclarse nace fuera de pantalla con margen (a barlovento o por delante si te desplazas rápido) y entra derivando, con desvanecido gradual de ~3 s por banco; la siembra inicial también entra gradual
+- LLUVIA TRANSPARENTE: las gotas ya no son azules sólidas, van casi transparentes en el mismo tono grisáceo de los charcos, igual las salpicaduras
+- TOOLTIP LANZALLAMAS: «Daño 12 · Depósito 100 · Combustible» (sin «por chorro») y «Dos manos» con mayúscula, igual «Una mano» en las demás armas; la ventana del tooltip se ajusta al contenido, más pequeña y sin vacío (ajuste general de tooltips)
+- LLAMA A VELOCIDAD NATURAL: la llama del zombi ardiendo pasa de 70 a 110 ms por frame (ciclo de 1,76 s) y el chorro del lanzallamas aletea más natural; todo va por reloj real, así que a 144 FPS no se acelera ni hace falta limitar los FPS
+- EXPLOSIÓN DEL COHETE: el impacto del lanzacohetes usa la explosión Pixelbolt de la granada y la dinamita, a escala de su radio 150; daño 300 y radio intactos
+- DINAMITA COLOCADA SIN CARTEL: al colocarla ya no sale el aviso; solo aparece el botón E clásico de ayuda sobre ella si las ayudas están activadas en opciones, y con las ayudas desactivadas no sale nada
+
+2026-12-12 13:12:13
+- LLAMA DEL ZOMBI ARDIENDO con Pixelbolt: una sola llama unida que cambia por frames, fases 1 pequeña, 2 a los 3 s cubriendo la cabeza y 3 a los 10 s si la tirada 1-10 es mayor de 5; sonido continuo de arder, propagación y muerte sin cambio
+- INCENDIO DE MUROS DE MADERA: un zombi en llamas que toca un muro de madera 2,5 s seguidos incendia ese tile; solo arde madera, el fuego pasa a muros vecinos de madera cada 40-60 s, daña poco a poco hasta tumbarlo y deja cenizas; la lluvia apaga el muro aislado, la base cercada sigue ardiendo
+- CHARCOS DE LLUVIA: aparecen tras minutos de juego de lluvia sostenida, crecen poco a poco, se secan lento y fuera de la vista del jugador, solo en suelo natural, con salpicadura transparente al pisarlos (jugador y zombis); todavía sin sonido de salpicadura (botón DIOS 12 los fuerza para probarlos)
+- EXPLOSIONES DE GRANADA Y DINAMITA con Pixelbolt: una sola explosión unida, destello, bola que crece con brasas, sube, se enfría y se vuelve humo; solo aspecto, daño, radios y mechas intactos; el barril explosivo y el cohete no se cambiaron
+- DINAMITA: al encenderla ya no sale el aviso de mecha encendida; la mecha arde y explota sin cartelito
+- HOJAS VOLANDO: evento ambiental 12:00-16:00 en pradera/jungla con soleado, máximo 3 veces al día; la hoja en el aire va encima del personaje y la que cae al suelo se queda ahí bajo los pies, solo desaparece fuera de la visión del jugador (botón DIOS 13 lo fuerza para probarlos)
+- NIEBLA BAJA: bancos de niebla semitransparentes que derivan lento sobre el suelo entre los árboles al amanecer (40% de los días, 05:30-08:30) y a veces tras lluvia, entrando y saliendo gradual; nunca con lluvia o nieve ni a mediodía soleado (botón DIOS 14 la fuerza para probarla)
+
 2026-12-12 12:44:28
 - NIEBLA BAJA (evento ambiental, orden de Stiven): bancos de niebla semitransparentes que derivan lento sobre el suelo, entre los árboles, sin tapar al personaje ni a los zombis. Hoja Pixelbolt niebla_baja (128x64 por frame, 16 frames; receta niebla_baja_pixelbolt_receta.fluid.json, guía de humo/vapor adaptada con emisores bajos y anchos, velo blanco-grisáceo con alfa); cada banco se dibuja estirado con máscara suave para que no se note ningún borde
 - Reglas: al amanecer, 40% de los días (sorteo con semilla) hay niebla entre las 05:30 y las 08:30 de juego entrando y saliendo gradual; si una lluvia termina entre las 05:00 y las 17:00, 50% de probabilidad de niebla durante 90 min de juego. Nunca con lluvia o nieve cayendo, nunca a mediodía soleado, nunca en cueva ni búnker
 - Tope de 10 bancos grandes a la vez, reciclados a barlovento fuera de vista para no bajar los FPS
 - Botón DIOS 14 fuerza la niebla solo para probarla (amanecer soleado); en juego normal respeta horario, clima y sorteo diario
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
 - Verificado forzando la niebla en modo DIOS con video caminando entre los bancos al amanecer y un zombi emergiendo de la niebla; cero errores de consola
-
-2026-12-12 12:14:58
-- CORRECCIÓN HOJAS VOLANDO (orden de Stiven): la hoja que llega al suelo se queda ahí, fija donde cayó, y ya no se desvanece frente al jugador; solo desaparece cuando queda fuera de su visión (fuera de pantalla con margen, como los charcos)
-- Orden de dibujo corregido: la hoja en el aire va encima del personaje y los zombis; la hoja en el suelo se dibuja debajo, así que al pisarla queda bajo los pies
-- Tope de 140 hojas en el suelo (un evento deja 10-16 y hay máximo 3 al día): la limpieza normal sale de las que están fuera de vista; solo si se superan 140 todas a la vista a la vez se retiran las más viejas visibles, caso extremo tras días sin moverse de la zona
-- Si el evento se corta (lluvia, fin de horario), las hojas en el aire se retiran gradual como antes, pero las que ya están en el suelo se quedan
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado forzando el evento con el botón DIOS 13 con video y capturas: hoja en el aire sobre el personaje, hojas en el suelo pisadas bajo los pies, siguen ahí mirándolas y desaparecen al alejarse fuera de vista; cero errores de consola
-
-2026-12-12 11:47:14
-- HOJAS VOLANDO (evento ambiental, orden de Stiven): hojas sueltas cayendo poco a poco con la brisa, sin venir de un árbol en concreto, repartidas en un rango considerable alrededor del jugador, pocas, con vaivén y giro suaves y sombrita en el suelo; se desvanecen al llegar al suelo o salir de vista. Sprites Pixelbolt (hoja hojas_viento: 3 tonos x 8 formas de aleteo, receta hojas_viento_pixelbolt_receta.fx.json); el movimiento va por código
-- Solo entre las 12:00 y las 16:00 de juego, solo en pradera o jungla y solo con clima soleado: si llueve o nieva no sucede, y si empieza a llover/nevar durante el evento las hojas se retiran sin corte brusco
-- Aleatorio y raro: el plan del día sortea de 0 a 3 eventos (35% ninguno); si sucede, se ve máximo otras dos veces ese día, o ninguna
-- Botón DIOS 13 fuerza el evento solo para probarlo (soleado, mediodía); en juego normal respeta horario, bioma, clima y tope diario
-- Esta versión va en la rama de GitHub llama-pixelbolt y NO se sincronizó a Drive: el juego en Drive sigue como estaba hasta que Stiven ordene sincronizar
-- Verificado forzando el evento en modo DIOS con video en diferentes zooms (alejado, normal y acercado) en pradera a mediodía soleado; cero errores de consola
