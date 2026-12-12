@@ -142,11 +142,16 @@ function tallPatch(tx,ty){const b=vnoise(tx/5,ty/5,910)*.65+vnoise(tx/2.3,ty/2.3
 /* Tono base de la hierba por bioma con manchas suaves (antes: 4 tonos al
    azar por baldosa, que se leía como damero). Mismos verdes de pradera;
    jungla más rica y oscura, bosque más profundo. */
+function _lerpHex(a,b,f){const na=parseInt(a.slice(1),16),nb=parseInt(b.slice(1),16);
+ const r=((na>>16)&255)+(((nb>>16)&255)-((na>>16)&255))*f,g=((na>>8)&255)+(((nb>>8)&255)-((na>>8)&255))*f,bl=(na&255)+((nb&255)-(na&255))*f;
+ return 'rgb('+((r+.5)|0)+','+((g+.5)|0)+','+((bl+.5)|0)+')'}
 function grassBaseCol(tx,ty){const bm=BM?BM[ty*MW+tx]:0;
- const pal=bm===3?['#2e4426','#35502a','#283c22','#3a552c']:bm===4?['#37452c','#3e4f2e','#313f28','#43552f']:['#3b4a2e','#42552f','#33402a','#46582e'];
+ const pal=bm===3?['#283c22','#2e4426','#35502a','#3a552c']:bm===4?['#313f28','#37452c','#3e4f2e','#43552f']:['#33402a','#3b4a2e','#42552f','#46582e'];
  const ps=201+(worldProfile?worldProfile.paletteShift*17:0);
- const v=vnoise(tx/5.5,ty/5.5,ps)*.82+hs(tx,ty,ps)*.18;
- return pal[Math.min(3,(v*4)|0)]}
+ /* tono CONTINUO interpolado (2026-12-12): antes saltaba entre 4 colores
+    por tile y se leía el cuadrado dentro del mismo bioma */
+ const v=Math.max(0,Math.min(.999,vnoise(tx/5.5,ty/5.5,ps)*.94+hs(tx,ty,ps)*.06))*3;
+ const i=Math.min(2,v|0);return _lerpHex(pal[i],pal[i+1],v-i)}
 /* --- BIOMAS A NIVEL SUPERIOR (v2026-11-23e) --- */
 /* BIOMES, LAKE, BM y biomeAt vivían dentro de buildMap; ahora son de
    nivel superior para que findBiomeSpawn (pantalla de bioma) pueda
@@ -434,13 +439,15 @@ function groundSoil(tx,ty){
   for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){const n=M[j]&&M[j][i];if(n===25||n===26||n===27||(n>=101&&n<=108)||(BM&&BM[j*MW+i]===6))return 'dirt'}
   if(bm===1)return 'sand';
   if(bm===5)return 'swamp';
-  let s=0,w=0;
+  let s=0,w=0,dr=0;
   for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
    if(i===tx&&j===ty)continue;
    const n=M[j]&&M[j][i];
-   if(n===20||n===32||n===33||n===13)s++;
+   if(n===20||n===32||n===33||(n===13&&BM&&BM[ty*MW+tx]===1))s++;
+   else if(n===13)dr++;
    else if(n===40||n===41||n===42||n===100)w++;
   }
+  if(dr>=2)return 'dirt'; /* dentro de la zona de mina: tierra */
   if(s>=2)return 'sand';
   if(w>=2)return 'swamp';
   return 'grass';
@@ -450,14 +457,16 @@ function groundSoil(tx,ty){
   /* Roca: arena si está rodeada de desierto, pantano si está rodeada
      de pantano, hormigón si está en la ciudad, hierba en el resto
      (las rocas de pradera y bosque). */
-  let s=0,w=0,c=0;
+  let s=0,w=0,c=0,dr=0;
   for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
    if(i===tx&&j===ty)continue;
    const n=M[j]&&M[j][i];
-   if(n===32||n===33||n===13)s++;
+   if(n===32||n===33||(n===13&&BM&&BM[ty*MW+tx]===1))s++;
+   else if(n===13)dr++;
    else if(n===41||n===42||n===40||n===100)w++;
    else if(n===44||n===35||n===36||n===48||n===49||n===50)c++;
   }
+  if(dr>=2)return 'dirt';
   if(s>=2)return 'sand';
   if(w>=2)return 'swamp';
   if(c>=2)return 'concrete';
@@ -1894,7 +1903,7 @@ function buildMap(seed){
      let s32=0,s41=0,s44=0;
      for(let j2=ny-1;j2<=ny+1;j2++)for(let i2=nx-1;i2<=nx+1;i2++){
       const u=M[j2]&&M[j2][i2];
-      if(u===32||u===33||u===13)s32++;else if(u===41||u===42)s41++;else if(u===44||u===36||u===35||u===48||u===49||u===50)s44++;
+      if(u===32||u===33||(u===13&&BM&&BM[y*MW+x]===1))s32++;else if(u===41||u===42)s41++;else if(u===44||u===36||u===35||u===48||u===49||u===50)s44++;
      }
      M[ny][nx]=s32>=3?32:s41>=3?41:s44>=3?44:0;openedAny=true;openedThisPass.add(nx+','+ny);return true;
     }}
@@ -2327,7 +2336,9 @@ function _groundFam(tx,ty){
  const t=M[ty][tx];
  if(t===19||t===20||t===37||t===38||t===39||t===40||t===43||t===100)return null; /* agua/costa: forma suave */
  if(t>=90&&t<=97)return null; /* muros/puertas/baldosas colocadas */
+ if(t===13||t===1)return{key:'dirt',col:'#6b5a42'}; /* tierra de mina/sendero: marrón, nunca arena amarilla (marco en la mini-zona, 2026-12-12) */
  const soil=groundSoil(tx,ty),bm=BM?BM[ty*MW+tx]:0;
+ if(soil==='sand'&&t!==32&&t!==33)return null; /* banda de arena de costa: la forma suave ya la pinta, sin dientes amarillos sobre la hierba */
  const col=soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty);
  return{key:soil==='grass'?'grass'+bm:soil,col:col};
 }
@@ -2337,25 +2348,26 @@ function paintGroundBlend(tx,ty){
  const x=tx*T,y=ty*T;
  /* manchas suaves de ruido: claro/oscuro sutil, sin rejilla */
  const nv=vnoise(tx/3.1,ty/3.1,4242);
- if(nv>.62){mc.fillStyle='rgba(255,244,200,'+((nv-.62)*.16).toFixed(3)+')';mc.beginPath();mc.ellipse(x+8+hs(tx,ty,4301)*16,y+8+hs(tx,ty,4302)*16,10,6,hs(tx,ty,4303)*3,0,6.283);mc.fill()}
- else if(nv<.38){mc.fillStyle='rgba(20,26,14,'+((.38-nv)*.18).toFixed(3)+')';mc.beginPath();mc.ellipse(x+8+hs(tx,ty,4304)*16,y+8+hs(tx,ty,4305)*16,10,6,hs(tx,ty,4306)*3,0,6.283);mc.fill()}
+ if(nv>.58){mc.fillStyle='rgba(255,244,200,'+((nv-.58)*.13).toFixed(3)+')';mc.beginPath();mc.ellipse(x+16,y+16,23,15,hs(tx,ty,4303)*3,0,6.283);mc.fill()}
+ else if(nv<.42){mc.fillStyle='rgba(20,26,14,'+((.42-nv)*.15).toFixed(3)+')';mc.beginPath();mc.ellipse(x+16,y+16,23,15,hs(tx,ty,4306)*3,0,6.283);mc.fill()}
  /* dientes del vecino en cada borde donde cambia el terreno */
  const dirs=[[0,-1],[0,1],[-1,0],[1,0]];
  for(let d=0;d<4;d++){
   const nb=_groundFam(tx+dirs[d][0],ty+dirs[d][1]);
   if(!nb||nb.key===own.key)continue;
-  for(let s=0;s<8;s++){
+  for(let s=0;s<16;s++){
    const h1=hs(tx*3+dirs[d][0]*7+s,ty*3+dirs[d][1]*7,4400+d*31+s*3);
-   const dep=3+((h1*8)|0); /* 3..10 px, irregular */
+   if(h1<.16)continue; /* huecos: la franja no es una banda continua */
+   const dep=2+((h1*6)|0); /* 2..7 px, irregular y corto */
    mc.fillStyle=nb.col;
-   if(d===0)mc.fillRect(x+s*4,y,4,dep);
-   else if(d===1)mc.fillRect(x+s*4,y+T-dep,4,dep);
-   else if(d===2)mc.fillRect(x,y+s*4,dep,4);
-   else mc.fillRect(x+T-dep,y+s*4,dep,4);
+   if(d===0)mc.fillRect(x+s*2,y,2,dep);
+   else if(d===1)mc.fillRect(x+s*2,y+T-dep,2,dep);
+   else if(d===2)mc.fillRect(x,y+s*2,dep,2);
+   else mc.fillRect(x+T-dep,y+s*2,dep,2);
    /* motita de textura del vecino sobre el diente */
    if(hs(tx,ty,4500+d*31+s)>.45){mc.fillStyle='rgba(0,0,0,0.13)';
-    if(d===0)mc.fillRect(x+s*4+1,y+1,2,2);else if(d===1)mc.fillRect(x+s*4+1,y+T-3,2,2);
-    else if(d===2)mc.fillRect(x+1,y+s*4+1,2,2);else mc.fillRect(x+T-3,y+s*4+1,2,2)}
+    if(d===0)mc.fillRect(x+s*2,y+1,1,1);else if(d===1)mc.fillRect(x+s*2,y+T-2,1,1);
+    else if(d===2)mc.fillRect(x+1,y+s*2,1,1);else mc.fillRect(x+T-2,y+s*2,1,1)}
   }
  }
  /* esquinas redondeadas: diente diagonal si la diagonal es otro terreno
@@ -2433,10 +2445,16 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  const soil=groundSoil(tx,ty);
  R2(mc,x,y,T,T,g?'#6b5a42':soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty));
  if(!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
-  for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),5,4,k%2?'rgba(74,90,56,0.5)':'rgba(43,58,32,0.5)');
+  for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),5,4,k%2?'rgba(74,90,56,0.26)':'rgba(43,58,32,0.26)');
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
   for(let k=0;k<5;k++){const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+4+(hs(tx,ty,k+120)*26|0);R2(mc,bx,by,1,3,k%2?'#5a7038':'#2f3d25')}
-  if(hs(tx,ty,7)>.74){const fx=x+6+(hs(tx,ty,8)*20|0),fy=y+6+(hs(tx,ty,9)*20|0);R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c','#b06ac0','#ff8ab0'][(hs(tx,ty,10)*6)|0]);R2(mc,fx+1,fy+3,1,2,'#2c4a28')}
+  /* flores contenidas (2026-12-12): 3 tipos por bioma en total y la
+     zona (ruido ancho) decide cuál de ellos sale aquí, 1 tipo por zona
+     y densidad baja; nada de jardín arcoíris */
+  if(hs(tx,ty,7)>.9&&vnoise(tx/8,ty/8,4717)>.52){const bmF=BM?BM[ty*MW+tx]:0;
+   const palF=bmF===3?['#e87aa0','#f0f0f0','#d9b13b']:bmF===4?['#f0f0f0','#b06ac0','#d9b13b']:['#f0f0f0','#d9b13b','#e87aa0'];
+   const zona=(vnoise(tx/11,ty/11,4718)*3)|0;
+   const fx=x+6+(hs(tx,ty,8)*20|0),fy=y+6+(hs(tx,ty,9)*20|0);R2(mc,fx,fy,3,3,palF[Math.min(2,zona)]);R2(mc,fx+1,fy+3,1,2,'#2c4a28')}
   if(hs(tx,ty,11)>.85)R2(mc,x+8+(hs(tx,ty,12)*16|0),y+8+(hs(tx,ty,13)*16|0),2,2,'#7a7a72')
   if(hs(tx,ty,202)>.8){const cx2=x+5+(hs(tx,ty,203)*22|0),cy2=y+5+(hs(tx,ty,204)*22|0);R2(mc,cx2,cy2,2,2,'#4a7a38');R2(mc,cx2+2,cy2+1,2,2,'#3a6a30');R2(mc,cx2+1,cy2+2,2,2,'#5a8a42')}
   if(hs(tx,ty,205)>.93){const mx2=x+8+(hs(tx,ty,206)*16|0),my2=y+8+(hs(tx,ty,207)*16|0);R2(mc,mx2,my2+2,1,3,'#e8e0d0');R2(mc,mx2-1,my2,4,2,'#c0283a');R2(mc,mx2,my2,1,1,'#f0f0f0')}
@@ -2445,7 +2463,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
      renderer encima (collectTufts usa el mismo tallPatch). */
   const bm2=BM?BM[ty*MW+tx]:0,tp=tallPatch(tx,ty),thr=bm2===3?.42:bm2===4?.5:.55;
   if(tp>thr){const bx2=x+5+(hs(tx,ty,940)*18|0),by2=y+12+(hs(tx,ty,941)*14|0);
-   disc(mc,bx2,by2,7,'rgba(24,34,18,0.55)');disc(mc,bx2+3,by2+2,5,'rgba(30,42,22,0.5)');
+   disc(mc,bx2,by2,7,'rgba(24,34,18,0.30)');disc(mc,bx2+3,by2+2,5,'rgba(30,42,22,0.26)');
    for(let k=0;k<4;k++)R2(mc,bx2-4+(hs(tx,ty,k+942)*10|0),by2-3-(hs(tx,ty,k+946)*3|0),1,4,k%2?'#2c4423':'#3a552c')}
   if(bm2===4&&hs(tx,ty,950)>.62){/* hojarasca del bosque */
    for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+951)*24|0),y+3+(hs(tx,ty,k+954)*24|0),2,2,['#7a5a30','#8a6a38','#6a4a28'][k%3])}
@@ -2470,7 +2488,8 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
    if(M[ty-1]&&M[ty-1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+986)*24|0),y+1,3,2,'#445c30');
    if(M[ty+1]&&M[ty+1][tx]===0)for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+989)*24|0),y+29,3,2,'#445c30')}}
  if(!_plainGround&&t===6){R2(mc,x+8,y+24,16,3,'rgba(0,0,0,.25)');disc(mc,x+12,y+20,8,'#1f3520');disc(mc,x+20,y+18,7,'#2c4a28');disc(mc,x+16,y+14,6,'#3a5a30');disc(mc,x+13,y+12,4,'#4a6a3a')}
- if(!_plainGround&&t===7){for(let k=0;k<4;k++){const fx=x+4+(hs(tx,ty,k+40)*24|0),fy=y+4+(hs(tx,ty,k+60)*24|0);R2(mc,fx+1,fy+3,1,3,'#2c4a28');R2(mc,fx,fy,3,3,['#c0283a','#d9b13b','#f0f0f0','#e8742c'][k%4]);R2(mc,fx,fy,1,1,'#fff3b0')}}
+ if(!_plainGround&&t===7){const palF=['#f0f0f0','#d9b13b','#e87aa0'],fc=palF[Math.min(2,(vnoise(tx/11,ty/11,4718)*3)|0)];
+  for(let k=0;k<3;k++){const fx=x+4+(hs(tx,ty,k+40)*24|0),fy=y+4+(hs(tx,ty,k+60)*24|0);R2(mc,fx+1,fy+3,1,3,'#2c4a28');R2(mc,fx,fy,3,3,k===2?'#f0f0f0':fc);R2(mc,fx,fy,1,1,'#fff3b0')}}
  if(t===12){/* losa de piedra agrietada: base del suelo donde está
    (asfalto en la calle, hormigón en la acera) + losas grises */
   R2(mc,x,y,T,T,soil==='asphalt'?'#3a3a3e':soil==='concrete'?'#8a8a82':'#6b5a42');
@@ -2551,7 +2570,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
    También es el suelo del cactus (33) y de la tierra (13): la rama
    t===13 pinta después su parche de tierra encima, por eso se
    excluye aquí (si no, la arena taparía el parche). */
-  R2(mc,x,y,T,T,'#d8b878');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),6,4,k%2?'rgba(200,160,100,0.5)':'rgba(230,200,140,0.5)');
+  R2(mc,x,y,T,T,'#d8b878');for(let k=0;k<3;k++)R2(mc,x+(hs(tx,ty,k+90)*26|0),y+(hs(tx,ty,k+95)*26|0),6,4,k%2?'rgba(200,160,100,0.28)':'rgba(230,200,140,0.28)');
   for(let k=0;k<7;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#c0a068':'#e8d098');
   if(hs(tx,ty,47)>.6)R2(mc,x+6+(hs(tx,ty,48)*20|0),y+6+(hs(tx,ty,49)*20|0),3,2,'#a89060');
   for(let k=0;k<2;k++)R2(mc,x+2+(hs(tx,ty,k+990)*16|0),y+6+(hs(tx,ty,k+992)*20|0),8,1,'rgba(240,220,170,0.45)')/* Fase 1: rizos de viento en la arena */}
