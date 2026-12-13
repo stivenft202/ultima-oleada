@@ -8,6 +8,10 @@ machete_corte:'assets/audio/sounds/machete_corte.ogg',bate_golpe:'assets/audio/s
 /* Fogata encendida (2026-12-12): "Campfire 02" de HECKFRICKER, CC0,
    loop real de 60 s elegido por Stiven (ver CREDITS.txt). */
 fogata:'assets/audio/sounds/fogata.ogg',
+/* Horno fundiendo (2026-12-13): "boiler room, furnace ambience, coal
+   crackling through open door" de be_a_hero_not_a_patriot
+   (Freesound 460775, CC0), grabación real, loop 30 s con crossfade. */
+hornoFundicion:'assets/audio/sounds/horno_fundicion.ogg',
 /* Meteorito (2026-12-12): entrada "meteor flyby" de humanoide9000
    (Freesound 329029, CC0, recorte 4,6-6,8 s); impacto derivado de
    "Large explosion" de SamsterBirdies (Freesound 592000, CC0). */
