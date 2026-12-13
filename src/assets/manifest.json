@@ -1,6 +1,6 @@
 {
  "CREDITS.txt": {
-  "bytes": 1957,
+  "bytes": 2476,
   "mime": "text/plain"
  },
  "audio/ambient/Rain1.ogg": {
@@ -873,6 +873,14 @@
  },
  "audio/ambient/grillos_noche.ogg": {
   "bytes": 817095,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/meteorito_entrada.ogg": {
+  "bytes": 48986,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/meteorito_impacto.ogg": {
+  "bytes": 30021,
   "mime": "audio/ogg"
  }
 }
