@@ -178,3 +178,19 @@
 
 /* Tooltips del juego para botones HUD (antes title de Windows). */
 #gearBtn[data-tip]:hover::after,#mmToggle[data-tip]:hover::after,#mmZoom button[data-tip]:hover::after,#camZoom button[data-tip]:hover::after,.cc-random-name[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + calc(.6 * var(--u)));transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);padding:calc(.3 * var(--u)) calc(.8 * var(--u));font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));border:calc(.15 * var(--u)) solid var(--brown-500);pointer-events:none;white-space:nowrap;text-shadow:none;z-index:40}
+
+/* Cartel de descripción unificado (orden de Stiven 2026-12-13): fondo
+   cremita pergamino del sistema de diseño en vez de café oscuro,
+   título café oscuro distinto de la descripción, título+cantidad en
+   UN renglón (nunca el numerito en el segundo), ancho ajustado al
+   contenido y descripción legible sin desbordar. Mismo cartel en
+   inventario, barra rápida, fabricación y horno. */
+#wrap #hbTip,#wrap #invTip,#wrap #craftTip,#wrap #furnaceTip{background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.18 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));box-shadow:var(--shadow-pixel);text-shadow:none;width:max-content;max-width:min(calc(32 * var(--u)),92vw);box-sizing:border-box}
+#wrap #hbTip .hb-tip-title,#wrap #invTip .hb-tip-title{color:var(--ink);white-space:nowrap;text-align:left}
+#wrap #hbTip .hb-tip-desc,#wrap #invTip .hb-tip-desc{color:var(--brown-500);white-space:normal;overflow-wrap:break-word;line-height:1.35}
+#wrap #hbTip .hb-tip-hands,#wrap #invTip .hb-tip-hands{color:var(--brown-700);white-space:nowrap}
+#craftTip{width:max-content;min-width:calc(16 * var(--u))}
+#craftTip .craft-tip-title{color:var(--ink);white-space:nowrap}
+#craftTip .craft-tip-name{color:var(--ink)}
+#craftTip .craft-tip-qty{color:var(--brown-500);white-space:nowrap}
+#furnaceTip{white-space:normal;text-align:center}
