@@ -1,3 +1,9 @@
+2026-12-12 19:00:03
+- EVENTO METEORITO: solo en superficie, nunca en cuevas ni búnker; sorteo cada día a las 12:00 con 2% y a las 23:00 con 4% si es de noche y no estás cerca de muros ni de tu base (cerca baja a 2%). Entra en el encuadre, vuela 2 segundos con estela de fuego Pixelbolt y cae en terreno libre cercano, nunca en tu tile ni sobre muros, árboles u objetos
+- ROCA Y CRÁTER PERMANENTES: la roca mide de 5 a 10 tiles, mata a los enemigos en un radio considerable, deja un gran hueco de tierra destruida con pedacitos esparcidos y queda en el mundo al guardar y cargar; nadie puede pisarla, hay que rodearla. Si estás cerca, la onda te hace máximo 25 de daño, nunca muerte instantánea
+- SONIDOS DEL METEORITO: entrada real «meteor flyby» de humanoide9000 (CC0) e impacto grave derivado de «Large explosion» de SamsterBirdies (CC0), en OGG con licencia registrada. Botón DIOS 15 para forzarlo
+- CANCELAR CON CLIC DERECHO: con la fogata prefabricada pegada al cursor, el clic derecho la quita y vuelve al inventario sin perderla; cama y lavabo ya lo hacían y la mesa de trabajo ahora también
+
 2026-12-12 18:33:02
 - SONIDO DE FOGATA NUEVO: el elegido 1, «Campfire 02» de HECKFRICKER (CC0), loop real de 60 segundos sin corte, volumen por distancia hasta 8 tiles; reemplaza el loop corto de 3 segundos
 - HIERBA BAJO COLOCABLES: al poner la fogata sobre una mata de hierba, esa hierba desaparece y la llama nunca queda debajo de una hierbita; misma regla en cama, mesa de trabajo, lavabo, antorcha de suelo y montoncitos (los muros ya no tenían hierba en su tile)
@@ -14,8 +20,3 @@
 - MONTONCITOS DE ARENA en grupitos solo en playa y desierto, recogibles con E
 - CARTEL TRONCOS LEGIBLE: el texto TRONCOS de la fogata (y el icono de encender y la barrita) se dibuja encima de la hierba alta y de los objetos del suelo, ya no lo tapan
 - ICONOS DE LA FOGATA NUEVOS: Apagar, Depositar leña y COCINAR con iconos pixel art generados con IA, sin texto debajo; el nombre sale solo en el tooltip del juego al pasar el cursor, sin tooltip de Windows
-
-2026-12-12 17:42:55
-- PLAYA Y BIOMAS SIN FRANJAS NI DIENTES: la transición pradera-playa ya no lleva franjas claras con bordes rectos ni parches; la arena de la playa se mezcla por pasos translúcidos y el borde hierba-arena es un degradado ondulado continuo con motas, igual en pradera-desierto, bosque/jungla-arena, pradera-pantano, bosque-pantano, pradera-jungla, pradera-bosque, jungla-bosque y hierba-tierra de ruinas, mina y senderos
-- FOGATA SIN DISPARO: colocar la fogata prefabricada ya no dispara el arma equipada, tampoco al colocar cama, lavabo, mesa o antorcha; el clic queda bloqueado para disparar hasta soltarlo
-- ENCENDER LA FOGATA: con 3 troncos se enciende clicando el icono de encender o con E, con mechero o antorcha en el inventario aunque no estén equipados, y encender tampoco dispara el arma equipada
