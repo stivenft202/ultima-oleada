@@ -455,7 +455,7 @@ function upd(dt){
     cortarse; el watchdog lo detecta por el tick frío (ver sfx.js). */
  if(typeof flameWatchdog==='function')flameWatchdog();
  if(!calmMode&&!inCave&&!inTestZone&&gameMode!=='supervivencia'){if(!hordeArmed){if(gameMin>=18*60){hordeArmed=true;spawnT=.25;toast('¡LA HORDA SE ACERCA!')}}else{spawnT-=dt;hordeFpsTick(dt);const iv=Math.max(.35,.9-wave*.05);if(spawnT<=0){spawnT=iv;enqueueHordeGroup()}}drainHordeQueue();}else if(!calmMode&&!inCave&&!inTestZone&&gameMode==='supervivencia')survSpawnTick(dt);
- buildTick();if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);if(typeof campfireTick==='function')campfireTick(dt);
+ buildTick();if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);if(typeof campfireTick==='function')campfireTick(dt);if(typeof meteorTick==='function')meteorTick(dt);
  if(gameMode==='supervivencia'&&!inCave){flowT=(flowT||0)-dt;if(flowT<=0){flowT=.4;computeFlow()}}
  for(const z of Z){let dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1,vx=dx/d,vy=dy/d;
   const zWander=z.test&&!testPlayerInPen();/* recinto: deambula sin perseguir hasta que el jugador entra */
