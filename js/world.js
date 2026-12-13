@@ -3045,6 +3045,16 @@ function fruitOf(tx,ty){
 }
 function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
 function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const r=fruitHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
+/* RESINA (2026-12-13, sprite elegido por Stiven: gotitas en el tronco):
+   pino, ciprés, mezquite, álamo y abedul. Gotitas ámbar doradas/
+   anaranjadas con brillo en el tronco, visibles solo con resina lista.
+   Agitar (E) además de frutos: cae un montoncito ámbar al suelo que se
+   recoge con E. Pino/ciprés dan x2; mezquite/álamo/abedul x1.
+   Regenera en 2 días de juego, ritmo de fruta. */
+const RESIN_SPECIES={pino:2,cipres:2,mezquite:1,alamo:1,abedul:1};
+let resinHarvested={};
+function resinOf(tx,ty){const t=M[ty]&&M[ty][tx];if(!TREE_TILES.includes(t))return 0;const sp=treeSpecies(t,tx,ty);return RESIN_SPECIES[sp]||0}
+function resinReady(tx,ty){if(!resinOf(tx,ty))return false;const r=resinHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
 const treeSprites={};
 let _noFlowers=false;
 /* Árboles nuevos (2026-12-07, rama arboles-nuevos): 16 PNG transparentes

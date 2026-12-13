@@ -551,7 +551,7 @@ function upd(dt){
   if(o.l<=0||sol(o.x,o.y)){if(o.l>0&&typeof damageWall==='function')damageWall(Math.floor(o.x/T),Math.floor(o.y/T),34,'fuego');burstOrange(o);Bo.splice(i,1);continue}
   if(!godMode&&!P.dead){const _odx=P.x-o.x,_ody=(P.y-12)-o.y;if(_odx*_odx+_ody*_ody<676){P.hp-=20*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}}
   for(let j=Z.length-1;j>=0;j--){const zz=Z[j];if(!zz.dead&&zz.t!==5){const _zdx=zz.x-o.x,_zdy=(zz.y-12)-o.y,_zr=ZT[zz.t].r+10;if(_zdx*_zdx+_zdy*_zdy<_zr*_zr){zz.hp-=40;zz.f=.15;zz.lastW=1;sGrowlHurt(zz.t);dmgNum(zz.x,zz.y-12,40,zz);blood(zz.x,zz.y-12,o.vx,o.vy,6);if(zz.hp<=0){zz.dead=1;zz.exploded=1;zz.kb={vx:o.vx*.2,vy:o.vy*.2}}burstOrange(o);Bo.splice(i,1);break}}}}
- for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(pk.kind==='res'&&pk.id==='piedra')continue; /* piedras del suelo: SOLO con E (orden 2026-12-12), nunca al pasar por encima */const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
+ for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(pk.kind==='res'&&(pk.id==='piedra'||pk.id==='resina'))continue; /* piedras del suelo: SOLO con E (orden 2026-12-12), nunca al pasar por encima */const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
   /* El botiquín nunca se usa al instante: siempre va al inventario,
      también con la salud llena o en modo DIOS. Si no cabe, queda en el
      suelo y sale el cartel estándar. */

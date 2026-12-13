@@ -162,10 +162,18 @@ function rollChestContents(chest){
  let n=0;{let r=rnd();for(let i=0;i<10;i++){r-=CW[i];if(r<=0){n=i;break}}}
  const slots=Array(9).fill(null);
  const pos=[0,1,2,3,4,5,6,7,8].sort(()=>rnd()-.5);
+ /* Curación en cofres de cueva por dificultad (2026-12-13): cada cofre
+    sortea si trae curación — FÁCIL 70% (rango 60-80), NORMAL 50%
+    (40-59), DIFÍCIL 25% (15-40). Si sale: venda 75% / botiquín 25%
+    (botiquín más raro), x1, en una ranura sin quitar el resto del
+    botín (solo si el cofre salía llenísimo de 9, el botín baja a 8). */
+ const healP={FACIL:.70,NORMAL:.50,DIFICIL:.25}[typeof diff!=='undefined'?diff:'NORMAL']||.50;
+ let pi=0;
+ if(rnd()<healP){slots[pos[pi++]]={id:rnd()<.75?'med':'med2',n:1};if(n>8)n=8}
  for(let i=0;i<n;i++){
   const t=(tier>0&&rnd()<0.25)?tier-1:tier;
   const pool=CHEST_LOOT_TIERS[t];const total=pool.reduce((a,l)=>a+l.w,0);
-  let r=rnd()*total;for(const l of pool){r-=l.w;if(r<=0){slots[pos[i]]={id:l.id,n:l.n};break}}
+  let r=rnd()*total;for(const l of pool){r-=l.w;if(r<=0){slots[pos[pi+i]]={id:l.id,n:l.n};break}}
  }
  return slots;
 }
@@ -229,12 +237,12 @@ function takeChestSlot(idx,count){
  const s=miniInv.slots[idx];if(!s)return 0;
  const want=Math.min(count===undefined?Infinity:count,s.n);
  let took=0;
- if(s.id==='dinero'){money+=want;took=want;sPickup();itemFeed('money',want)}
- else if(s.id==='balas'){if(gameMode==='supervivencia'){if(!invCanAdd('balasPistola')){showChestFullTip();return 0}invAdd('balasPistola',want)}else P.res[0]+=want;took=want;sPickup()}
+ if(s.id==='dinero'){money+=want;took=want;sPickup('money');itemFeed('money',want)}
+ else if(s.id==='balas'){if(gameMode==='supervivencia'){if(!invCanAdd('balasPistola')){showChestFullTip();return 0}invAdd('balasPistola',want)}else P.res[0]+=want;took=want;sPickup('balasPistola')}
  else{
   if(typeof isUniqueId==='function'&&isUniqueId(s.id)&&invHas(s.id)){showChestFullTip('YA TIENES '+hbItem(s.id).n);return 0}
   if(!invCanAdd(s.id)){showChestFullTip();return 0}
-  invAdd(s.id,want);took=want;itemFeed(s.id,want);sPickup();
+  invAdd(s.id,want);took=want;itemFeed(s.id,want);sPickup(s.id);
  }
  s.n-=took;if(s.n<=0)miniInv.slots[idx]=null;
  if(took>0)hideChestFullTip();
@@ -281,7 +289,7 @@ function ruinDirect(i,j,id,n,label){
   if(!invCanAdd(id)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',i*T+16,j*T);return}
   invAdd(id,n);itemFeed(id,n);
  }
- P.useT=.4;P.useKind='pick';sPickup();
+ P.useT=.4;P.useKind='pick';sPickup(id);
  showSign(label+' x'+n,i*T+16,j*T);
  ruinMarkEmpty(i,j);
 }
@@ -410,7 +418,7 @@ const INTERACTABLES={
  }},
  87:{use(i,j){openChestInv(i,j)}},
  88:{use(i,j){if(!invCanAdd('key')){showSign('Inventario lleno',i*T+16,j*T);return}M[j][i]=82;paintTile(i,j);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
- 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
+ 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup('money');showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
@@ -492,9 +500,13 @@ const INTERACTABLES={
    openMiniInv('CAJA MILITAR',bunkerState.loot[k].slots,null)}},
 
 };
-let fruitShake={};
+let fruitShake={},resinShake={};
 function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
-function shakeFruit(tx,ty){if(!fruitReady(tx,ty))return;const k=tx+','+ty;let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick';if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
+function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=fruitTotalMin()+2*1440;delete resinShake[tx+','+ty]}
+function shakeFruit(tx,ty){const k=tx+','+ty;let did=false;
+ if(fruitReady(tx,ty)){let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;did=true;if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
+ if(typeof resinReady==='function'&&resinReady(tx,ty)){let rs=resinShake[k];if(!rs)rs=resinShake[k]={n:0,need:4+Math.floor(Math.random()*3)};rs.n++;did=true;if(rs.n>=rs.need){dropResin(tx,ty);sPickup()}}
+ if(!did)return;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick'}
 function ladderPromptInfo(){if(!P||st!=='play')return null;const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(!inCave){for(const c of CAVES){if(Math.abs(px-c.l1[0])+Math.abs(py-c.l1[1])===1)return{tx:c.l1[0],ty:c.l1[1],label:'BAJAR',kind:'down',n:1,cave:c.idx};if(c.l2&&Math.abs(px-c.l2[0])+Math.abs(py-c.l2[1])===1)return{tx:c.l2[0],ty:c.l2[1],label:'BAJAR',kind:'down',n:2,cave:c.idx}}return null}if(caveLadderBase&&px===caveLadderBase[0]&&py===caveLadderBase[1])return{tx:caveLadderBase[0],ty:caveLadderBase[1]-1,label:'SUBIR',kind:'up',n:1};if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1])return{tx:caveLadderBase2[0],ty:caveLadderBase2[1]-1,label:'SUBIR',kind:'up',n:2};return null}
 function ladderHover(info){if(!info)return false;const wx=mx+camX,wy=my+camY;const x=info.tx*T,y=info.ty*T;return wx>=x-4&&wx<=x+T+4&&wy>=y-30&&wy<=y+T+4}
 function tryLadderClick(){const info=ladderPromptInfo();if(!info||!ladderHover(info))return false;if(info.kind==='down')enterCave(info.cave,info.n);else exitCave(info.n);return true}
@@ -508,7 +520,7 @@ function tryCaveGather(){
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);gatherTaken['cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty]=fruitTotalMin()+1440;
- P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;
+ P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 function tryGatherNode(){
  if(!P||inCave||typeof gatherNodes==='undefined')return false;
@@ -518,11 +530,11 @@ function tryGatherNode(){
   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
  }
  if(!best)return false;
- const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
- const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):(best.big?2+Math.floor(Math.random()*2):1);
+ const item=best.kind==='arcilla'?'bloqueArcilla':best.kind==='marmol'?'bloqueMarmol':best.kind;
+ const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
- P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;
+ P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
 const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};
@@ -554,8 +566,10 @@ function tryMine(){
  P.useT=.3;P.useKind='pick';sPickup();return true;
 }
 function tryInteract(){if(typeof tryDynamiteInteract==='function'&&tryDynamiteInteract())return;/* La E NO coloca antorchas en pared (orden de Stiven 2026-12-11): solo el clic directo en el muro. */if(typeof inTestZone!=='undefined'&&inTestZone&&tryTestSign())return;if(typeof tryWorkbenchInteract==='function'&&tryWorkbenchInteract())return;if(typeof tryLavaboInteract==='function'&&tryLavaboInteract())return;if(typeof tryBedInteract==='function'&&tryBedInteract())return;if(typeof tryCampfireInteract==='function'&&tryCampfireInteract())return;if(tryPickupLogs())return;if(typeof tryPickupStones==='function'&&tryPickupStones())return;/* picar minerales NO es con E (orden 2026-12-08 19:00): solo clic mantenido con el pico apto equipado */if(tryCaveGather())return;if(tryGatherNode())return;
+ {let _bp=null,_bd=1e9;for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.kind!=='res'||pk.id!=='resina')continue;const d=Math.hypot(P.x-pk.x,P.y-pk.y);if(d<48&&d<_bd){_bd=d;_bp=pk}}
+  if(_bp){if(!invCanAdd('resina')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44);return}invAdd('resina',_bp.n||1);itemFeed('resina',_bp.n||1);Pk.splice(Pk.indexOf(_bp),1);P.useT=.3;P.useKind='pick';sPickup('resina');return}}
  {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
-  for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
+  for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j)&&!(typeof resinReady==='function'&&resinReady(i,j)))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
   if(bf){shakeFruit(bf[0],bf[1]);return}}
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){

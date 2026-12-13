@@ -282,7 +282,7 @@ function helpIconTarget(){
    if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
    const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46)cand(n.x,n.y-10,d)}
   for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
-   if(typeof fruitReady==='function'&&fruitReady(i,j))
+   if((typeof fruitReady==='function'&&fruitReady(i,j))||(typeof resinReady==='function'&&resinReady(i,j)))
     cand(i*T+16,j*T-28,Math.hypot(i*T+16-P.x,j*T+16-P.y));
    const t=M[j]&&M[j][i];
    if(!t||typeof INTERACTABLES==='undefined'||!INTERACTABLES[t])continue;

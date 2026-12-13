@@ -1,3 +1,10 @@
+2026-12-13 16:12:53
+- MARTILLO DE PIEDRA nuevo: 2 tablones + 3 piedras en fabricación normal; repara y desmonta solo muros de madera y piedra. El de antes se llama ahora MARTILLO DE HIERRO y repara/desmonta cualquier muro; si intentas con uno mejor sin tenerlo avisa «Debes tener un martillo de mejor material». Cualquiera de los dos abre el modo construcción y sirve para fabricar la mesa de trabajo básica
+- RESINA: gotitas ámbar doradas/anaranjadas con brillo en el tronco de pino, ciprés, mezquite, álamo y abedul, solo cuando está lista; agitar con E (además de frutos) deja un montoncito ámbar en el suelo que se recoge con E: pino y ciprés x2, mezquite, álamo y abedul x1; regenera en 2 días de juego
+- ANTORCHA nueva receta: 2 palos de madera + 1 yesca + 2 resina. Nace apagada y solo se enciende en una fogata encendida o junto a una antorcha puesta encendida (clic en su ranura); el mechero no la enciende. Apagada no alumbra ni sirve de fuego
+- SIN NIVEL DE FABRICACIÓN en la interfaz: ya no sale el texto de nivel en fabricación ni en la mesa; ninguna receta se bloquea por nivel por ahora
+- COFRES DE CUEVA con curación según dificultad: cada cofre sortea si trae venda o botiquín — FÁCIL 70%, NORMAL 50%, DIFÍCIL 25% (venda 75% / botiquín 25%, el botiquín más raro), sin quitar el resto del botín
+
 2026-12-13 15:20:34
 - MINAS GARANTIZADAS EN SUPERFICIE: siempre 3 zonas de hierro y 3 de cobre, una de cada una no muy lejos del punto inicial y las demás repartidas y separadas por el mapa; cada una con 4-5 montoncitos de su mineral; el resto de zonas sigue procedural
 - CARGAR PARTIDA abre siempre en la pestaña SUPERVIVENCIA
@@ -17,13 +24,3 @@
 - PANTALLA DE CARGA desde 0%: el primer número que se ve ya es 0 y avanza según el tamaño real que va cargando, sin saltar directo a 86%
 - GUARDAR Y CARGAR: la pestaña SUPERVIVENCIA va primera, a la izquierda, y el guardado más reciente se marca con estrella, fondo dorado y el texto MÁS RECIENTE, tanto al cargar como al guardar
 - SONIDOS NUEVOS de Stiven integrados en OGG: pick_item1 al equiparte arma o equipo, weapon_pickup al obtener arma, munición o equipo, item_pickup1 al recoger el resto de ítems del suelo y money al comprar un arma en la tienda y al obtener dinero de cualquier forma
-
-2026-12-13 14:05:29
-- HERRAMIENTAS FABRICABLES AUNQUE YA TENGAS UNA: el hacha de piedra (y pico, martillo y demás herramientas y cuerpo a cuerpo) ya se puede fabricar teniendo otra, cada copia en su ranura; solo armas de fuego, chaleco y botas siguen siendo únicos
-- ZOMBIS QUE YA NO PATINAN: el tanque camina pesado con piernas alternas, balanceo y brazos en contrafase según su velocidad; también mejorados hinchado, explosivo, jefe, escupidor, corredor y normal, que eran igual de estáticos
-- SONIDOS DE MINAR arreglados en todas las minas: superficie, cuevas y habitación de pruebas ya suenan minar1, minar2 y minar3 al golpear con el pico (antes el archivo nunca se creaba y solo se oía el golpe sintético); pasos igual
-- METEORITO YA NO TAPA LA CABEZA: la roca entra en el orden de dibujo por su base, al sur de ella el personaje se ve completo delante y al norte detrás, sin recorte y sin poder pisarla
-- CREADOR: el cabello largo queda solo para mujer; un personaje masculino guardado con cabello largo pasa a corto sin romper la partida
-- TRANSICIÓN PLAYA Y CÉSPED natural: fuera la franja recta y el degradado feo; el borde hierba-arena ahora es un campo ondulado continuo con motas y briznas de duna que sigue la curva real de la costa
-- INICIO DE SUPERVIVENCIA: solo en FÁCIL empiezas con hacha de piedra y venda; en NORMAL y DIFÍCIL, sin objetos
-- DESCARTAR: con cantidad 1 se descarta al instante; con 2 o más sale el segundo cartel para elegir cuántos

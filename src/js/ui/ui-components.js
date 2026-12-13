@@ -55,12 +55,14 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='piedra')nug(['#9a9a94','#5c5c58','#cfcfc8'])
  else if(id==='menaCobre')nug(['#c87533','#8a4a1e','#f0a860'])
  else if(id==='menaHierro')nug(['#9a8a7a','#5f5248','#cbb9a4'])
+ else if(id==='martilloPiedra'||id==='martilloCualquiera'){R(28,16,8,26,'#6b4423');R(28,16,3,26,'#8a5f30');R(14,7,36,12,'#7d7d76');R(16,5,30,5,'#9a9a92');R(14,7,36,3,'#b8b8ae');R(14,16,36,3,'#55554f');R(20,10,3,6,'#55554f');R(38,9,3,7,'#55554f');R(45,11,5,5,'#6a6a64')}
  else if(id==='martillo'){R(28,16,8,26,PALETTE.brown500);R(16,8,32,10,PALETTE.metal);R(16,8,32,3,PALETTE.metalLight);R(44,10,6,6,PALETTE.metal)}
  else if(id==='hachaPiedra'||id==='hachaHierro'||id==='hachaAcero'){const hc=id==='hachaPiedra'?'#8a8a82':id==='hachaHierro'?'#9aa4ae':'#c8d6e4',hl=id==='hachaPiedra'?'#b0b0b8':'#eef4fa';R(27,14,8,28,'#3a2810');R(29,14,4,28,'#a8763a');R(12,6,28,16,hc);R(14,8,24,4,hl);R(34,10,3,10,'#ffffff')}
  else if(id==='paloMadera'){R(12,28,38,5,'#4e3418');R(12,27,38,3,'#6e4a26');R(14,24,30,4,'#5e3c1e');R(14,23,30,2,'#7a5a34');R(20,20,18,3,'#6e4a26');R(46,25,4,4,'#d8b878');R(42,22,3,3,'#d8b878')}
  else if(id==='barraHierro'||id==='barraAcero'){const bc=id==='barraHierro'?'#9aa4ae':'#c8d6e4',bl='#eef4fa',bd=id==='barraHierro'?'#5d666e':'#7c8a98';R(14,26,38,9,bd);R(16,23,34,8,bc);R(16,23,34,3,bl);R(20,18,26,7,bc);R(20,18,26,2,bl);R(20,30,34,2,bd)}
  else if(id==='picoCobre'){R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,'#c87a3a');R(10,8,8,10,'#c87a3a');R(46,8,8,10,'#c87a3a')}
  else if(id==='picoHierro'){R(28,14,7,28,PALETTE.brown500);R(10,8,44,6,PALETTE.metalLight);R(10,8,8,10,PALETTE.metalLight);R(46,8,8,10,PALETTE.metalLight)}
+ else if(id==='resina'){R(18,24,28,10,'#b85e14');R(22,18,20,8,'#d97c1e');R(27,12,10,8,'#e89a2a');R(29,8,5,6,'#f5b83a');R(24,20,4,4,'#ffd166');R(36,26,4,3,'#ffd166');R(30,14,3,3,'#fff3b0')}
  else if(id==='yesca'){R(14,26,36,6,'#8a7a3a');R(18,20,28,6,'#a8944a');R(24,14,16,6,'#c9b86a');R(20,12,3,10,'#8a7a3a');R(32,10,3,12,'#a8944a');R(42,14,3,9,'#8a7a3a')}
  else if(id==='antorcha'){R(29,18,6,20,'#5a3a1a');R(29,18,2,20,'#7a5a2a');R(26,12,12,7,'#3a2a18');R(27,8,10,6,'#e8742c');R(29,4,6,6,'#ffd166');R(30,6,3,4,'#fff3b0')}
  else if(id==='carbon')nug(['#3a3a42','#17171c','#6a6a78'])
