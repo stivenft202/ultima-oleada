@@ -1,3 +1,11 @@
+2026-12-13 15:20:34
+- MINAS GARANTIZADAS EN SUPERFICIE: siempre 3 zonas de hierro y 3 de cobre, una de cada una no muy lejos del punto inicial y las demás repartidas y separadas por el mapa; cada una con 4-5 montoncitos de su mineral; el resto de zonas sigue procedural
+- CARGAR PARTIDA abre siempre en la pestaña SUPERVIVENCIA
+- ITEMS REQUERIDOS ya no dice «xundefined» bajo el martillo ni bajo ninguna herramienta requerida: dice «requerido»
+- REPARAR SIN MATERIALES avisa solo «No tienes los materiales requeridos», sin repetir la lista de ítems que faltan
+- PROCESO DE REPARACIÓN DE MURO: un clic y empieza, con barrita verde encima del muro llenándose, animación de martilleo con una mano y sonido de golpe; tarda según el daño y la resistencia del material, de 3 a 14 segundos; el martillo se pone solo en una mano respetando la iluminación (si hay dos, se quita una) y se queda en la mano al terminar; cancelar con clic derecho en cualquier parte o moviéndote no gasta material ni repara a medias, se cobra solo al completar
+- BARRITA DE ESTADO DEL MURO: al dar clic derecho en un muro sale arriba su barrita de estado junto a los iconos (100% = intacto); se oculta con los iconos al moverte a otro tile, recibir daño de un enemigo, clic derecho en otra parte o ESC
+
 2026-12-13 14:48:44
 - ROCAS DE MÁRMOL nuevas: rocas claras blanco-grisáceas con vetas, un poco más grandes que las piedras normales, en todos los biomas menos el desierto y menos abundantes que la piedra; se resaltan al acercarse y se recogen con E dando bloque de mármol (también en modo DIOS)
 - PIEDRAS NORMALES con 3 variedades y tamaños (pequeña, mediana y mediana de otra forma), un poco más abundantes en pradera y jungla y en la zona inicial cerca de la playa del lado de la pradera, sin exagerar
@@ -19,10 +27,3 @@
 - TRANSICIÓN PLAYA Y CÉSPED natural: fuera la franja recta y el degradado feo; el borde hierba-arena ahora es un campo ondulado continuo con motas y briznas de duna que sigue la curva real de la costa
 - INICIO DE SUPERVIVENCIA: solo en FÁCIL empiezas con hacha de piedra y venda; en NORMAL y DIFÍCIL, sin objetos
 - DESCARTAR: con cantidad 1 se descarta al instante; con 2 o más sale el segundo cartel para elegir cuántos
-
-2026-12-13 13:24:15
-- JEFE CON 3 ASPECTOS: Rey podrido con corona dorada rota y capa burdeos, Bruto de guerra con hombreras de púas, correas cruzadas y un cuerno roto, y Lanzador ígneo con núcleo naranja brillante en el pecho y venas incandescentes; cada jefe nace con una variante al azar y la conserva, con su identidad roja de cuernos, tamaño, vida y daño intactos
-- PALO DE MADERA nuevo: un palito delgado café oscuro en el suelo, solo a 2-3 tiles de algunos árboles de tronco café (nada de palmeras, cactus ni manglares), en todos los biomas menos playa y desierto; al acercarse se resalta con su botón E animado, se recoge solo con E y reaparece al día siguiente casi a la misma hora, siempre fuera de la vista
-- HACHAS DE HIERRO Y DE ACERO nuevas en fabricación normal: la de piedra ahora cuesta 2 palos de madera + 2 piedras, la de hierro 3 barras de hierro + 3 palos y la de acero 3 barras de acero + 3 palos; las barras se fabrican con 2 menas + 1 carbón; daño y tala crecientes (piedra 6, hierro 14 y tala doble, acero 24 y tala triple), equipables en mano y raras en cofres de cueva
-- PANTALLA DE CARGA negra con CARGANDO, barrita verde y porcentaje real según lo que va cargando; el 100% llega solo cuando el menú principal ya está listo, y el audio ya no frena el arranque: solo el clic se precarga y el resto de sonidos se crea al primer uso, así el primer clic del menú ya suena
-- METEORITO DIOS 15 arreglado: antes no caía porque exigía un círculo enorme totalmente libre de árboles y objetos; ahora el forzado busca en anillos alrededor del jugador y garantiza la caída en la superficie (selva, playa o junto a la base), sin caer encima del jugador ni sobre la base; el meteorito natural conserva sus reglas

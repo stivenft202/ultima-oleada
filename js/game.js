@@ -1112,7 +1112,7 @@ function dismantleEl(){let el=$('dismantleBtn');if(el)return el;el=document.crea
  const _hammerOk=kind==='wall'&&typeof hammerEquipped==='function'&&hammerEquipped();
  if((typeof constructMode==='undefined'||!constructMode)&&!_hammerOk){hideDismantle();return}wallHitSound(wallMatAt(tx,ty),true);el.style.display='none';dismantleTarget=null;setTimeout(()=>{const k=tx+','+ty;if(kind==='bed'){const bi=bedAt(tx,ty);if(bi>=0){if(invAdd('cama',1)){placedBeds.splice(bi,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='mesa'){const wi2=workbenchAt(tx,ty);if(wi2>=0){if(invAdd('mesaTrabajo',1)){placedWorkbenches.splice(wi2,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='lavabo'){const li=lavaboAt(tx,ty);if(li>=0){if(invAdd('ceramica',3)){placedLavabos.splice(li,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='floor'){const ft=floorAt(tx,ty);if(M[ty][tx]>=94&&M[ty][tx]<=97){const fb=floorBase[k];M[ty][tx]=(fb===undefined||fb>=94&&fb<=97)?0:fb}delete floorUnder[k];delete floorVar[k];delete floorBase[k];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);if(ft)invAdd(FLOOR_ITEM[ft],1);sPickup();return}const soil=groundSoil(tx,ty);const _dt=M[ty][tx],_dm2=wallMatAt(tx,ty);M[ty][tx]=(typeof inTestZone!=='undefined'&&inTestZone)?95:soil==='sand'?32:soil==='swamp'?41:0;delete wallHp[k];delete wallRot[k];delete wallMax[k];delete wallOff[k];delete wallMat[k];for(const t of placedTorches)if(t.tx===tx&&t.ty===ty&&t.cave===-1)t.ground=true;paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invAdd((_dt===92||_dt===93)?WALL_MAT[_dm2].doorItem:WALL_MAT[_dm2].item,1);sPickup()},80)};$('wrap').appendChild(el);return el}
 function showDismantle(tx,ty,kind){const el=dismantleEl();dismantleKind=kind||'wall';dismantleTarget=[tx,ty];dismantleFrom=[Math.floor(P.x/T),Math.floor(P.y/T)];const wr=$('wrap').getBoundingClientRect();el.style.left=((tx*T+16-camX)/VW*wr.width-22)+'px';el.style.top=((ty*T-camY)/VH*wr.height-50)+'px';el.style.display='block'}
-function hideDismantle(){dismantleTarget=null;dismantleFrom=null;dismantleKind='wall';const el=$('dismantleBtn');if(el)el.style.display='none';const pb=$('paintBtn');if(pb)pb.style.display='none';if(typeof hideRepairWallBtn==='function')hideRepairWallBtn()}
+function hideDismantle(){dismantleTarget=null;dismantleFrom=null;dismantleKind='wall';const el=$('dismantleBtn');if(el)el.style.display='none';const pb=$('paintBtn');if(pb)pb.style.display='none';if(typeof hideRepairWallBtn==='function')hideRepairWallBtn();if(typeof hideWallStateBar==='function'&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))hideWallStateBar()}
 /* ---------- REPARAR MURO DETERIORADO (orden de Stiven 2026-12-13) ----------
    Clic derecho en un muro/puerta deteriorado de cualquier material:
    icono «reparar» junto al de desmontar, con su texto al pasar el
@@ -1152,18 +1152,7 @@ function repairWallBtnEl(){let el=$('repairWallBtn');if(el)return el;
  el.appendChild(tip);el._tip=tip;
  el.onmouseover=()=>{tip.style.display='block'};el.onmouseout=()=>{tip.style.display='none'};
  el.onclick=()=>{if(!repairWallTarget)return;const[tx,ty]=repairWallTarget;
-  if(!wallIsDamaged(tx,ty)){hideRepairWallBtn();return}
-  const cost=wallRepairCost(tx,ty);
-  const falta=Object.keys(cost).filter(k=>invCount(k)<cost[k]);
-  if(falta.length){showSign('Te falta para reparar: '+falta.map(k=>hbItem(k).n+' x'+cost[k]).join(' · '),P.x,P.y-44);return}
-  for(const k in cost)invRemove(k,cost[k]);
-  const kk=tx+','+ty,mat=wallMatAt(tx,ty),t=M[ty][tx];
-  wallHp[kk]=wallMax[kk]||((t===92||t===93)?WALL_MAT[mat].doorHp:WALL_MAT[mat].hp);
-  wallMax[kk]=wallHp[kk];
-  paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);
-  wallHitSound(mat,false);if(typeof sPickup==='function')sPickup();
-  showSign('Reparado',tx*T+16,ty*T);
-  hideDismantle();hidePaintBtn();hideRepairWallBtn();
+  startWallRepair(tx,ty);
  };
  $('wrap').appendChild(el);return el}
 function showRepairWallBtn(tx,ty){
@@ -1178,6 +1167,109 @@ function showRepairWallBtn(tx,ty){
  el.style.display='block';
 }
 function hideRepairWallBtn(){repairWallTarget=null;const el=$('repairWallBtn');if(el)el.style.display='none'}
+/* ---------- PROCESO DE REPARACIÓN + BARRITA DE ESTADO (2026-12-13) ----------
+   Un solo clic en «reparar» arranca el proceso: barrita verde encima
+   del muro que se llena, sprite martilleando con una mano (el martillo
+   se pone solo en una mano, respetando la iluminación) y sonido de
+   golpe por material. Tiempo según daño y resistencia: de 3 s (poco
+   daño, material blando) a 14 s (hierro casi destruido). El material
+   se cobra SOLO al completar: cancelar con clic derecho en cualquier
+   parte o moviendo al personaje no gasta nada ni repara a medias.
+   La misma barrita muestra el ESTADO del muro al dar clic derecho en
+   él (100% = intacto) y se oculta con los iconos: al moverse a otro
+   tile, recibir daño de un enemigo, clic derecho en otra parte o ESC. */
+let wallRepairProc=null,wallStateTarget=null,wallStateFrom=null,_wallStateHp=null;
+function wallHpFrac(tx,ty){const t=M[ty]&&M[ty][tx];if(t!==90&&t!==92&&t!==93)return 1;const k=tx+','+ty,mat=wallMatAt(tx,ty);const max=wallMax[k]||((t===92||t===93)?WALL_MAT[mat].doorHp:WALL_MAT[mat].hp);const hp=wallHp[k]===undefined?max:wallHp[k];return Math.max(0,Math.min(1,hp/max))}
+function wallStateBarEl(){let el=$('wallStateBar');if(el)return el;
+ el=document.createElement('div');el.id='wallStateBar';
+ el.style.cssText='position:absolute;width:74px;height:13px;background:rgba(38,24,12,.85);border:2px solid #6b4423;border-radius:5px;box-sizing:border-box;display:none;z-index:4;pointer-events:none;overflow:hidden';
+ const fill=document.createElement('div');fill.id='wallStateFill';
+ fill.style.cssText='height:100%;width:100%;background:linear-gradient(180deg,#8ee06a,#4da32e);border-radius:3px';
+ el.appendChild(fill);$('wrap').appendChild(el);return el}
+function _wallBarPos(tx,ty,dy){const el=wallStateBarEl();const wr=$('wrap').getBoundingClientRect();
+ el.style.left=Math.max(2,Math.min(wr.width-76,(tx*T+16-camX)/VW*wr.width-37))+'px';
+ el.style.top=Math.max(2,(ty*T-camY)/VH*wr.height-(dy||66))+'px';el.style.display='block'}
+function showWallStateBar(tx,ty){wallStateTarget=[tx,ty];wallStateFrom=[Math.floor(P.x/T),Math.floor(P.y/T)];_wallStateHp=P.hp;
+ _wallBarPos(tx,ty);$('wallStateFill').style.width=Math.round(wallHpFrac(tx,ty)*100)+'%'}
+function hideWallStateBar(){wallStateTarget=null;wallStateFrom=null;const el=$('wallStateBar');if(el)el.style.display='none'}
+const _LIGHT_IDS=['lamp','antorcha','mechero'];
+function _equipHammerForRepair(){
+ /* Ya en una mano: esa es la mano que martillea. */
+ for(let h=0;h<2;h++)if(hotbar[h]&&hotbar[h].id==='martillo'){activeHand=h;sel=h;syncInv();return h}
+ const light=h=>hotbar[h]&&_LIGHT_IDS.includes(hotbar[h].id);
+ let hand;
+ if(light(0)&&light(1))hand=1;            /* dos iluminaciones: se quita una */
+ else if(light(0))hand=1;                 /* iluminación en una: se desocupa la otra */
+ else if(light(1))hand=0;
+ else if(!hotbar[0])hand=0;
+ else if(!hotbar[1])hand=1;
+ else hand=activeHand;
+ /* Arma de dos manos: ocupa ambas; se sueltan las dos (sigue en el
+    inventario, no se pierde) para que syncInv no la vuelva a espejar. */
+ if(hotbar[hand]&&typeof needsBothHands==='function'&&needsBothHands(hotbar[hand].id)){hotbar[0]=null;hotbar[1]=null}
+ hotbar[hand]={id:'martillo',n:1};activeHand=hand;sel=hand;syncInv();
+ return hand;
+}
+function startWallRepair(tx,ty){
+ if(wallRepairProc)return;
+ if(!wallIsDamaged(tx,ty)){hideRepairWallBtn();return}
+ const cost=wallRepairCost(tx,ty);
+ const falta=Object.keys(cost).filter(k=>invCount(k)<cost[k]);
+ if(falta.length){showSign('No tienes los materiales requeridos',P.x,P.y-44);return}
+ if(!invHas('martillo')){showSign('Necesitas un martillo para reparar',P.x,P.y-44);return}
+ const mat=wallMatAt(tx,ty),frac=wallHpFrac(tx,ty);
+ /* Tiempo: base 3 s + daño (0..1) x resistencia del material.
+    Madera muy dañada ~7 s, piedra ~9,5, ladrillo ~11,5, hierro ~14. */
+ const _matK={madera:4,piedra:6.5,ladrillo:8.5,hierro:11}[mat]||4;
+ const total=Math.max(3,Math.min(14,3+(1-frac)*_matK));
+ const hand=_equipHammerForRepair();
+ wallRepairProc={tx:tx,ty:ty,mat:mat,cost:cost,total:total,t0:performance.now(),hit:0,hand:hand,
+  from:[Math.floor(P.x/T),Math.floor(P.y/T)],hp0:P.hp};
+ hideDismantle();hidePaintBtn();hideRepairWallBtn();
+ wallStateTarget=[tx,ty];wallStateFrom=wallRepairProc.from;_wallStateHp=P.hp;
+ _wallBarPos(tx,ty,40);$('wallStateFill').style.width='0%';
+ P.useKind='repair';
+}
+function cancelWallRepair(){
+ if(!wallRepairProc)return;wallRepairProc=null;P.useT=0;
+ hideWallStateBar();hideDismantle();
+}
+function wallRepairTick(){
+ /* Barrita de estado sin reparar: se oculta al cambiar de tile o al
+    recibir daño de un enemigo (hu>0 marca el golpe). */
+ if(!wallRepairProc&&wallStateTarget){
+  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+  if(st!=='play'||invOpen||(wallStateFrom&&(ptx!==wallStateFrom[0]||pty!==wallStateFrom[1]))||(P.hu>0&&_wallStateHp!==null&&P.hp<_wallStateHp)){hideWallStateBar();hideDismantle()}
+  else{_wallStateHp=P.hp;_wallBarPos(wallStateTarget[0],wallStateTarget[1]);
+   $('wallStateFill').style.width=Math.round(wallHpFrac(wallStateTarget[0],wallStateTarget[1])*100)+'%'}
+  return;
+ }
+ if(!wallRepairProc)return;
+ const pr=wallRepairProc;
+ /* Cancelar moviendo al personaje (teclas o mando) o si el muro ya
+    no está / el menú se abrió. Sin gasto: se cobra al completar. */
+ const _moving=(typeof K!=='undefined'&&(K.l||K.r||K.u||K.d))||(typeof PD!=='undefined'&&Math.hypot(PD.x,PD.y)>.25);
+ const _t=M[pr.ty]&&M[pr.ty][pr.tx];
+ if(_moving||st!=='play'||invOpen||(_t!==90&&_t!==92&&_t!==93)){cancelWallRepair();return}
+ const el=(performance.now()-pr.t0)/1000,prog=Math.min(1,el/pr.total);
+ P.useT=Math.max(.01,pr.total-el);P.useKind='repair';
+ P.dir=d4(pr.tx*T+16-P.x,pr.ty*T+16-P.y);
+ _wallBarPos(pr.tx,pr.ty,40);$('wallStateFill').style.width=Math.round(prog*100)+'%';
+ pr.hit-=1/60;
+ if(pr.hit<=0){pr.hit=.45;wallHitSound(pr.mat,false)}
+ if(prog<1)return;
+ /* Completado: ahora sí se cobra el material y el muro queda entero. */
+ wallRepairProc=null;P.useT=0;
+ for(const k in pr.cost)invRemove(k,pr.cost[k]);
+ const kk=pr.tx+','+pr.ty,t=M[pr.ty][pr.tx];
+ wallHp[kk]=wallMax[kk]||((t===92||t===93)?WALL_MAT[pr.mat].doorHp:WALL_MAT[pr.mat].hp);
+ wallMax[kk]=wallHp[kk];
+ paintTile(pr.tx,pr.ty);paintTile(pr.tx-1,pr.ty);paintTile(pr.tx+1,pr.ty);paintTile(pr.tx,pr.ty-1);paintTile(pr.tx,pr.ty+1);
+ wallHitSound(pr.mat,false);if(typeof sPickup==='function')sPickup();
+ showSign('Reparado',pr.tx*T+16,pr.ty*T);
+ /* Iconos + barrita al 100% quedan a la vista; al moverse se ocultan. */
+ showDismantle(pr.tx,pr.ty,'wall');showWallStateBar(pr.tx,pr.ty);
+}
 /* ---------- PINTAR PAREDES (texturas por código) ---------- */
 let wallPaint=null,paintWinOpen=false;
 const PAINTS=[
@@ -1604,7 +1696,7 @@ let torchPickLatch=false;function buildTick(){torchTick();bedTick();lavaboTick()
  if(typeof constructMode!=='undefined'&&constructMode&&st==='play'&&!inCave&&!repairAnim){let _found=null;const _px=Math.floor(P.x/T),_py=Math.floor(P.y/T);
   for(let dy=-2;dy<=2&&!_found;dy++)for(let dx=-2;dx<=2;dx++){const cx=_px+dx,cy=_py+dy;if(M[cy]&&M[cy][cx]===91&&isWallHole(cx,cy)){_found=[cx,cy];break}}
   if(_found){if(!repairTarget||repairTarget[0]!==_found[0]||repairTarget[1]!==_found[1])showRepairSign(_found[0],_found[1])}
-  else if(repairTarget)hideRepairSign()}{const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(menuAbierto||(dismantleTarget&&dismantleFrom&&Math.max(Math.abs(ptx-dismantleFrom[0]),Math.abs(pty-dismantleFrom[1]))>1)){hideDismantle()}}if(washTarget){const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();if(menuAbierto||lavaboAt(washTarget[0],washTarget[1])<0||Math.max(Math.abs(washTarget[0]-Math.floor(P.x/T)),Math.abs(washTarget[1]-Math.floor(P.y/T)))>2)hideWash();else updateWashPos()}if(trapoMode&&md&&!cleanBusy&&!_mouseOverUI)trapoShowClean();if(cleanTarget){const[tx,ty]=cleanTarget;const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();if(menuAbierto||!trapoMode||Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>3.5)hideClean();else updateCleanPos()}if(st==='play'&&gameMode==='supervivencia'&&!inCave&&!torchMode){if(md&&!torchPickLatch&&!_mouseOverUI){torchPickLatch=true;const[tx,ty]=buildTileAtMouse();const i=torchAt(tx,ty);if(i>=0&&placedTorches[i].lit===false&&Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=3){if(invAdd('antorcha',1)){placedTorches.splice(i,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}}else if(!md)torchPickLatch=false}/* Ninguna ventana de objeto colocado se abre con clic izquierdo: solo E (orden 2026-12-08) */if(inCave){buildMode=false;doorMode=false;floorMode=null;buildLatch=false;if(typeof hideDismantle==='function')hideDismantle();return}floorTick();if(dismantleTarget){const[dx,dy]=dismantleTarget;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();const _hammerWall=dismantleKind==='wall'&&hammerEquipped()&&Math.max(Math.abs(dx-ptx),Math.abs(dy-pty))<=2;if(menuAbierto||(!constructMode&&!_hammerWall)||Math.max(Math.abs(dx-ptx),Math.abs(dy-pty))>2||(!_hammerWall&&dismantleFrom&&(dismantleFrom[0]!==ptx||dismantleFrom[1]!==pty)))hideDismantle()}repairTick();updateRotateHint();doorTick();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}/* ya no hace falta martillo equipado en mano */
+  else if(repairTarget)hideRepairSign()}{const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);if(menuAbierto||(dismantleTarget&&dismantleFrom&&Math.max(Math.abs(ptx-dismantleFrom[0]),Math.abs(pty-dismantleFrom[1]))>1)){hideDismantle()}}if(washTarget){const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();if(menuAbierto||lavaboAt(washTarget[0],washTarget[1])<0||Math.max(Math.abs(washTarget[0]-Math.floor(P.x/T)),Math.abs(washTarget[1]-Math.floor(P.y/T)))>2)hideWash();else updateWashPos()}if(trapoMode&&md&&!cleanBusy&&!_mouseOverUI)trapoShowClean();if(cleanTarget){const[tx,ty]=cleanTarget;const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();if(menuAbierto||!trapoMode||Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))>3.5)hideClean();else updateCleanPos()}if(st==='play'&&gameMode==='supervivencia'&&!inCave&&!torchMode){if(md&&!torchPickLatch&&!_mouseOverUI){torchPickLatch=true;const[tx,ty]=buildTileAtMouse();const i=torchAt(tx,ty);if(i>=0&&placedTorches[i].lit===false&&Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=3){if(invAdd('antorcha',1)){placedTorches.splice(i,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}}else if(!md)torchPickLatch=false}/* Ninguna ventana de objeto colocado se abre con clic izquierdo: solo E (orden 2026-12-08) */if(inCave){buildMode=false;doorMode=false;floorMode=null;buildLatch=false;if(typeof hideDismantle==='function')hideDismantle();return}floorTick();if(dismantleTarget){const[dx,dy]=dismantleTarget;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);const menuAbierto=st!=='play'||invOpen||anyOverlayOpen();const _hammerWall=dismantleKind==='wall'&&hammerEquipped()&&Math.max(Math.abs(dx-ptx),Math.abs(dy-pty))<=2;if(menuAbierto||(!constructMode&&!_hammerWall)||Math.max(Math.abs(dx-ptx),Math.abs(dy-pty))>2||(!_hammerWall&&dismantleFrom&&(dismantleFrom[0]!==ptx||dismantleFrom[1]!==pty)))hideDismantle()}repairTick();wallRepairTick();updateRotateHint();doorTick();if(repairSignT>0){if(repairTarget&&!repairNear(repairTarget[0],repairTarget[1]))hideRepairSign();repairSignT-=1/60;repairSignAge+=1/60;const el=$('repairSign');if(el&&!el.hidden)el.style.opacity=String(Math.min(repairSignAge/.3,repairSignT/.5,1));if(repairSignT<=0)hideRepairSign()}if(buildMsgT>0){buildMsgT=Math.max(0,buildMsgT-1/60);buildMsgAge+=1/60}if(gameMode!=='supervivencia'){buildMode=false;return}if(!buildMode||st!=='play'){buildLatch=false;return}/* ya no hace falta martillo equipado en mano */
  const down=md&&dev==='kb';if(!down){buildLatch=false;wallLast='';return}const[tx,ty]=buildTileAtMouse();const _wk=tx+','+ty;if(buildLatch&&wallLast===_wk)return;buildLatch=true;wallLast=_wk;const n=invCount(buildItem);
  if(n<1){setBuildMsg('NECESITAS UN MURO');return}
  const _ptx=Math.floor(P.x/T),_pty=Math.floor(P.y/T);if(Math.hypot(tx-_ptx,ty-_pty)>5){setBuildMsg('DEBES CONSTRUIR CERCA O EN UN TERRENO SIN OBSTÁCULOS');return}

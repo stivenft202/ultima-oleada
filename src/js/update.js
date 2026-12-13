@@ -407,9 +407,13 @@ function upd(dt){
     P.x=nx*T+16;P.y=ny*T+16;break outer;}}}
  const ox=P.x,oy=P.y;
  let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof washBusy!=='undefined'&&washBusy)||(typeof mining!=='undefined'&&mining)){ix=0;iy=0}if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
- const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){if(!godMode)P.st=Math.max(0,P.st-(P.boots?14:20)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
+ const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){/* Resistencia (2026-12-13): en FÁCIL y NORMAL dura un poco más
+   antes de agotarse corriendo (antes 20/s = 5 s en todas); FÁCIL 14/s
+   (~7,1 s), NORMAL 16/s (6,25 s), DIFÍCIL igual que antes, 20/s.
+   Las botas siguen gastando un 30% menos sobre esa base. */
+  if(!godMode)P.st=Math.max(0,P.st-(diff==='FACIL'?14:diff==='DIFICIL'?20:16)*(P.boots?.7:1)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(1,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(1,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(1,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run}
- if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt)%1440;if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
+ if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt*(typeof DAY_RATE!=='undefined'?DAY_RATE:1))%1440; /* día de 18 min reales */if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
  updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(typeof caveDripTick==='function')caveDripTick(dt);if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=-30;w.vy=rr(420,620);w.k='r';Wx.push(w)}}thunderTick(dt)
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
   if(Math.random()<.6*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
@@ -417,13 +421,13 @@ function upd(dt){
  if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
  {if(inCave)Wx.length=0;let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.k==='r'&&rainShelteredAt(w.x,w.y+6)){_wxFree.push(w)}else if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ&&!rainShelteredAt(w.x,camY+VH-4))Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'rgba(190,214,222,.35)',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
- if(repairAnim){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?198:180):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
+ if(repairAnim||(typeof wallRepairProc!=='undefined'&&wallRepairProc)){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?198:180):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
  let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?198:180);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
  /* Minimapa (2026-12-11): la flecha solo sigue la DIRECCIÓN DE
     MOVIMIENTO, no la mirada. Quieto mirando a un lado, no gira. */
  if(dt>0&&Math.hypot(pvx,pvy)>25)P.mmDir=d4(pvx,pvy);
  {const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T),pt=(M[pty]&&M[pty][ptx]!==undefined)?M[pty][ptx]:-1;
-  if(pt===88&&invCanAdd('key')){M[pty][ptx]=82;paintTile(ptx,pty);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+ptx+','+pty]='key';sPickup();itemFeed('key',1)}}
+  if(pt===88&&invCanAdd('key')){M[pty][ptx]=82;paintTile(ptx,pty);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+ptx+','+pty]='key';sPickup('key');itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
  if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;if(typeof playStepSound==='function')playStepSound(run);else nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */
@@ -447,7 +451,7 @@ function upd(dt){
   P.faceSq=(P.faceSq===undefined?sqT:P.faceSq+(sqT-P.faceSq)*kk)}
  P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.burnT>0){P.burnT-=dt;P.hp-=P.burnDps*dt;if(Math.random()<dt*12)Pa.push({x:P.x+rr(-8,8),y:P.y-12+rr(-8,4),vx:rr(-10,10),vy:rr(-50,-20),l:rr(.25,.5),c:['#e8742c','#ffd166','#ff9a3a'][Math.floor(Math.random()*3)],s:rr(2,4),k:'f'})}if(P.rl>0){if(P.rlEndT&&(P.wi===10||P.wi===11)){const _now=performance.now(),_gap=_now-(P.rlLastT||_now);if(_gap>250)P.rlEndT+=_gap-250;/* pausa/pestaña oculta: no se regala la recarga, avanza como mucho 0,25 s */P.rlLastT=_now;P.rl=(P.rlEndT-_now)/1000}else P.rl-=dt;if(P.rl<=0){P.rl=0;P.rlEndT=0;const w=WP[P.wi];if(godMode)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,resOf(P.wi));P.ammo+=take;if(gameMode==='supervivencia')invRemove(WP[P.wi].ammo,take);else P.res[P.wi]-=take}}}
  if(!md&&typeof placeShootLock!=='undefined')placeShootLock=false; /* soltar el clic libera el candado de colocables */
- if(((md&&dev==='kb')||PD.fire)&&!(typeof placeShootLock!=='undefined'&&placeShootLock)&&!(typeof campfireReadyAtMouse==='function'&&campfireReadyAtMouse())&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof lavaboMode!=='undefined'&&lavaboMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof fogataMode!=='undefined'&&fogataMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode))shoot();
+ if(((md&&dev==='kb')||PD.fire)&&!(typeof placeShootLock!=='undefined'&&placeShootLock)&&!(typeof campfireReadyAtMouse==='function'&&campfireReadyAtMouse())&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof lavaboMode!=='undefined'&&lavaboMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof fogataMode!=='undefined'&&fogataMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode)&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))shoot();
  /* Lanzallamas (2026-12-11): si se soltó el clic, se acabó el
     combustible, se recarga o se cambió de arma, el bucle de llama debe
     cortarse; el watchdog lo detecta por el tick frío (ver sfx.js). */
@@ -500,7 +504,23 @@ function upd(dt){
     if(wt){z.atkT=(z.atkT||0)-dt;if(z.atkT<=0){z.atkT=.8;z.atkAnim=.8;z.dir=d4(wt[0]*T+16-z.x,wt[1]*T+16-z.y);const k=wt[0]+','+wt[1];const hard=wallHardness(wt[0],wt[1]);if(hard<50){const zp=[1,1.1,1.3,1.8,1,2.2,1.4][z.t]||1;wallHp[k]=(wallHp[k]===undefined?WALL_HP:wallHp[k])-Math.max(1,Math.round((ZT[z.t].dmg||8)*zp*(10/hard)*rr(.7,1.3)));}wallHitSound(wallMatAt(wt[0],wt[1]),wallHp[k]<=0);blood(wt[0]*T+16,wt[1]*T+16,0,0,3);if(wallHp[k]<=0){M[wt[1]][wt[0]]=91;delete wallHp[k];delete wallRot[k];delete wallMax[k];delete wallOff[k];for(const t of placedTorches)if(t.tx===wt[0]&&t.ty===wt[1]&&t.cave===-1)startTorchFall(t,z);paintTile(wt[0],wt[1]);paintTile(wt[0]-1,wt[1]);paintTile(wt[0]+1,wt[1]);paintTile(wt[0],wt[1]-1);paintTile(wt[0],wt[1]+1);z.noProgT=0;z.bestD=undefined}}}else if(z.noProgT>6){z.noProgT=0;z.bestD=d}}}
   if(z.t===4&&!z.burnT){z.sc=(z.sc||0)-dt;if(z.sc<=0&&d>=90&&d<=260){z.sc=2.2;const bsp=320,dx0=P.x-z.x,dy0=(P.y-12)-z.y,aC=pvx*pvx+pvy*pvy-bsp*bsp,bC=2*(dx0*pvx+dy0*pvy),cC=dx0*dx0+dy0*dy0;let tx=P.x,ty=P.y-12;const disc=bC*bC-4*aC*cC;if(aC<0&&disc>=0){const tH=(-bC-Math.sqrt(disc))/(2*aC);if(tH>0&&isFinite(tH)){tx=P.x+pvx*tH;ty=(P.y-12)+pvy*tH}}const sa=Math.atan2(ty-(z.y-12),tx-z.x);Sp.push({x:z.x,y:z.y-12,vx:Math.cos(sa)*bsp,vy:Math.sin(sa)*bsp,l:2});sSpit()}}
   if(z.t===5&&!z.burnT){z.sc=(z.sc||0)-dt;if(z.sc<=0){z.sc=rr(3,6);bossVolley(z)}}
-  if(z.t===6&&!z.dead&&d<24){explodeZombie(z);continue}
+  if(z.t===6&&!z.dead){
+   const _horde=typeof explosiveInHorde==='function'&&explosiveInHorde(z);
+   if(d<24&&!_horde){explodeZombie(z);continue}
+   if(_horde&&d<20&&z.at<=0&&!P.dead){/* entre manada no explota: golpea con los brazos */
+    z.at=.8;z.atkAnim=.8;z.dir=d4(P.x-z.x,P.y-z.y);
+    if(!godMode){P.hp-=14*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}
+    const _kbx=z.x-P.x,_kby=z.y-P.y,_kbl=Math.hypot(_kbx,_kby)||1;mv(z,_kbx/_kbl*24,_kby/_kbl*24);z.slow=.6}
+   /* Plan 'muro' (supervivencia): pegado a un muro/puerta, lejos del
+      jugador y sin poder acercarse durante 3,5 s, explota junto al muro. */
+   if(gameMode==='supervivencia'&&z.survSolo&&z.boomPlan==='muro'&&!_horde){
+    let _wt=null;const _ztx=Math.floor(z.x/T),_zty=Math.floor(z.y/T);
+    for(let wy=_zty-1;wy<=_zty+1&&!_wt;wy++)for(let wx=_ztx-1;wx<=_ztx+1;wx++)if(M[wy]&&(M[wy][wx]===90||M[wy][wx]===92)){_wt=[wx,wy];break}
+    if(_wt&&d>44){z.wallStuckT=(z.wallStuckT||0)+dt;
+     if(z.wallStuckT>=3.5){if(typeof explodeZombieAtWall==='function')explodeZombieAtWall(z,_wt[0],_wt[1]);else explodeZombie(z);continue}}
+    else z.wallStuckT=0;
+   }
+  }
   const ta=Math.atan2(dy,dx);if(z.faceA===undefined)z.faceA=ta;let da=ta-z.faceA;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;z.faceA+=Math.max(-14*dt,Math.min(14*dt,da));z.dir=d4(Math.cos(z.faceA),Math.sin(z.faceA));z.ph+=dt*z.sp*.14*(z.lg>0?1.6:1);z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
   if(d<15&&z.at<=0&&!P.dead){if(z.t===2)z.dead=1;else if(ZT[z.t].dmg>0){z.at=z.t?.6:.9;if(!godMode&&tryPlayerDismember(z)){/* desmembrado: muere en 3 s */}else{if(!godMode)P.hp-=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1)*(z.burnT>0?.75:1);if(z.burnT>0&&!godMode&&typeof ignitePlayer==='function')ignitePlayer();P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;mv(z,kbx/kbl*30,kby/kbl*30);z.slow=.8}}else z.at=.6}
   z.g-=dt;if(z.g<=0){z.g=z.t<=2?rr(10,20):rr(7,14);if(d<250)sGrowlProx(z.t)}}
@@ -533,15 +553,15 @@ function upd(dt){
   /* El botiquín nunca se usa al instante: siempre va al inventario,
      también con la salud llena o en modo DIOS. Si no cabe, queda en el
      suelo y sale el cartel estándar. */
-  if(pk.kind==='hp'){if(!hbAdd('med')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('med',1)}
-  else if(pk.kind==='med2'){if(!hbAdd('med2')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('med2',1)}
-  else if(pk.kind==='arm'){if(invHas('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes armadura')}continue}if(!hbAdd('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('arm',1)}
-  else if(pk.kind==='lamp'){if(invHas('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes linterna')}continue}if(!hbAdd('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('lamp',1)}
-  else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('boots',1)}
-  else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup();itemFeed('coffee',1)}
-  else if(pk.kind==='res'){if(!invCanAdd(pk.id)){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}invAdd(pk.id,pk.n||1);P.useT=.3;P.useKind='pick';sPickup();itemFeed(pk.id,pk.n||1)}
-  else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup();itemFeed('ammo',effMag(aw))}
-  else{money+=15;P.useT=.3;P.useKind='pick';sPickup();itemFeed('money',15)}
+  if(pk.kind==='hp'){if(!hbAdd('med')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('med');itemFeed('med',1)}
+  else if(pk.kind==='med2'){if(!hbAdd('med2')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('med2');itemFeed('med2',1)}
+  else if(pk.kind==='arm'){if(invHas('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes armadura')}continue}if(!hbAdd('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('arm');itemFeed('arm',1)}
+  else if(pk.kind==='lamp'){if(invHas('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes linterna')}continue}if(!hbAdd('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('lamp');itemFeed('lamp',1)}
+  else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('boots');itemFeed('boots',1)}
+  else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('coffee');itemFeed('coffee',1)}
+  else if(pk.kind==='res'){if(!invCanAdd(pk.id)){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}invAdd(pk.id,pk.n||1);P.useT=.3;P.useKind='pick';sPickup(pk.id);itemFeed(pk.id,pk.n||1)}
+  else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup('ammo');itemFeed('ammo',effMag(aw))}
+  else{money+=15;P.useT=.3;P.useKind='pick';sPickup('money');itemFeed('money',15)}
   Pk.splice(i,1)}}
  {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else if(p.k==='g'){p.vy+=300*dt;p.vx*=_dO;p.vy*=Math.pow(.98,dt*60)} /* 'g': chispas/microgotas con gravedad, por tiempo real */else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'||p.k==='g'){} /* las chispas no dejan calcomanía en el suelo */else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}

@@ -4569,10 +4569,77 @@ function placeMiniMineZones(){
  const nZones=7+((rng()*6)|0); /* 7-12 */
  const types=[['cobre',4],['carbon',3],['hierro',2],['plata',1]];
  const pickType=()=>{let r=rng()*10;for(const[t,w]of types){r-=w;if(r<0)return t}return 'cobre'};
- const sx=(typeof spawnTX==='number'?spawnTX:MW/2)|0,sy=(typeof spawnTY==='number'?spawnTY:MH/2)|0;
+ const sx=((typeof initialSpawnTX==='number'&&initialSpawnTX!==null)?initialSpawnTX:(typeof spawnTX==='number'?spawnTX:MW/2))|0,
+       sy=((typeof initialSpawnTY==='number'&&initialSpawnTY!==null)?initialSpawnTY:(typeof spawnTY==='number'?spawnTY:MH/2))|0;
  const centers=[];
+ /* MINAS GARANTIZADAS EN SUPERFICIE (orden de Stiven 2026-12-13):
+    siempre 3 zonas de hierro y 3 de cobre, sin importar lo procedural.
+    Una de hierro y una de cobre no muy lejos del punto inicial
+    (15-45 tiles), las demás repartidas por el mapa, separadas entre
+    sí y de las escaleras de cueva. Cada zona garantizada lleva 4-5
+    montoncitos de su mineral. El resto de zonas sigue procedural. */
+ const _mineTileOk=(x,y)=>x>=4&&y>=4&&x<MW-4&&y<MH-4&&M[y]&&WALK_T.includes(M[y][x])&&(M[y][x]===0||M[y][x]===1||M[y][x]===13);
+ const _farCave=(x,y)=>{for(const cv of (typeof CAVES!=='undefined'?CAVES:[])){if(Math.hypot(x-cv.l1[0],y-cv.l1[1])<8)return false;if(cv.l2&&Math.hypot(x-cv.l2[0],y-cv.l2[1])<8)return false}return true};
+ const _sepOk=(x,y,min)=>centers.every(c=>Math.hypot(x-c[0],y-c[1])>=min);
+ const guaranteed=[];
+ const _placeGuaranteed=(type,near)=>{
+  for(let relax=0;relax<4;relax++){
+   const dMin=near?15:30,dMax=near?(45+relax*20):1e9,sep=near?Math.max(10,16-relax*2):Math.max(14,24-relax*3);
+   for(let t=0;t<3000;t++){
+    const x=4+((rng()*(MW-8))|0),y=4+((rng()*(MH-8))|0);
+    const d=Math.hypot(x-sx,y-sy);
+    if(d<dMin||d>dMax||!_mineTileOk(x,y)||!_farCave(x,y)||!_sepOk(x,y,sep))continue;
+    centers.push([x,y]);guaranteed.push({cx:x,cy:y,type:type,near:!!near});return;
+   }
+  }
+  /* Respaldo determinista: barrido completo, el válido más cercano
+     a la distancia buscada. Así nunca faltan las 3+3. */
+  let best=null,bd=1e18;
+  for(let y=4;y<MH-4;y++)for(let x=4;x<MW-4;x++){
+   if(!_mineTileOk(x,y)||!_sepOk(x,y,8))continue;
+   const d=Math.hypot(x-sx,y-sy),score=Math.abs(d-(near?28:90));
+   if(score<bd){bd=score;best=[x,y]}
+  }
+  if(best){centers.push(best);guaranteed.push({cx:best[0],cy:best[1],type:type,near:!!near})}
+ };
+ _placeGuaranteed('hierro',true);_placeGuaranteed('cobre',true);
+ _placeGuaranteed('hierro',false);_placeGuaranteed('cobre',false);
+ _placeGuaranteed('hierro',false);_placeGuaranteed('cobre',false);
+ for(const g of guaranteed){
+  const R0=3+((rng()*2)|0);
+  for(let dy=-R0;dy<=R0;dy++)for(let dx=-R0;dx<=R0;dx++){
+   if(Math.hypot(dx,dy)>R0+rng()*.8)continue;
+   const x=g.cx+dx,y=g.cy+dy;
+   if(!M[y]||x<2||y<2||x>=MW-2||y>=MH-2)continue;
+   if(M[y][x]===0||M[y][x]===1){M[y][x]=13;paintTile(x,y)}
+  }
+  /* 4-5 montoncitos del mismo mineral agrupados en la zona */
+  const want=4+((rng()*2)|0);
+  const offs=[[0,0],[2,0],[-2,1],[1,2],[-1,-2],[3,1],[-3,-1],[0,3],[2,-2],[-2,-2],[3,-1],[-3,2]];
+  for(let i=offs.length-1;i>0;i--){const j=(rng()*(i+1))|0;const tmp=offs[i];offs[i]=offs[j];offs[j]=tmp}
+  offs.sort((a,b)=>(Math.abs(a[0])+Math.abs(a[1]))-(Math.abs(b[0])+Math.abs(b[1])));
+  let placed=0;
+  for(const[dx,dy]of offs){
+   if(placed>=want)break;
+   const x=g.cx+dx,y=g.cy+dy;
+   if(!M[y]||!WALK_T.includes(M[y][x]))continue;
+   if(surfaceMines.some(m=>m.tx===x&&m.ty===y))continue;
+   if(M[y][x]===0||M[y][x]===1){M[y][x]=13;paintTile(x,y)}
+   surfaceMines.push({tx:x,ty:y,x:x*T+16,y:y*T+20,type:g.type,hits:3+((rng()*3)|0),res:mineCyclesFor(g.type),key:'surf,'+x+','+y});
+   placed++;
+  }
+  miniMineZones.push({cx:g.cx,cy:g.cy,type:g.type,guaranteed:true,near:g.near,piles:placed});
+  const nSt=4+((rng()*3)|0);
+  for(let i=0;i<nSt;i++){
+   const a=rng()*6.283,d=1+rng()*4.5;
+   const px=Math.round(g.cx*T+16+Math.cos(a)*d*T),py=Math.round(g.cy*T+20+Math.sin(a)*d*T);
+   const tx=Math.floor(px/T),ty=Math.floor(py/T);
+   if(!M[ty]||!WALK_T.includes(M[ty][tx]))continue;
+   Pk.push({x:px,y:py,kind:'res',id:'piedra',n:1});
+  }
+ }
  let tries=0;
- while(centers.length<nZones&&tries<4000){tries++;
+ while(centers.length<guaranteed.length+nZones&&tries<4000){tries++;
   const x=4+((rng()*(MW-8))|0),y=4+((rng()*(MH-8))|0);
   if(Math.hypot(x-sx,y-sy)<10)continue;
   if(!M[y]||!WALK_T.includes(M[y][x]))continue;
@@ -4584,7 +4651,7 @@ function placeMiniMineZones(){
   if(!ok)continue;
   centers.push([x,y]);
  }
- for(const[cx,cy]of centers){
+ for(const[cx,cy]of centers.slice(guaranteed.length)){
   const type=pickType();
   const R0=3+((rng()*2)|0);
   for(let dy=-R0;dy<=R0;dy++)for(let dx=-R0;dx<=R0;dx++){
