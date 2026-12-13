@@ -47,3 +47,13 @@ Meteorito (2026-12-12):
 - Impacto: derivado de "Large explosion" de SamsterBirdies
   (Freesound 592000), CC0, el mismo original del cohete, bajado de
   tono y con graves reforzados (meteorito_impacto.ogg, 2,97 s).
+
+Horno de piedra fundiendo (2026-12-13):
+"boiler room, furnace ambience, coal crackling through open door"
+de be_a_hero_not_a_patriot (Freesound 460775),
+https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460775/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-13.
+Grabación real de sala de calderas de una fábrica de leche, carbón
+crepitando tras la puerta abierta del horno. Loop de 30 s con
+crossfade de 2 s sin corte, preparado desde la vista previa HQ de
+Freesound (assets/audio/sounds/horno_fundicion.ogg).
