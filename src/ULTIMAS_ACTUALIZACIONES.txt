@@ -1,3 +1,6 @@
+2026-12-13 18:00:56
+- HACHAS con más daño en la misma proporción (factor 11/6): piedra 11, hierro 22 y acero 37 a zombis normales
+
 2026-12-13 17:58:32
 - HACHA DE PIEDRA con daño 11 a zombis normales (antes 6): mata mucho más rápido
 - SUPERVIVENCIA sin dinero ni racha al matar enemigos: el dinero y la racha quedan solo en OLEADAS; el dinero de botín en supervivencia sigue igual
@@ -8,10 +11,3 @@
 - ICONOS DE LA BANDERA más pequeños y sin el texto del color cambiado; ESTABLECER BASE ahora es un cuadrado con un chulito verde encima
 - CUADRADO DE BASE en el minimapa: solo el cuadrado del color de la bandera, sin cruz, parpadeando lentamente siempre; al pasar el cursor encima dice «TU BASE»
 - COMIDA con hambre al 100% sí se puede usar porque también cura salud; solo se bloquea con salud y hambre al máximo: «SALUD Y HAMBRE AL MÁXIMO»
-
-2026-12-13 17:32:57
-- BANDERA DE BASE nueva, primer objeto del menú de fabricación (2 palos + 3 rollos de tela): azul oscuro, se coloca en lugar libre desde la barra rápida o el inventario y con E salen ESTABLECER BASE (cuadrado grande de su color en el minimapa), CAMBIAR COLOR (6 colores) y QUITAR BANDERA (vuelve al inventario)
-- PUNTO DE REFERENCIA en el minimapa: clic pone o mueve una banderita roja, clic derecho muestra QUITAR REFERENCIA; la banderita solo se ve si ya pasaste por esa zona
-- CON HAMBRE AL 100% no se puede comer de las ranuras: aviso «NO HAY NECESIDAD DE COMER EN ESTE MOMENTO» y la comida no se consume
-- TALAR un árbol siempre da 3 o 4 palos de madera, con un solo palo visible entre los troncos de la pila
-- HACHAS EN COMBATE: piedra daño 4 (muy débil), hierro 12 (normal) y acero 20 (eficaz), con sus descripciones nuevas
