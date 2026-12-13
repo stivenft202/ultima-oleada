@@ -1,3 +1,6 @@
+2026-12-13 16:22:20
+- REPARAR PUERTAS cuesta la MITAD de los materiales de creación, redondeando hacia arriba y sin bajar de 1 por material: puerta de madera 2 tablones; de piedra 2 piedras + 1 tablón; de ladrillo 2 ladrillos + 1 tablón + 1 cemento; de hierro 2 menas de hierro + 1 tablón. Los muros siguen costando creación menos 1 de cada ítem. Mismas reglas: barrita, tiempo según daño y resistencia, martillo de piedra solo puertas de madera y piedra, martillo de hierro cualquier puerta, y avisos de mejor material o de materiales requeridos
+
 2026-12-13 16:18:40
 - MARTILLO DE PIEDRA nuevo: 2 tablones + 3 piedras en fabricación normal; repara y desmonta solo muros de madera y piedra. El de antes se llama ahora MARTILLO DE HIERRO y repara/desmonta cualquier muro; si intentas con uno mejor sin tenerlo avisa «Debes tener un martillo de mejor material». Cualquiera de los dos abre el modo construcción y sirve para fabricar la mesa de trabajo básica
 - RESINA: gotitas ámbar doradas/anaranjadas con brillo en el tronco de pino, ciprés, mezquite, álamo y abedul, solo cuando está lista; agitar con E (además de frutos) deja un montoncito ámbar en el suelo que se recoge con E: pino y ciprés x2, mezquite, álamo y abedul x1; regenera en 2 días de juego
@@ -13,14 +16,3 @@
 - PROCESO DE REPARACIÓN DE MURO: un clic y empieza, con barrita verde encima del muro llenándose, animación de martilleo con una mano y sonido de golpe; tarda según el daño y la resistencia del material, de 3 a 14 segundos; el martillo se pone solo en una mano respetando la iluminación (si hay dos, se quita una) y se queda en la mano al terminar; cancelar con clic derecho en cualquier parte o moviéndote no gasta material ni repara a medias, se cobra solo al completar
 - BARRITA DE ESTADO DEL MURO: al dar clic derecho en un muro sale arriba su barrita de estado junto a los iconos (100% = intacto); se oculta con los iconos al moverte a otro tile, recibir daño de un enemigo, clic derecho en otra parte o ESC
 
-2026-12-13 14:48:44
-- ROCAS DE MÁRMOL nuevas: rocas claras blanco-grisáceas con vetas, un poco más grandes que las piedras normales, en todos los biomas menos el desierto y menos abundantes que la piedra; se resaltan al acercarse y se recogen con E dando bloque de mármol (también en modo DIOS)
-- PIEDRAS NORMALES con 3 variedades y tamaños (pequeña, mediana y mediana de otra forma), un poco más abundantes en pradera y jungla y en la zona inicial cerca de la playa del lado de la pradera, sin exagerar
-- RESISTENCIA: corriendo dura un poco más antes de agotarse en FÁCIL (14/s, unos 7,1 s) y NORMAL (16/s, 6,25 s); DIFÍCIL igual que antes (20/s, 5 s); las botas siguen gastando 30% menos
-- DÍA DE 18 MINUTOS reales en vez de 24: el reloj de juego corre 4/3, así que amanecer, noche, sorteos diarios, clima y reapariciones quedan a la misma hora de juego y duran proporcionalmente menos en tiempo real
-- ZOMBI EXPLOSIVO con manada ya no explota: con muchos zombis cerca no se detona aunque esté pegado a ti, golpea con los brazos quitando salud; solo explota cuando hay pocos alrededor
-- EXPLOSIVO EN SUPERVIVENCIA aparece solito, sin enemigos alrededor: la mitad busca explotar cerca de ti y la otra mitad, si se queda unos segundos pegado a un muro sin poder acercarse, explota junto al muro (la madera se destruye por completo y los demás materiales reciben daño según su resistencia)
-- REPARAR MURO: clic derecho en un muro o puerta deteriorado de cualquier material muestra el icono de reparar junto al de desmontar, con su coste al pasar el mouse; cuesta los ítems de creación menos 1 de cada uno y sin ítems avisa sin gastar nada
-- PANTALLA DE CARGA desde 0%: el primer número que se ve ya es 0 y avanza según el tamaño real que va cargando, sin saltar directo a 86%
-- GUARDAR Y CARGAR: la pestaña SUPERVIVENCIA va primera, a la izquierda, y el guardado más reciente se marca con estrella, fondo dorado y el texto MÁS RECIENTE, tanto al cargar como al guardar
-- SONIDOS NUEVOS de Stiven integrados en OGG: pick_item1 al equiparte arma o equipo, weapon_pickup al obtener arma, munición o equipo, item_pickup1 al recoger el resto de ítems del suelo y money al comprar un arma en la tienda y al obtener dinero de cualquier forma

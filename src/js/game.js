@@ -1129,13 +1129,17 @@ function dismantleEl(){let el=$('dismantleBtn');if(el)return el;el=document.crea
  if((typeof constructMode==='undefined'||!constructMode)&&!_hammerOk){hideDismantle();return}wallHitSound(wallMatAt(tx,ty),true);el.style.display='none';dismantleTarget=null;setTimeout(()=>{const k=tx+','+ty;if(kind==='bed'){const bi=bedAt(tx,ty);if(bi>=0){if(invAdd('cama',1)){placedBeds.splice(bi,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='mesa'){const wi2=workbenchAt(tx,ty);if(wi2>=0){if(invAdd('mesaTrabajo',1)){placedWorkbenches.splice(wi2,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='lavabo'){const li=lavaboAt(tx,ty);if(li>=0){if(invAdd('ceramica',3)){placedLavabos.splice(li,1);sPickup()}else showSign('Inventario lleno',P.x,P.y-44)}return}if(kind==='floor'){const ft=floorAt(tx,ty);if(M[ty][tx]>=94&&M[ty][tx]<=97){const fb=floorBase[k];M[ty][tx]=(fb===undefined||fb>=94&&fb<=97)?0:fb}delete floorUnder[k];delete floorVar[k];delete floorBase[k];paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);if(ft)invAdd(FLOOR_ITEM[ft],1);sPickup();return}const soil=groundSoil(tx,ty);const _dt=M[ty][tx],_dm2=wallMatAt(tx,ty);M[ty][tx]=(typeof inTestZone!=='undefined'&&inTestZone)?95:soil==='sand'?32:soil==='swamp'?41:0;delete wallHp[k];delete wallRot[k];delete wallMax[k];delete wallOff[k];delete wallMat[k];for(const t of placedTorches)if(t.tx===tx&&t.ty===ty&&t.cave===-1)t.ground=true;paintTile(tx,ty);paintTile(tx-1,ty);paintTile(tx+1,ty);paintTile(tx,ty-1);paintTile(tx,ty+1);invAdd((_dt===92||_dt===93)?WALL_MAT[_dm2].doorItem:WALL_MAT[_dm2].item,1);sPickup()},80)};$('wrap').appendChild(el);return el}
 function showDismantle(tx,ty,kind){const el=dismantleEl();dismantleKind=kind||'wall';dismantleTarget=[tx,ty];dismantleFrom=[Math.floor(P.x/T),Math.floor(P.y/T)];const wr=$('wrap').getBoundingClientRect();el.style.left=((tx*T+16-camX)/VW*wr.width-22)+'px';el.style.top=((ty*T-camY)/VH*wr.height-50)+'px';el.style.display='block'}
 function hideDismantle(){dismantleTarget=null;dismantleFrom=null;dismantleKind='wall';const el=$('dismantleBtn');if(el)el.style.display='none';const pb=$('paintBtn');if(pb)pb.style.display='none';if(typeof hideRepairWallBtn==='function')hideRepairWallBtn();if(typeof hideWallStateBar==='function'&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))hideWallStateBar()}
-/* ---------- REPARAR MURO DETERIORADO (orden de Stiven 2026-12-13) ----------
+/* ---------- REPARAR MURO/PUERTA DETERIORADO (Stiven 2026-12-13) ----------
    Clic derecho en un muro/puerta deteriorado de cualquier material:
    icono «reparar» junto al de desmontar, con su texto al pasar el
-   mouse. Cuesta los ítems de creación menos 1 de cada uno (ej. muro
-   de ladrillo: ladrillo x4 + cemento x3 -> reparar 3 ladrillos + 2
-   cemento; lo que queda en 0 no se pide). Sin ítems: aviso claro y
-   no se gasta nada. Repara a vida completa. */
+   mouse. MURO: cuesta los ítems de creación menos 1 de cada uno (ej.
+   muro de ladrillo: ladrillo x4 + cemento x3 -> reparar 3 ladrillos
+   + 2 cemento; lo que queda en 0 no se pide). PUERTA: cuesta la
+   MITAD de los materiales de creación, redondeando HACIA ARRIBA y
+   sin bajar de 1 por material (ej. puerta de madera: tablón x3 ->
+   2 tablones; puerta de ladrillo: ladrillo x4 + tablón x2 + cemento
+   x1 -> 2 ladrillos + 1 tablón + 1 cemento). Sin ítems: aviso claro
+   y no se gasta nada. Repara a vida completa. */
 let repairWallTarget=null;
 function wallRepairCost(tx,ty){
  const t=M[ty]&&M[ty][tx],mat=wallMatAt(tx,ty);
@@ -1143,7 +1147,12 @@ function wallRepairCost(tx,ty){
  let req=null;
  if(typeof RECIPES!=='undefined'){const r=RECIPES.find(r=>r.out===item);if(r)req=r.req}
  if(!req)req={muro:{tablon:4},puerta:{tablon:3},muroPiedra:{piedra:4,cemento:1},muroLadrillo:{ladrillo:4,cemento:3},muroHierro:{piedra:4,menaHierro:4,tablon:2},puertaPiedra:{piedra:4,tablon:2},puertaLadrillo:{ladrillo:4,tablon:2,cemento:1},puertaHierro:{menaHierro:4,tablon:2}}[item]||{};
- const cost={};for(const k in req)if(req[k]-1>0)cost[k]=req[k]-1;
+ const cost={};
+ if(t===92||t===93){/* puerta: mitad, redondeo hacia arriba, mínimo 1 */
+  for(const k in req)cost[k]=Math.max(1,Math.ceil(req[k]/2));
+ }else{/* muro: creación menos 1 de cada ítem */
+  for(const k in req)if(req[k]-1>0)cost[k]=req[k]-1;
+ }
  return cost;
 }
 function wallIsDamaged(tx,ty){
