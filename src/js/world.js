@@ -2078,6 +2078,7 @@ function paintChunk(cx,cy){
   const x0=cx*CH,tx1=Math.min(MW-1,(cx+1)*CH-1);
   const y0=cy*CH,ty1=Math.min(MH-1,(cy+1)*CH+2);
   for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)paintTileDraw(tx,ty);
+  if(!inCave&&!inTestZone)paintCoastEcotone(ox,oy,ox+CHPX,oy+CHPX); /* tras los tiles: lenguas sobre el suelo de ambos lados */
   if(inCave)paintCaveRiver(ox,oy,ox+CHPX,oy+CHPX);
   mc.restore();
  }finally{mc=prevMc}
@@ -2208,6 +2209,68 @@ function paintSeaAndIsland(x0,y0,x1,y1){
  mc.setLineDash([3,10,5,12]);
  coastPath(mc,6);mc.strokeStyle='rgba(220,240,250,0.4)';mc.lineWidth=1.6;mc.stroke();
  mc.restore();
+}
+/* Transición playa<->césped (2026-12-13, captura de Stiven con la
+   franja recta marcada en rojo). Método: ECOTONO sobre la curva real
+   del borde (sandPath frac=1), no sobre filas de tiles ni bandas
+   paralelas. A lo largo de la costa, un ruido del mundo decide dónde
+   la arena invade la hierba en lenguas irregulares (manchas alargadas
+   en el sentido de la costa, alfa que se apaga con la profundidad) y
+   dónde la hierba/duna invade la arena, con motas sueltas y briznas
+   secas en el lado de la arena. Sin franja recta, sin degradado de
+   marco y sin dientes: el borde se rompe en lóbulos orgánicos de
+   distinto alcance, como una playa de verdad. Determinista (vnoise/
+   hsU, sin rnd: no desplaza la generación) y horneado en el chunk:
+   coste cero por frame. Solo se calculan los ángulos cuyo borde cae
+   cerca del rectángulo del chunk. */
+function paintCoastEcotone(x0,y0,x1,y1){
+ /* Método 2 (tras ver el 1 jugando: las elipses translúcidas se leían
+    como burbujas): CAMPO CONTINUO por distancia firmada a la curva
+    real del borde, muestreado en celdas de 4 px y ondulado con ruido
+    del mundo en dos escalas. El color pasa hierba -> oliva seca ->
+    arena con smoothstep sobre la distancia ondulada, el alfa se apaga
+    lejos del borde (lejos manda el suelo original) y un dither de
+    motas rompe el degradado en textura pixel-art. La frontera aparente
+    entra y sale en lóbulos de ~40-90 px: ni recta, ni banda paralela,
+    ni dientes de tile. */
+ let dMin=1e9,dMax=-1e9;
+ for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){
+  const px=x0+(x1-x0)*i/4,py=y0+(y1-y0)*j/4;
+  const dx=px-islandCX,dy=py-islandCY,a=Math.atan2(dy,dx);
+  const d=Math.hypot(dx,dy)-(islandR(a)-sandW(a));
+  if(d<dMin)dMin=d;if(d>dMax)dMax=d;
+ }
+ if(dMin>95||dMax<-95)return; /* chunk lejos de la costa: nada que hacer */
+ const G=[56,72,44],O=[112,114,66],S=[214,190,132];
+ for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
+  const px=cx+2,py=cy+2;
+  const dx=px-islandCX,dy=py-islandCY,a=Math.atan2(dy,dx);
+  const d=Math.hypot(dx,dy)-(islandR(a)-sandW(a)); /* + arena, - hierba */
+  if(d<-80||d>80)continue;
+  const warp=(vnoise(px/42,py/42,6101)-.5)*46+(vnoise(px/14,py/14,6102)-.5)*16;
+  const dw=d+warp;
+  if(dw<-54||dw>54)continue;
+  let t=Math.max(0,Math.min(1,(dw+23)/46));t=t*t*(3-2*t);
+  const c1=t<.5?G:O,c2=t<.5?O:S,f=t<.5?t*2:(t-.5)*2;
+  const r=Math.round(c1[0]+(c2[0]-c1[0])*f),g=Math.round(c1[1]+(c2[1]-c1[1])*f),b=Math.round(c1[2]+(c2[2]-c1[2])*f);
+  const alpha=0.84*(1-Math.abs(dw)/58);
+  mc.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')';
+  mc.fillRect(cx,cy,4,4);
+  /* dither: motas del lado contrario, más densas cerca del borde */
+  const h=hsU(cx/4,cy/4,6230);
+  if(h<0.22*(1-Math.abs(dw)/46)){
+   mc.fillStyle=dw<0?'rgba(224,200,148,0.55)':'rgba(74,96,52,0.55)';
+   mc.fillRect(cx+(h*13|0)%3,cy+(h*29|0)%3,2,2);
+  }
+  /* briznas secas sueltas en el lado de la arena */
+  if(dw>2&&dw<42&&hsU(cx/4,cy/4,6240)>.94){
+   mc.strokeStyle='rgba(180,172,114,0.85)';mc.lineWidth=1.3;mc.beginPath();
+   mc.moveTo(px-2,py+2);mc.quadraticCurveTo(px-3,py-3,px-4,py-6);
+   mc.moveTo(px,py+2);mc.quadraticCurveTo(px,py-4,px+1,py-8);
+   mc.moveTo(px+2,py+2);mc.quadraticCurveTo(px+3,py-3,px+4,py-6);
+   mc.stroke();
+  }
+ }
 }
 /* Bordes del lago, el arroyo y las pozas (v2026-11-24b): como el mar, el
    agua se pinta como FORMA SUAVE, no por baldosas: primero el anillo
@@ -2460,7 +2523,13 @@ function paintGroundBlend(tx,ty){
   const famColAt=(ax,ay)=>{
    const ff=_groundFam(ax,ay);
    if(ff&&_isNaturalFam(ff.key))return _colRGB(ff.col);
-   if(!ff&&M[ay]&&groundSoil(ax,ay)==='sand')return _colRGB('#cdb07a'); /* banda de playa */
+   /* Banda de arena de costa (familia nula): NO entra en la mezcla.
+      Antes devolvía color arena y la fila de tiles de hierba pegada a
+      la playa se degradaba hacia arena en una FRANJA RECTA paralela a
+      la fila (captura de Stiven 2026-12-13, marcada en rojo): el borde
+      real de la arena es la curva sandPath, no la fila de tiles. La
+      transición playa<->césped la hace paintCoastEcotone sobre la
+      curva, con lenguas irregulares de arena y hierba. */
    return _colRGB(own.col);
   };
   let border=false;
@@ -2468,7 +2537,7 @@ function paintGroundBlend(tx,ty){
    if(!i&&!j)continue;
    const ff=_groundFam(tx+i,ty+j);
    if(ff&&_isNaturalFam(ff.key)&&ff.key!==own.key)border=true;
-   else if(!ff&&M[ty+j]&&groundSoil(tx+i,ty+j)==='sand'&&own.key!=='sand')border=true;
+   /* vecino de banda de costa: no es borde para este campo (ver arriba) */
   }
   if(!border)return;
   for(let cy2=0;cy2<T;cy2+=4)for(let cx2=0;cx2<T;cx2+=4){

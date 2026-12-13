@@ -20,7 +20,7 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
 /* Pico de minero (2026-12-11): uno de los 3 audios MINAR de Stiven, al
    azar, en cada golpe con impacto; si el audio no cargó, cae al golpe
    sintético de siempre para no quedarse en silencio. */
-function playMinarSound(){try{if(typeof AU!=='undefined'&&AU.minar1&&AU.minar1.length){playAU('minar'+(1+Math.floor(Math.random()*3)));return}}catch(e){}sHit()}
+function playMinarSound(){try{const k='minar'+(1+Math.floor(Math.random()*3));if(typeof SND!=='undefined'&&SND[k]){playAU(k);return}}catch(e){}sHit()}
 /* Grito de dolor/muerte del jugador: uno de los 4 audios, al azar. */
 const sScream=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('screamFemale'+(1+Math.floor(Math.random()*2)));else playAU('scream'+(1+Math.floor(Math.random()*4)))}catch(e){playAU('scream'+(1+Math.floor(Math.random()*4)))}};
 let lastHurtGr=0,lastProxGr=0;
@@ -38,7 +38,7 @@ let AU={},AUp={};
    crean al primer uso de cada sonido (preload='none' hasta entonces),
    así el primer clic ya suena y la carga inicial es mucho más ligera. */
 function auPool(k){if(!AU[k]){AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='none';AU[k].push(a)}}return AU[k]}
-function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
+function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard','minar1','minar2','minar3']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
  /* Desbloqueo al primer gesto: reanuda el AudioContext sintetizado y
     «ceba» el clic para que el primer botón ya suene. */
  const unlock=()=>{try{if(typeof ac==='function'){const c=ac();if(c&&c.resume)c.resume()}}catch(e){}try{const a=AU.click&&AU.click[0];if(a&&a.readyState<2)a.load()}catch(e){}};
@@ -130,4 +130,4 @@ function playStepSound(run){try{if(mute||!P||!M||inCave)return;const tx=Math.flo
  else if(t===1||t===13||t===41||t===58||t===59||t===60)return;
  else if(typeof groundSoil==='function'){const soil=groundSoil(tx,ty);if(soil==='sand'||soil==='dirt'||soil==='swamp')return;if(soil==='concrete'||soil==='asphalt'||soil==='plaza'||soil==='cracked')kind='tile'}
  _stepSide=1-_stepSide;const key=kind==='tile'?(_stepSide?'stepTile1':'stepTile2'):(Math.random()<.5?'stepGrass1':'stepGrass2');
- const pool=AU[key];if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6)*0.8);a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ const pool=auPool(key);if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6)*0.8);a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}

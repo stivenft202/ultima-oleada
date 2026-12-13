@@ -75,7 +75,15 @@ function randomEventsTick(dt){
    instantánea injusta. El dibujo vive en renderer.js y los sonidos en
    audio.js, como antes. */
 let placedMeteors=[],meteorFx=null;
-function meteorSolidAt(x,y){if(inCave||(typeof inBunker!=='undefined'&&inBunker))return false;for(const m of placedMeteors){const r=m.d*T/2,dx=(x-m.x)/(r*.82),dy=(y-(m.y+r*.18))/(r*.6);if(dx*dx+dy*dy<1)return true}return false}
+/* Huella de la roca (2026-12-13): elipse alineada con lo que se ve
+   (semiancho visual .95r, base sur en m.y+r*.55). Antes el centro iba
+   en m.y+r*.18 con ry=.6r: por el sur los pies se paraban a ~.23r de
+   la base (hueco raro en el cráter) y por los lados se podía pisar
+   el borde visual (.82r de colisión contra .95r de dibujo). Ahora
+   centro m.y+r*.22, ry=.30r (sur en .52r, justo tras la base) y
+   rx=.90r: pegado a la roca por el sur sin pisarla, y sin meterse
+   en la silueta por este/oeste. */
+function meteorSolidAt(x,y){if(inCave||(typeof inBunker!=='undefined'&&inBunker))return false;for(const m of placedMeteors){const r=m.d*T/2,dx=(x-m.x)/(r*.90),dy=(y-(m.y+r*.22))/(r*.30);if(dx*dx+dy*dy<1)return true}return false}
 function meteorNearBase(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);for(let ty=pty-8;ty<=pty+8;ty++)for(let tx=ptx-8;tx<=ptx+8;tx++){const t=M[ty]&&M[ty][tx];if(t===90||t===91||t===92||t===93||(t>=94&&t<=97))return true}const near=a=>(a||[]).some(o=>Math.max(Math.abs(o.tx-ptx),Math.abs(o.ty-pty))<=8);return near(placedBeds)||near(placedWorkbenches)||near(placedLavabos)||near(placedCampfires)}
 function meteorSpotFree(cx,cy,d){const r=d/2+1;for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;const t=M[ty]&&M[ty][tx];if(t===undefined)return false;if(![0,1,6,7,11,12,13,16,20,32].includes(t))return false;if(sol(tx*T+16,ty*T+16))return false;if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false}return true}
 function meteorFindSpot(natural){let fallback=null;for(let i=0;i<(natural?900:320);i++){const d=5+Math.floor(Math.random()*6);const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*4.5)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(Math.hypot(x-P.x,y-P.y)<(d/2+2.5)*T)continue;if(!meteorSpotFree(x/T,y/T,d))continue;if(natural&&!meteorSpotNatural(x/T,y/T,d))continue;if(Math.abs(x-P.x)<VW/2-30&&Math.abs(y-P.y)<VH/2-10)return{x,y,d};if(!fallback)fallback={x,y,d}}if(fallback)return fallback;for(let i=0;i<220;i++){const d=5;const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*8)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(meteorSpotFree(x/T,y/T,d)&&(!natural||meteorSpotNatural(x/T,y/T,d)))return{x,y,d}}return null}

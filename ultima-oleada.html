@@ -1347,7 +1347,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-13 13:24';
+const LAST_UPDATE_TEXT='2026-12-13 14:05';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
@@ -3526,6 +3526,7 @@ function paintChunk(cx,cy){
   const x0=cx*CH,tx1=Math.min(MW-1,(cx+1)*CH-1);
   const y0=cy*CH,ty1=Math.min(MH-1,(cy+1)*CH+2);
   for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)paintTileDraw(tx,ty);
+  if(!inCave&&!inTestZone)paintCoastEcotone(ox,oy,ox+CHPX,oy+CHPX); /* tras los tiles: lenguas sobre el suelo de ambos lados */
   if(inCave)paintCaveRiver(ox,oy,ox+CHPX,oy+CHPX);
   mc.restore();
  }finally{mc=prevMc}
@@ -3656,6 +3657,68 @@ function paintSeaAndIsland(x0,y0,x1,y1){
  mc.setLineDash([3,10,5,12]);
  coastPath(mc,6);mc.strokeStyle='rgba(220,240,250,0.4)';mc.lineWidth=1.6;mc.stroke();
  mc.restore();
+}
+/* Transición playa<->césped (2026-12-13, captura de Stiven con la
+   franja recta marcada en rojo). Método: ECOTONO sobre la curva real
+   del borde (sandPath frac=1), no sobre filas de tiles ni bandas
+   paralelas. A lo largo de la costa, un ruido del mundo decide dónde
+   la arena invade la hierba en lenguas irregulares (manchas alargadas
+   en el sentido de la costa, alfa que se apaga con la profundidad) y
+   dónde la hierba/duna invade la arena, con motas sueltas y briznas
+   secas en el lado de la arena. Sin franja recta, sin degradado de
+   marco y sin dientes: el borde se rompe en lóbulos orgánicos de
+   distinto alcance, como una playa de verdad. Determinista (vnoise/
+   hsU, sin rnd: no desplaza la generación) y horneado en el chunk:
+   coste cero por frame. Solo se calculan los ángulos cuyo borde cae
+   cerca del rectángulo del chunk. */
+function paintCoastEcotone(x0,y0,x1,y1){
+ /* Método 2 (tras ver el 1 jugando: las elipses translúcidas se leían
+    como burbujas): CAMPO CONTINUO por distancia firmada a la curva
+    real del borde, muestreado en celdas de 4 px y ondulado con ruido
+    del mundo en dos escalas. El color pasa hierba -> oliva seca ->
+    arena con smoothstep sobre la distancia ondulada, el alfa se apaga
+    lejos del borde (lejos manda el suelo original) y un dither de
+    motas rompe el degradado en textura pixel-art. La frontera aparente
+    entra y sale en lóbulos de ~40-90 px: ni recta, ni banda paralela,
+    ni dientes de tile. */
+ let dMin=1e9,dMax=-1e9;
+ for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){
+  const px=x0+(x1-x0)*i/4,py=y0+(y1-y0)*j/4;
+  const dx=px-islandCX,dy=py-islandCY,a=Math.atan2(dy,dx);
+  const d=Math.hypot(dx,dy)-(islandR(a)-sandW(a));
+  if(d<dMin)dMin=d;if(d>dMax)dMax=d;
+ }
+ if(dMin>95||dMax<-95)return; /* chunk lejos de la costa: nada que hacer */
+ const G=[56,72,44],O=[112,114,66],S=[214,190,132];
+ for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
+  const px=cx+2,py=cy+2;
+  const dx=px-islandCX,dy=py-islandCY,a=Math.atan2(dy,dx);
+  const d=Math.hypot(dx,dy)-(islandR(a)-sandW(a)); /* + arena, - hierba */
+  if(d<-80||d>80)continue;
+  const warp=(vnoise(px/42,py/42,6101)-.5)*46+(vnoise(px/14,py/14,6102)-.5)*16;
+  const dw=d+warp;
+  if(dw<-54||dw>54)continue;
+  let t=Math.max(0,Math.min(1,(dw+23)/46));t=t*t*(3-2*t);
+  const c1=t<.5?G:O,c2=t<.5?O:S,f=t<.5?t*2:(t-.5)*2;
+  const r=Math.round(c1[0]+(c2[0]-c1[0])*f),g=Math.round(c1[1]+(c2[1]-c1[1])*f),b=Math.round(c1[2]+(c2[2]-c1[2])*f);
+  const alpha=0.84*(1-Math.abs(dw)/58);
+  mc.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')';
+  mc.fillRect(cx,cy,4,4);
+  /* dither: motas del lado contrario, más densas cerca del borde */
+  const h=hsU(cx/4,cy/4,6230);
+  if(h<0.22*(1-Math.abs(dw)/46)){
+   mc.fillStyle=dw<0?'rgba(224,200,148,0.55)':'rgba(74,96,52,0.55)';
+   mc.fillRect(cx+(h*13|0)%3,cy+(h*29|0)%3,2,2);
+  }
+  /* briznas secas sueltas en el lado de la arena */
+  if(dw>2&&dw<42&&hsU(cx/4,cy/4,6240)>.94){
+   mc.strokeStyle='rgba(180,172,114,0.85)';mc.lineWidth=1.3;mc.beginPath();
+   mc.moveTo(px-2,py+2);mc.quadraticCurveTo(px-3,py-3,px-4,py-6);
+   mc.moveTo(px,py+2);mc.quadraticCurveTo(px,py-4,px+1,py-8);
+   mc.moveTo(px+2,py+2);mc.quadraticCurveTo(px+3,py-3,px+4,py-6);
+   mc.stroke();
+  }
+ }
 }
 /* Bordes del lago, el arroyo y las pozas (v2026-11-24b): como el mar, el
    agua se pinta como FORMA SUAVE, no por baldosas: primero el anillo
@@ -3908,7 +3971,13 @@ function paintGroundBlend(tx,ty){
   const famColAt=(ax,ay)=>{
    const ff=_groundFam(ax,ay);
    if(ff&&_isNaturalFam(ff.key))return _colRGB(ff.col);
-   if(!ff&&M[ay]&&groundSoil(ax,ay)==='sand')return _colRGB('#cdb07a'); /* banda de playa */
+   /* Banda de arena de costa (familia nula): NO entra en la mezcla.
+      Antes devolvía color arena y la fila de tiles de hierba pegada a
+      la playa se degradaba hacia arena en una FRANJA RECTA paralela a
+      la fila (captura de Stiven 2026-12-13, marcada en rojo): el borde
+      real de la arena es la curva sandPath, no la fila de tiles. La
+      transición playa<->césped la hace paintCoastEcotone sobre la
+      curva, con lenguas irregulares de arena y hierba. */
    return _colRGB(own.col);
   };
   let border=false;
@@ -3916,7 +3985,7 @@ function paintGroundBlend(tx,ty){
    if(!i&&!j)continue;
    const ff=_groundFam(tx+i,ty+j);
    if(ff&&_isNaturalFam(ff.key)&&ff.key!==own.key)border=true;
-   else if(!ff&&M[ty+j]&&groundSoil(tx+i,ty+j)==='sand'&&own.key!=='sand')border=true;
+   /* vecino de banda de costa: no es borde para este campo (ver arriba) */
   }
   if(!border)return;
   for(let cy2=0;cy2<T;cy2+=4)for(let cx2=0;cx2<T;cx2+=4){
@@ -6631,7 +6700,7 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
 /* Pico de minero (2026-12-11): uno de los 3 audios MINAR de Stiven, al
    azar, en cada golpe con impacto; si el audio no cargó, cae al golpe
    sintético de siempre para no quedarse en silencio. */
-function playMinarSound(){try{if(typeof AU!=='undefined'&&AU.minar1&&AU.minar1.length){playAU('minar'+(1+Math.floor(Math.random()*3)));return}}catch(e){}sHit()}
+function playMinarSound(){try{const k='minar'+(1+Math.floor(Math.random()*3));if(typeof SND!=='undefined'&&SND[k]){playAU(k);return}}catch(e){}sHit()}
 /* Grito de dolor/muerte del jugador: uno de los 4 audios, al azar. */
 const sScream=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('screamFemale'+(1+Math.floor(Math.random()*2)));else playAU('scream'+(1+Math.floor(Math.random()*4)))}catch(e){playAU('scream'+(1+Math.floor(Math.random()*4)))}};
 let lastHurtGr=0,lastProxGr=0;
@@ -6649,7 +6718,7 @@ let AU={},AUp={};
    crean al primer uso de cada sonido (preload='none' hasta entonces),
    así el primer clic ya suena y la carga inicial es mucho más ligera. */
 function auPool(k){if(!AU[k]){AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='none';AU[k].push(a)}}return AU[k]}
-function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
+function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard','minar1','minar2','minar3']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
  /* Desbloqueo al primer gesto: reanuda el AudioContext sintetizado y
     «ceba» el clic para que el primer botón ya suene. */
  const unlock=()=>{try{if(typeof ac==='function'){const c=ac();if(c&&c.resume)c.resume()}}catch(e){}try{const a=AU.click&&AU.click[0];if(a&&a.readyState<2)a.load()}catch(e){}};
@@ -6741,7 +6810,7 @@ function playStepSound(run){try{if(mute||!P||!M||inCave)return;const tx=Math.flo
  else if(t===1||t===13||t===41||t===58||t===59||t===60)return;
  else if(typeof groundSoil==='function'){const soil=groundSoil(tx,ty);if(soil==='sand'||soil==='dirt'||soil==='swamp')return;if(soil==='concrete'||soil==='asphalt'||soil==='plaza'||soil==='cracked')kind='tile'}
  _stepSide=1-_stepSide;const key=kind==='tile'?(_stepSide?'stepTile1':'stepTile2'):(Math.random()<.5?'stepGrass1':'stepGrass2');
- const pool=AU[key];if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6)*0.8);a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ const pool=auPool(key);if(!pool||!pool.length)return;const a=pool[AUp[key]%pool.length];AUp[key]++;a.volume=Math.min(1,vol*(run?0.75:0.6)*0.8);a.playbackRate=run?1.08:(_stepSide?0.97:1.03);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 ;window.__boot&&window.__boot(32);
 
 /* ---------- GUARDADO MANUAL (v2026-11-22f) ---------- */
@@ -7005,7 +7074,7 @@ function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal
 /* DIOS F8: un objeto de cada tipo (sin armas ni munición) sobre el personaje. */
 const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','hachaPiedra','hachaHierro','hachaAcero','paloMadera','barraHierro','barraAcero','martillo','antorcha','picoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','muro','puerta','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','cama','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','log','tablon','piedra','arena','cemento','bloqueMarmol','bloqueArcilla','fibra','tela','yesca','menaCobre','carbon','menaHierro','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata'];
 let godQtyId=null,godQtyN=1,godCat='all';
-function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi!==4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res;if(gameMode==='supervivencia')invAdd(WP[wi].ammo,WP[wi].res)}const ok=invAdd(id,(isUniqueId(id)||id==='trapo'||id==='trapo_sucio')?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
+function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi!==4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res;if(gameMode==='supervivencia')invAdd(WP[wi].ammo,WP[wi].res)}const ok=invAdd(id,(isUniqueId(id)||isHandId(id)||id==='trapo'||id==='trapo_sucio')?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
 function openGodInv(){if(!godMode||st!=='play')return;hideGameTooltips();try{document.querySelectorAll('#godCats [data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true))}catch(e){}const g=$('godInvGrid');g.innerHTML='';g.scrollTop=0;g.onscroll=()=>{$('godTip').hidden=true};GOD_ITEMS.filter(id=>godCat==='all'||(typeof invCatOf==='function'&&invCatOf(id)===godCat)).forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
 function closeGodInv(){$('godInv').hidden=true;$('godQty').hidden=true}
 $('godInvClose').onclick=closeGodInv;
@@ -7027,7 +7096,7 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('t
    findBiomeSpawn(biome) (la añade la fase de la ciudad en world.js).
    Respaldo: si findBiomeSpawn falta o no encuentra baldosa caminable,
    se empieza en la playa sur de siempre. Sin biome (o 'playa'), igual. */
-function newGame(seed,biome,mode,opts){gameMode=mode||'oleadas';if(gameMode==='supervivencia')biome='playa';/* orden 2026-12-09: supervivencia SIEMPRE empieza en la playa */startBiomeKey=biome||'aleatorio';buildMap(seed);fruitHarvested={};floorVar={};floorPaint={94:0,95:0,96:0,97:0};floorBase={};floorUnder={};floorLast='';floorRot=0;floorMode=null;buildRot=0;sleepReadyAt=-1;sleepSeq=null;sleepWinOpen=false;sleepMute=false;constructMode=false;if(typeof pilotChar!=='undefined')pilotChar=0;placedBeds.length=0;placedWorkbenches.length=0;if(typeof resetRandomEvents==='function')resetRandomEvents();else if(typeof placedMeteors!=='undefined'){placedMeteors.length=0;meteorFx=null}if(typeof placedCampfires!=='undefined'){placedCampfires.length=0;fogataMode=false;hideCampfireMenu()}if(typeof corpses!=='undefined')corpses.length=0;if(typeof wallBurn!=='undefined')wallBurn.length=0;if(typeof wallAsh!=='undefined')wallAsh={};mesaMode=false;workbenchWinOpen=false;bloodStains={wall:{},floor:{}};placedLavabos.length=0;Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(gameMode!=='supervivencia'&&startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}survStartBiome=(typeof BM!=='undefined'&&BM[sy])?BM[sy][sx]:-1;initialSpawnTX=sx;initialSpawnTY=sy;P={x:sx*T+16,y:sy*T+16,hp:100,st:100,hunger:100,hungerClock:0,runBursts:0,wasRun:false,ammo:0,rl:0,cd:0,dir:2,mmDir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:WP.map((w,i)=>i===0||i===4?1:0),mag:WP.map((w,i)=>i===0?12:0),res:WP.map((w,i)=>i===0?48:0),arm:0,lamp:0,boots:0,upg:{dmg:Array(WP.length).fill(0),mag:Array(WP.length).fill(0),rel:Array(WP.length).fill(0)},keys:{},dead:false,dying:false,dismembered:false,burnT:0,burnDps:0};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;inBunker=false;inTestZone=false;surfaceState=null;if(typeof setBunkerAmbience==='function')setBunkerAmbience();if(typeof setCaveAmbience==='function')setCaveAmbience();$('godMode').hidden=true;gameMin=420;hordeArmed=false;wallPaint=null;wallMat={};if(typeof closeChestInv==='function')closeChestInv();if(typeof ruinLoot!=='undefined')ruinLoot={};if(typeof grenades!=='undefined')grenades.length=0;if(typeof dyns!=='undefined')dyns.length=0; /* dinamitas colocadas no pasan a una partida nueva */if(typeof grenadeAim!=='undefined')grenadeAim=false;weather='sunny';wxManual=false;if(typeof puddles!=='undefined'){puddles.length=0;puddleFx.length=0;rainAccumMin=0}if(typeof leaves!=='undefined'){leaves.length=0;leafEv.day=-1;leafEv.plan=[];leafEv.done=0;leafEv.active=0;leafEv.fading=false;leafEv.forced=false}if(typeof fogBanks!=='undefined'){fogBanks.length=0;fogEv.day=-1;fogEv.intensity=0;fogEv.forced=false;fogEv.afterRainUntil=-1;fogEv.prevWeather='sunny'}_wxPlan=null;Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);inv[0]={id:gameMode==='supervivencia'?'med':'pistol',n:1};if(gameMode==='supervivencia'){inv[1]={id:'hachaPiedra',n:1};inv[2]={id:'martillo',n:1};inv[3]={id:'picoPiedra',n:1}}if(gameMode==='supervivencia'){P.own=Array(WP.length).fill(0);P.mag=Array(WP.length).fill(0);P.res=Array(WP.length).fill(0)}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;if(typeof placeMiniMineZones==='function')placeMiniMineZones();syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('deadText').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();if(opts&&opts.charCreate){st='charcreate';if(typeof window!=='undefined')window.__hidePlayer=true;camX=P.x-VW/2;camY=P.y-VH/2}else{st='play';toast('DÍA 1')}}else {gameMin=17*60+40;if(opts&&opts.charCreate){wave=0;waveTotal=0;waveSpawned=0;st='charcreate';if(typeof window!=='undefined')window.__hidePlayer=true;camX=P.x-VW/2;camY=P.y-VH/2}else{startWave(1);if(opts&&opts.intro)showWaveIntro()}}climateTick();$('wrap').focus();setMenuMusic();syncGodBadge()}
+function newGame(seed,biome,mode,opts){gameMode=mode||'oleadas';if(gameMode==='supervivencia')biome='playa';/* orden 2026-12-09: supervivencia SIEMPRE empieza en la playa */startBiomeKey=biome||'aleatorio';buildMap(seed);fruitHarvested={};floorVar={};floorPaint={94:0,95:0,96:0,97:0};floorBase={};floorUnder={};floorLast='';floorRot=0;floorMode=null;buildRot=0;sleepReadyAt=-1;sleepSeq=null;sleepWinOpen=false;sleepMute=false;constructMode=false;if(typeof pilotChar!=='undefined')pilotChar=0;placedBeds.length=0;placedWorkbenches.length=0;if(typeof resetRandomEvents==='function')resetRandomEvents();else if(typeof placedMeteors!=='undefined'){placedMeteors.length=0;meteorFx=null}if(typeof placedCampfires!=='undefined'){placedCampfires.length=0;fogataMode=false;hideCampfireMenu()}if(typeof corpses!=='undefined')corpses.length=0;if(typeof wallBurn!=='undefined')wallBurn.length=0;if(typeof wallAsh!=='undefined')wallAsh={};mesaMode=false;workbenchWinOpen=false;bloodStains={wall:{},floor:{}};placedLavabos.length=0;Limbs.length=0;deathT=0;deathDelay=0;let sx=spawnTX,sy=spawnTY;if(gameMode!=='supervivencia'&&startBiomeKey==='aleatorio'&&typeof randomSpawn==='function'){const s=randomSpawn();sx=s[0];sy=s[1]}else if(biome&&biome!=='playa'&&typeof findBiomeSpawn==='function'){const s=findBiomeSpawn(biome);if(s&&typeof s[0]==='number'&&typeof s[1]==='number'&&M[s[1]]&&WALK_T.includes(M[s[1]][s[0]])){sx=s[0];sy=s[1]}}survStartBiome=(typeof BM!=='undefined'&&BM[sy])?BM[sy][sx]:-1;initialSpawnTX=sx;initialSpawnTY=sy;P={x:sx*T+16,y:sy*T+16,hp:100,st:100,hunger:100,hungerClock:0,runBursts:0,wasRun:false,ammo:0,rl:0,cd:0,dir:2,mmDir:2,ph:0,fl:0,hu:0,sd:0,wi:4,own:WP.map((w,i)=>i===0||i===4?1:0),mag:WP.map((w,i)=>i===0?12:0),res:WP.map((w,i)=>i===0?48:0),arm:0,lamp:0,boots:0,upg:{dmg:Array(WP.length).fill(0),mag:Array(WP.length).fill(0),rel:Array(WP.length).fill(0)},keys:{},dead:false,dying:false,dismembered:false,burnT:0,burnDps:0};Z=[];Bu=[];Pa=[];Pk=[];Sp=[];Bo=[];Dm=[];FxL.length=0;fxQ=1;tileHp={};hordeQueue=[];hordeCap=HORDE_CAP_BASE;hordeFpsT=0;hordeFpsN=0;hordeFpsLowT=0;hordeFpsOkT=0;streak=0;streakT=0;godMode=false;superSpeed=0;calmMode=false;inCave=false;inBunker=false;inTestZone=false;surfaceState=null;if(typeof setBunkerAmbience==='function')setBunkerAmbience();if(typeof setCaveAmbience==='function')setCaveAmbience();$('godMode').hidden=true;gameMin=420;hordeArmed=false;wallPaint=null;wallMat={};if(typeof closeChestInv==='function')closeChestInv();if(typeof ruinLoot!=='undefined')ruinLoot={};if(typeof grenades!=='undefined')grenades.length=0;if(typeof dyns!=='undefined')dyns.length=0; /* dinamitas colocadas no pasan a una partida nueva */if(typeof grenadeAim!=='undefined')grenadeAim=false;weather='sunny';wxManual=false;if(typeof puddles!=='undefined'){puddles.length=0;puddleFx.length=0;rainAccumMin=0}if(typeof leaves!=='undefined'){leaves.length=0;leafEv.day=-1;leafEv.plan=[];leafEv.done=0;leafEv.active=0;leafEv.fading=false;leafEv.forced=false}if(typeof fogBanks!=='undefined'){fogBanks.length=0;fogEv.day=-1;fogEv.intensity=0;fogEv.forced=false;fogEv.afterRainUntil=-1;fogEv.prevWeather='sunny'}_wxPlan=null;Wx=[];wxAcc=0;thunderT=rr(8,18);flash=0;bolt=null;wxWheelOpen=false;timePanelOpen=false;setRainSound();kills=0;money=0;bought=[];inv=Array(INV_N).fill(null);if(gameMode==='supervivencia'){if(diff==='FACIL'){inv[0]={id:'med',n:1};inv[1]={id:'hachaPiedra',n:1}} /* inicial solo en facil: venda + hacha de piedra; normal/dificil ninguno (2026-12-13) */}else inv[0]={id:'pistol',n:1};if(gameMode==='supervivencia'){P.own=Array(WP.length).fill(0);P.mag=Array(WP.length).fill(0);P.res=Array(WP.length).fill(0)}hotbar=Array(HB_N).fill(null);activeHand=1;sel=1;eqArmor=false;eqBoots=false;invTab='inventario';charSub='equipo';invOpen=false;$('inventory').hidden=true;if(typeof placeMiniMineZones==='function')placeMiniMineZones();syncInv();renderRec();decals.length=0;chunkCache.clear();$('menu').hidden=$('dead').hidden=$('deadText').hidden=$('shop').hidden=$('pause').hidden=$('controls').hidden=$('options').hidden=$('exit').hidden=$('help').hidden=true;$('wxWheel').hidden=$('timePanel').hidden=$('save').hidden=$('saveConfirm').hidden=$('biome').hidden=true;if(typeof window!=='undefined'&&window.__introEnd)window.__introEnd();if(gameMode==='supervivencia'){wave=0;waveTotal=0;waveSpawned=0;survDay=1;placeCrates();placeMetalCrates();placeCardboard();placeMilitary();placeBarrels();if(opts&&opts.charCreate){st='charcreate';if(typeof window!=='undefined')window.__hidePlayer=true;camX=P.x-VW/2;camY=P.y-VH/2}else{st='play';toast('DÍA 1')}}else {gameMin=17*60+40;if(opts&&opts.charCreate){wave=0;waveTotal=0;waveSpawned=0;st='charcreate';if(typeof window!=='undefined')window.__hidePlayer=true;camX=P.x-VW/2;camY=P.y-VH/2}else{startWave(1);if(opts&&opts.intro)showWaveIntro()}}climateTick();$('wrap').focus();setMenuMusic();syncGodBadge()}
 /* ---------- OLEADAS (dificultad Normal: crece de forma constante) ---------- */
 /* Oleada n trae 6+n*4 zombis (10, 14, 18...), aparecen más rápido y más
    juntos cuanto más alta es la oleada; los corredores e hinchados son
@@ -8915,7 +8984,15 @@ function randomEventsTick(dt){
    instantánea injusta. El dibujo vive en renderer.js y los sonidos en
    audio.js, como antes. */
 let placedMeteors=[],meteorFx=null;
-function meteorSolidAt(x,y){if(inCave||(typeof inBunker!=='undefined'&&inBunker))return false;for(const m of placedMeteors){const r=m.d*T/2,dx=(x-m.x)/(r*.82),dy=(y-(m.y+r*.18))/(r*.6);if(dx*dx+dy*dy<1)return true}return false}
+/* Huella de la roca (2026-12-13): elipse alineada con lo que se ve
+   (semiancho visual .95r, base sur en m.y+r*.55). Antes el centro iba
+   en m.y+r*.18 con ry=.6r: por el sur los pies se paraban a ~.23r de
+   la base (hueco raro en el cráter) y por los lados se podía pisar
+   el borde visual (.82r de colisión contra .95r de dibujo). Ahora
+   centro m.y+r*.22, ry=.30r (sur en .52r, justo tras la base) y
+   rx=.90r: pegado a la roca por el sur sin pisarla, y sin meterse
+   en la silueta por este/oeste. */
+function meteorSolidAt(x,y){if(inCave||(typeof inBunker!=='undefined'&&inBunker))return false;for(const m of placedMeteors){const r=m.d*T/2,dx=(x-m.x)/(r*.90),dy=(y-(m.y+r*.22))/(r*.30);if(dx*dx+dy*dy<1)return true}return false}
 function meteorNearBase(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);for(let ty=pty-8;ty<=pty+8;ty++)for(let tx=ptx-8;tx<=ptx+8;tx++){const t=M[ty]&&M[ty][tx];if(t===90||t===91||t===92||t===93||(t>=94&&t<=97))return true}const near=a=>(a||[]).some(o=>Math.max(Math.abs(o.tx-ptx),Math.abs(o.ty-pty))<=8);return near(placedBeds)||near(placedWorkbenches)||near(placedLavabos)||near(placedCampfires)}
 function meteorSpotFree(cx,cy,d){const r=d/2+1;for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;const t=M[ty]&&M[ty][tx];if(t===undefined)return false;if(![0,1,6,7,11,12,13,16,20,32].includes(t))return false;if(sol(tx*T+16,ty*T+16))return false;if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false}return true}
 function meteorFindSpot(natural){let fallback=null;for(let i=0;i<(natural?900:320);i++){const d=5+Math.floor(Math.random()*6);const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*4.5)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(Math.hypot(x-P.x,y-P.y)<(d/2+2.5)*T)continue;if(!meteorSpotFree(x/T,y/T,d))continue;if(natural&&!meteorSpotNatural(x/T,y/T,d))continue;if(Math.abs(x-P.x)<VW/2-30&&Math.abs(y-P.y)<VH/2-10)return{x,y,d};if(!fallback)fallback={x,y,d}}if(fallback)return fallback;for(let i=0;i<220;i++){const d=5;const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*8)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(meteorSpotFree(x/T,y/T,d)&&(!natural||meteorSpotNatural(x/T,y/T,d)))return{x,y,d}}return null}
@@ -9262,14 +9339,14 @@ const HAIR_COLORS=['#141414','#3a2a1c','#6b4423','#d9b13b','#c02818','#e8742c','
 const EYE_COLORS=['#3a2a1c','#141414','#2a5a9a','#2e7a3a','#7a7a7a','#d9b13b','#7a3a9a','#2a9a8a'];
 const SHIRT_COLORS=['#5a6b4a','#a02828','#2a5a9a','#e8742c','#7a3a9a','#d9b13b','#e8e8e8','#23232c'];
 const PANTS_COLORS=['#2f3e56','#23232c','#4a4a52','#5a3a1a','#3a4a2a','#6b4423'];
-const HAIR_STYLES={M:[{id:0,n:'Corto'},{id:2,n:'Puntas'},{id:1,n:'Largo'}],F:[{id:1,n:'Largo'},{id:4,n:'Coleta'},{id:0,n:'Corto'}]};
+const HAIR_STYLES={M:[{id:0,n:'Corto'},{id:2,n:'Puntas'}],F:[{id:1,n:'Largo'},{id:4,n:'Coleta'},{id:0,n:'Corto'}]}; /* Largo (id 1) solo femenino (2026-12-13) */
 const SHOE_COLORS=['#4a2f16','#141414','#6b4423','#8a5f30','#a02828','#2a5a9a','#e8e8e8','#3a4a2a'];
 const BOTTOM_STYLES={M:[{id:0,n:'Pantalón'},{id:1,n:'Leggin'}],F:[{id:3,n:'Falda'},{id:0,n:'Pantalón'},{id:1,n:'Leggin'}]};
 const NAMES_M=['Marco','Diego','Luis','Carlos','Juan','Pedro','Andrés','Felipe','Santiago','Mateo','Lucas','Daniel','Gabriel','Rafael','Tomás'];
 const NAMES_F=['María','Ana','Laura','Sofía','Valentina','Camila','Lucía','Elena','Carmen','Rosa','Isabel','Paula','Marta','Julia','Sara'];
 const SHIRT_STYLES=['Camiseta','Chaqueta','Buzo'];
 function presetToChar(i){const p=CHAR_PRESETS[Math.max(0,Math.min(CHAR_PRESETS.length-1,i|0))];return{name:p.n,sex:p.sex,skin:p.skin,hairStyle:p.hairStyle===3?0:p.hairStyle,hair:p.hair,hairUnder:p.hairUnder,eyes:'#3a2a1c',shirtStyle:0,shirt:p.shirt,pants:p.pants,bottomStyle:0,shoes:'#4a2f16',beard:false,glasses:false}}
-function charFromSave(v){const d=presetToChar(0);if(typeof v==='number')return presetToChar(v);if(v&&typeof v==='object'){const c={...d,...v,name:(v.name||d.name).toString().slice(0,14)};if(c.hairStyle===3)c.hairStyle=c.sex==='F'?1:0;if(c.bottomStyle===undefined||c.bottomStyle===2)c.bottomStyle=c.bottomStyle===2?1:0;if(!c.shoes)c.shoes='#4a2f16';return c}return d}
+function charFromSave(v){const d=presetToChar(0);if(typeof v==='number')return presetToChar(v);if(v&&typeof v==='object'){const c={...d,...v,name:(v.name||d.name).toString().slice(0,14)};if(c.hairStyle===3)c.hairStyle=c.sex==='F'?1:0;if(c.sex!=='F'&&c.hairStyle===1)c.hairStyle=0; /* migracion: masculino con Largo viejo pasa a Corto */if(c.bottomStyle===undefined||c.bottomStyle===2)c.bottomStyle=c.bottomStyle===2?1:0;if(!c.shoes)c.shoes='#4a2f16';return c}return d}
 let myChar=presetToChar(0),charIdx=0;
 function loadChar(){try{if(typeof localStorage==='undefined')return;const s=localStorage.getItem('ultima_oleada_mychar');if(s){myChar=charFromSave(JSON.parse(s));return}const old=localStorage.getItem('ultima_oleada_char');if(old!==null){myChar=presetToChar(parseInt(old,10)||0);saveChar()}}catch(e){}}
 function saveChar(){try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_mychar',JSON.stringify(myChar))}catch(e){}}
@@ -9278,7 +9355,7 @@ function renderCharSel(){const c=$('charSel');if(!c){syncContinueBtn();return}c.
 /* ---------- Pantalla de creación ---------- */
 let charDraft=null,charCreateAnim=0;
 let charCreateInGame=false;
-function openCharCreate(inGame){charCreateInGame=!!inGame;charDraft={...myChar};$('charCreate').classList.toggle('in-game',charCreateInGame);document.body.classList.toggle('cine-creator',charCreateInGame);$('charCreate').hidden=false;if(!charCreateInGame)$('menu').hidden=true;renderCharCreate();cancelAnimationFrame(charCreateAnim);const tick=(t)=>{if($('charCreate').hidden)return;drawCharCreatePreviews(t/1000);charCreateAnim=requestAnimationFrame(tick)};charCreateAnim=requestAnimationFrame(tick)}
+function openCharCreate(inGame){charCreateInGame=!!inGame;charDraft={...myChar};if(charDraft.sex!=='F'&&charDraft.hairStyle===1)charDraft.hairStyle=0;$('charCreate').classList.toggle('in-game',charCreateInGame);document.body.classList.toggle('cine-creator',charCreateInGame);$('charCreate').hidden=false;if(!charCreateInGame)$('menu').hidden=true;renderCharCreate();cancelAnimationFrame(charCreateAnim);const tick=(t)=>{if($('charCreate').hidden)return;drawCharCreatePreviews(t/1000);charCreateAnim=requestAnimationFrame(tick)};charCreateAnim=requestAnimationFrame(tick)}
 function closeCharCreate(){$('charCreate').hidden=true;$('charCreate').classList.remove('in-game');document.body.classList.remove('cine-creator');cancelAnimationFrame(charCreateAnim);if(charCreateInGame){charCreateInGame=false;if(typeof window!=='undefined')window.__hidePlayer=false;$('wrap').focus();if(typeof gameMode!=='undefined'&&gameMode==='oleadas'){startWave(1);showWaveIntro()}else{st='play';toast('DÍA 1')}}else{$('menu').hidden=false;renderCharSel()}}
 function drawCharCreatePreviews(t){const cv=$('ccFigure');if(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,96,128);c.fillStyle='#f7ecd2';c.fillRect(0,0,96,128);drawPersonFigure(c,48,116,3.4,{ph:t*7,dir:2},{...charDraft,gun:0,prev:1,hit:false,pl:1,idle:0,t})}const pc=$('ccPortrait');if(pc&&typeof drawBigCharTo==='function')drawBigCharTo(pc,charDraft)}
 function ccRow(label,inner){const r=document.createElement('div');r.className='cc-row';const l=document.createElement('span');l.className='cc-label';l.textContent=label;r.appendChild(l);const box=document.createElement('div');box.className='cc-ctrl';inner(box);r.appendChild(box);return r}
@@ -9303,7 +9380,7 @@ function renderCharCreate(){const box=$('ccRows');if(!box)return;box.innerHTML='
  box.appendChild(ccRow('Lentes',b=>ccToggle(b,d.glasses,d.glasses?'Con lentes':'Sin lentes',()=>{d.glasses=!d.glasses;renderCharCreate()})));
 }
 function charCreateRandom(){const d=charDraft;const pick=a=>a[(Math.random()*a.length)|0];d.skin=pick(SKIN_TONES);d.hairStyle=pick(HAIR_STYLES[d.sex]).id;d.hair=pick(HAIR_COLORS);d.eyes=pick(EYE_COLORS);d.shirtStyle=(Math.random()*3)|0;d.shirt=pick(SHIRT_COLORS);d.pants=pick(PANTS_COLORS);d.bottomStyle=pick(BOTTOM_STYLES[d.sex]).id;d.shoes=pick(SHOE_COLORS);d.beard=d.sex==='M'&&Math.random()<.35;d.glasses=Math.random()<.25;renderCharCreate()}
-function charCreateDone(){charDraft.name=(charDraft.name||'').trim().slice(0,14)||'Sin nombre';myChar={...charDraft};saveChar();sClick();closeCharCreate();toast('PERSONAJE: '+myChar.name.toUpperCase())}
+function charCreateDone(){if(charDraft.sex!=='F'&&charDraft.hairStyle===1)charDraft.hairStyle=0;charDraft.name=(charDraft.name||'').trim().slice(0,14)||'Sin nombre';myChar={...charDraft};saveChar();sClick();closeCharCreate();toast('PERSONAJE: '+myChar.name.toUpperCase())}
 
 ;window.__boot&&window.__boot(54);
 
@@ -9576,7 +9653,12 @@ const hbIsWep=id=>isWeaponId(id);
 const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='hachaPiedra'||id==='hachaHierro'||id==='hachaAcero'||id==='picoCobre'||id==='picoHierro'||id==='antorcha'||id==='picoPiedra'||id==='picoPlata'||id==='picoAcero'||id==='picoOro'||id==='picoCristal'||id==='granada'||id==='dinamita'||id==='mechero';
 const isHandId=id=>isWeaponId(id)||isToolId(id)||isMeleeId(id);
 const hbStackable=id=>id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='muro'||(typeof WALL_ITEM_MAT!=='undefined'&&(WALL_ITEM_MAT[id]||DOOR_ITEM_MAT[id]))||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar'||id==='arena'||id==='cemento'||id==='bloqueMarmol'||id==='bloqueArcilla'||id==='baldosaMadera'||id==='baldosaCemento'||id==='baldosaMarmol'||id==='baldosaCeramica'||id==='yesca'||id==='carbon'||id==='menaPlata'||id==='menaAcero'||id==='menaOro'||id==='cristalCuarzo'||id==='obsidiana'||id==='diamante'||id==='fibra'||id==='tela'||id==='antorcha'||id==='cama'||id==='balasPistola'||id==='cartuchosEscopeta'||id==='balasSubfusil'||id==='balasRifle'||id==='balasRevolver'||id==='balasCaza'||id==='balasLMG'||id==='bengala'||id==='cartuchosRecortada'||id==='combustible'||id==='cohete'||id==='flechas'||id==='ceramica'||id==='lavabo'||id==='mesaTrabajo'||id==='ladrillo'||id==='muroPiedra'||id==='muroLadrillo'||id==='muroHierro'||id==='puertaPiedra'||id==='puertaLadrillo'||id==='puertaHierro'||id==='granada'||id==='key'||id==='dinamita'||id==='llaveBunker'||id==='tarjetaAcceso'||id==='fogata'||id==='paloMadera'||id==='barraHierro'||id==='barraAcero';
-const isUniqueId=id=>(isWeaponId(id)||isToolId(id)||isMeleeId(id)||id==='boots'||id==='arm')&&id!=='antorcha'&&id!=='granada'&&id!=='dinamita'&&id!=='mechero';
+/* Unico de verdad: arma de fuego (own/mag por indice), chaleco y
+   botas (flags de equipo). Herramientas y cuerpo a cuerpo NO son
+   unicos (2026-12-13): se puede fabricar/tener una segunda hacha de
+   piedra, pico o martillo; cada copia ocupa su propia ranura. La
+   linterna sigue sin duplicarse en tienda/recogida (chequeo propio). */
+const isUniqueId=id=>isWeaponId(id)||id==='boots'||id==='arm';
 const FRUIT_EAT={limon:[7,2],cereza:[8,2],pera:[9,2],manzana:[10,3],naranja:[11,3],platano:[12,3],mango:[13,4],coco:[14,4],frutaLunar:[15,6]};
 /* En oleadas no hay hambre: el fruto cura salud con su valor principal. */
 const fruitFx=id=>{const fe=FRUIT_EAT[id];return gameMode==='oleadas'?'Salud +'+fe[0]:'Hambre +'+fe[0]+' · Salud +'+fe[1]};
@@ -9788,9 +9870,10 @@ const RECIPES=[
  {out:'fogata',n:1,lvl:1,pre:true,req:{log:3}}]; /* fogata: PRE-FABRICAR sin gastar; los 3 troncos y el mechero/antorcha son para encenderla ya puesta */
 function reqText(req){return Object.keys(req).map(k=>hbItem(k).n+' x'+req[k]).join(' · ')}
 let craftQty={};
-function maxCraft(r){if(r.tool&&!invHas(r.tool))return 0;if(isUniqueId(r.out))return invHas(r.out)?0:1;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));return Math.max(0,m)}
-function canCraft(r,q){q=q||1;if(r.tool&&!invHas(r.tool))return false;if(isUniqueId(r.out)&&invHas(r.out))return false;return Object.keys(r.req).every(k=>invCount(k)>=r.req[k]*q)}
-function doCraft(i){const r=RECIPES[i];if(r&&r.pre){if(!invCanAdd(r.out)){sErr();toast('Inventario lleno');return}invAdd(r.out,r.n);sPickup();toast(hbItem(r.out).n+' prefabricada');const tb2=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb2)tb2.click();return}const q=Math.max(1,Math.min(craftQty[i]||1,maxCraft(r)||1));if(!r||!canCraft(r,q)){sErr();return}for(const k in r.req)invRemove(k,r.req[k]*q);invAdd(r.out,r.n*q);sPickup();toast(hbItem(r.out).n+' fabricado');const tb=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb){tb.classList.add('glow');setTimeout(()=>tb.classList.remove('glow'),500)}renderCrafting();renderInventory();if(typeof renderWorkbench==='function')renderWorkbench()}
+function craftFreeSlots(r,q){const sim=inv.map(s=>s?{id:s.id,n:s.n}:null);for(const k in r.req){let left=r.req[k]*q;for(let i=INV_N-1;i>=0&&left>0;i--){const s=sim[i];if(s&&s.id===k){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)sim[i]=null}}}return sim}
+function canCraft(r,q){q=q||1;if(r.tool&&!invHas(r.tool))return false;if(isUniqueId(r.out)&&invHas(r.out))return false;if(!Object.keys(r.req).every(k=>invCount(k)>=r.req[k]*q))return false;const sim=craftFreeSlots(r,q);const need=(hbStackable(r.out)&&sim.some(s=>s&&s.id===r.out))?0:(hbStackable(r.out)?1:r.n*q);return sim.filter(s=>!s).length>=need}
+function maxCraft(r){if(r.tool&&!invHas(r.tool))return 0;if(isUniqueId(r.out))return canCraft(r,1)?1:0;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));m=Math.max(0,m);while(m>0&&!canCraft(r,m))m--;return m}
+function doCraft(i){const r=RECIPES[i];if(r&&r.pre){if(!invCanAdd(r.out)){sErr();toast('Inventario lleno');return}invAdd(r.out,r.n);sPickup();toast(hbItem(r.out).n+' prefabricada');const tb2=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb2)tb2.click();return}const q=Math.max(1,Math.min(craftQty[i]||1,maxCraft(r)||1));if(!r||!canCraft(r,q)){sErr();if(r&&Object.keys(r.req).every(k=>invCount(k)>=r.req[k]))toast('Inventario lleno');return}for(const k in r.req)invRemove(k,r.req[k]*q);if(hbStackable(r.out))invAdd(r.out,r.n*q);else for(let _c=0;_c<r.n*q;_c++)invAdd(r.out,1);sPickup();toast(hbItem(r.out).n+' fabricado');const tb=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb){tb.classList.add('glow');setTimeout(()=>tb.classList.remove('glow'),500)}renderCrafting();renderInventory();if(typeof renderWorkbench==='function')renderWorkbench()}
 function showCraftTip(r,rowEl){const tip=$('craftTip');if(!tip)return;const keys=Object.keys(r.req).concat(r.tool?[r.tool]:[]);const n=Math.min(4,keys.length);let h='<div class="craft-tip-title">ITEMS REQUERIDOS</div><div class="craft-tip-grid ct'+n+'">';keys.slice(0,4).forEach(k=>{const need=r.req[k]||1;const ok=invCount(k)>=need;h+='<div class="craft-tip-item'+(ok?'':' lack')+'"><span class="craft-ico"><canvas width="64" height="40" data-icon="'+k+'"></canvas></span><span class="craft-tip-name">'+hbItem(k).n+'</span><span class="craft-tip-qty">x'+r.req[k]+'</span></div>'});h+='</div>';tip.innerHTML=h;tip.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));const host=rowEl.closest('.wb-panel')||$('inventory');if(tip.parentElement!==host)host.appendChild(tip);const ir=host.getBoundingClientRect(),rr=rowEl.getBoundingClientRect();const btn=rowEl.querySelector('.craft-btn')||rowEl.querySelector('.craft-hint');const br=btn?btn.getBoundingClientRect():rr;tip.hidden=false;let lx=br.right-ir.left+10;if(ir.left+lx+tip.offsetWidth>window.innerWidth-8)lx=rr.left-ir.left-tip.offsetWidth-10;tip.style.left=Math.max(4,Math.min(lx,window.innerWidth-ir.left-tip.offsetWidth-8))+'px';tip.style.top=Math.max(4,Math.min(rr.top-ir.top+rr.height/2-tip.offsetHeight/2,Math.max(4,ir.height-tip.offsetHeight-4)))+'px'}
 function hideCraftTip(){const tip=$('craftTip');if(tip)tip.hidden=true}
 /* Lista de recetas compartida: sin estación = fabricación normal del
@@ -9938,18 +10021,18 @@ addEventListener('contextmenu',e=>{if(typeof hideRepairSign==='function')hideRep
    cayó justo sobre una puesta, torchRightClick ya lo atendió
    (torchRcHandled) y aquí no se toca el modo. */if(typeof lavaboMode!=='undefined')lavaboMode=false;if(typeof mesaMode!=='undefined')mesaMode=false;if(typeof fogataMode!=='undefined'){fogataMode=false;fogataFromInv=false}if(typeof trapoMode!=='undefined'&&!(typeof cleanTarget!=='undefined'&&cleanTarget))trapoMode=false;{const _rcH=typeof torchRcHandled!=='undefined'&&torchRcHandled;if(typeof torchRcHandled!=='undefined')torchRcHandled=false;if(!_rcH&&st==='play'&&typeof torchMode!=='undefined'&&torchMode)torchMode=false}if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
 /* ---------- DESCARTAR OBJETOS ---------- */
-let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb';
+let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb',discardStage=1;
 function discardItem(){if(discardSlot<0)return null;return discardSource==='inv'?inv[discardSlot]:hotbar[discardSlot]}
 function discardMax(){const s=discardItem();return s?s.n:0}
 function discardPlace(){const pop=$('discardPop');const host=discardSource==='inv'?$('invGrid'):$('hotbar');/* En el inventario filtrado los hijos no van por índice real:
    se busca la ranura por su dataset.inv (misma causa raíz que el
    selector); en la barra rápida el índice sí es el de la ranura. */
  const slotEl=discardSource==='inv'?(host&&[...host.children].find(el=>+el.dataset.inv===discardSlot)):host&&host.children[discardSlot];const w=$('wrap').getBoundingClientRect();const r=slotEl&&slotEl.getBoundingClientRect?slotEl.getBoundingClientRect():{left:w.left+w.width/2,top:w.top+w.height,width:0,height:0};const cx=r.left-w.left+r.width/2;const pw=pop.offsetWidth||0,ww=w.width||640;pop.style.left=Math.max(pw/2+4,Math.min(ww-pw/2-4,cx))+'px';pop.style.top=Math.max((pop.offsetHeight||0)+6,r.top-w.top-6)+'px'}
-function openDiscard(i){const s=hotbar[i];if(!s)return;discardSource='hb';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('discardPopUnequip').style.display='';$('hbTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
-function openDiscardInv(i){const s=inv[i];if(!s)return;discardSource='inv';discardSlot=i;discardQty=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display=s.n>1?'flex':'none';$('discardPopUnequip').style.display=isEquippedId(s.id)?'':'none';$('invTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
-function closeDiscard(){discardSlot=-1;discardOpen=false;$('discardPop').hidden=true}
+function openDiscard(i){const s=hotbar[i];if(!s)return;discardSource='hb';discardSlot=i;discardQty=1;discardStage=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display='none';$('discardPopUnequip').style.display='';$('hbTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function openDiscardInv(i){const s=inv[i];if(!s)return;discardSource='inv';discardSlot=i;discardQty=1;discardStage=1;discardOpen=true;discardSel('ok');$('discardPopName').textContent=hbItem(s.id).n+(s.n>1?' x'+s.n:'');$('discardPopQty').textContent='1';$('discardPopQtyRow').style.display='none';$('discardPopUnequip').style.display=isEquippedId(s.id)?'':'none';$('invTip').hidden=true;const pop=$('discardPop');pop.hidden=false;discardPlace()}
+function closeDiscard(){discardSlot=-1;discardStage=1;discardOpen=false;$('discardPop').hidden=true}
 function discardQtySet(n){discardQty=Math.max(1,Math.min(discardMax(),n));$('discardPopQty').textContent=''+discardQty}
-function discardConfirm(){const s=discardItem();if(!s){closeDiscard();return}const id=s.id;if(discardSource==='inv'){s.n-=discardQty;if(s.n<=0)inv[discardSlot]=null;syncInv()}else{invRemove(id,discardQty)}closeDiscard();renderHotbar();if(invOpen)renderInventory()}
+function discardConfirm(){const s=discardItem();if(!s){closeDiscard();return}if(discardStage===1&&discardMax()>1){discardStage=2;discardQty=1;$('discardPopQty').textContent='1';$('discardPopName').textContent=hbItem(s.id).n+' x'+s.n+' · CANTIDAD';$('discardPopQtyRow').style.display='flex';$('discardPopUnequip').style.display='none';discardPlace();return}const id=s.id;if(discardSource==='inv'){s.n-=discardQty;if(s.n<=0)inv[discardSlot]=null;syncInv()}else{invRemove(id,discardQty)}closeDiscard();renderHotbar();if(invOpen)renderInventory()}
 $('discardPopUnequip').onclick=()=>{const s=discardItem();if(!s){closeDiscard();return}if(discardSource==='hb')unequipId(s.id,discardSlot);else unequipId(s.id);closeDiscard();renderHotbar();if(invOpen)renderInventory()};
 $('discardPopMinus').onclick=()=>discardQtySet(discardQty<=1?discardMax():discardQty-1);
 $('discardPopPlus').onclick=()=>discardQtySet(discardQty+1);
@@ -11488,7 +11571,7 @@ const ZOMBI_NORMAL_VARIANTES=[
 function drawZombieNormalVariante(c,cx,gy,s,e,variante){
   const V=ZOMBI_NORMAL_VARIANTES[Math.min(5,Math.max(0,(variante|0)-1))]||ZOMBI_NORMAL_VARIANTES[0];
   const {P,shadow}=_zVarHelper(c,cx,gy,s);
-  const sw=Math.sin(e.ph||0), bob=-Math.abs(sw)*0.8, hit=e.f>0;
+  const sw=Math.sin(e.ph||0), bob=-Math.abs(sw)*1.25, hit=e.f>0;
   const O='#232d1a';                                   /* contorno */
   const sk=hit?'#e88a7a':'#9cbc64', skL='#c6e28c', skD='#6f9043', skDD='#4e6a2e';
   const sh=hit?'#e85a5a':V.camisa, shL=V.camisaL, shD=V.camisaD, shDD=V.camisaDD;
@@ -11496,7 +11579,7 @@ function drawZombieNormalVariante(c,cx,gy,s,e,variante){
   const hair=V.pelo, hairL=V.peloL, stain='#6e2f22', patch=V.parche;
   shadow(9.5);
   /* --- piernas: misma geometría siempre --- */
-  const liftL=Math.max(0,sw)*3, liftR=Math.max(0,-sw)*3;
+  const liftL=Math.max(0,sw)*4.6, liftR=Math.max(0,-sw)*4.6;
   function leg(x,lift,flip){
     const top=-14+bob, bot=-lift;
     P(x-0.7,top,6.6,bot-top,O); P(x,top,5.2,bot-top-2.4,pa);
@@ -11514,7 +11597,7 @@ function drawZombieNormalVariante(c,cx,gy,s,e,variante){
     P(x-1.1,bot-3.2,7.4,3.2,O); P(x-0.7,bot-3,6.6,2,'#4a3421'); P(x-0.7,bot-3,6.6,0.8,'#6e5136');
     P(x+0.6,bot-2.6,2.6,0.6,'#cbb894'); P(x-1.1,bot-1,7.4,1,'#241a10');
   }
-  leg(-6.3,liftL,false); if(e.dm&&e.dm.leg){P(1.1,-14+bob,5.2,5,paD);P(1.6,-9.6+bob,4.2,2.2,skD)}else leg(1.1,liftR,true);
+  leg(-6.3+sw*1.7,liftL,false); if(e.dm&&e.dm.leg){P(1.1,-14+bob,5.2,5,paD);P(1.6,-9.6+bob,4.2,2.2,skD)}else leg(1.1-sw*1.7,liftR,true);
   /* --- brazos caídos (método 2): misma pose siempre --- */
   function sleeve(side){
     const sx=side<0?-11.6:7.4;
@@ -11524,7 +11607,7 @@ function drawZombieNormalVariante(c,cx,gy,s,e,variante){
   }
   function armHanging(side){
     sleeve(side);
-    const dx=sw*side*0.55, ax=(side<0?-12:8.2)+dx*0.4;
+    const dx=sw*side*1.15, ax=(side<0?-12:8.2)+dx*0.55;
     P(ax,-21.6+bob,3.8,7.8,O); P(ax+0.4,-21.6+bob,3,7.8,sk);
     P(ax+0.4,-21.6+bob,1.1,7.8,skL); P(ax+2.8,-21.6+bob,0.6,7.8,skD);
     P(ax+0.7,-17.4+bob,2.5,0.55,skDD);
@@ -11706,16 +11789,37 @@ const ZOMBI_CORREDOR_VARIANTES=[
  {nombre:'Camiseta negra franja roja, cresta',camisa:'#23232c',camisaL:'#3c3c48',camisaD:'#14141a',pantalon:'#3d2c1e',pelo:'#141418'},
  {nombre:'Chaqueta deportiva azul, gorra atrás',camisa:'#2a4a7a',camisaL:'#4a6ea6',camisaD:'#1c3458',pantalon:'#4a3421',pelo:'#3a2a1c',centro:'#a83a32',gorra:'#2a4a7a'}
 ];
-function runner(e,sx,sy){const lo=Math.round(Math.sin(e.ph*2.4)*3),d=e.dir,hit=e.f>0,ln=d===1?2:d===3?-2:0;
+/* Caminata de zombis (2026-12-13, captura de Stiven: los tanques
+   patinaban estáticos). e.ph ya avanza en proporción a la velocidad
+   real (update.js: ph += dt*sp*.14), así que la cadencia sale sola:
+   tanque lento y pesado, corredor rápido. Cada tipo usa su amplitud
+   según tamaño/peso: elevación alterna de piernas con zancada en la
+   dirección de avance, balanceo lateral del tronco (waddle en los
+   gordos), rebote vertical y brazos en contrafase con la pierna del
+   mismo lado. Sin tocar lógica, velocidad ni estadísticas. */
+function zWalk(e,amp){
+ const sw=Math.sin(e.ph||0);
+ const a=(e.faceA!==undefined&&isFinite(e.faceA))?e.faceA:[ -Math.PI/2,0,Math.PI/2,Math.PI][e.dir||2];
+ return{sw:sw,
+  liftL:Math.max(0,sw)*amp.lift,liftR:Math.max(0,-sw)*amp.lift,
+  strideL:sw*amp.stride,strideR:-sw*amp.stride,
+  fx:Math.cos(a),fy:Math.sin(a),
+  sway:sw*amp.sway,bob:-Math.abs(sw)*amp.bob,
+  armL:-sw*amp.arm,armR:sw*amp.arm};
+}
+function runner(e,sx,sy){const d=e.dir,hit=e.f>0,ln=d===1?2:d===3?-2:0;
+ const wk=zWalk(e,{lift:4.6,stride:3.6,sway:.7,bob:2,arm:2});
  const v=Math.min(3,Math.max(1,e.variante||(e.variante=1+Math.floor(Math.random()*3))));
  const V=ZOMBI_CORREDOR_VARIANTES[v-1],O='#232d1a';
  const sk=hit?'#e8a08a':'#c9b79a',skL=shade(sk,.2),skD=shade(sk,-.3);
  const sh=hit?'#ff7a7a':V.camisa,shL=V.camisaL,shD=V.camisaD,pa=V.pantalon,paL=shade(pa,.25),paD=shade(pa,-.3);
  R(sx-7,sy-2,14,3,'rgba(0,0,0,.30)');R(sx-9,sy-3,18,4,'rgba(0,0,0,.12)');
  /* piernas flacas con pantalón y zapato, misma geometría */
- const legR=(x,lift)=>{R(x-1,sy-9+lift,5,9-lift,O);R(x,sy-9+lift,3,7-lift,pa);R(x,sy-9+lift,1,7-lift,paL);R(x+2,sy-9+lift,1,7-lift,paD);
-  R(x-1,sy-2+lift,5,2,'#241a10');R(x,sy-2+lift,3,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-4,sy-9,3,3,paD);R(sx-4,sy-7,3,1,skD);legR(sx+1,lo>0?-3:0)}else{legR(sx-4,lo<0?-3:0);legR(sx+1,lo>0?-3:0)} /* zancada marcada de corredor */
+ const legR=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x-1+ox,sy-9+oy,5,9-oy,O);R(x+ox,sy-9+oy,3,7-oy,pa);R(x+ox,sy-9+oy,1,7-oy,paL);R(x+2+ox,sy-9+oy,1,7-oy,paD);
+  R(x-1+ox,sy-2+oy,5,2,'#241a10');R(x+ox,sy-2+oy,3,1,'#4a3421')};
+ if(e.dm&&e.dm.leg){R(sx-4,sy-9,3,3,paD);R(sx-4,sy-7,3,1,skD);legR(sx+1,wk.liftR,wk.strideR)}else{legR(sx-4,wk.liftL,wk.strideL);legR(sx+1,wk.liftR,wk.strideR)} /* zancada continua de corredor */
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob)); /* rebote del tronco al correr */
  /* torso flaco */
  R(sx-5+ln,sy-19,10,11,O);R(sx-4+ln,sy-18,8,10,sh);R(sx-4+ln,sy-18,2,10,shL);R(sx+2+ln,sy-18,2,10,shD);
  R(sx-4+ln,sy-18,8,1,shL);R(sx-4+ln,sy-10,8,2,shD);
@@ -11758,7 +11862,7 @@ function runner(e,sx,sy){const lo=Math.round(Math.sin(e.ph*2.4)*3),d=e.dir,hit=e
     Solo el ataque estira el brazo hacia donde mira. Vendas en la 1. */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*5:0;
  const ax=(d===1?3:d===3?-3:0)+(d===1?_st:d===3?-_st:0),ay=(d===0?-2:0)+(d===2?_st:d===0?-_st:0);
- const armR=(x,side)=>{const pump=Math.round(Math.sin(e.ph*2.4)*side*2);
+ const armR=(x,side)=>{const pump=Math.round(wk.sw*side*2.4);
   /* manga en el hombro */
   R(x-1+ax,sy-18+ay,5,5,O);R(x+ax,sy-17+ay,3,3,sh);R(x+ax,sy-17+ay,1,3,shL);R(x+ax,sy-14+ay,3,1,shD);
   /* brazo superior en diagonal escalonada hasta el codo, hacia fuera */
@@ -11773,6 +11877,7 @@ function runner(e,sx,sy){const lo=Math.round(Math.sin(e.ph*2.4)*3),d=e.dir,hit=e
   const hx=side<0?fx+3:fx-1;
   R(hx-1,fy-2,4,4,O);R(hx,fy-2,2,3,sk);R(hx,fy-2,2,1,skL);R(hx,fy,1,1,skD);R(hx+1,fy,1,1,skD)};
  armR(sx-7,-1);if(!e.dm||!e.dm.arm)armR(sx+4,1);else{R(sx+3+ax,sy-18+ay,5,4,O);R(sx+4+ax,sy-17+ay,3,2,skD)}
+ X.restore();
 }
 const ZOMBI_HINCHADO_VARIANTES=[
  {nombre:'Panza oliva, camisa rota',camisa:'#8a8a34',camisaL:'#a8a84c',camisaD:'#5e5e22',pantalon:'#6e5136',pelo:'#4a3826'},
@@ -11786,9 +11891,12 @@ function bloater(e,sx,sy){const hit=e.f>0,near=Math.hypot(P.x-e.x,P.y-e.y)<48,bl
  /* panza: piel verde; el parpadeo naranja de cercanía y el golpe mandan */
  const bel=hit?'#fff0c0':bl?'#e8742c':'#9cbc64',belL=shade(bel,.25),belD=shade(bel,-.3);
  R(sx-12,sy-3,24,5,'rgba(0,0,0,.30)');R(sx-14,sy-4,28,6,'rgba(0,0,0,.12)');
- const legB=(x)=>{R(x-1,sy-7,6,7,O);R(x,sy-7,4,5,V.pantalon);R(x,sy-7,1,5,shade(V.pantalon,.25));
-  R(x-1,sy-2,6,2,'#241a10');R(x,sy-2,4,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-6,sy-7,4,3,shade(V.pantalon,-.3));R(sx-6,sy-5,4,1,skD);legB(sx+2)}else{legB(sx-6);legB(sx+2)}
+ const wk=zWalk(e,{lift:3.2,stride:2.4,sway:2.2,bob:1.4,arm:2});
+ const legB=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x-1+ox,sy-7+oy,6,7-oy,O);R(x+ox,sy-7+oy,4,5-oy,V.pantalon);R(x+ox,sy-7+oy,1,5-oy,shade(V.pantalon,.25));
+  R(x-1+ox,sy-2+oy,6,2,'#241a10');R(x+ox,sy-2+oy,4,1,'#4a3421')};
+ if(e.dm&&e.dm.leg){R(sx-6,sy-7,4,3,shade(V.pantalon,-.3));R(sx-6,sy-5,4,1,skD);legB(sx+2,wk.liftR,wk.strideR)}else{legB(sx-6,wk.liftL,wk.strideL);legB(sx+2,wk.liftR,wk.strideR)}
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob)); /* balanceo de gordo: la panza se mece */
  /* brazos gordos con manga, detrás de la panza */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*5:0;
  const _fx=e.dir===1?_st:e.dir===3?-_st:0,_fy=e.dir===2?_st:e.dir===0?-_st:0;
@@ -11797,11 +11905,11 @@ function bloater(e,sx,sy){const hit=e.f>0,near=Math.hypot(P.x-e.x,P.y-e.y)<48,bl
     (panza verde): brazos 2 px más arriba, cerquita de la cabeza, porque
     se veían muy abajo (orden de Stiven 2026-12-10 12:32). */
  const _ay=v===1?-2:0;
- const armB=(x)=>{R(x-1+_fx,sy-18+_fy+_ay,6,9,O);R(x+_fx,sy-17+_fy+_ay,4,3,V.camisa);R(x+_fx,sy-17+_fy+_ay,1,3,V.camisaL);R(x+_fx,sy-14+_fy+_ay,4,1,V.camisaD);
-  R(x+_fx,sy-13+_fy+_ay,4,4,sk);R(x+_fx,sy-13+_fy+_ay,1,4,skL);R(x+_fx+3,sy-13+_fy+_ay,1,4,skD);
-  R(x-1+_fx,sy-9+_fy+_ay,6,2,O);R(x+_fx,sy-9+_fy+_ay,4,1,sk);R(x+_fx,sy-9+_fy+_ay,4,1,skL);
-  R(x+_fx,sy-8+_fy+_ay,1,1,sk);R(x+3+_fx,sy-8+_fy+_ay,1,1,sk)};
- armB(sx-r-3);
+ const armB=(x,swing)=>{const _fy2=_fy+(swing||0);R(x-1+_fx,sy-18+_fy2+_ay,6,9,O);R(x+_fx,sy-17+_fy2+_ay,4,3,V.camisa);R(x+_fx,sy-17+_fy2+_ay,1,3,V.camisaL);R(x+_fx,sy-14+_fy2+_ay,4,1,V.camisaD);
+  R(x+_fx,sy-13+_fy2+_ay,4,4,sk);R(x+_fx,sy-13+_fy2+_ay,1,4,skL);R(x+_fx+3,sy-13+_fy2+_ay,1,4,skD);
+  R(x-1+_fx,sy-9+_fy2+_ay,6,2,O);R(x+_fx,sy-9+_fy2+_ay,4,1,sk);R(x+_fx,sy-9+_fy2+_ay,4,1,skL);
+  R(x+_fx,sy-8+_fy2+_ay,1,1,sk);R(x+3+_fx,sy-8+_fy2+_ay,1,1,sk)};
+ armB(sx-r-3,wk.armL);
  /* panza redonda enorme */
  disc(X,sx,sy-15,r,O);disc(X,sx,sy-15,r-1,belD);disc(X,sx,sy-16,r-1,bel);
  disc(X,sx-3,sy-19,Math.max(2,r-6),belL);
@@ -11829,7 +11937,7 @@ function bloater(e,sx,sy){const hit=e.f>0,near=Math.hypot(P.x-e.x,P.y-e.y)<48,bl
   R(sx+3,sy-14,3,3,'#e8742c');R(sx-6,sy-11,2,2,'#e8742c');R(sx+1,sy-19,2,2,'#5a1a0a');
  }
  R(sx-1,sy-8,2,1,belD); /* ombligo */
- if(!e.dm||!e.dm.arm)armB(sx+r);else{R(sx+r-1+_fx,sy-18+_fy+_ay,6,4,O);R(sx+r+_fx,sy-17+_fy+_ay,4,2,skD)}
+ if(!e.dm||!e.dm.arm)armB(sx+r,wk.armR);else{R(sx+r-1+_fx,sy-18+_fy+_ay,6,4,O);R(sx+r+_fx,sy-17+_fy+_ay,4,2,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-27,hd,1.8);
   R(sx-4,sy-31,9,8,O);R(sx-3,sy-30,7,6,sk);R(sx-3,sy-30,2,6,skL);R(sx+2,sy-30,2,6,skD);
   if(v===1){R(sx-3,sy-31,7,2,V.pelo);R(sx-4,sy-30,1,3,V.pelo);R(sx+4,sy-30,1,3,V.pelo);R(sx-2,sy-32,1,1,V.pelo);R(sx+1,sy-32,1,1,V.pelo)}
@@ -11848,6 +11956,7 @@ function bloater(e,sx,sy){const hit=e.f>0,near=Math.hypot(P.x-e.x,P.y-e.y)<48,bl
   }else{const ex=sx+(hd.fx>0?1:-3);R(ex,sy-28,2,2,'#f0e9c2');R(ex+(hd.fx>0?1:0),sy-28,1,1,'#111');R(ex,sy-26,2,1,'#7a6a7e');R(sx+(hd.fx>0?1:-3),sy-25,3,1,'#33150f')}
   zHeadEnd(X);
  }
+ X.restore();
 }
 /* TANQUE, ESCUPIDOR y EXPLOSIVO — 3 variantes cada uno (2026-12-10,
    orden de Stiven). Hojas: hoja_zombi_tanque_3_alternativas.png,
@@ -11868,29 +11977,34 @@ function tank(e,sx,sy){const hit=e.f>0,d=e.dir,O='#1c2836';
  const bl=hit?'#ff7a7a':V.cuerpo,blL=V.cuerpoL,blD=V.cuerpoD;
  const sk=hit?'#e8a08a':'#8fa87a',skL=shade(sk,.25),skD=shade(sk,-.3);
  R(sx-13,sy-3,26,5,'rgba(0,0,0,.30)');R(sx-15,sy-4,30,6,'rgba(0,0,0,.12)');
- /* piernas gruesas con zapato, misma geometría */
- const legT=(x)=>{R(x-1,sy-10,7,10,O);R(x,sy-10,5,8,'#1a2a3a');R(x,sy-10,2,8,shade('#1a2a3a',.3));R(x+4,sy-10,1,8,shade('#1a2a3a',-.3));
-  if(v===3){R(x,sy-6,5,2,'#6e4a2c');R(x,sy-4,5,1,'#4e341e')} /* correas en la pierna */
-  R(x-1,sy-2,7,2,'#171008');R(x,sy-2,5,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-9,sy-10,5,4,'#1a2a3a');R(sx-9,sy-7,5,1,skD);legT(sx+4)}else{legT(sx-9);legT(sx+4)}
+ /* piernas gruesas caminando (2026-12-13): elevación alterna pesada
+    con zancada en la dirección de avance; cadencia lenta porque e.ph
+    avanza con su velocidad baja. Antes no usaba e.ph: patinaba. */
+ const wk=zWalk(e,{lift:4.2,stride:3,sway:2,bob:1.7,arm:2.6});
+ const legT=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x-1+ox,sy-10+oy,7,10-oy,O);R(x+ox,sy-10+oy,5,8-oy,'#1a2a3a');R(x+ox,sy-10+oy,2,8-oy,shade('#1a2a3a',.3));R(x+4+ox,sy-10+oy,1,8-oy,shade('#1a2a3a',-.3));
+  if(v===3){R(x+ox,sy-6+oy,5,2,'#6e4a2c');R(x+ox,sy-4+oy,5,1,'#4e341e')} /* correas en la pierna */
+  R(x-1+ox,sy-2+oy,7,2,'#171008');R(x+ox,sy-2+oy,5,1,'#4a3421')};
+ if(e.dm&&e.dm.leg){R(sx-9,sy-10,5,4,'#1a2a3a');R(sx-9,sy-7,5,1,skD);legT(sx+4,wk.liftR,wk.strideR)}else{legT(sx-9,wk.liftL,wk.strideL);legT(sx+4,wk.liftR,wk.strideR)}
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob)); /* tronco pesado: balanceo y rebote */
  /* brazos muy gruesos detrás del torso, mano a la altura de la cadera */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*6:0;
  const _fx=d===1?_st:d===3?-_st:0,_fy=d===2?_st:d===0?-_st:0;
- const armT=(x)=>{R(x-1+_fx,sy-25+_fy,7,13,O);
+ const armT=(x,swing)=>{const _fy2=_fy+(swing||0);R(x-1+_fx,sy-25+_fy2,7,13,O);
   if(v===3){ /* brazo desnudo con correas de cuero */
-   R(x+_fx,sy-24+_fy,5,9,sk);R(x+_fx,sy-24+_fy,2,9,skL);R(x+4+_fx,sy-24+_fy,1,9,skD);
-   R(x+_fx,sy-21+_fy,5,2,'#6e4a2c');R(x+_fx,sy-17+_fy,5,2,'#6e4a2c');R(x+_fx,sy-21+_fy,5,1,'#8a6238');R(x+_fx,sy-17+_fy,5,1,'#8a6238');
+   R(x+_fx,sy-24+_fy2,5,9,sk);R(x+_fx,sy-24+_fy2,2,9,skL);R(x+4+_fx,sy-24+_fy2,1,9,skD);
+   R(x+_fx,sy-21+_fy2,5,2,'#6e4a2c');R(x+_fx,sy-17+_fy2,5,2,'#6e4a2c');R(x+_fx,sy-21+_fy2,5,1,'#8a6238');R(x+_fx,sy-17+_fy2,5,1,'#8a6238');
   }else{ /* hombrera azul acero con remaches + antebrazo blindado */
-   R(x-1+_fx,sy-25+_fy,7,6,'#2a4a74');R(x-1+_fx,sy-25+_fy,7,2,'#4a6ea6');R(x+5+_fx,sy-25+_fy,1,6,'#1c3458');
-   R(x+_fx,sy-24+_fy,1,1,'#c8d2dc');R(x+4+_fx,sy-24+_fy,1,1,'#c8d2dc');R(x+_fx,sy-21+_fy,1,1,'#c8d2dc');R(x+4+_fx,sy-21+_fy,1,1,'#c8d2dc');
-   R(x+_fx,sy-19+_fy,5,2,sk);R(x+_fx,sy-19+_fy,2,2,skL);
-   R(x+_fx,sy-17+_fy,5,4,'#2a4a74');R(x+_fx,sy-17+_fy,2,4,'#4a6ea6');R(x+4+_fx,sy-17+_fy,1,4,'#1c3458');
-   R(x+_fx,sy-16+_fy,1,1,'#c8d2dc');R(x+4+_fx,sy-14+_fy,1,1,'#c8d2dc');
+   R(x-1+_fx,sy-25+_fy2,7,6,'#2a4a74');R(x-1+_fx,sy-25+_fy2,7,2,'#4a6ea6');R(x+5+_fx,sy-25+_fy2,1,6,'#1c3458');
+   R(x+_fx,sy-24+_fy2,1,1,'#c8d2dc');R(x+4+_fx,sy-24+_fy2,1,1,'#c8d2dc');R(x+_fx,sy-21+_fy2,1,1,'#c8d2dc');R(x+4+_fx,sy-21+_fy2,1,1,'#c8d2dc');
+   R(x+_fx,sy-19+_fy2,5,2,sk);R(x+_fx,sy-19+_fy2,2,2,skL);
+   R(x+_fx,sy-17+_fy2,5,4,'#2a4a74');R(x+_fx,sy-17+_fy2,2,4,'#4a6ea6');R(x+4+_fx,sy-17+_fy2,1,4,'#1c3458');
+   R(x+_fx,sy-16+_fy2,1,1,'#c8d2dc');R(x+4+_fx,sy-14+_fy2,1,1,'#c8d2dc');
   }
   /* mano grande con dedos cortos, como la del normal pero a su escala */
-  R(x-1+_fx,sy-13+_fy,7,3,O);R(x+_fx,sy-13+_fy,5,2,sk);R(x+_fx,sy-13+_fy,5,1,skL);
-  R(x+_fx,sy-11+_fy,1,1,sk);R(x+2+_fx,sy-11+_fy,1,1,sk);R(x+4+_fx,sy-11+_fy,1,1,sk)};
- armT(sx-14);
+  R(x-1+_fx,sy-13+_fy2,7,3,O);R(x+_fx,sy-13+_fy2,5,2,sk);R(x+_fx,sy-13+_fy2,5,1,skL);
+  R(x+_fx,sy-11+_fy2,1,1,sk);R(x+2+_fx,sy-11+_fy2,1,1,sk);R(x+4+_fx,sy-11+_fy2,1,1,sk)};
+ armT(sx-14,wk.armL);
  /* torso enorme azul acero */
  R(sx-12,sy-27,24,17,O);R(sx-11,sy-26,22,16,bl);R(sx-11,sy-26,3,16,blL);R(sx+8,sy-26,3,16,blD);
  R(sx-11,sy-26,22,3,blD);R(sx-11,sy-12,22,2,blD);
@@ -11911,7 +12025,7 @@ function tank(e,sx,sy){const hit=e.f>0,d=e.dir,O='#1c2836';
   for(let i=0;i<5;i++){R(sx-9+i*2,sy-24+i*2,4,1,'#8a6238')}
   R(sx-2,sy-23,4,2,sk);
  }
- if(!e.dm||!e.dm.arm)armT(sx+9);else{R(sx+8+_fx,sy-25+_fy,7,5,O);R(sx+9+_fx,sy-24+_fy,5,3,skD)}
+ if(!e.dm||!e.dm.arm)armT(sx+9,wk.armR);else{R(sx+8+_fx,sy-25+_fy,7,5,O);R(sx+9+_fx,sy-24+_fy,5,3,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-30,hd,2.4);
   R(sx-7,sy-35,14,10,O);R(sx-6,sy-34,12,9,sk);R(sx-6,sy-34,3,9,skL);R(sx+3,sy-34,3,9,skD);
   if(v===2){ /* casco oscuro militar, sin cuernos */
@@ -11934,6 +12048,7 @@ function tank(e,sx,sy){const hit=e.f>0,d=e.dir,O='#1c2836';
   }else{const ex=hd.fx>0?sx+1:sx-5;R(ex,sy-31,4,3,'#3a0a0a');R(ex+(hd.fx>0?2:0),sy-30,2,2,'#ff2a2a');R(sx+(hd.fx>0?0:-4),sy-27,4,1,'#33150f')}
   zHeadEnd(X);
  }
+ X.restore();
 }
 const ZOMBI_ESCUPIDOR_VARIANTES=[
  {nombre:'Mejillas hinchadas, baba ácida, camisa lima',camisa:'#b8c44a',camisaL:'#d4e06e',camisaD:'#8a9432',pantalon:'#3a5a3a',pelo:'#2a3a22'},
@@ -11948,22 +12063,24 @@ function spitter(e,sx,sy){const hit=e.f>0,d=e.dir,O='#26331c';
  const acid='#5ee82a',acidL='#a8ff6a',acidD='#34a812';
  R(sx-9,sy-2,18,3,'rgba(0,0,0,.30)');R(sx-11,sy-3,22,4,'rgba(0,0,0,.12)');
  /* piernas con pantalón roto y zapato, misma escala que tenía */
- const lo=Math.round(Math.sin(e.ph)*2);
- const legS=(x,lift)=>{R(x-1,sy-13+lift,7,13-lift,O);R(x,sy-13+lift,5,11-lift,pa);R(x,sy-13+lift,1,11-lift,paL);R(x+4,sy-13+lift,1,11-lift,paD);
-  R(x+1,sy-8+lift,3,3,sk);R(x+1,sy-8+lift,3,1,skL);
-  if(v===3){R(x+1,sy-11+lift,2,2,acidD);R(x+2,sy-6+lift,2,2,acid)} /* manchas de ácido */
-  R(x-1,sy-2+lift,7,2,'#241a10');R(x,sy-2+lift,5,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-6,sy-13,5,4,paD);R(sx-6,sy-10,5,1,skD);legS(sx+1,lo>0?-2:0)}else{legS(sx-6,lo<0?-2:0);legS(sx+1,lo>0?-2:0)}
+ const wk=zWalk(e,{lift:3.6,stride:2.6,sway:1.3,bob:1.2,arm:2});
+ const legS=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x-1+ox,sy-13+oy,7,13-oy,O);R(x+ox,sy-13+oy,5,11-oy,pa);R(x+ox,sy-13+oy,1,11-oy,paL);R(x+4+ox,sy-13+oy,1,11-oy,paD);
+  R(x+1+ox,sy-8+oy,3,3,sk);R(x+1+ox,sy-8+oy,3,1,skL);
+  if(v===3){R(x+1+ox,sy-11+oy,2,2,acidD);R(x+2+ox,sy-6+oy,2,2,acid)} /* manchas de ácido */
+  R(x-1+ox,sy-2+oy,7,2,'#241a10');R(x+ox,sy-2+oy,5,1,'#4a3421')};
+ if(e.dm&&e.dm.leg){R(sx-6,sy-13,5,4,paD);R(sx-6,sy-10,5,1,skD);legS(sx+1,wk.liftR,wk.strideR)}else{legS(sx-6,wk.liftL,wk.strideL);legS(sx+1,wk.liftR,wk.strideR)}
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob));
  /* brazos caídos con las medidas del zombi normal: manga, antebrazo
     corto y mano con dedos a la altura de la cadera */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*5:0;
  const _fx=d===1?_st:d===3?-_st:0,_fy=d===2?_st:d===0?-_st:0;
- const armS=(x)=>{R(x-1+_fx,sy-25+_fy,6,13,O);R(x+_fx,sy-24+_fy,4,4,sh);R(x+_fx,sy-24+_fy,1,4,shL);R(x+_fx,sy-20+_fy,4,1,shD);
-  if(v===3)R(x+1+_fx,sy-23+_fy,2,2,acidD);
-  R(x+_fx,sy-19+_fy,4,6,sk);R(x+_fx,sy-19+_fy,1,6,skL);R(x+3+_fx,sy-19+_fy,1,6,skD);
-  R(x-1+_fx,sy-13+_fy,6,3,O);R(x+_fx,sy-13+_fy,4,2,sk);R(x+_fx,sy-13+_fy,4,1,skL);
-  R(x+_fx,sy-11+_fy,1,1,sk);R(x+2+_fx,sy-11+_fy,1,1,sk);R(x+3+_fx,sy-11+_fy,1,1,sk)};
- armS(sx-11);
+ const armS=(x,swing)=>{const _fy2=_fy+(swing||0);R(x-1+_fx,sy-25+_fy2,6,13,O);R(x+_fx,sy-24+_fy2,4,4,sh);R(x+_fx,sy-24+_fy2,1,4,shL);R(x+_fx,sy-20+_fy2,4,1,shD);
+  if(v===3)R(x+1+_fx,sy-23+_fy2,2,2,acidD);
+  R(x+_fx,sy-19+_fy2,4,6,sk);R(x+_fx,sy-19+_fy2,1,6,skL);R(x+3+_fx,sy-19+_fy2,1,6,skD);
+  R(x-1+_fx,sy-13+_fy2,6,3,O);R(x+_fx,sy-13+_fy2,4,2,sk);R(x+_fx,sy-13+_fy2,4,1,skL);
+  R(x+_fx,sy-11+_fy2,1,1,sk);R(x+2+_fx,sy-11+_fy2,1,1,sk);R(x+3+_fx,sy-11+_fy2,1,1,sk)};
+ armS(sx-11,wk.armL);
  /* torso */
  R(sx-8,sy-27,16,15,O);R(sx-7,sy-26,14,14,sh);R(sx-7,sy-26,4,14,shL);R(sx+3,sy-26,4,14,shD);
  R(sx-7,sy-14,14,2,shD);
@@ -11984,7 +12101,7 @@ function spitter(e,sx,sy){const hit=e.f>0,d=e.dir,O='#26331c';
   R(sx-6,sy-15,2,2,acid);R(sx+4,sy-14,2,1,acidL);R(sx-1,sy-20,2,1,acidL);
   R(sx+2,sy-19,4,4,'#a8895a');R(sx+3,sy-18,2,2,acid);
  }
- if(!e.dm||!e.dm.arm)armS(sx+7);else{R(sx+6+_fx,sy-25+_fy,6,5,O);R(sx+7+_fx,sy-24+_fy,4,3,skD)}
+ if(!e.dm||!e.dm.arm)armS(sx+7,wk.armR);else{R(sx+6+_fx,sy-25+_fy,6,5,O);R(sx+7+_fx,sy-24+_fy,4,3,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-32,hd,2.2);
   if(v===2){ /* capucha verde oscura: la abertura sigue la mirada */
    R(sx-8,sy-39,16,15,O);R(sx-7,sy-38,14,14,V.capucha);R(sx-7,sy-38,5,14,shade(V.capucha,.3));R(sx+4,sy-38,3,14,shade(V.capucha,-.3));
@@ -12014,6 +12131,7 @@ function spitter(e,sx,sy){const hit=e.f>0,d=e.dir,O='#26331c';
    R(sx+(hd.fx>0?-1:-3),sy-30,4,2,'#2a3a12');R(sx+(hd.fx>0?2:-3),sy-28,1,4,acid)}
   zHeadEnd(X);
  }
+ X.restore();
 }
 const ZOMBI_EXPLOSIVO_VARIANTES=[
  {nombre:'Panza naranja, núcleo amarillo brillante, grietas'},
@@ -12025,20 +12143,23 @@ function explosive(e,sx,sy){const hit=e.f>0,d=e.dir,pulse=0.5+0.5*Math.sin(e.ph*
  const bel=hit?'#fff0c0':'#e8742c',belL=shade(bel,.3),belD=shade(bel,-.3);
  const sk=hit?'#e8a08a':'#d86a2a',skL=shade(sk,.3),skD=shade(sk,-.3);
  R(sx-12,sy-3,24,5,'rgba(0,0,0,.30)');R(sx-14,sy-4,28,6,'rgba(0,0,0,.12)');
- /* piernas cortas naranjas con zapato */
- const legE=(x)=>{R(x-1,sy-8,6,8,O);R(x,sy-8,4,6,v===1?'#6e4a2c':sk);R(x,sy-8,1,6,v===1?'#8a6238':skL);
-  if(v===3){R(x+1,sy-7,1,4,'#ffd166');R(x+2,sy-5,2,1,'#ffd166')} /* grietas de lava */
-  R(x-1,sy-2,6,2,'#241a10');R(x,sy-2,4,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-6,sy-8,4,3,skD);R(sx-6,sy-6,4,1,skD);legE(sx+2)}else{legE(sx-6);legE(sx+2)}
+ /* piernas cortas naranjas caminando + balanceo de panza */
+ const wk=zWalk(e,{lift:3.2,stride:2.4,sway:1.8,bob:1.3,arm:2});
+ const legE=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x-1+ox,sy-8+oy,6,8-oy,O);R(x+ox,sy-8+oy,4,6-oy,v===1?'#6e4a2c':sk);R(x+ox,sy-8+oy,1,6-oy,v===1?'#8a6238':skL);
+  if(v===3){R(x+1+ox,sy-7+oy,1,4,'#ffd166');R(x+2+ox,sy-5+oy,2,1,'#ffd166')} /* grietas de lava */
+  R(x-1+ox,sy-2+oy,6,2,'#241a10');R(x+ox,sy-2+oy,4,1,'#4a3421')};
+ if(e.dm&&e.dm.leg){R(sx-6,sy-8,4,3,skD);R(sx-6,sy-6,4,1,skD);legE(sx+2,wk.liftR,wk.strideR)}else{legE(sx-6,wk.liftL,wk.strideL);legE(sx+2,wk.liftR,wk.strideR)}
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob));
  /* brazos naranjas con mano a la altura de la cadera, como el normal */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*5:0;
  const _fx=d===1?_st:d===3?-_st:0,_fy=d===2?_st:d===0?-_st:0;
- const armE=(x)=>{R(x-1+_fx,sy-19+_fy,6,10,O);R(x+_fx,sy-18+_fy,4,7,sk);R(x+_fx,sy-18+_fy,1,7,skL);R(x+3+_fx,sy-18+_fy,1,7,skD);
-  if(v===3){R(x+1+_fx,sy-17+_fy,1,5,'#ffd166');R(x+2+_fx,sy-14+_fy,2,1,'#ffd166')}
-  if(v===1)R(x+1+_fx,sy-15+_fy,2,1,'#3a0a0a'); /* grieta oscura */
-  R(x-1+_fx,sy-11+_fy,6,3,O);R(x+_fx,sy-11+_fy,4,2,sk);R(x+_fx,sy-11+_fy,4,1,skL);
-  R(x+_fx,sy-9+_fy,1,1,sk);R(x+2+_fx,sy-9+_fy,1,1,sk);R(x+3+_fx,sy-9+_fy,1,1,sk)};
- armE(sx-10);
+ const armE=(x,swing)=>{const _fy2=_fy+(swing||0);R(x-1+_fx,sy-19+_fy2,6,10,O);R(x+_fx,sy-18+_fy2,4,7,sk);R(x+_fx,sy-18+_fy2,1,7,skL);R(x+3+_fx,sy-18+_fy2,1,7,skD);
+  if(v===3){R(x+1+_fx,sy-17+_fy2,1,5,'#ffd166');R(x+2+_fx,sy-14+_fy2,2,1,'#ffd166')}
+  if(v===1)R(x+1+_fx,sy-15+_fy2,2,1,'#3a0a0a'); /* grieta oscura */
+  R(x-1+_fx,sy-11+_fy2,6,3,O);R(x+_fx,sy-11+_fy2,4,2,sk);R(x+_fx,sy-11+_fy2,4,1,skL);
+  R(x+_fx,sy-9+_fy2,1,1,sk);R(x+2+_fx,sy-9+_fy2,1,1,sk);R(x+3+_fx,sy-9+_fy2,1,1,sk)};
+ armE(sx-10,wk.armL);
  /* panza redonda enorme a punto de estallar */
  disc(X,sx,sy-15,10,O);disc(X,sx,sy-15,9,belD);disc(X,sx,sy-16,9,bel);
  disc(X,sx-3,sy-19,5,belL);
@@ -12065,7 +12186,7 @@ function explosive(e,sx,sy){const hit=e.f>0,d=e.dir,pulse=0.5+0.5*Math.sin(e.ph*
  }else{ /* golpe: manchas de aviso como antes */
   R(sx+3,sy-14,3,3,'#3a0a0a');R(sx-6,sy-11,2,2,'#3a0a0a');R(sx+1,sy-19,2,2,'#3a0a0a');
  }
- if(!e.dm||!e.dm.arm)armE(sx+6);else{R(sx+5+_fx,sy-19+_fy,6,4,O);R(sx+6+_fx,sy-18+_fy,4,2,skD)}
+ if(!e.dm||!e.dm.arm)armE(sx+6,wk.armR);else{R(sx+5+_fx,sy-19+_fy,6,4,O);R(sx+6+_fx,sy-18+_fy,4,2,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-27,hd,1.8); /* cabeza naranja más pequeña que el cuerpo */
   R(sx-4,sy-31,8,8,O);R(sx-3,sy-30,6,7,sk);R(sx-3,sy-30,2,7,skL);R(sx+2,sy-30,1,7,skD);
   if(v===3){R(sx-2,sy-30,1,4,'#ffd166');R(sx+1,sy-29,2,1,'#ffd166');R(sx-3,sy-26,3,1,'#ffd166')}
@@ -12082,7 +12203,8 @@ function explosive(e,sx,sy){const hit=e.f>0,d=e.dir,pulse=0.5+0.5*Math.sin(e.ph*
   else{const ex=hd.fx>0?sx+1:sx-3;R(ex,sy-28,2,2,'#f0e9c2');R(ex+(hd.fx>0?1:0),sy-28,1,1,'#17130d');R(sx+(hd.fx>0?0:-2),sy-25,3,1,'#3a0a0a')}
   zHeadEnd(X);
  }
- if(pulse>0.7)R(sx-1,sy-22,2,2,'#ffd166')}
+ if(pulse>0.7)R(sx-1,sy-22,2,2,'#ffd166')
+ X.restore();}
 /* JEFE — 3 variantes (2026-12-13, propuesta JEFE_3_ASPECTOS):
    1 Rey podrido (corona dorada rota, capa burdeos, emblema grande),
    2 Bruto de guerra (hombreras con púas, correas cruzadas, cicatriz,
@@ -12095,20 +12217,24 @@ function boss(e,sx,sy){const hit=e.f>0;
  const bd=hit?'#ff5a5a':'#6e0c18',bdL=shade('#6e0c18',.35),bdD=shade('#6e0c18',-.4);
  const sk=hit?'#e8a08a':'#8fa87a',skL=shade(sk,.25),skD=shade(sk,-.3);
  R(sx-17,sy-4,34,6,'rgba(0,0,0,.35)');R(sx-19,sy-5,38,7,'rgba(0,0,0,.13)');
+ const wk=zWalk(e,{lift:4.6,stride:3.4,sway:2.4,bob:1.9,arm:3});
  if(v===1){/* capa corta burdeos rasgada tras los hombros */
   R(sx-17,sy-33,5,20,'#4a0a18');R(sx+12,sy-33,5,20,'#4a0a18');
   R(sx-17,sy-33,2,20,'#6e1226');R(sx+15,sy-33,2,20,'#34060f');
   R(sx-17,sy-14,2,3,'#4a0a18');R(sx-14,sy-13,2,2,'#4a0a18');R(sx+13,sy-13,2,3,'#4a0a18');R(sx+15,sy-15,2,2,'#4a0a0f')}
- if(e.dm&&e.dm.leg){R(sx-12,sy-12,6,5,'#1a1a22');R(sx+6,sy-12,6,12,'#1a1a22')}else{R(sx-12,sy-12,6,12,'#1a1a22');R(sx+6,sy-12,6,12,'#1a1a22')}
- R(sx-12,sy-12,2,12,shade('#1a1a22',.35));R(sx+6,sy-12,2,12,shade('#1a1a22',.35));
+ const legBoss=(x,lift,stride)=>{const ox=wk.fx*stride,oy=wk.fy*stride*.55-lift;
+  R(x+ox,sy-12+oy,6,12-oy,'#1a1a22');R(x+ox,sy-12+oy,2,12-oy,shade('#1a1a22',.35));
+  R(x-1+ox,sy-2+oy,8,2,'#120c08');R(x+ox,sy-2+oy,6,1,'#3a2a1a')};
+ if(e.dm&&e.dm.leg){R(sx-12,sy-12,6,5,'#1a1a22');legBoss(sx+6,wk.liftR,wk.strideR)}else{legBoss(sx-12,wk.liftL,wk.strideL);legBoss(sx+6,wk.liftR,wk.strideR)}
+ X.save();X.translate(Math.round(wk.sway),Math.round(wk.bob)); /* masa del jefe: balanceo y rebote */
  /* brazos con proporción del normal, mano a la cadera (detrás del torso el izquierdo) */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*7:0,_fx=e.dir===1?_st:e.dir===3?-_st:0,_fy=e.dir===2?_st:e.dir===0?-_st:0;
- const armB=(x)=>{R(x-1+_fx,sy-31+_fy,7,14,'#2a0a0a');R(x+_fx,sy-30+_fy,5,11,sk);R(x+_fx,sy-30+_fy,1,11,skL);R(x+4+_fx,sy-30+_fy,1,11,skD);
-  if(v===3){R(x+2+_fx,sy-29+_fy,1,8,'#ff8a2a');R(x+1+_fx,sy-25+_fy,3,1,'#ffb347');R(x+2+_fx,sy-21+_fy,2,1,'#ff8a2a')} /* venas incandescentes */
-  if(v===2){R(x+_fx,sy-26+_fy,5,2,'#6e4a2c');R(x+_fx,sy-22+_fy,5,2,'#5e3c22')} /* correas en el brazo */
-  R(x-1+_fx,sy-19+_fy,7,3,'#2a0a0a');R(x+_fx,sy-19+_fy,5,2,sk);R(x+_fx,sy-19+_fy,5,1,skL);
-  R(x+_fx,sy-17+_fy,1,1,sk);R(x+2+_fx,sy-17+_fy,1,1,sk);R(x+4+_fx,sy-17+_fy,1,1,sk)};
- armB(sx-18);
+ const armB=(x,swing)=>{const _fy2=_fy+(swing||0);R(x-1+_fx,sy-31+_fy2,7,14,'#2a0a0a');R(x+_fx,sy-30+_fy2,5,11,sk);R(x+_fx,sy-30+_fy2,1,11,skL);R(x+4+_fx,sy-30+_fy2,1,11,skD);
+  if(v===3){R(x+2+_fx,sy-29+_fy2,1,8,'#ff8a2a');R(x+1+_fx,sy-25+_fy2,3,1,'#ffb347');R(x+2+_fx,sy-21+_fy2,2,1,'#ff8a2a')} /* venas incandescentes */
+  if(v===2){R(x+_fx,sy-26+_fy2,5,2,'#6e4a2c');R(x+_fx,sy-22+_fy2,5,2,'#5e3c22')} /* correas en el brazo */
+  R(x-1+_fx,sy-19+_fy2,7,3,'#2a0a0a');R(x+_fx,sy-19+_fy2,5,2,sk);R(x+_fx,sy-19+_fy2,5,1,skL);
+  R(x+_fx,sy-17+_fy2,1,1,sk);R(x+2+_fx,sy-17+_fy2,1,1,sk);R(x+4+_fx,sy-17+_fy2,1,1,sk)};
+ armB(sx-18,wk.armL);
  /* torso rojo oscuro enorme, misma geometría */
  R(sx-15,sy-34,30,22,'#2a0a0a');R(sx-14,sy-33,28,21,bd);R(sx-14,sy-33,28,4,'#2a0a0a');R(sx-14,sy-33,4,21,bdL);R(sx+10,sy-33,4,21,bdD);
  R(sx-9,sy-28,18,3,'#2a0a0a');R(sx-9,sy-20,18,2,'#2a0a0a');
@@ -12128,7 +12254,7 @@ function boss(e,sx,sy){const hit=e.f>0;
   R(sx-12,sy-27,6,1,'#ff8a2a');R(sx+6,sy-27,6,1,'#ff8a2a');R(sx-10,sy-21,4,1,'#ffb347');R(sx+6,sy-21,4,1,'#ffb347');
   R(sx-1,sy-18,2,4,'#ff8a2a');R(sx-6,sy-31,1,3,'#ff8a2a');R(sx+5,sy-31,1,3,'#ff8a2a');
  }
- if(!e.dm||!e.dm.arm)armB(sx+13);else{R(sx+12+_fx,sy-31+_fy,7,6,'#2a0a0a');R(sx+13+_fx,sy-30+_fy,5,4,skD)}
+ if(!e.dm||!e.dm.arm)armB(sx+13,wk.armR);else{R(sx+12+_fx,sy-31+_fy,7,6,'#2a0a0a');R(sx+13+_fx,sy-30+_fy,5,4,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-40,hd,2.6);
   R(sx-9,sy-47,18,13,'#2a0a0a');R(sx-8,sy-46,16,12,sk);R(sx-8,sy-46,3,12,skL);R(sx+5,sy-46,3,12,skD);
   /* cuernos dorados: de perfil el lejano se esconde tras el cercano.
@@ -12150,6 +12276,7 @@ function boss(e,sx,sy){const hit=e.f>0;
    if(v===2&&hd.fx>0)R(sx+5,sy-45,1,6,'#c9a0a0');
    R(sx+(hd.fx>0?-1:-5),sy-37,6,2,'#3a0a0a')}
   zHeadEnd(X)}
+ X.restore();
 }
 /* Fase F: caché del HUD — escribir en el DOM solo cuando el valor cambia
    (medido: antes eran ~12 mutaciones por frame, ~720/s, aunque nada hubiera
@@ -12790,7 +12917,7 @@ function render(){
  drawWaterShimmer(cx,cy);drawCaveRiverAnim(cx,cy);
  for(const L of Limbs)drawLimb(L,cx,cy); /* mutilados SIEMPRE en capa de abajo: sobre el suelo, bajo nodos, objetos Y-sort, personaje y zombis (Stiven 2026-12-10) */for(const cp of (typeof corpses!=='undefined'?corpses:[]))drawZombieCorpse(cp,cx,cy);
  drawGatherNodes(cx,cy);
-if(typeof drawMeteorCraters==='function'){drawMeteorCraters(cx,cy);for(const _mt of (typeof placedMeteors!=='undefined'?placedMeteors:[]))if(_mt.y+_mt.d*T*.55<P.y)drawMeteorRock(_mt,cx,cy)}drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof drawCampfires==='function')drawCampfires(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')drawSleepingPlayer(cx,cy);
+if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: capa suelo; la roca va en drawables por profundidad */drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof drawCampfires==='function')drawCampfires(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')drawSleepingPlayer(cx,cy);
  /* Ondas del estanque: anillos que se expanden y se desvanecen. */
  _E.length=0;_E.push(P);for(let i=0;i<Z.length;i++)_E.push(Z[i]);const E=_E.sort((a,b)=>a.y-b.y);
  const tufts=collectTufts(cx,cy);let ti=0;
@@ -12860,7 +12987,18 @@ if(typeof drawMeteorCraters==='function'){drawMeteorCraters(cx,cy);for(const _mt
   if(M[tr.ty][tr.tx]!==33&&treeActionable(tr.tx,tr.ty)){const sx=Math.round(tr.x-cx),sy=Math.round(tr.y-cy);if(typeof mx!=='undefined'&&mx>sx-55&&mx<sx+55&&my>sy-150&&my<sy+4)hoverRing(sx,sy-2,27,8)}
   if(fruitReady(tr.tx,tr.ty)){const fc=FRUIT_COLOR[fruitOf(tr.tx,tr.ty)];X.fillStyle=fc;const bx=Math.round(tr.x-cx)+sh,by=Math.round(tr.y-49-cy); /* 82*86/144: la fruta sigue la copa al 60% */if(tr.sp==='jacaranda'){X.fillRect(bx-2,by-6,6,6);X.fillRect(bx+13,by+8,6,6)}else{X.fillRect(bx-13,by,6,6);X.fillRect(bx+8,by+6,6,6);X.fillRect(bx-3,by-7,6,6)}X.fillStyle='#ffffff';X.fillRect(bx-12,by+1,2,2);X.fillRect(bx-2,by-6,2,2)}};
  for(const lg of leafGround){const lx=Math.round(lg.x-cx),ly=Math.round(lg.y-cy);if(lx<-8||ly<-8||lx>VW+8||ly>VH+8)continue;if(typeof floorAt==='function'&&floorAt(Math.floor(lg.x/T),Math.floor(lg.y/T)))continue;X.globalAlpha=Math.min(1,lg.l);X.fillStyle=lg.c;X.fillRect(lx,ly,3,2);X.globalAlpha=1}
- const drawables=_drawables;drawables.length=0;for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&(M[fty][ftx]===90||M[fty][ftx]===92)){if(e.y<fty*T+12)sy=Math.min(sy,fty*T+10);else sy=Math.max(sy,(fty+1)*T+1)}let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=sy;d.e=e;d.ob=null;d.wb=null;d.prop=null;drawables.push(d)}for(const pk of Pk){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=pk.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=pk.y;d.ob.pk=pk;d.ob.lp=null;drawables.push(d)}for(const lp of (inCave?[]:logPiles)){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=lp.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=lp.y;d.ob.pk=null;d.ob.lp=lp;drawables.push(d)}if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const wb of placedWorkbenches){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(wb.ty+1)*T;d.e=null;d.ob=null;d.wb=wb;d.prop=null;drawables.push(d)}for(const rp of ruinProps){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(rp.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.prop=rp;drawables.push(d)}if(!inCave&&typeof bunker!=='undefined'&&bunker&&(bunker.x+bunker.w)*T-cx>-60&&bunker.x*T-cx<VW+60&&(bunker.y+bunker.h)*T-cy>-60&&bunker.y*T-cy<VH+60)drawables.push({sy:(bunker.y+bunker.h)*T,bk:1});drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.prop||d.bk){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}} /* hierba detrás de la reja/edificio no la tapa; la de delante se dibuja después y tapa la base */if(d.bk){drawBunkerExterior(cx,cy);continue}if(d.prop){drawRuinProp(d.prop.tx,d.prop.ty);continue}if(d.wb){drawWorkbenchAt(d.wb.tx,d.wb.ty,cx,cy,1);continue}if(d.ob){drawObj(d.ob);continue}const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
+ const drawables=_drawables;drawables.length=0;for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&(M[fty][ftx]===90||M[fty][ftx]===92)){if(e.y<fty*T+12)sy=Math.min(sy,fty*T+10);else sy=Math.max(sy,(fty+1)*T+1)}let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=sy;d.e=e;d.ob=null;d.wb=null;d.prop=null;drawables.push(d)}for(const pk of Pk){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=pk.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=pk.y;d.ob.pk=pk;d.ob.lp=null;drawables.push(d)}for(const lp of (inCave?[]:logPiles)){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=lp.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=lp.y;d.ob.pk=null;d.ob.lp=lp;drawables.push(d)}if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const wb of placedWorkbenches){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(wb.ty+1)*T;d.e=null;d.ob=null;d.wb=wb;d.prop=null;drawables.push(d)}for(const rp of ruinProps){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(rp.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.prop=rp;drawables.push(d)}if(!inCave&&typeof bunker!=='undefined'&&bunker&&(bunker.x+bunker.w)*T-cx>-60&&bunker.x*T-cx<VW+60&&(bunker.y+bunker.h)*T-cy>-60&&bunker.y*T-cy<VH+60)drawables.push({sy:(bunker.y+bunker.h)*T,bk:1});
+ /* Roca del meteorito en orden de profundidad (2026-12-13, captura de
+    Stiven: tapaba la cabeza del jugador estando al sur). CAUSA RAÍZ:
+    se dibujaba en dos pasadas comparando solo con P.y y con el umbral
+    m.y+d*T*.55, el DOBLE de la base real de la roca (baseY=m.y+r*.55
+    con r=d*T/2): en toda la banda sur de ~r*.55 px la roca se pintaba
+    DESPUÉS del jugador y le cortaba la cabeza en su base recta; y los
+    zombis ni entraban en la comparación. Ahora la roca es un drawable
+    más, ordenado por su base sur contra los pies de cada entidad
+    (sy=e.y+22): al sur de la roca el personaje se ve COMPLETO delante,
+    al norte queda detrás, y lo mismo vale para cada zombi. */
+ if(!inCave&&typeof placedMeteors!=='undefined')for(const _mt of placedMeteors){const _r=_mt.d*T/2;if(_mt.x+_r*1.4>cx&&_mt.x-_r*1.4<cx+VW&&_mt.y+_r*1.2>cy&&_mt.y-_r*1.6<cy+VH)drawables.push({sy:_mt.y+_r*.55,meteor:_mt})}drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.prop||d.bk){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}} /* hierba detrás de la reja/edificio no la tapa; la de delante se dibuja después y tapa la base */if(d.meteor){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}drawMeteorRock(d.meteor,cx,cy);continue}if(d.bk){drawBunkerExterior(cx,cy);continue}if(d.prop){drawRuinProp(d.prop.tx,d.prop.ty);continue}if(d.wb){drawWorkbenchAt(d.wb.tx,d.wb.ty,cx,cy,1);continue}if(d.ob){drawObj(d.ob);continue}const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
   while(tri<trees.length&&trees[tri].y<=e.y){drawTree(trees[tri]);tri++}
   const sx=Math.round(e.x-cx),sy=Math.round(e.y-cy);
   if(e===P){if(P.dead)drawCorpse(sx,sy);else if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk'){}else{const _isW=id=>typeof isWeaponId==='function'&&isWeaponId(id);const _gHand=(hotbar[activeHand]&&_isW(hotbar[activeHand].id))?activeHand:hotbar.findIndex(s=>s&&_isW(s.id));const _gWi=_gHand>=0&&typeof hbWi==='function'?hbWi(hotbar[_gHand].id):P.wi;person(P,sx,sy,{...myChar,dir8:P.dir8,lean:P.faceLean,squash:P.faceSq,gun:_gHand>=0?1:0,a:aim,lampHand:(hotbar[0]&&hotbar[0].id==='lamp')?0:(hotbar[1]&&hotbar[1].id==='lamp')?1:-1,torchHand:(hotbar[0]&&hotbar[0].id==='antorcha')?0:(hotbar[1]&&hotbar[1].id==='antorcha')?1:-1,tool0:hotbar[0]?hotbar[0].id:null,tool1:hotbar[1]?hotbar[1].id:null,gunHand:_gHand,armor:P.arm,hit:P.hu>0,pl:1,run:P.runF||0,rec:P.rec||0,rlp:P.rl>0?1-P.rl/(P.rlTot||1):-1,wi:_gWi,mvx:P.mvx||0,hurt:P.hurtT>0?P.hurtT/.35:0,hurtX:P.hurtX||0,idle:(!P.mvx&&!P.mvy&&!P.mining)?1:0,t:performance.now()/1000,use:P.useT>0?1-P.useT/(P.useKind==='repair'?6:P.useKind==='chest'?.6:P.useKind==='med'?.5:P.useKind==='swap'?.35:.3):-1,useKind:P.useKind||'',mining:P.mining?P.mining.ph:undefined,mineDx:(typeof mining!=='undefined'&&mining)?(mining.mine.x-camX-sx)/0.75:undefined,mineDy:(typeof mining!=='undefined'&&mining)?(mining.mine.y-camY-sy)/0.75:undefined,axeT:(typeof P._axeT0==='number')?(performance.now()-P._axeT0)/1000:-1,axeId:P._axeId||null})}} 
@@ -12883,7 +13021,7 @@ if(typeof drawMeteorCraters==='function'){drawMeteorCraters(cx,cy);for(const _mt
   disc(X,sx,sy,5,'rgba(122,184,58,.35)');disc(X,sx,sy,4,'#7ab83a');disc(X,sx,sy,2,'#c8f05a');R(sx-1,sy-1,2,2,'#e8ffb0')}
  for(const o of Bo){const ox2=Math.round(o.x-cx),oy2=Math.round(o.y-cy);disc(X,ox2,oy2,12,'rgba(232,116,44,.30)');disc(X,ox2,oy2,9,'#e8742c');disc(X,ox2,oy2,5,'#ffd166');R(ox2-2,oy2-2,4,4,'#fff3b0')}
  for(const b of Bu){if(b.boom>0){drawRocketBullet(b,cx,cy);continue}const bx=b.x-cx,by=b.y-cy,tx=bx-b.vx*.02,ty=by-b.vy*.02;Ln(bx,by,tx,ty,'#ffe9a0',2);Ln(bx,by,tx,ty,'#ffffff',1)}
- if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,false); /* gota en el aire, encima del personaje */if(typeof drawMeteorCraters==='function')for(const _mt of (typeof placedMeteors!=='undefined'?placedMeteors:[]))if(_mt.y+_mt.d*T*.55>=P.y)drawMeteorRock(_mt,cx,cy);if(typeof drawMeteorFall==='function')drawMeteorFall(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else if(p.k==='g'){Ln(px,py,px-p.vx*.028,py-p.vy*.028,p.c,1.5);R(px-1,py-1,2,2,p.c)} /* chispa: trazo corto según su velocidad */else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
+ if(typeof drawPuddleFx==='function')drawPuddleFx(cx,cy);if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,false); /* gota en el aire, encima del personaje */if(typeof drawMeteorFall==='function')drawMeteorFall(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,false); /* hojas en el aire: ENCIMA de personaje/zombis */for(const p of Pa){const px=Math.round(p.x-cx),py=Math.round(p.y-cy);if(p.k==='p')R(px-1,py,3,1,'rgba(190,214,222,.35)');else if(p.k==='c')R(px-1,py,2,1,'#d9b13b');else if(p.k==='f')drawFlameParticle(p,px,py);else if(p.k==='g'){Ln(px,py,px-p.vx*.028,py-p.vy*.028,p.c,1.5);R(px-1,py-1,2,2,p.c)} /* chispa: trazo corto según su velocidad */else R(p.x-cx,p.y-cy,p.s,p.s,p.c)}
  if(Dm.length){X.font='8px "Press Start 2P",monospace';X.textAlign='center';for(const d of Dm){const dx=Math.round(d.x-cx),dy=Math.round(d.y-cy);X.fillStyle='rgba(0,0,0,.65)';X.fillText(d.n,dx+1,dy+1);X.fillStyle='rgba(255,209,102,'+Math.min(1,d.l/.3)+')';X.fillText(d.n,dx,dy)}}
  if(!inCave)for(const w of Wx){if(w.k==='r'){if(typeof rainShelteredAt==='function'&&rainShelteredAt(w.x,w.y+6))continue;R(w.x-cx,w.y-cy,1,6,'rgba(190,214,222,.38)') /* gota casi transparente, mismo tono que los charcos; nada de azul sólido */}else{const ss=w.vy>45?2:1;R(w.x-cx,w.y-cy,ss,ss,'#f0f0f0')}}
  if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;const fx=_mz?_mz.x-cx:P.x-cx+Math.cos(aim)*18,fy=_mz?_mz.y-cy:P.y-12-cy+Math.sin(aim)*18;disc(X,Math.round(fx),Math.round(fy),7,'rgba(255,243,176,.35)');Ln(fx-8,fy,fx+8,fy,'#fff3b0',2);Ln(fx,fy-8,fx,fy+8,'#fff3b0',2);Ln(fx-5,fy-5,fx+5,fy+5,'#ffe9a0',1);Ln(fx-5,fy+5,fx+5,fy-5,'#ffe9a0',1);R(Math.round(fx)-2,Math.round(fy)-2,4,4,'#ffffff');if(typeof WP!=='undefined'&&WP[P.wi]&&WP[P.wi].kind==='flame')drawFlameJet(fx,fy,aim)}

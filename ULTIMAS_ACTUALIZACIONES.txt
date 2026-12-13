@@ -1,3 +1,13 @@
+2026-12-13 14:05:29
+- HERRAMIENTAS FABRICABLES AUNQUE YA TENGAS UNA: el hacha de piedra (y pico, martillo y demás herramientas y cuerpo a cuerpo) ya se puede fabricar teniendo otra, cada copia en su ranura; solo armas de fuego, chaleco y botas siguen siendo únicos
+- ZOMBIS QUE YA NO PATINAN: el tanque camina pesado con piernas alternas, balanceo y brazos en contrafase según su velocidad; también mejorados hinchado, explosivo, jefe, escupidor, corredor y normal, que eran igual de estáticos
+- SONIDOS DE MINAR arreglados en todas las minas: superficie, cuevas y habitación de pruebas ya suenan minar1, minar2 y minar3 al golpear con el pico (antes el archivo nunca se creaba y solo se oía el golpe sintético); pasos igual
+- METEORITO YA NO TAPA LA CABEZA: la roca entra en el orden de dibujo por su base, al sur de ella el personaje se ve completo delante y al norte detrás, sin recorte y sin poder pisarla
+- CREADOR: el cabello largo queda solo para mujer; un personaje masculino guardado con cabello largo pasa a corto sin romper la partida
+- TRANSICIÓN PLAYA Y CÉSPED natural: fuera la franja recta y el degradado feo; el borde hierba-arena ahora es un campo ondulado continuo con motas y briznas de duna que sigue la curva real de la costa
+- INICIO DE SUPERVIVENCIA: solo en FÁCIL empiezas con hacha de piedra y venda; en NORMAL y DIFÍCIL, sin objetos
+- DESCARTAR: con cantidad 1 se descarta al instante; con 2 o más sale el segundo cartel para elegir cuántos
+
 2026-12-13 13:24:15
 - JEFE CON 3 ASPECTOS: Rey podrido con corona dorada rota y capa burdeos, Bruto de guerra con hombreras de púas, correas cruzadas y un cuerno roto, y Lanzador ígneo con núcleo naranja brillante en el pecho y venas incandescentes; cada jefe nace con una variante al azar y la conserva, con su identidad roja de cuernos, tamaño, vida y daño intactos
 - PALO DE MADERA nuevo: un palito delgado café oscuro en el suelo, solo a 2-3 tiles de algunos árboles de tronco café (nada de palmeras, cactus ni manglares), en todos los biomas menos playa y desierto; al acercarse se resalta con su botón E animado, se recoge solo con E y reaparece al día siguiente casi a la misma hora, siempre fuera de la vista
@@ -7,6 +17,3 @@
 
 2026-12-12 21:47:35
 - ZOMBI TANQUE Y EXPLOSIVO, ASPECTOS NUEVOS: el tanque varía entre placa de acero clara con remaches y hombreras, chaleco militar blindado con casco oscuro y placa oxidada con correas de cuero cruzadas, grande e imponente en azul acero; el explosivo entre panza naranja con núcleo amarillo brillante y grietas, chaleco oscuro con cilindros rojos y amarillos, y piel agrietada de lava. Cada uno nace con una variante al azar y la conserva; vidas, velocidades, daños y comportamiento intactos: el explosivo sigue explotando al acercarse y nunca arde
-
-2026-12-12 21:39:56
-- ZOMBI HINCHADO Y ESCUPIDOR, ASPECTOS NUEVOS: el hinchado varía entre panza verde con camisa oliva rota, delantal de carnicero manchado y camiseta a rayas estirada con botones; el escupidor entre camisa lima rota con parche, capucha verde con tanque de ácido y manguera a la boca, y camisa amarilla verdosa manchada de ácido. Cada uno nace con una variante al azar y la conserva, con los brazos corregidos a la altura de la cadera; vidas, velocidades, daños y comportamiento intactos: el hinchado sigue explotando en ácido al morir y el escupidor sigue escupiendo
