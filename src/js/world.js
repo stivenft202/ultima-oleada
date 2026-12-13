@@ -1869,7 +1869,21 @@ function buildMap(seed){
      (buildCaveMap). Su uso: antorcha = tablón x2 + yesca x1. */
   clusterNode('yesca',52,(x,y)=>landOk(x,y)&&((M[y][x]===0&&BM[y*MW+x]!==5&&BM[y*MW+x]!==6)||M[y][x]===32),0.2);
   /* Plantitas de fibra: abundantes en todos los biomas menos el desierto. */
-  scatterNode('fibra',900,(x,y)=>(M[y][x]===0||M[y][x]===41)&&BM[y*MW+x]!==1&&landOk(x,y),0);}
+  scatterNode('fibra',900,(x,y)=>(M[y][x]===0||M[y][x]===41)&&BM[y*MW+x]!==1&&landOk(x,y),0);
+  /* Palos de madera (2026-12-13): un palito delgado café oscuro en el
+     suelo, solo a 2-3 tiles de algunos árboles con tronco café visible
+     (frondoso/pino/pantano, especie no abedul; nada de palmera, cactus,
+     manglar, bambú ni platanera), en todos los biomas menos playa (2)
+     y desierto (1). Abundantes sin abusar: ~1 de cada 3 árboles aptos
+     intenta dejar un palo, con distancia mínima entre nodos. */
+  {const trees=[];for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=M[y][x];if(t!==22&&t!==23&&t!==42)continue;const b=BM[y*MW+x];if(b===1||b===2)continue;const sp=(typeof treeSpecies==='function')?treeSpecies(t,x,y):'';if(sp==='abedul'||sp==='bambu'||sp==='palmera'||sp==='datilera'||sp==='platano'||sp==='saguaro'||sp==='manglar')continue;trees.push([x,y])}
+   for(let i=trees.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=trees[i];trees[i]=trees[j];trees[j]=tmp}
+   let placed=0;for(const [tx2,ty2] of trees){if(placed>=420)break;if(rnd()<0.62)continue;
+    for(let tries=0;tries<8;tries++){const a=rnd()*6.283,d=2+rnd()*1.4;const nx=Math.round(tx2+Math.cos(a)*d),ny=Math.round(ty2+Math.sin(a)*d);
+     if(nx<2||ny<2||nx>=MW-2||ny>=MH-2)continue;const dd=Math.hypot(nx-tx2,ny-ty2);if(dd<1.8||dd>3.4)continue;
+     const b2=BM[ny*MW+nx];if(b2===1||b2===2)continue;if(!landOk(nx,ny)||M[ny][nx]===20||M[ny][nx]===32)continue;
+     if(putNode('paloMadera',nx,ny,false,2.2)){placed++;break}}}}
+ }
  /* Ningún objeto ni árbol sobre el agua (2026-12-05): las formas suaves
     (río, arroyo, lago, pozas, mar) pueden morder la baldosa vecina; si el
     centro o la base del objeto cae en agua, vuelve a ser suelo. El faro y
@@ -2004,6 +2018,8 @@ function buildMap(seed){
    if(n.kind==='arena')return t===20||t===32;
    if(n.kind==='arcilla')return t!==20&&t!==32&&BM[n.ty*MW+n.tx]!==1&&(_nf(n.tx,n.ty)||(BM[n.ty*MW+n.tx]===5&&t===41));
    if(n.kind==='yesca')return (t===0&&BM[n.ty*MW+n.tx]!==5&&BM[n.ty*MW+n.tx]!==6)||t===32;
+   if(n.kind==='paloMadera'){if(!((t===0||t===41)&&BM[n.ty*MW+n.tx]!==1&&BM[n.ty*MW+n.tx]!==2&&BM[n.ty*MW+n.tx]!==6))return false;
+     for(let j=n.ty-3;j<=n.ty+3;j++)for(let i=n.tx-3;i<=n.tx+3;i++){const tt=M[j]&&M[j][i];if((tt===22||tt===23||tt===42)&&Math.hypot(i-n.tx,j-n.ty)>=1.8&&Math.hypot(i-n.tx,j-n.ty)<=3.4)return true}return false}
    return true})}
  chunkCache.clear();
 }

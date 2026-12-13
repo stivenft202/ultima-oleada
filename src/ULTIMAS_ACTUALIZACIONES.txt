@@ -1,9 +1,12 @@
+2026-12-13 13:24:15
+- JEFE CON 3 ASPECTOS: Rey podrido con corona dorada rota y capa burdeos, Bruto de guerra con hombreras de púas, correas cruzadas y un cuerno roto, y Lanzador ígneo con núcleo naranja brillante en el pecho y venas incandescentes; cada jefe nace con una variante al azar y la conserva, con su identidad roja de cuernos, tamaño, vida y daño intactos
+- PALO DE MADERA nuevo: un palito delgado café oscuro en el suelo, solo a 2-3 tiles de algunos árboles de tronco café (nada de palmeras, cactus ni manglares), en todos los biomas menos playa y desierto; al acercarse se resalta con su botón E animado, se recoge solo con E y reaparece al día siguiente casi a la misma hora, siempre fuera de la vista
+- HACHAS DE HIERRO Y DE ACERO nuevas en fabricación normal: la de piedra ahora cuesta 2 palos de madera + 2 piedras, la de hierro 3 barras de hierro + 3 palos y la de acero 3 barras de acero + 3 palos; las barras se fabrican con 2 menas + 1 carbón; daño y tala crecientes (piedra 6, hierro 14 y tala doble, acero 24 y tala triple), equipables en mano y raras en cofres de cueva
+- PANTALLA DE CARGA negra con CARGANDO, barrita verde y porcentaje real según lo que va cargando; el 100% llega solo cuando el menú principal ya está listo, y el audio ya no frena el arranque: solo el clic se precarga y el resto de sonidos se crea al primer uso, así el primer clic del menú ya suena
+- METEORITO DIOS 15 arreglado: antes no caía porque exigía un círculo enorme totalmente libre de árboles y objetos; ahora el forzado busca en anillos alrededor del jugador y garantiza la caída en la superficie (selva, playa o junto a la base), sin caer encima del jugador ni sobre la base; el meteorito natural conserva sus reglas
+
 2026-12-12 21:47:35
 - ZOMBI TANQUE Y EXPLOSIVO, ASPECTOS NUEVOS: el tanque varía entre placa de acero clara con remaches y hombreras, chaleco militar blindado con casco oscuro y placa oxidada con correas de cuero cruzadas, grande e imponente en azul acero; el explosivo entre panza naranja con núcleo amarillo brillante y grietas, chaleco oscuro con cilindros rojos y amarillos, y piel agrietada de lava. Cada uno nace con una variante al azar y la conserva; vidas, velocidades, daños y comportamiento intactos: el explosivo sigue explotando al acercarse y nunca arde
 
 2026-12-12 21:39:56
 - ZOMBI HINCHADO Y ESCUPIDOR, ASPECTOS NUEVOS: el hinchado varía entre panza verde con camisa oliva rota, delantal de carnicero manchado y camiseta a rayas estirada con botones; el escupidor entre camisa lima rota con parche, capucha verde con tanque de ácido y manguera a la boca, y camisa amarilla verdosa manchada de ácido. Cada uno nace con una variante al azar y la conserva, con los brazos corregidos a la altura de la cadera; vidas, velocidades, daños y comportamiento intactos: el hinchado sigue explotando en ácido al morir y el escupidor sigue escupiendo
-
-2026-12-12 21:36:35
-- ZOMBI CORREDOR, ASPECTOS NUEVOS: las 3 variantes (atlético rojo con vendas en los brazos, camiseta negra con franja roja y cresta, chaqueta deportiva azul con gorra hacia atrás) ahora corren de verdad, con los codos flexionados, los puños a la altura del pecho bombeando alternos y la zancada marcada; se distinguen del zombi normal a simple vista. Cada corredor nace con una variante al azar y la conserva; velocidad, vida, daño y comportamiento intactos
-

@@ -82,7 +82,50 @@ function meteorNearBase(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);for(
 function meteorSpotFree(cx,cy,d){const r=d/2+1;for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;const t=M[ty]&&M[ty][tx];if(t===undefined)return false;if(![0,1,6,7,11,12,13,16,20,32].includes(t))return false;if(sol(tx*T+16,ty*T+16))return false;if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false}return true}
 function meteorFindSpot(natural){let fallback=null;for(let i=0;i<(natural?900:320);i++){const d=5+Math.floor(Math.random()*6);const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*4.5)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(Math.hypot(x-P.x,y-P.y)<(d/2+2.5)*T)continue;if(!meteorSpotFree(x/T,y/T,d))continue;if(natural&&!meteorSpotNatural(x/T,y/T,d))continue;if(Math.abs(x-P.x)<VW/2-30&&Math.abs(y-P.y)<VH/2-10)return{x,y,d};if(!fallback)fallback={x,y,d}}if(fallback)return fallback;for(let i=0;i<220;i++){const d=5;const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*8)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(meteorSpotFree(x/T,y/T,d)&&(!natural||meteorSpotNatural(x/T,y/T,d)))return{x,y,d}}return null}
 function startMeteor(forced,natural){if(st!=='play'||inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){if(forced)toast('EL METEORITO SOLO CAE EN LA SUPERFICIE');return false}if(meteorFx)return false;const s=meteorFindSpot(natural);if(!s){if(forced)toast('SIN TERRENO LIBRE PARA EL METEORITO');return false}meteorFx={x:s.x,y:s.y,d:s.d,t:0,dur:2,sx:s.x-430,sy:s.y-320,seed:Math.floor(Math.random()*1e9),forced:!!forced,natural:!!natural};playAU('meteorito_entrada',.95);return true}
-function godMeteor(){startMeteor(true)}
+/* DIOS 15 (arreglo 2026-12-13): Stiven lo pulsó y no cayó. Causa: el
+   sitio exigía un círculo de 5-10 tiles totalmente libre de árboles,
+   muros y objetos (meteorSpotFree con sol() en todo el radio); en
+   selva, playa o cerca de la base casi nunca existe y la búsqueda al
+   azar se rendía en silencio práctico. Forzado ahora GARANTIZA caída:
+   barrido determinista en anillos alrededor del jugador (6 a 26 tiles)
+   buscando primero sitio perfecto de 5 tiles; si no hay, el sitio con
+   menos obstáculos (nunca sobre el jugador ni sobre muros/baldosas de
+   base/búnker: esos tiles vetan el centro), y la roca cae igual. */
+function meteorFindSpotForced(){
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+ const veto=(cx,cy)=>{const t=M[Math.floor(cy)]&&M[Math.floor(cy)][Math.floor(cx)];
+  return t===undefined||(t>=90&&t<=97)||(t>=111&&t<=124)||t===25||t===26||t===27||t===28||t===36||t===45||t===46||t===47};
+ let best=null,bestScore=1e9;
+ for(let r=6;r<=26;r++){
+  for(let a=0;a<36;a++){
+   const ang=a/36*Math.PI*2,cx=ptx+.5+Math.cos(ang)*r,cy=pty+.5+Math.sin(ang)*r;
+   if(cx<4||cy<4||cx>=MW-4||cy>=MH-4)continue;
+   if(veto(cx,cy))continue;
+   if(meteorSpotFree(cx,cy,5))return{x:cx*T,y:cy*T,d:5+Math.floor(Math.random()*4)};
+   /* puntuación: obstáculos dentro del radio de una roca de 5 */
+   let bad=0;const rr2=3.5;
+   for(let ty=Math.floor(cy-rr2);ty<=Math.ceil(cy+rr2);ty++)for(let tx=Math.floor(cx-rr2);tx<=Math.ceil(cx+rr2);tx++){
+    if(Math.hypot(tx+.5-cx,ty+.5-cy)>rr2)continue;
+    const t=M[ty]&&M[ty][tx];if(t===undefined){bad+=9;continue}
+    if(![0,1,6,7,11,12,13,16,20,32,38,41,44].includes(t))bad+=2;
+    if(sol(tx*T+16,ty*T+16))bad+=1;
+   }
+   const score=bad*10+r;
+   if(score<bestScore){bestScore=score;best={x:cx*T,y:cy*T,d:5}}
+  }
+  if(best&&r>=14)break; /* ya hay candidato razonable cerca */
+ }
+ return best;
+}
+function godMeteor(){
+ if(st!=='play'){toast('EL METEORITO SOLO CAE EN PARTIDA');return false}
+ if(inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){toast('EL METEORITO SOLO CAE EN LA SUPERFICIE');return false}
+ if(meteorFx){toast('YA VIENE UN METEORITO');return false}
+ const s=meteorFindSpotForced();
+ if(!s){toast('SIN TERRENO PARA EL METEORITO');return false}
+ meteorFx={x:s.x,y:s.y,d:s.d,t:0,dur:2,sx:s.x-430,sy:s.y-320,seed:Math.floor(Math.random()*1e9),forced:true,natural:false};
+ playAU('meteorito_entrada',.95);toast('¡VIENE UN METEORITO!');return true;
+}
 function meteorImpact(fx){const r=fx.d*T/2;placedMeteors.push({x:fx.x,y:fx.y,d:fx.d,seed:fx.seed});grenadeFx.push({x:fx.x,y:fx.y-r*.3,t:0,w:Math.round(r*2.6)});playAU('meteorito_impacto',1);const pd=Math.hypot(P.x-fx.x,P.y-fx.y);shake=Math.max(shake,pd<340?16:pd<560?9:4);flashLight(fx.x,fx.y-r*.3,r*2.2);for(let i=0;i<90;i++){const a=Math.random()*6.283,sp=rr(60,420);Pa.push({x:fx.x+rr(-r*.5,r*.5),y:fx.y+rr(-8,8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.45-rr(60,240),l:rr(.5,1.4),c:['#5a4632','#7a6248','#3e3226','#ff9a3a','#ffd166'][i%5],s:rr(2,5)})}const killR=r+130;for(const z of Z){if(z.dead)continue;const d=Math.hypot(z.x-fx.x,(z.y-12)-fx.y);if(d<=killR){z.hp=0;z.dead=1;z.exploded=1;z.kb={vx:(z.x-fx.x)*2.2,vy:(z.y-fx.y)*2.2};blood(z.x,z.y-12,(z.x-fx.x)*2,(z.y-fx.y)*2,16)}}reap();if(pd<killR+90&&!godMode){const dmg=Math.max(0,Math.round(25*(1-pd/(killR+90))));if(dmg>0){P.hp=Math.max(1,P.hp-dmg);P.hu=.3;hurtFx(P.x,P.y);sHurt()}}if(typeof dynamiteChain==='function')dynamiteChain(fx.x,fx.y,killR);toast('¡HA CAÍDO UN METEORITO!')}
 function meteorFallTick(dt){if(meteorFx){meteorFx.t+=dt;const p=Math.min(1,meteorFx.t/meteorFx.dur),e=p*p*(3-2*p)*.35+p*.65;const x=meteorFx.sx+(meteorFx.x-meteorFx.sx)*e,y=meteorFx.sy+(meteorFx.y-meteorFx.sy)*e;const _dl=Math.hypot(meteorFx.x-meteorFx.sx,meteorFx.y-meteorFx.sy)||1,_ux=(meteorFx.x-meteorFx.sx)/_dl,_uy=(meteorFx.y-meteorFx.sy)/_dl;for(let i=0;i<5;i++){const _b=rr(0,26),_sp=rr(50,150);Pa.push({x:x-_ux*_b+rr(-10,10),y:y-_uy*_b+rr(-8,8),vx:-_ux*_sp+rr(-22,22),vy:-_uy*_sp+rr(-22,22),l:rr(.3,.8),c:['#ff7a2a','#ffb03a','#ffe9a0','#8a7a68'][i%4],s:rr(3,7),k:'f'})}if(meteorFx.t>=meteorFx.dur){const fx=meteorFx;meteorFx=null;meteorImpact(fx)}}}
 

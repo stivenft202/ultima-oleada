@@ -48,7 +48,14 @@ function readJS(name) {
 }
 
 const css = embed(CSS_ORDER.map(readCSS).join('\n'));
-const js = embed(JS_ORDER.map(readJS).join('\n'));
+const _jsParts = JS_ORDER.map(readJS);
+const _jsTotal = _jsParts.reduce((a, t) => a + t.length, 0);
+let _jsAcc = 0;
+const js = embed(_jsParts.map((t) => {
+  _jsAcc += t.length;
+  const pct = Math.round(_jsAcc / _jsTotal * 90);
+  return t + '\n;window.__boot&&window.__boot(' + pct + ');\n';
+}).join('\n'));
 
 let tpl = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
 if (!tpl.includes('/*__CSS__*/') || !tpl.includes('/*__JS__*/')) {
@@ -63,9 +70,9 @@ const out = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js
 if (out.includes('__ASSET__')) {
   throw new Error('quedaron placeholders __ASSET__ sin sustituir');
 }
-if ((out.match(/<script/g) || []).length !== 1 ||
-    (out.match(/<\/script>/g) || []).length !== 1) {
-  throw new Error('el ensamblado debe tener exactamente UN bloque <script>');
+if ((out.match(/<script/g) || []).length !== 2 ||
+    (out.match(/<\/script>/g) || []).length !== 2) {
+  throw new Error('el ensamblado debe tener exactamente DOS bloques <script> (carga + juego)');
 }
 if ((out.match(/<style/g) || []).length !== 1 ||
     (out.match(/<\/style>/g) || []).length !== 1) {

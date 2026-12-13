@@ -54,7 +54,7 @@ let tpl=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
 const _ts=new Date().toLocaleString('sv-SE',{timeZone:'America/Bogota'});
 const _v=_ts.replace(/[^0-9]/g,'');/* versión anti-caché: el index nuevo obliga a cargar JS/CSS nuevos */
 tpl=tpl.replace('<style>\n/*__CSS__*/\n</style>',CSS_ORDER.map(f=>'<link rel="stylesheet" href="css/'+f+'?v='+_v+'">').join('\n'));
-tpl=tpl.replace('<script>\n/*__JS__*/\n</script>',JS_ORDER.map(f=>'<script src="js/'+f+'?v='+_v+'"></script>').join('\n'));
+tpl=tpl.replace('<script>\n/*__JS__*/\n</script>',JS_ORDER.map((f,i)=>'<script src="js/'+f+'?v='+_v+'" onload="window.__bootStep&&window.__bootStep('+(i+1)+','+JS_ORDER.length+')"></script>').join('\n'));
 if(tpl.includes('__CSS__')||tpl.includes('__JS__')||tpl.includes('__ASSET__'))throw new Error('quedan marcadores sin sustituir');
 tpl=tpl.replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!-- Última actualización: '+_ts+' (America/Bogota) -->');
 fs.writeFileSync(path.join(OUT,'index.html'),tpl);

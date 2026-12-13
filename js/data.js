@@ -145,7 +145,7 @@ const CHEST_LOOT_TIERS=[
   {id:'balasPistola',n:12,w:8},{id:'cartuchosEscopeta',n:4,w:5},{id:'balasSubfusil',n:15,w:5},{id:'balasRevolver',n:12,w:5},{id:'flechas',n:10,w:5},{id:'balasCaza',n:6,w:4},{id:'combustible',n:30,w:4},{id:'dinero',n:40,w:10},
  ],
  [ /* raros */
-  {id:'menaOro',n:2,w:12},{id:'obsidiana',n:1,w:9},{id:'picoHierro',n:1,w:9},
+  {id:'menaOro',n:2,w:12},{id:'obsidiana',n:1,w:9},{id:'picoHierro',n:1,w:9},{id:'hachaHierro',n:1,w:3},{id:'hachaAcero',n:1,w:1}, /* hachas raras en cofres (cajas de herramientas, 2026-12-13) */
   {id:'picoPlata',n:1,w:7},{id:'lamp',n:1,w:7},{id:'balasRifle',n:6,w:6},{id:'revolver',n:1,w:4},{id:'machete',n:1,w:4},{id:'ballesta',n:1,w:3},{id:'fusilCaza',n:1,w:2},{id:'katana',n:1,w:2},{id:'balasLMG',n:20,w:4},{id:'cohete',n:2,w:2},{id:'flechas',n:20,w:3},{id:'trapo',n:1,w:5},{id:'diamante',n:1,w:3},{id:'dinero',n:100,w:9},
  ],
 ];
@@ -521,7 +521,7 @@ function tryGatherNode(){
  }
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
- const n=best.kind==='fibra'?(best.big?6:3):(best.big?2+Math.floor(Math.random()*2):1);
+ const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
  P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;

@@ -95,7 +95,7 @@ window.__stress=function(n,sec){
 
 loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();loadAccOpts();
-addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElementById('chestClose');if(cc)cc.onclick=()=>closeChestInv()}loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();
+addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElementById('chestClose');if(cc)cc.onclick=()=>closeChestInv()}loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();if(window.__boot)window.__boot(94);newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();if(window.__boot)window.__boot(100); /* menú principal listo: 100% real */
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
 (function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
  const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}

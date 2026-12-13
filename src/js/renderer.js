@@ -339,7 +339,7 @@ function axeSprite(id){
  g.fillStyle='#3a2810';g.fillRect(16,68,10,24); /* pomo */
  g.fillStyle='#5e4222';g.fillRect(60,78,34,3);g.fillRect(120,80,28,3);g.fillRect(44,74,22,3);
  /* hoja en el extremo: cuña con filo claro y ojo que abraza el mango */
- const head=stone?'#8a8a92':'#b8c4d0',headL=stone?'#b0b0b8':'#eef4fa',headD=stone?'#5a5a62':'#7c8a98',edge=stone?'#d8d8de':'#ffffff';
+ const head=stone?'#8a8a92':id==='hachaHierro'?'#9aa4ae':'#c8d6e4',headL=stone?'#b0b0b8':'#eef4fa',headD=stone?'#5a5a62':id==='hachaHierro'?'#5d666e':'#7c8a98',edge=stone?'#d8d8de':'#ffffff';
  g.fillStyle=headD;g.beginPath();g.moveTo(220,52);g.lineTo(258,26);g.lineTo(270,44);g.lineTo(270,116);g.lineTo(258,134);g.lineTo(220,108);g.closePath();g.fill();
  g.fillStyle=head;g.beginPath();g.moveTo(224,56);g.lineTo(256,32);g.lineTo(264,46);g.lineTo(264,114);g.lineTo(256,128);g.lineTo(224,104);g.closePath();g.fill();
  g.fillStyle=headL;g.beginPath();g.moveTo(224,56);g.lineTo(256,32);g.lineTo(260,42);g.lineTo(228,64);g.closePath();g.fill();
@@ -385,9 +385,9 @@ function drawHeldTool(c,id,side,t){
   c.moveTo(sg*5.5-8,-6.5);c.quadraticCurveTo(sg*5.5,-12.5,sg*5.5+8,-6.5);c.stroke();
   c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();
   c.moveTo(sg*5.5-6,-7.6);c.quadraticCurveTo(sg*5.5,-12,sg*5.5+6,-7.6);c.stroke();
- }else if(id==='axe'||id==='hachaPiedra'){
+ }else if(id==='axe'||id==='hachaPiedra'||id==='hachaHierro'||id==='hachaAcero'){
   Ln(-sg*2.5,5,sg*4.5,-8,'#7a5230',2.6);Ln(-sg*2.5,5,sg*4.5,-8,'#9a6c3e',1.1);
-  c.fillStyle=id==='axe'?'#a8adb5':'#8a8a82';c.beginPath();
+  c.fillStyle=id==='axe'?'#a8adb5':id==='hachaAcero'?'#c8d6e4':id==='hachaHierro'?'#9aa4ae':'#8a8a82';c.beginPath();
   c.moveTo(sg*3.4,-11);c.lineTo(sg*10.5,-9.6);c.lineTo(sg*10.5,-3.4);c.lineTo(sg*3.4,-4.6);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.5)';c.fillRect(sg>0?9.2:-10.5,-9.6,1.3,6.2);
  }else if(id==='martillo'){
@@ -662,7 +662,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
   R2(g1x-1.6,g1y-1.6,3.2,3.2,skin);R2(g2x-1.6,g2y-1.6,3.2,3.2,skin)}
  if(pl&&!axeOn&&o.mining===undefined)for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(melee2&&(tid==='bate'||tid==='hachaCombate'))continue; /* ya dibujada al frente con dos manos */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
    const fx=(side===0?-11.5:11.5)+lx,fy=-16.5+bob2;
    c.save();c.translate(Math.round(cx+TX(fx,fy)*s*KS),Math.round(gy+fy*s*KS));c.scale(s*KS,s*KS);
    drawHeldTool(c,tid,side,o.t);c.restore();R2(fx-1.6,fy-1.6,3.2,3.2,skin)}}
@@ -1353,25 +1353,74 @@ function explosive(e,sx,sy){const hit=e.f>0,d=e.dir,pulse=0.5+0.5*Math.sin(e.ph*
   zHeadEnd(X);
  }
  if(pulse>0.7)R(sx-1,sy-22,2,2,'#ffd166')}
+/* JEFE — 3 variantes (2026-12-13, propuesta JEFE_3_ASPECTOS):
+   1 Rey podrido (corona dorada rota, capa burdeos, emblema grande),
+   2 Bruto de guerra (hombreras con púas, correas cruzadas, cicatriz,
+   cuerno roto), 3 Lanzador ígneo (núcleo naranja, venas incandescentes,
+   cuernos hacia adelante). Identidad roja/cuernos, tamaño y estadísticas
+   intactos; variante al azar por individuo, conservada. */
+const ZOMBI_JEFE_VARIANTES=[{nombre:'Rey podrido'},{nombre:'Bruto de guerra'},{nombre:'Lanzador ígneo'}];
 function boss(e,sx,sy){const hit=e.f>0;
+ const v=Math.min(3,Math.max(1,e.variante||(e.variante=1+Math.floor(Math.random()*3))));
  const bd=hit?'#ff5a5a':'#6e0c18',bdL=shade('#6e0c18',.35),bdD=shade('#6e0c18',-.4);
+ const sk=hit?'#e8a08a':'#8fa87a',skL=shade(sk,.25),skD=shade(sk,-.3);
  R(sx-17,sy-4,34,6,'rgba(0,0,0,.35)');R(sx-19,sy-5,38,7,'rgba(0,0,0,.13)');
+ if(v===1){/* capa corta burdeos rasgada tras los hombros */
+  R(sx-17,sy-33,5,20,'#4a0a18');R(sx+12,sy-33,5,20,'#4a0a18');
+  R(sx-17,sy-33,2,20,'#6e1226');R(sx+15,sy-33,2,20,'#34060f');
+  R(sx-17,sy-14,2,3,'#4a0a18');R(sx-14,sy-13,2,2,'#4a0a18');R(sx+13,sy-13,2,3,'#4a0a18');R(sx+15,sy-15,2,2,'#4a0a0f')}
  if(e.dm&&e.dm.leg){R(sx-12,sy-12,6,5,'#1a1a22');R(sx+6,sy-12,6,12,'#1a1a22')}else{R(sx-12,sy-12,6,12,'#1a1a22');R(sx+6,sy-12,6,12,'#1a1a22')}
  R(sx-12,sy-12,2,12,shade('#1a1a22',.35));R(sx+6,sy-12,2,12,shade('#1a1a22',.35));
- R(sx-15,sy-34,30,22,bd);R(sx-15,sy-34,30,5,'#2a0a0a');R(sx-15,sy-34,4,22,bdL);R(sx+11,sy-34,4,22,bdD);
- R(sx-9,sy-28,18,3,'#2a0a0a');R(sx-9,sy-20,18,2,'#2a0a0a');R(sx-2,sy-26,4,5,'#ffd166');
+ /* brazos con proporción del normal, mano a la cadera (detrás del torso el izquierdo) */
+ const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*7:0,_fx=e.dir===1?_st:e.dir===3?-_st:0,_fy=e.dir===2?_st:e.dir===0?-_st:0;
+ const armB=(x)=>{R(x-1+_fx,sy-31+_fy,7,14,'#2a0a0a');R(x+_fx,sy-30+_fy,5,11,sk);R(x+_fx,sy-30+_fy,1,11,skL);R(x+4+_fx,sy-30+_fy,1,11,skD);
+  if(v===3){R(x+2+_fx,sy-29+_fy,1,8,'#ff8a2a');R(x+1+_fx,sy-25+_fy,3,1,'#ffb347');R(x+2+_fx,sy-21+_fy,2,1,'#ff8a2a')} /* venas incandescentes */
+  if(v===2){R(x+_fx,sy-26+_fy,5,2,'#6e4a2c');R(x+_fx,sy-22+_fy,5,2,'#5e3c22')} /* correas en el brazo */
+  R(x-1+_fx,sy-19+_fy,7,3,'#2a0a0a');R(x+_fx,sy-19+_fy,5,2,sk);R(x+_fx,sy-19+_fy,5,1,skL);
+  R(x+_fx,sy-17+_fy,1,1,sk);R(x+2+_fx,sy-17+_fy,1,1,sk);R(x+4+_fx,sy-17+_fy,1,1,sk)};
+ armB(sx-18);
+ /* torso rojo oscuro enorme, misma geometría */
+ R(sx-15,sy-34,30,22,'#2a0a0a');R(sx-14,sy-33,28,21,bd);R(sx-14,sy-33,28,4,'#2a0a0a');R(sx-14,sy-33,4,21,bdL);R(sx+10,sy-33,4,21,bdD);
+ R(sx-9,sy-28,18,3,'#2a0a0a');R(sx-9,sy-20,18,2,'#2a0a0a');
+ if(v===1){/* placa de pecho con emblema dorado grande */
+  R(sx-7,sy-29,14,12,'#8a6a1e');R(sx-6,sy-28,12,10,'#c9a227');R(sx-6,sy-28,12,2,'#ffd166');R(sx-6,sy-28,2,10,'#ffd166');R(sx+4,sy-28,2,10,'#8a6a1e');
+  R(sx-2,sy-26,4,6,'#6e0c18');R(sx-3,sy-24,6,2,'#6e0c18');R(sx-1,sy-25,2,2,'#ffd166');
+  for(const rx of[-5,4])for(const ry of[-27,-20])R(sx+rx,sy+ry,1,1,'#5e4a12');
+ }else if(v===2){/* correas de cuero cruzadas en X + hombreras con púas */
+  for(let i=0;i<6;i++){R(sx-11+i*3,sy-31+i*2,5,3,'#6e4a2c');R(sx+6-i*3,sy-31+i*2,5,3,'#5e3c22')}
+  for(let i=0;i<6;i++)R(sx-11+i*3,sy-31+i*2,5,1,'#8a6238');
+  R(sx-2,sy-25,4,4,'#c9a227');R(sx-1,sy-24,2,2,'#6e0c18');
+  R(sx-17,sy-35,8,6,'#23232c');R(sx+9,sy-35,8,6,'#23232c');R(sx-17,sy-35,8,2,'#3c3c48');R(sx+9,sy-35,8,2,'#3c3c48');
+  R(sx-16,sy-38,2,3,'#c8d2dc');R(sx-12,sy-39,2,4,'#c8d2dc');R(sx+10,sy-39,2,4,'#c8d2dc');R(sx+14,sy-38,2,3,'#c8d2dc');
+ }else{/* núcleo naranja brillante + venas desde el pecho */
+  const pulse=0.5+0.5*Math.sin(e.ph*6);
+  disc(X,sx,sy-24,6,'#7a2a08');disc(X,sx,sy-24,5,pulse>0.6?'#ff8a2a':'#e8742c');disc(X,sx,sy-24,3,'#ffb347');disc(X,sx,sy-24,1,'#fff3b0');
+  R(sx-12,sy-27,6,1,'#ff8a2a');R(sx+6,sy-27,6,1,'#ff8a2a');R(sx-10,sy-21,4,1,'#ffb347');R(sx+6,sy-21,4,1,'#ffb347');
+  R(sx-1,sy-18,2,4,'#ff8a2a');R(sx-6,sy-31,1,3,'#ff8a2a');R(sx+5,sy-31,1,3,'#ff8a2a');
+ }
+ if(!e.dm||!e.dm.arm)armB(sx+13);else{R(sx+12+_fx,sy-31+_fy,7,6,'#2a0a0a');R(sx+13+_fx,sy-30+_fy,5,4,skD)}
  if(!e.dm||!e.dm.head){const hd=zHead(e);zHeadBegin(X,sx,sy-40,hd,2.6);
-  R(sx-8,sy-46,16,12,'#8fa87a');R(sx-8,sy-46,3,12,shade('#8fa87a',.25));R(sx+5,sy-46,3,12,shade('#8fa87a',-.3));
-  /* cuernos: de perfil el lejano se esconde tras el cercano */
-  if(!(hd.side&&hd.fx>0)){R(sx-10,sy-48,4,6,'#ffd166');R(sx-10,sy-48,4,2,'#fff3b0')}
-  if(!(hd.side&&hd.fx<0)){R(sx+6,sy-48,4,6,'#ffd166');R(sx+6,sy-48,4,2,'#fff3b0')}
-  if(hd.back){R(sx-8,sy-44,16,9,shade('#8fa87a',-.18));R(sx-8,sy-44,3,9,shade('#8fa87a',.1));
-   if(Math.abs(hd.fx)>.4)R(sx+(hd.fx>0?6:-7),sy-42,1,6,'#8fa87a')}
+  R(sx-9,sy-47,18,13,'#2a0a0a');R(sx-8,sy-46,16,12,sk);R(sx-8,sy-46,3,12,skL);R(sx+5,sy-46,3,12,skD);
+  /* cuernos dorados: de perfil el lejano se esconde tras el cercano.
+     V2 cuerno derecho roto (más corto), V3 curvados hacia adelante. */
+  if(!(hd.side&&hd.fx>0)){if(v===3){R(sx-11,sy-50,4,5,'#ffd166');R(sx-9,sy-52,3,3,'#ffd166');R(sx-7,sy-52,2,2,'#fff3b0')}else{R(sx-11,sy-50,4,7,'#ffd166');R(sx-11,sy-50,4,2,'#fff3b0');R(sx-10,sy-52,2,2,'#ffd166')}}
+  if(!(hd.side&&hd.fx<0)){if(v===2){R(sx+7,sy-48,4,4,'#ffd166');R(sx+7,sy-48,4,1,'#fff3b0')}else if(v===3){R(sx+7,sy-50,4,5,'#ffd166');R(sx+6,sy-52,3,3,'#ffd166');R(sx+5,sy-52,2,2,'#fff3b0')}else{R(sx+7,sy-50,4,7,'#ffd166');R(sx+7,sy-50,4,2,'#fff3b0');R(sx+8,sy-52,2,2,'#ffd166')}}
+  if(v===1){/* corona dorada rota entre los cuernos */
+   R(sx-6,sy-49,12,3,'#c9a227');R(sx-6,sy-49,12,1,'#ffd166');
+   R(sx-6,sy-52,2,3,'#ffd166');R(sx-2,sy-51,2,2,'#ffd166');R(sx+1,sy-53,2,4,'#ffd166');R(sx+4,sy-50,2,1,'#8a6a1e');
+   R(sx-1,sy-48,2,2,'#c0283a');R(sx-5,sy-48,1,1,'#5e4a12');R(sx+4,sy-48,1,1,'#5e4a12')}
+  if(hd.back){R(sx-8,sy-44,16,9,shade(sk,-.18));R(sx-8,sy-44,3,9,shade(sk,.1));
+   if(Math.abs(hd.fx)>.4)R(sx+(hd.fx>0?6:-7),sy-42,1,6,sk)}
   else if(hd.front){const eo=hd.fx*2.4;
-   R(sx-5+eo,sy-42,3,3,'#ff2a2a');R(sx+2+eo,sy-42,3,3,'#ff2a2a');R(sx-5+hd.fx*3,sy-37,10,2,'#3a0a0a')}
-  else{const ex=hd.fx>0?sx+3:sx-6;R(ex,sy-42,3,3,'#ff2a2a');R(sx+(hd.fx>0?0:-6),sy-37,6,2,'#3a0a0a')}
+   R(sx-6+eo,sy-43,5,4,'#3a0a0a');R(sx+1+eo,sy-43,5,4,'#3a0a0a');
+   R(sx-5+eo,sy-42,3,3,'#ff2a2a');R(sx+2+eo,sy-42,3,3,'#ff2a2a');
+   if(v===2){R(sx+3+eo,sy-45,1,7,'#c9a0a0');R(sx+4+eo,sy-42,1,3,'#c9a0a0')} /* cicatriz */
+   R(sx-5+hd.fx*3,sy-37,10,2,'#3a0a0a');R(sx-4+hd.fx*3,sy-37,1,1,'#efe8cc');R(sx-1+hd.fx*3,sy-37,1,1,'#efe8cc');R(sx+2+hd.fx*3,sy-37,1,1,'#efe8cc')}
+  else{const ex=hd.fx>0?sx+2:sx-7;R(ex,sy-43,5,4,'#3a0a0a');R(ex+(hd.fx>0?2:0),sy-42,3,3,'#ff2a2a');
+   if(v===2&&hd.fx>0)R(sx+5,sy-45,1,6,'#c9a0a0');
+   R(sx+(hd.fx>0?-1:-5),sy-37,6,2,'#3a0a0a')}
   zHeadEnd(X)}
- const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*7:0,_fx=e.dir===1?_st:e.dir===3?-_st:0,_fy=e.dir===2?_st:e.dir===0?-_st:0;R(sx-18+_fx,sy-30+_fy,5,12,'#8fa87a');R(sx-18+_fx,sy-30+_fy,1,12,shade('#8fa87a',.25));if(!e.dm||!e.dm.arm){R(sx+13+_fx,sy-30+_fy,5,12,'#8fa87a');R(sx+13+_fx,sy-30+_fy,1,12,shade('#8fa87a',.25))}}
+}
 /* Fase F: caché del HUD — escribir en el DOM solo cuando el valor cambia
    (medido: antes eran ~12 mutaciones por frame, ~720/s, aunque nada hubiera
    cambiado). Los iconos de canvas se redibujan solo cuando cambia el arma o el tipo. */
@@ -1803,15 +1852,19 @@ function drawHoverHighlights(cx,cy){
 }
 /* Un árbol solo resplandece si se puede hacer algo con él: sacudirlo
    (tiene fruta lista) o talarlo (hacha equipada en la mano activa). */
-function treeActionable(tx,ty){if(M[ty]&&(M[ty][tx]===100||M[ty][tx]===107))return false; /* manglar y arbol seco no se talan */ /* el manglar no se tala ni resplandece como talable */return fruitReady(tx,ty)||(typeof activeMeleeId==='function'&&(activeMeleeId()==='axe'||activeMeleeId()==='hachaPiedra'))}
+function treeActionable(tx,ty){if(M[ty]&&(M[ty][tx]===100||M[ty][tx]===107))return false; /* manglar y arbol seco no se talan */ /* el manglar no se tala ni resplandece como talable */return fruitReady(tx,ty)||(typeof activeMeleeId==='function'&&['axe','hachaPiedra','hachaHierro','hachaAcero'].includes(activeMeleeId()))}
+/* Reaparición de montoncitos: a las 24 h de juego (misma hora del día
+   siguiente) y SOLO fuera del campo de visión: si el jugador está
+   mirando el sitio cuando toca, espera a que se aleje. */
+function gatherReady(n,k){const at=gatherTaken[k];if(!at)return true;if(fruitTotalMin()<at)return false;if(P&&Math.hypot(P.x-n.x,P.y-n.y)<460)return false;delete gatherTaken[k];return true}
 function drawGatherNodes(cx,cy){
  if(inCave){drawCaveMines(cx,cy);drawCaveGather(cx,cy);return}
  if(inTestZone){drawCaveMines(cx,cy);drawTestZone(cx,cy);return}
  if(typeof gatherNodes==='undefined')return;
  let _nearNode=null,_nearD=2.4*T;
- for(const n of gatherNodes){const k=n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
+ for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+  const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;
   const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-40||x>VW+40||y<-40||y>VH+40)continue;
   const hov=hoverAt(x,y,26);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,n.big?15:10,3,0,0,6.3);X.fill();
@@ -1820,6 +1873,12 @@ function drawGatherNodes(cx,cy){
   else if(n.kind==='arcilla'){X.fillStyle='#7e4526';X.beginPath();X.ellipse(x,y+2,13,5,0,0,6.3);X.fill();R(x-11,y-3,22,6,'#9a5a3a');R(x-8,y-7,15,5,'#b06a44');R(x-4,y-10,8,4,'#c47a50');R(x-2,y-9,3,2,'#e0a878');R(x+6,y-4,3,2,'#8a4f30');if(n.big){R(x+4,y-9,9,6,'#a05f3c');R(x+6,y-11,5,3,'#c47a50')}}
   else if(n.kind==='cemento'){R(x-9,y-3,18,7,'#a8a8a2');R(x-6,y-7,12,5,'#bcbcb4');R(x-2,y-5,4,3,'#d0d0c8');if(n.big)R(x+3,y-10,8,6,'#b0b0a8')}
   else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894');R(x+6,y-5,3,3,'#8a7a3a');if(n.big){R(x-13,y-5,3,6,'#8a7a3a');R(x+10,y-5,3,6,'#8a7a3a');R(x-1,y-15,3,5,'#e8d894')}}
+  else if(n.kind==='paloMadera'){/* un solo palito delgado mediano, café oscuro, tumbado en diagonal */
+   const a=((n.tx*31+n.ty*17)%8)/8*3.14159,dx2=Math.cos(a)*11,dy2=Math.sin(a)*4;
+   X.strokeStyle='#3a2810';X.lineWidth=4;X.lineCap='round';X.beginPath();X.moveTo(x-dx2,y-dy2+1);X.lineTo(x+dx2,y+dy2+1);X.stroke();
+   X.strokeStyle='#5e3c1e';X.lineWidth=2.6;X.beginPath();X.moveTo(x-dx2,y-dy2);X.lineTo(x+dx2,y+dy2);X.stroke();
+   X.strokeStyle='#7a5a34';X.lineWidth=1.1;X.beginPath();X.moveTo(x-dx2,y-dy2-1);X.lineTo(x+dx2*.6,y+dy2*.6-1);X.stroke();
+   R(x+dx2-1,y+dy2-1,2,2,'#d8b878');R(x-dx2*.2,y-dy2*.2-3,2,3,'#5e3c1e') /* ramita */}
   else if(n.kind==='fibra'){const v=(n.tx*7+n.ty*13)%4;
    /* Plantitas de fibra: verde lima claro con puntas crema, más altas y
       visibles que la hierba decorativa, sin romper la estética. */
@@ -1829,6 +1888,7 @@ function drawGatherNodes(cx,cy){
    else if(v===2){R(x-2,y-14,3,15,g1);R(x-8,y-9,3,10,g2);R(x+5,y-9,3,10,g2);R(x-4,y-17,7,4,tip);R(x-9,y-12,3,3,g2);R(x+6,y-12,3,3,tip)}
    else{R(x-7,y-5,14,6,'#527a3a');R(x-5,y-11,3,7,g2);R(x+1,y-13,3,9,g1);R(x-1,y-9,3,3,tip);R(x+4,y-7,3,3,g2)}}
   if(hov||n===_nearNode)hoverRing(x,y+2,n.big?19:16,7);
+  if(n.kind==='paloMadera'&&n===_nearNode&&Math.hypot(P.x-n.x,P.y-n.y)<52){const bob=Math.sin(Date.now()/220)*1.6;X.fillStyle='#efe0bd';X.fillRect(x-8,y-26+bob,16,16);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(x-7,y-25+bob,14,14);X.fillStyle='#4a2f14';X.font='700 11px Oswald,sans-serif';X.textAlign='center';X.fillText('E',x,y-14+bob)}
  }
  if(typeof drawSurfaceMines==='function')drawSurfaceMines(cx,cy);
 }
@@ -2389,7 +2449,7 @@ function drawPilotChar(c,cx,gy,e,o){
   R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
    const h=handOf(side);c.save();c.translate(Math.round(cx+h[0]*KS),Math.round(gy+(h[1]+bob)*KS));c.scale(KS,KS);
    drawHeldTool(c,tid,side,o.t);c.restore();R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin);
    if(tid==='bate'||tid==='hachaCombate'){const h2=handOf(1-side);Ln2(side===0?7:-7,shoulderY+1,h[0],h[1]-2,shirt,3.2);R2(h[0]-1.6,h[1]-3.6,3.2,3.2,skin)}}}
@@ -2586,7 +2646,7 @@ function drawPilotCharNew(c,cx,gy,e,o){
   hand(h[0],h[1],true,h[0]<0)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
    const h=handOf(side);item(h,()=>drawHeldTool(c,tid,side,o.t));
    if(tid==='bate'||tid==='hachaCombate'){seg(side===0?Q.sh-0.6:-Q.sh+0.6,Q.sho+2,h[0],h[1]-2.4,shirt,4);hand(h[0],h[1]-2.4,true,h[0]<0)}}}
  /* manos libres con deditos visibles */

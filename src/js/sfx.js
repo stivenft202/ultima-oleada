@@ -30,12 +30,25 @@ function sGrowlProx(t){try{const n=Date.now();if(n-lastProxGr<1600)return;lastPr
 /* Arma efectiva para munición y mejoras: con el puño (wi 4) se usa la pistola. */
 const upgWi=()=>P&&P.wi===4?0:P.wi;
 let AU={},AUp={};
-function initAU(){try{if(typeof Audio==='undefined')return;for(const k in SND){AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';AU[k].push(a)}}}catch(e){}}
+/* Audio perezoso (arreglo 2026-12-13): antes initAU creaba 4 copias de
+   CADA sonido (~90 sonidos = ~360 elementos) con preload='auto' y todos
+   competían por cargar a la vez; el clic del menú quedaba al final de
+   la cola y los primeros clics no sonaban. Ahora solo el clic (y el
+   pickup) se precargan de verdad al arrancar; el resto de pools se
+   crean al primer uso de cada sonido (preload='none' hasta entonces),
+   así el primer clic ya suena y la carga inicial es mucho más ligera. */
+function auPool(k){if(!AU[k]){AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='none';AU[k].push(a)}}return AU[k]}
+function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
+ /* Desbloqueo al primer gesto: reanuda el AudioContext sintetizado y
+    «ceba» el clic para que el primer botón ya suene. */
+ const unlock=()=>{try{if(typeof ac==='function'){const c=ac();if(c&&c.resume)c.resume()}}catch(e){}try{const a=AU.click&&AU.click[0];if(a&&a.readyState<2)a.load()}catch(e){}};
+ addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true});
+}catch(e){}}
 /* v = multiplicador de volumen (1 por defecto; los disparos pasan 0.7).
    El volumen se pone en cada uso porque los elementos del pool se comparten
    entre sonidos. Antes los sonidos reales no respetaban el volumen: ahora
    todos los efectos usan el deslizador de efectos (vol). */
-function playAU(k,v){try{const pool=AU[k];if(!pool||!pool.length||mute)return;const a=pool[AUp[k]%pool.length];AUp[k]++;a.volume=vol*(v===undefined?1:v);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function playAU(k,v){try{if(mute||!SND[k])return;const pool=auPool(k);if(!pool.length)return;const a=pool[AUp[k]%pool.length];AUp[k]++;a.volume=vol*(v===undefined?1:v);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 /* Para todos los sonidos reales en curso (gruñidos, gritos): al morir y
    volver al menú principal no debe seguir oyéndose a los zombis. */
 function stopAllAU(){try{for(const k in AU)for(const a of AU[k]){a.pause();a.currentTime=0}flameStopNow();burnStopNow()}catch(e){}}

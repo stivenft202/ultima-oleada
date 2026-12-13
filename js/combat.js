@@ -76,7 +76,7 @@ function axeSwing(){
 }
 function shoot(){if(typeof tryDynamiteClickLight==='function'&&tryDynamiteClickLight())return; /* clic sobre dinamita colocada: encenderla si hay fuego en inventario */
  if(typeof tryTorchWallClick==='function'&&tryTorchWallClick())return; /* clic en pared con antorcha en mano: colocación directa */
- if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(activeMeleeId()){const _mid=activeMeleeId();if(_mid==='axe'||_mid==='hachaPiedra'){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
+ if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(activeMeleeId()){const _mid=activeMeleeId();if(['axe','hachaPiedra','hachaHierro','hachaAcero'].includes(_mid)){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
  const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
  if(w.kind==='flame'){ /* Lanzallamas: cono de fuego desde el cañón, sin bala. */
   if(P.ammo<=0&&!godMode){if(resOf(P.wi)<=0)playNoAmmo();else reload();return}
