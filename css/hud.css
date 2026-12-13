@@ -74,7 +74,7 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 #mmWrap[hidden]{display:none}
 #minimap{position:relative;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.25 * var(--u)) solid var(--gold-dark);box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45);padding:calc(.3 * var(--u))}
 #mmWrap.closed #minimap{display:none}
-#mmCv{display:block;width:calc(13 * var(--u));height:calc(13 * var(--u));image-rendering:pixelated;background:#1c130b}
+#mmCv{pointer-events:auto;cursor:pointer;display:block;width:calc(13 * var(--u));height:calc(13 * var(--u));image-rendering:pixelated;background:#1c130b}
 #mmZoom{position:absolute;right:calc(-1.1 * var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:0}
 #mmWrap button{pointer-events:auto;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink);border:calc(.15 * var(--u)) solid var(--brown-500);font-weight:700;line-height:1;transition:transform .08s,filter .08s}
 #mmZoom button{width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));border-radius:50%}
