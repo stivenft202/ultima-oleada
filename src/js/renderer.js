@@ -985,7 +985,7 @@ function runner(e,sx,sy){const lo=Math.round(Math.sin(e.ph*2.4)*3),d=e.dir,hit=e
  /* piernas flacas con pantalón y zapato, misma geometría */
  const legR=(x,lift)=>{R(x-1,sy-9+lift,5,9-lift,O);R(x,sy-9+lift,3,7-lift,pa);R(x,sy-9+lift,1,7-lift,paL);R(x+2,sy-9+lift,1,7-lift,paD);
   R(x-1,sy-2+lift,5,2,'#241a10');R(x,sy-2+lift,3,1,'#4a3421')};
- if(e.dm&&e.dm.leg){R(sx-4,sy-9,3,3,paD);R(sx-4,sy-7,3,1,skD);legR(sx+1,lo>0?-2:0)}else{legR(sx-4,lo<0?-2:0);legR(sx+1,lo>0?-2:0)}
+ if(e.dm&&e.dm.leg){R(sx-4,sy-9,3,3,paD);R(sx-4,sy-7,3,1,skD);legR(sx+1,lo>0?-3:0)}else{legR(sx-4,lo<0?-3:0);legR(sx+1,lo>0?-3:0)} /* zancada marcada de corredor */
  /* torso flaco */
  R(sx-5+ln,sy-19,10,11,O);R(sx-4+ln,sy-18,8,10,sh);R(sx-4+ln,sy-18,2,10,shL);R(sx+2+ln,sy-18,2,10,shD);
  R(sx-4+ln,sy-18,8,1,shL);R(sx-4+ln,sy-10,8,2,shD);
@@ -1022,19 +1022,27 @@ function runner(e,sx,sy){const lo=Math.round(Math.sin(e.ph*2.4)*3),d=e.dir,hit=e
   }else{const ex=sx+(hd.fx>0?2:-4)+ln*2;R(ex,sy-23,3,3,'#3a0a0a');R(ex+(hd.fx>0?1:0),sy-22,2,2,'#ff2a2a');R(sx+(hd.fx>0?2:-3)+ln*2,sy-19,2,1,'#5a0a0a')}
   zHeadEnd(X);
  }
- /* brazos caídos con las medidas del zombi normal (2026-12-10): manga,
-    antebrazo corto y mano con dedos que termina a la altura del muslo,
-    sin desplazamiento por mirar hacia abajo (antes +7 y llegaban al suelo,
-    parecía en cuclillas). Solo el ataque estira el brazo. Vendas en la 1. */
+ /* Brazos de CORRER (2026-12-12, aspectos nuevos): codos flexionados
+    hacia fuera y puños a la altura del pecho, bombeando alternos en
+    contrafase con las piernas; nunca caídos como el zombi normal.
+    Solo el ataque estira el brazo hacia donde mira. Vendas en la 1. */
  const _ph=e.atkAnim>0?1-e.atkAnim/.8:0,_st=e.atkAnim>0?Math.sin(_ph*Math.PI)*5:0;
  const ax=(d===1?3:d===3?-3:0)+(d===1?_st:d===3?-_st:0),ay=(d===0?-2:0)+(d===2?_st:d===0?-_st:0);
- const armR=(x)=>{R(x-1+ax,sy-18+ay,5,10,O);R(x+ax,sy-17+ay,3,3,sh);R(x+ax,sy-17+ay,1,3,shL);R(x+ax,sy-14+ay,3,1,shD);
-  if(v===1){R(x+ax,sy-13+ay,3,4,'#e8e2d2');R(x+ax,sy-13+ay,1,4,'#f6f0e0');R(x+ax,sy-11+ay,3,1,'#b8b0a0')}
-  else{R(x+ax,sy-13+ay,3,4,sk);R(x+ax,sy-13+ay,1,4,skL);R(x+ax+2,sy-13+ay,1,4,skD)}
-  /* mano como la del normal: palma, nudillos y dedos cortos */
-  R(x-1+ax,sy-9+ay,5,3,O);R(x+ax,sy-9+ay,3,2,sk);R(x+ax,sy-9+ay,3,1,skL);
-  R(x+ax,sy-7+ay,1,1,sk);R(x+2+ax,sy-7+ay,1,1,sk)};
- armR(sx-7);if(!e.dm||!e.dm.arm)armR(sx+4);else{R(sx+3+ax,sy-18+ay,5,4,O);R(sx+4+ax,sy-17+ay,3,2,skD)}
+ const armR=(x,side)=>{const pump=Math.round(Math.sin(e.ph*2.4)*side*2);
+  /* manga en el hombro */
+  R(x-1+ax,sy-18+ay,5,5,O);R(x+ax,sy-17+ay,3,3,sh);R(x+ax,sy-17+ay,1,3,shL);R(x+ax,sy-14+ay,3,1,shD);
+  /* brazo superior en diagonal escalonada hasta el codo, hacia fuera */
+  const ex=x+side+ax,ey=sy-12+ay+pump;
+  R(x-1+ax,sy-14+ay,5,3,O);R(x+ax,sy-14+ay,3,2,sk);R(x+ax,sy-14+ay,1,2,skL);
+  R(ex-1,ey-2,5,4,O);R(ex,ey-2,3,3,sk);R(ex,ey-2,1,3,skL);R(ex+2,ey-2,1,3,skD);
+  /* antebrazo flexionado hacia dentro y arriba, puño junto al pecho */
+  const fx=side<0?ex+2:ex-3,fy=ey-4;
+  R(fx-1,fy-1,6,4,O);
+  if(v===1){R(fx,fy,4,2,'#e8e2d2');R(fx,fy,4,1,'#f6f0e0');R(fx+1,fy,1,2,'#b8b0a0');R(fx+3,fy,1,2,'#b8b0a0')}
+  else{R(fx,fy,4,2,sk);R(fx,fy,4,1,skL);R(fx+(side<0?3:0),fy,1,2,skD)}
+  const hx=side<0?fx+3:fx-1;
+  R(hx-1,fy-2,4,4,O);R(hx,fy-2,2,3,sk);R(hx,fy-2,2,1,skL);R(hx,fy,1,1,skD);R(hx+1,fy,1,1,skD)};
+ armR(sx-7,-1);if(!e.dm||!e.dm.arm)armR(sx+4,1);else{R(sx+3+ax,sy-18+ay,5,4,O);R(sx+4+ax,sy-17+ay,3,2,skD)}
 }
 const ZOMBI_HINCHADO_VARIANTES=[
  {nombre:'Panza oliva, camisa rota',camisa:'#8a8a34',camisaL:'#a8a84c',camisaD:'#5e5e22',pantalon:'#6e5136',pelo:'#4a3826'},

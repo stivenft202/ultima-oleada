@@ -1,3 +1,6 @@
+2026-12-12 21:36:35
+- ZOMBI CORREDOR, ASPECTOS NUEVOS: las 3 variantes (atlético rojo con vendas en los brazos, camiseta negra con franja roja y cresta, chaqueta deportiva azul con gorra hacia atrás) ahora corren de verdad, con los codos flexionados, los puños a la altura del pecho bombeando alternos y la zancada marcada; se distinguen del zombi normal a simple vista. Cada corredor nace con una variante al azar y la conserva; velocidad, vida, daño y comportamiento intactos
+
 2026-12-12 21:32:51
 - EVENTOS ALEATORIOS: nuevo script exclusivo js/random_events.js con el registro de eventos (cada uno con nombre, condiciones y sorteo), un motor de sorteos único y la ficha del meteorito como plantilla para futuros eventos; el dibujo sigue en renderer.js, el guardado en save.js y los sonidos en audio.js
 - METEORITO, REGLAS NUEVAS: la primera vez cae obligatorio entre el día 5 y el 9, solo de día (07:00-18:59), solo en superficie y solo en jungla o pradera, nunca en la base ni cerca de exteriores como el búnker o las ruinas, y nunca encima de ti; si entre el 5 y el 9 no se dan las condiciones, queda pendiente y cae en la primera oportunidad diurna válida
@@ -5,11 +8,3 @@
 
 2026-12-12 21:10:24
 - METEORITO CORREGIDO: la roca y la bola de fuego ahora son una sola cosa, la roca ardiendo con su estela pegada detrás en la misma trayectoria diagonal hasta el impacto; ya no se ven la roca por arriba y el fuego por un lado como dos cosas distintas
-
-
-2026-12-12 19:00:03
-- EVENTO METEORITO: solo en superficie, nunca en cuevas ni búnker; sorteo cada día a las 12:00 con 2% y a las 23:00 con 4% si es de noche y no estás cerca de muros ni de tu base (cerca baja a 2%). Entra en el encuadre, vuela 2 segundos con estela de fuego Pixelbolt y cae en terreno libre cercano, nunca en tu tile ni sobre muros, árboles u objetos
-- ROCA Y CRÁTER PERMANENTES: la roca mide de 5 a 10 tiles, mata a los enemigos en un radio considerable, deja un gran hueco de tierra destruida con pedacitos esparcidos y queda en el mundo al guardar y cargar; nadie puede pisarla, hay que rodearla. Si estás cerca, la onda te hace máximo 25 de daño, nunca muerte instantánea
-- SONIDOS DEL METEORITO: entrada real «meteor flyby» de humanoide9000 (CC0) e impacto grave derivado de «Large explosion» de SamsterBirdies (CC0), en OGG con licencia registrada. Botón DIOS 15 para forzarlo
-- CANCELAR CON CLIC DERECHO: con la fogata prefabricada pegada al cursor, el clic derecho la quita y vuelve al inventario sin perderla; cama y lavabo ya lo hacían y la mesa de trabajo ahora también
-
