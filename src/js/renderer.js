@@ -2596,4 +2596,75 @@ function drawPilotCharNew(c,cx,gy,e,o){
 function meteorRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function drawMeteorCraters(cx,cy){if(typeof placedMeteors==='undefined'||inCave)return;for(const m of placedMeteors){const r=m.d*T/2,sx=m.x-cx,sy=m.y+r*.18-cy;if(sx<-r*2||sx>VW+r*2||sy<-r*2||sy>VH+r*2)continue;const rng=meteorRng(m.seed);X.save();X.fillStyle='rgba(38,28,18,.88)';X.beginPath();X.ellipse(sx,sy,r*1.32,r*.82,0,0,7);X.fill();X.fillStyle='rgba(62,46,30,.9)';X.beginPath();X.ellipse(sx,sy,r*1.14,r*.68,0,0,7);X.fill();X.fillStyle='rgba(24,17,11,.92)';X.beginPath();X.ellipse(sx,sy,r*.92,r*.54,0,0,7);X.fill();for(let i=0;i<46;i++){const a=rng()*6.283,dd=r*(.95+rng()*.85),px=sx+Math.cos(a)*dd,py=sy+Math.sin(a)*dd*.62,s=2+rng()*6;X.fillStyle=['#5a4632','#7a6248','#3e3226','#8a7460'][i%4];X.beginPath();X.moveTo(px-s,py);X.lineTo(px,py-s*.7);X.lineTo(px+s,py);X.lineTo(px,py+s*.55);X.closePath();X.fill()}for(let i=0;i<26;i++){const a=rng()*6.283,dd=r*(.4+rng()*.7),px=sx+Math.cos(a)*dd,py=sy+Math.sin(a)*dd*.6;X.fillStyle='rgba(255,122,42,'+(.12+rng()*.2)+')';X.fillRect(px,py,3,2)}X.restore()}}
 function drawMeteorRock(m,cx,cy){const r=m.d*T/2,sx=m.x-cx,baseY=m.y+r*.55-cy;if(sx<-r*2||sx>VW+r*2||baseY<-r*2.4||baseY>VH+r*2)return;const rng=meteorRng(m.seed^0x51ab);const pts=[];const n=11;for(let i=0;i<n;i++){const a=Math.PI*(i/(n-1));const wob=.82+rng()*.3;pts.push([sx-Math.cos(a)*r*.84*wob,baseY-Math.sin(a)*r*1.28*wob])}X.save();X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(sx,baseY+4,r*.98,r*.2,0,0,7);X.fill();X.beginPath();X.moveTo(sx-r*.95,baseY);for(const p of pts)X.lineTo(p[0],p[1]);X.lineTo(sx+r*.95,baseY);X.closePath();X.fillStyle='#4a4038';X.fill();X.clip();for(let i=0;i<26;i++){const px=sx+(rng()*2-1)*r*.9,py=baseY-rng()*r*1.05,s=r*(.1+rng()*.24);X.fillStyle=['#5d5044','#3a322a','#6e5f4e','#2e2822','#7a6a56'][i%5];X.beginPath();X.moveTo(px-s,py);X.lineTo(px,py-s*.8);X.lineTo(px+s,py+s*.2);X.lineTo(px-s*.2,py+s*.7);X.closePath();X.fill()}X.fillStyle='rgba(255,214,170,.20)';X.beginPath();X.ellipse(sx-r*.34,baseY-r*.78,r*.4,r*.26,-.5,0,7);X.fill();X.strokeStyle='rgba(255,110,36,.55)';X.lineWidth=2;for(let i=0;i<6;i++){let px=sx+(rng()*2-1)*r*.6,py=baseY-r*(.25+rng()*.6);X.beginPath();X.moveTo(px,py);for(let j=0;j<4;j++){px+=(rng()*2-1)*r*.16;py+=rng()*r*.14;X.lineTo(px,py)}X.stroke()}X.restore();X.save();X.strokeStyle='rgba(20,14,10,.8)';X.lineWidth=2;X.beginPath();X.moveTo(sx-r*.95,baseY);for(const p of pts)X.lineTo(p[0],p[1]);X.lineTo(sx+r*.95,baseY);X.stroke();X.restore()}
-function drawMeteorFall(cx,cy){if(typeof meteorFx==='undefined'||!meteorFx||inCave)return;const fx=meteorFx,p=Math.min(1,fx.t/fx.dur),e=p*p*(3-2*p)*.35+p*.65;const x=fx.sx+(fx.x-fx.sx)*e-cx,y=fx.sy+(fx.y-fx.sy)*e-cy;const r=fx.d*T/2*(.55+.45*p);X.save();X.fillStyle='rgba(0,0,0,'+(.12+.3*p)+')';X.beginPath();X.ellipse(fx.x-cx,fx.y+r*.2-cy,r*.9*p+8,r*.28*p+3,0,0,7);X.fill();const im=(typeof explosionImg==='function')?explosionImg():null;if(im&&im.complete&&im.naturalWidth){X.imageSmoothingEnabled=false;for(let i=4;i>=1;i--){const pp=Math.max(0,p-i*.055),ee=pp*pp*(3-2*pp)*.35+pp*.65;const tx=fx.sx+(fx.x-fx.sx)*ee-cx,ty=fx.sy+(fx.y-fx.sy)*ee-cy;const f=Math.min(31,Math.floor((fx.t-i*.09>0?fx.t-i*.09:0)/.042)%32);const w=r*2.5*(1-i*.13);X.globalAlpha=.75-i*.13;X.drawImage(im,(f%8)*64,Math.floor(f/8)*64,64,64,tx-w/2,ty-w/2,w,w)}X.globalAlpha=1}const g=X.createRadialGradient(x,y,2,x,y,r*1.7);g.addColorStop(0,'rgba(255,233,160,.85)');g.addColorStop(.45,'rgba(255,140,50,.45)');g.addColorStop(1,'rgba(255,90,30,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,r*1.7,0,7);X.fill();const m={x:fx.x,y:fx.y,d:fx.d*(.55+.45*p),seed:fx.seed};const saveY=m.y;m.y=y+cy-r*.55;drawMeteorRock(m,cx,cy);m.y=saveY;X.restore()}
+function drawMeteorFall(cx,cy){
+ /* Corrección 2026-12-12 (Stiven: «la roca aparece por arriba y la bola
+    de fuego por un lado a la izquierda, parecen dos cosas distintas»):
+    la roca se dibujaba en la X del impacto mientras el fuego seguía la
+    trayectoria. Ahora roca, bola de fuego y estela son UN SOLO CUERPO:
+    el centro de la roca ES el centro de la bola de fuego, y la estela
+    sale pegada detrás de la roca en la misma diagonal de caída. */
+ if(typeof meteorFx==='undefined'||!meteorFx||inCave)return;
+ const fx=meteorFx,p=Math.min(1,fx.t/fx.dur),e=p*p*(3-2*p)*.35+p*.65;
+ /* posición actual del cuerpo en pantalla (una sola para todo) */
+ const x=fx.sx+(fx.x-fx.sx)*e-cx,y=fx.sy+(fx.y-fx.sy)*e-cy;
+ const r=fx.d*T/2*(.55+.45*p);
+ /* dirección de caída (diagonal) y su contraria: hacia ahí va la estela */
+ const dl=Math.hypot(fx.x-fx.sx,fx.y-fx.sy)||1,ux=(fx.x-fx.sx)/dl,uy=(fx.y-fx.sy)/dl;
+ X.save();
+ /* sombra en el punto de impacto, crece al acercarse */
+ X.fillStyle='rgba(0,0,0,'+(.12+.3*p)+')';
+ X.beginPath();X.ellipse(fx.x-cx,fx.y+r*.2-cy,r*.9*p+8,r*.28*p+3,0,0,7);X.fill();
+ /* ESTELA: cono de fuego pegado detrás de la roca, en la misma diagonal.
+    Nace en el centro de la roca (sin hueco) y se afina hacia atrás. */
+ const tailLen=r*4.6,steps=14;
+ for(let i=steps;i>=0;i--){
+  const f=i/steps;                       /* 0 = en la roca, 1 = punta trasera */
+  const tx=x-ux*tailLen*f,ty=y-uy*tailLen*f;
+  const rad=r*(1.05-.82*f)*(0.92+0.08*Math.sin(fx.t*22-i*1.7));
+  const g=X.createRadialGradient(tx,ty,1,tx,ty,Math.max(2,rad));
+  const a=.62*(1-f)+.06;
+  g.addColorStop(0,'rgba(255,214,130,'+a+')');
+  g.addColorStop(.45,'rgba(255,128,40,'+(a*.75)+')');
+  g.addColorStop(1,'rgba(200,60,20,0)');
+  X.fillStyle=g;X.beginPath();X.arc(tx,ty,Math.max(2,rad),0,7);X.fill();
+ }
+ /* hoja Pixelbolt de explosión como lenguas de fuego sobre la estela,
+    centradas EN la trayectoria y pegadas al cuerpo (nunca a un lado) */
+ const im=(typeof explosionImg==='function')?explosionImg():null;
+ if(im&&im.complete&&im.naturalWidth){
+  X.imageSmoothingEnabled=false;
+  for(let i=3;i>=0;i--){
+   const back=r*(0.55+i*0.95);
+   const tx=x-ux*back,ty=y-uy*back;
+   const fr=Math.min(31,Math.floor(Math.max(0,fx.t-i*.09)/.042)%32);
+   const w=r*2.15*(1-i*.17);
+   X.globalAlpha=.82-i*.18;
+   X.drawImage(im,(fr%8)*64,Math.floor(fr/8)*64,64,64,tx-w/2,ty-w/2,w,w);
+  }
+  X.globalAlpha=1;
+ }
+ /* resplandor centrado en la roca */
+ const g2=X.createRadialGradient(x,y,2,x,y,r*1.7);
+ g2.addColorStop(0,'rgba(255,233,160,.85)');
+ g2.addColorStop(.45,'rgba(255,140,50,.45)');
+ g2.addColorStop(1,'rgba(255,90,30,0)');
+ X.fillStyle=g2;X.beginPath();X.arc(x,y,r*1.7,0,7);X.fill();
+ /* LA ROCA en la posición actual del cuerpo: su centro visual coincide
+    con el centro de la bola de fuego (x,y). drawMeteorRock dibuja desde
+    baseY=m.y+r*.55-cy hacia arriba ~r*1.28, así que m.y se ajusta para
+    que el centro de la roca caiga justo en (x,y). */
+ const m={x:x+cx,y:y+cy+r*.09,d:fx.d*(.55+.45*p),seed:fx.seed};
+ drawMeteorRock(m,cx,cy);
+ /* llamas delanteras lamiendo el frente de la roca (mismo cuerpo) */
+ for(let i=0;i<7;i++){
+  const a=Math.atan2(uy,ux)+(i-3)*.42+Math.sin(fx.t*18+i*2.1)*.12;
+  const fx2=x+Math.cos(a)*r*.78,fy2=y+Math.sin(a)*r*.78;
+  const rad=r*(.34-.05*Math.abs(i-3));
+  const g3=X.createRadialGradient(fx2,fy2,1,fx2,fy2,Math.max(2,rad));
+  g3.addColorStop(0,'rgba(255,226,150,.75)');
+  g3.addColorStop(.55,'rgba(255,130,45,.45)');
+  g3.addColorStop(1,'rgba(255,90,30,0)');
+  X.fillStyle=g3;X.beginPath();X.arc(fx2,fy2,Math.max(2,rad),0,7);X.fill();
+ }
+ X.restore();
+}
