@@ -393,10 +393,10 @@ function drawHeldTool(c,id,side,t){
  }else if(id==='martillo'||id==='martilloPiedra'){
   Ln(-sg*2,4.5,sg*4,-7.5,'#7a5230',2.4);
   if(id==='martilloPiedra'){Rc(sg*4-5.5,-11.5,11,5,'#7d7d76');Rc(sg*4-5.5,-11.5,11,1.6,'#b8b8ae');Rc(sg*4-5.5,-7.8,11,1.3,'#55554f')}else{Rc(sg*4-5,-11,10,4.4,'#8a919c');Rc(sg*4-5,-11,10,1.4,'#c8ccd4')}
- }else if(id==='machete'||id==='katana'||id==='cuchilloCaza'){
+ }else if(id==='machete'||id==='katana'||id==='cuchilloCaza'||id==='cuchilloPiedra'){
   Ln(-sg*2,5,sg*3,-7,'#4a2f16',2.4);
-  c.fillStyle=id==='katana'?'#d8dce2':id==='machete'?'#b8c4d0':'#c8ccd4';
-  c.beginPath();c.moveTo(sg*3,-7);c.lineTo(sg*(id==='cuchilloCaza'?9:13),-4);c.lineTo(sg*3,-2);c.closePath();c.fill();
+  c.fillStyle=id==='katana'?'#d8dce2':id==='machete'?'#b8c4d0':id==='cuchilloPiedra'?'#9a9a92':'#c8ccd4';
+  c.beginPath();c.moveTo(sg*3,-7);c.lineTo(sg*((id==='cuchilloCaza'||id==='cuchilloPiedra')?9:13),-4);c.lineTo(sg*3,-2);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.6)';c.fillRect(sg>0?4:-5,-6,1,2);
  }else if(id==='bate'){
   Ln(-sg*2,5,sg*2,-6,'#a8804a',2.6);c.fillStyle='#c49a5a';c.beginPath();c.ellipse(sg*3,-9,2.6,5,sg*.2,0,7);c.fill();
@@ -664,7 +664,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
   R2(g1x-1.6,g1y-1.6,3.2,3.2,skin);R2(g2x-1.6,g2y-1.6,3.2,3.2,skin)}
  if(pl&&!axeOn&&o.mining===undefined)for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(melee2&&(tid==='bate'||tid==='hachaCombate'))continue; /* ya dibujada al frente con dos manos */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    let fx=(side===0?-11.5:11.5)+lx,fy=-16.5+bob2;
    /* Reparando un muro (2026-12-13): la mano del martillo golpea hacia
       el muro en ciclos de 0,45 s, una sola mano, tocándolo al final
@@ -2624,7 +2624,7 @@ function drawPilotChar(c,cx,gy,e,o){
   R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    const h=handOf(side);c.save();c.translate(Math.round(cx+h[0]*KS),Math.round(gy+(h[1]+bob)*KS));c.scale(KS,KS);
    drawHeldTool(c,tid,side,o.t);c.restore();R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin);
    if(tid==='bate'||tid==='hachaCombate'){const h2=handOf(1-side);Ln2(side===0?7:-7,shoulderY+1,h[0],h[1]-2,shirt,3.2);R2(h[0]-1.6,h[1]-3.6,3.2,3.2,skin)}}}
@@ -2821,7 +2821,7 @@ function drawPilotCharNew(c,cx,gy,e,o){
   hand(h[0],h[1],true,h[0]<0)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    const h=handOf(side);item(h,()=>drawHeldTool(c,tid,side,o.t));
    if(tid==='bate'||tid==='hachaCombate'){seg(side===0?Q.sh-0.6:-Q.sh+0.6,Q.sho+2,h[0],h[1]-2.4,shirt,4);hand(h[0],h[1]-2.4,true,h[0]<0)}}}
  /* manos libres con deditos visibles */

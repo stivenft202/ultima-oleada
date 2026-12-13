@@ -16,7 +16,7 @@ function dismemberChance(z,w){
      ametralladora, revólver y bengalas NO mutilan; escopeta, rifle,
      fusil de caza y recortada sí; machete y katana sí; lanzacohetes sí. */
   if(w===0||w===2||w===7||w===5||w===8)return 0; /* pistola, subfusil, ametralladora, revólver, bengalas */
-  if(w==='bate'||w==='cuchilloCaza')return 0;
+  if(w==='bate'||w==='cuchilloCaza'||w==='cuchilloPiedra')return 0;
   let c=0.14; /* antes 0.28: se veían más mutilaciones que cadáveres */
   if(w===1)c+=0.10;else if(w===3)c+=0.12;else if(w===6)c+=0.10;else if(w===9)c+=0.10;else if(w===11)c+=0.20;else if(w===12)c+=0.05;
   else if(w==='machete')c+=0.12;else if(w==='katana')c+=0.10;else if(w==='hachaCombate')c+=0.06;else if(w===4)c-=0.03;else if(w==='axe'||w==='hachaPiedra')c-=0.03;

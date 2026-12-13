@@ -98,6 +98,7 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='hachaCombate'){R(28,14,6,26,PALETTE.brown500);R(18,12,26,10,PALETTE.steel);R(18,12,26,2,PALETTE.goldLight);R(26,22,10,4,PALETTE.steelDark);R(28,40,6,6,PALETTE.brown700)}
  else if(id==='katana'){R(12,36,10,5,PALETTE.brown700);R(20,28,30,4,PALETTE.metal);R(20,28,30,1,'#ffffff');R(48,26,4,3,PALETTE.steelDark);R(20,26,4,4,PALETTE.goldLight)}
  else if(id==='cuchilloCaza'){R(12,34,10,5,PALETTE.brown700);R(20,28,18,4,PALETTE.metal);R(20,28,18,1,'#ffffff');R(36,26,4,3,PALETTE.steelDark)}
+ else if(id==='cuchilloPiedra'){R(10,35,12,5,'#4e3418');R(12,34,9,2,'#7a5a34');R(20,31,7,6,'#6e6e66');R(25,28,8,7,'#8a8a82');R(31,25,8,6,'#a8a8a0');R(37,23,6,4,'#c8c8c0');R(24,31,4,2,'#d8d8d0');R(30,28,4,2,'#e8e8e0');R(21,36,5,2,'#4a4a44')}
  else if(id==='fist'){R(22,32,20,8,PALETTE.steelDark);R(22,32,20,2,PALETTE.metal);R(16,14,32,18,PALETTE.skin);R(16,14,32,2,PALETTE.goldLight);R(16,28,32,4,PALETTE.skinDark);R(17,10,6,6,PALETTE.goldLight);R(25,9,6,7,PALETTE.goldLight);R(33,9,6,7,PALETTE.goldLight);R(41,10,6,6,PALETTE.goldLight);R(23,10,1,6,PALETTE.skinDark);R(31,9,1,7,PALETTE.skinDark);R(39,10,1,6,PALETTE.skinDark);R(23,16,1,12,PALETTE.skinDark);R(31,16,1,12,PALETTE.skinDark);R(39,16,1,12,PALETTE.skinDark);R(16,22,22,5,PALETTE.parchmentDark);R(16,22,22,2,PALETTE.goldLight);R(16,22,22,1,PALETTE.parchment);R(16,30,22,2,PALETTE.skinDark)}
 }
 /* ---------- ICONOS PEQUEÑOS DEL HUD (16x16) ---------- */

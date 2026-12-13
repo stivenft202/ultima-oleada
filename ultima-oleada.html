@@ -1395,7 +1395,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-13 18:00';
+const LAST_UPDATE_TEXT='2026-12-13 18:29';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
@@ -6980,7 +6980,7 @@ function playShot(wi){const w=typeof WP!=='undefined'?WP[wi]:null;const snd=w&&w
  if(snd&&typeof SND!=='undefined'&&SND[snd]){playAU(snd,SHOT_VOL);return}
  if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else if(wi===3)playAU('rifleShot',SHOT_VOL);else sShot()} /* rifle = rifle-shot.ogg, sonido propio (orden 2026-12-12; la recarga sí es la de la escopeta) */
 function playReload(wi){const _rs={5:'revolver_recarga',6:'fusil_caza_recarga',7:'ametralladora_recarga',9:'escopeta_recortada_recarga',10:'lanzallamas_recarga',11:'lanzacohetes_recarga',12:'ballesta_recarga'}; /* lanzallamas: su recarga propia de 2 s (orden 2026-12-12) */if(_rs[wi]){playAU(_rs[wi]);return}if(wi===0)playAU('pistolReload');else if(wi===1||wi===3)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()} /* recarga del rifle = la de la escopeta, mismo archivo shotgunReload.ogg (orden 2026-12-12; antes caía al sonido sintético sRel) */
-function playMeleeSnd(id){const _m={machete:'machete_corte',katana:'katana_corte',cuchilloCaza:'cuchillo_caza',hachaCombate:'hacha_combate'};if(id==='bate'){/* Balanceo en el aire (Stiven 2026-12-11 18:14): alterna al azar entre Aire 2 y Aire 3 (qubodup, CC0). El hit NO suena aquí: playMeleeSnd se llama al balancear, antes de saber si golpea; el hit lo pondrá otro agente. */playAU(Math.random()<.5?'bate_aire2':'bate_aire3');return}if(_m[id])playAU(_m[id])}
+function playMeleeSnd(id){const _m={machete:'machete_corte',katana:'katana_corte',cuchilloCaza:'cuchillo_caza',cuchilloPiedra:'cuchillo_caza',hachaCombate:'hacha_combate'};if(id==='bate'){/* Balanceo en el aire (Stiven 2026-12-11 18:14): alterna al azar entre Aire 2 y Aire 3 (qubodup, CC0). El hit NO suena aquí: playMeleeSnd se llama al balancear, antes de saber si golpea; el hit lo pondrá otro agente. */playAU(Math.random()<.5?'bate_aire2':'bate_aire3');return}if(_m[id])playAU(_m[id])}
 let noAmmoLast=0;
 function playNoAmmo(){try{const now=Date.now();if(now-noAmmoLast<500)return;noAmmoLast=now;playAU('noAmmo')}catch(e){}}
 /* Pasos según el suelo bajo el personaje: baldosas (94-97 y superficies duras) o hierba. La hierba elige al azar entre step_grass1.ogg y step_grass2.ogg. Dirt no se usa por ahora en ningún bioma: tierra, pantano, arena y cueva no suenan. Todos los pasos suenan un 20% más bajos (×0.8). */
@@ -7275,7 +7275,7 @@ try{const tp=$('godTp');if(tp&&tp.addEventListener){tp.addEventListener('click',
 try{const gb=$('godBar');if(gb&&gb.addEventListener){gb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.god-btn');if(b)godBarAction(+b.dataset.god)});gb.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.god-btn');const tip=$('godBarTip');if(!b){tip.hidden=true;return}tip.textContent=GOD_BAR_TIPS[+b.dataset.god]||'';tip.hidden=false});gb.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.god-btn');if(!b)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.god-btn'):null;if(to!==b)$('godBarTip').hidden=true})}}catch(e){}
 function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal;hordeQueue.length=0;for(const z of Z){if(!z.dead){z.hp=0;z.dead=1}}reap();waveClear()}
 /* DIOS F8: un objeto de cada tipo (sin armas ni munición) sobre el personaje. */
-const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','hachaPiedra','hachaHierro','hachaAcero','paloMadera','barraHierro','barraAcero','martilloPiedra','martillo','antorcha','picoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','muro','puerta','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','cama','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','log','tablon','piedra','arena','cemento','bloqueMarmol','bloqueArcilla','fibra','tela','yesca','resina','menaCobre','carbon','menaHierro','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','hornoPiedra','banderaBase','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana'];
+const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','hachaPiedra','cuchilloPiedra','hachaHierro','hachaAcero','paloMadera','barraHierro','barraAcero','martilloPiedra','martillo','antorcha','picoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','muro','puerta','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','cama','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','log','tablon','piedra','arena','cemento','bloqueMarmol','bloqueArcilla','fibra','tela','yesca','resina','menaCobre','carbon','menaHierro','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','hornoPiedra','banderaBase','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana'];
 let godQtyId=null,godQtyN=1,godCat='all';
 function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi!==4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res;if(gameMode==='supervivencia')invAdd(WP[wi].ammo,WP[wi].res)}const ok=invAdd(id,(isUniqueId(id)||isHandId(id)||id==='trapo'||id==='trapo_sucio')?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
 function openGodInv(){if(!godMode||st!=='play')return;hideGameTooltips();try{document.querySelectorAll('#godCats [data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true))}catch(e){}const g=$('godInvGrid');g.innerHTML='';g.scrollTop=0;g.onscroll=()=>{$('godTip').hidden=true};GOD_ITEMS.filter(id=>godCat==='all'||(typeof invCatOf==='function'&&invCatOf(id)===godCat)).forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
@@ -7486,11 +7486,11 @@ const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
    por talada, caída inclinándose lejos del jugador, pila de 4-5
    troncos recogible con E, y rebrote lejos de pantalla. */
 const AXE_DMG=18,AXE_RATE=.55,AXE_RANGE=58;
-const MELEE_DMG={axe:18,hachaPiedra:11,hachaHierro:22,hachaAcero:37, /* hachas en combate: piedra 11 (6+5), hierro 22 y acero 37: misma proporción factor 11/6≈1,83 sobre 12 y 20, redondeando (2026-12-13) */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:18};
-const MELEE_NAME={axe:'HACHA',hachaPiedra:'HACHA DE PIEDRA',hachaHierro:'HACHA DE HIERRO',hachaAcero:'HACHA DE ACERO',martilloPiedra:'MARTILLO DE PIEDRA',martillo:'MARTILLO DE HIERRO',picoCobre:'PICO DE COBRE',picoHierro:'PICO DE HIERRO',machete:'MACHETE',bate:'BATE DE BÉISBOL',hachaCombate:'HACHA DE COMBATE',katana:'KATANA',cuchilloCaza:'CUCHILLO DE CAZA'};
-const MELEE_RANGE={axe:58,hachaPiedra:58,hachaHierro:58,hachaAcero:58,martilloPiedra:58,martillo:58,picoCobre:58,picoHierro:58,machete:62,bate:66,hachaCombate:64,katana:66,cuchilloCaza:52};
-const MELEE_RATE={axe:.55,hachaPiedra:.55,hachaHierro:.5,hachaAcero:.45,martilloPiedra:.6,martillo:.55,picoCobre:.55,picoHierro:.55,machete:.45,bate:.6,hachaCombate:.7,katana:.38,cuchilloCaza:.3};
-const MELEE_HANDS={machete:1,bate:2,hachaCombate:2,katana:1,cuchilloCaza:1}; /* solo las 5 nuevas: las herramientas viejas no cambian de manos */
+const MELEE_DMG={axe:18,hachaPiedra:11,hachaHierro:22,hachaAcero:37, /* hachas en combate: piedra 11 (6+5), hierro 22 y acero 37: misma proporción factor 11/6≈1,83 sobre 12 y 20, redondeando (2026-12-13) */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:26,cuchilloPiedra:14} /* cuchillos: piedra 14 = hacha de piedra 11+3; caza 26 por 2 barras de hierro, bajo machete 30 y katana 34 */;
+const MELEE_NAME={axe:'HACHA',hachaPiedra:'HACHA DE PIEDRA',hachaHierro:'HACHA DE HIERRO',hachaAcero:'HACHA DE ACERO',martilloPiedra:'MARTILLO DE PIEDRA',martillo:'MARTILLO DE HIERRO',picoCobre:'PICO DE COBRE',picoHierro:'PICO DE HIERRO',machete:'MACHETE',bate:'BATE DE BÉISBOL',hachaCombate:'HACHA DE COMBATE',katana:'KATANA',cuchilloCaza:'CUCHILLO DE CAZA',cuchilloPiedra:'CUCHILLO DE PIEDRA'};
+const MELEE_RANGE={axe:58,hachaPiedra:58,hachaHierro:58,hachaAcero:58,martilloPiedra:58,martillo:58,picoCobre:58,picoHierro:58,machete:62,bate:66,hachaCombate:64,katana:66,cuchilloCaza:52,cuchilloPiedra:50};
+const MELEE_RATE={axe:.55,hachaPiedra:.55,hachaHierro:.5,hachaAcero:.45,martilloPiedra:.6,martillo:.55,picoCobre:.55,picoHierro:.55,machete:.45,bate:.6,hachaCombate:.7,katana:.38,cuchilloCaza:.3,cuchilloPiedra:.34};
+const MELEE_HANDS={machete:1,bate:2,hachaCombate:2,katana:1,cuchilloCaza:1,cuchilloPiedra:1}; /* solo las 5 nuevas: las herramientas viejas no cambian de manos */
 function activeMeleeId(){const h=hotbar[activeHand];return h&&MELEE_DMG[h.id]!==undefined?h.id:null}
 let treeState={},logPiles=[],leafGround=[],playT=0;
 const TREE_LEAF={roble:'#3f7a34',pino:'#2c5a34',palmera:'#4a9a44',sauce:'#6aa84a',ceiba:'#3a7a3a',abedul:'#7ab84a',cipres:'#3a6a44',saguaro:'#5a9a5a',mezquite:'#7a9a4a',datilera:'#c83a1e',alamo:'#6ab84a',caoba:'#2f6a30',bambu:'#7ac84a',manglar:'#3a7a44',jacaranda:'#8a6ac8',platano:'#5ab84a'};
@@ -9755,7 +9755,7 @@ function dismemberChance(z,w){
      ametralladora, revólver y bengalas NO mutilan; escopeta, rifle,
      fusil de caza y recortada sí; machete y katana sí; lanzacohetes sí. */
   if(w===0||w===2||w===7||w===5||w===8)return 0; /* pistola, subfusil, ametralladora, revólver, bengalas */
-  if(w==='bate'||w==='cuchilloCaza')return 0;
+  if(w==='bate'||w==='cuchilloCaza'||w==='cuchilloPiedra')return 0;
   let c=0.14; /* antes 0.28: se veían más mutilaciones que cadáveres */
   if(w===1)c+=0.10;else if(w===3)c+=0.12;else if(w===6)c+=0.10;else if(w===9)c+=0.10;else if(w===11)c+=0.20;else if(w===12)c+=0.05;
   else if(w==='machete')c+=0.12;else if(w==='katana')c+=0.10;else if(w==='hachaCombate')c+=0.06;else if(w===4)c-=0.03;else if(w==='axe'||w==='hachaPiedra')c-=0.03;
@@ -10186,6 +10186,7 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='hachaCombate'){R(28,14,6,26,PALETTE.brown500);R(18,12,26,10,PALETTE.steel);R(18,12,26,2,PALETTE.goldLight);R(26,22,10,4,PALETTE.steelDark);R(28,40,6,6,PALETTE.brown700)}
  else if(id==='katana'){R(12,36,10,5,PALETTE.brown700);R(20,28,30,4,PALETTE.metal);R(20,28,30,1,'#ffffff');R(48,26,4,3,PALETTE.steelDark);R(20,26,4,4,PALETTE.goldLight)}
  else if(id==='cuchilloCaza'){R(12,34,10,5,PALETTE.brown700);R(20,28,18,4,PALETTE.metal);R(20,28,18,1,'#ffffff');R(36,26,4,3,PALETTE.steelDark)}
+ else if(id==='cuchilloPiedra'){R(10,35,12,5,'#4e3418');R(12,34,9,2,'#7a5a34');R(20,31,7,6,'#6e6e66');R(25,28,8,7,'#8a8a82');R(31,25,8,6,'#a8a8a0');R(37,23,6,4,'#c8c8c0');R(24,31,4,2,'#d8d8d0');R(30,28,4,2,'#e8e8e0');R(21,36,5,2,'#4a4a44')}
  else if(id==='fist'){R(22,32,20,8,PALETTE.steelDark);R(22,32,20,2,PALETTE.metal);R(16,14,32,18,PALETTE.skin);R(16,14,32,2,PALETTE.goldLight);R(16,28,32,4,PALETTE.skinDark);R(17,10,6,6,PALETTE.goldLight);R(25,9,6,7,PALETTE.goldLight);R(33,9,6,7,PALETTE.goldLight);R(41,10,6,6,PALETTE.goldLight);R(23,10,1,6,PALETTE.skinDark);R(31,9,1,7,PALETTE.skinDark);R(39,10,1,6,PALETTE.skinDark);R(23,16,1,12,PALETTE.skinDark);R(31,16,1,12,PALETTE.skinDark);R(39,16,1,12,PALETTE.skinDark);R(16,22,22,5,PALETTE.parchmentDark);R(16,22,22,2,PALETTE.goldLight);R(16,22,22,1,PALETTE.parchment);R(16,30,22,2,PALETTE.skinDark)}
 }
 /* ---------- ICONOS PEQUEÑOS DEL HUD (16x16) ---------- */
@@ -10255,7 +10256,7 @@ let eqArmor=false,eqBoots=false,invTab='inventario',charSub='equipo',charCtxKey=
 const HBW=['pistol','esc','smg','rif','fist','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta']; /* ids de armas por índice (wi) */
 const hbWi=id=>HBW.indexOf(id);
 const isWeaponId=id=>id==='pistol'||id==='esc'||id==='smg'||id==='rif'||id==='revolver'||id==='fusilCaza'||id==='ametralladora'||id==='bengalas'||id==='recortada'||id==='lanzallamas'||id==='lanzacohetes'||id==='ballesta';
-const isMeleeId=id=>['machete','bate','hachaCombate','katana','cuchilloCaza'].includes(id);
+const isMeleeId=id=>['machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(id);
 /* Manos que exige un arma (1 o 2). Las herramientas viejas no se tocan. */
 function handsOf(id){const wi=hbWi(id);if(wi>=0&&wi!==4)return (typeof WP!=='undefined'&&WP[wi].hands)||1;if(isMeleeId(id))return (typeof MELEE_HANDS!=='undefined'&&MELEE_HANDS[id])||1;return 1}
 function needsBothHands(id){return handsOf(id)===2}
@@ -10277,7 +10278,8 @@ if(id==='machete')return{n:'MACHETE',d:'Cuerpo a cuerpo · Daño 30 · Puede mut
 if(id==='bate')return{n:'BATE DE BÉISBOL',d:'Cuerpo a cuerpo · Daño 22',hands:'Dos manos'};
 if(id==='hachaCombate')return{n:'HACHA DE COMBATE',d:'Cuerpo a cuerpo · Daño 38',hands:'Dos manos'};
 if(id==='katana')return{n:'KATANA',d:'Cuerpo a cuerpo · Daño 34 · Puede mutilar',hands:'Una mano'};
-if(id==='cuchilloCaza')return{n:'CUCHILLO DE CAZA',d:'Cuerpo a cuerpo · Daño 18',hands:'Una mano'};
+if(id==='cuchilloCaza')return{n:'CUCHILLO DE CAZA',d:'Cuerpo a cuerpo · Daño 26',hands:'Una mano'};
+if(id==='cuchilloPiedra')return{n:'CUCHILLO DE PIEDRA',d:'Cuerpo a cuerpo · Daño 14',hands:'Una mano'};
 if(id==='balasRevolver')return{n:'BALAS DE REVÓLVER',d:'Munición para el revólver'};
 if(id==='balasCaza')return{n:'BALAS DE CAZA',d:'Munición para el fusil de caza'};
 if(id==='balasLMG')return{n:'BALAS DE AMETRALLADORA',d:'Munición para la ametralladora ligera'};
@@ -10320,7 +10322,7 @@ if(id==='flechas')return{n:'VIROTES DE BALLESTA',d:'Virotes para la ballesta · 
  if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · '+fruitFx('frutaLunar')};if(id==='arena')return{n:'ARENA',d:'Material de fabricación'};if(id==='cemento')return{n:'CEMENTO AGLUTINANTE',d:'Material de fabricación'};if(id==='bloqueMarmol')return{n:'BLOQUE DE MÁRMOL',d:'Material de fabricación'};if(id==='bloqueArcilla')return{n:'BLOQUE DE ARCILLA',d:'Material de fabricación'};if(id==='baldosaMadera')return{n:'BALDOSA DE MADERA',d:'Piso de madera · Clic en la barra y en el suelo'};if(id==='baldosaCemento')return{n:'BALDOSA DE CEMENTO',d:'Piso de cemento · Clic en la barra y en el suelo'};if(id==='baldosaMarmol')return{n:'BALDOSA DE MÁRMOL',d:'Piso de mármol · Clic en la barra y en el suelo'};if(id==='baldosaCeramica')return{n:'BALDOSA DE CERÁMICA',d:'Piso de cerámica · Clic en la barra y en el suelo'};if(id==='resina')return{n:'RESINA',d:'Material para fabricar antorchas'};if(id==='yesca')return{n:'YESCA',d:'Material de fabricación'};if(id==='antorcha')return{n:'ANTORCHA',d:'ilumina en tu mano o colócala en una pared'};if(id==='carbon')return{n:'CARBÓN',d:'Combustible · Mina de carbón'};if(id==='menaPlata')return{n:'MENA DE PLATA',d:'Material de fabricación · Mina de plata'};if(id==='menaAcero')return{n:'MENA DE ACERO',d:'Material de fabricación · Mina de acero'};if(id==='menaOro')return{n:'MENA DE ORO',d:'Material valioso · Mina de oro'};if(id==='cristalCuarzo')return{n:'CRISTAL DE CUARZO',d:'Cristal raro · Mina de cristal'};if(id==='obsidiana')return{n:'OBSIDIÁNA',d:'Roca negra épica · Mina de obsidiana'};if(id==='diamante')return{n:'DIAMANTE',d:'Gema legendaria · Muy raro en la mina de obsidiana'};if(id==='picoPiedra')return{n:'PICO DE PIEDRA',d:'Extrae mineral de cobre'};if(id==='picoPlata')return{n:'PICO DE PLATA',d:'Extrae también hierro y acero'};if(id==='picoAcero')return{n:'PICO DE ACERO',d:'Extrae también plata y oro'};if(id==='picoOro')return{n:'PICO DE ORO',d:'Extrae también acero y cristal'};if(id==='picoCristal')return{n:'PICO DE CRISTAL',d:'Extrae cualquier mineral menos diamante'};if(id==='fibra')return{n:'FIBRA',d:'De plantitas y arbustos · Para hacer tela'};if(id==='tela')return{n:'ROLLO DE TELA',d:'Tejida con fibra · Para fabricar la cama'};if(id==='cama')return{n:'CAMA',d:'Para descansar · Clic en la barra para colocarla · Ocupa 2 tiles'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles pero muy débil en combate'};if(id==='hachaHierro')return{n:'HACHA DE HIERRO',d:'Tala árboles y normal en combate'};if(id==='hachaAcero')return{n:'HACHA DE ACERO',d:'Tala árboles y eficaz en combate'};if(id==='banderaBase')return{n:'BANDERA DE BASE',d:'Permite establecer un punto de referencia para tu base'};if(id==='paloMadera')return{n:'PALO DE MADERA',d:'Material de fabricación'};if(id==='barraHierro')return{n:'BARRA DE HIERRO',d:'Material de fabricación'};if(id==='barraAcero')return{n:'BARRA DE ACERO',d:'Material de fabricación'};if(id==='hornoPiedra')return{n:'HORNO DE PIEDRA',d:'Funde minerales · Clic en la barra para colocarlo · Ocupa 2 tiles · E junto a él para fundir'};if(id==='barraCobre')return{n:'BARRA DE COBRE',d:'Material de fabricación'};if(id==='barraPlata')return{n:'BARRA DE PLATA',d:'Material de fabricación'};if(id==='barraOro')return{n:'BARRA DE ORO',d:'Material de fabricación'};if(id==='barraCristal')return{n:'BARRA DE CRISTAL',d:'Material de fabricación'};if(id==='barraObsidiana')return{n:'BARRA DE OBSIDIANA',d:'Material de fabricación'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Extrae mineral de hierro y cobre'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Extrae cobre, hierro y plata'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
-const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martilloPiedra','martillo','hachaPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','resina','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','paloMadera','barraHierro','barraAcero','hachaHierro','hachaAcero','hornoPiedra','banderaBase','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana'];
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martilloPiedra','martillo','hachaPiedra','cuchilloPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','resina','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','paloMadera','barraHierro','barraAcero','hachaHierro','hachaAcero','hornoPiedra','banderaBase','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana'];
 function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
 function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;syncInv();return true}}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]=id==='trapo'?{id,n:1,u:3}:{id,n};syncInv();return true}
 function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
@@ -10449,6 +10451,7 @@ const RECIPES=[
  {out:'banderaBase',n:1,lvl:1,req:{paloMadera:2,tela:3}}, /* bandera de base: PRIMER objeto del menú (2026-12-13) */
  {out:'tablon',n:4,lvl:1,req:{log:2}},
  {out:'hachaPiedra',n:1,lvl:1,req:{paloMadera:2,piedra:2}}, /* tabla de hachas (2026-12-13): 2 palos + 2 piedras */
+ {out:'cuchilloPiedra',n:1,lvl:1,req:{piedra:2,paloMadera:1}}, /* cuchillo de piedra: piedras x2 + palo x1, daño 14 (2026-12-13) */
  {out:'picoPiedra',n:1,lvl:1,req:{tablon:1,piedra:3}},
  {out:'picoCobre',n:1,lvl:1,req:{tablon:1,menaCobre:4}},
  {out:'picoHierro',n:1,lvl:1,req:{tablon:2,menaHierro:4}},
@@ -10457,6 +10460,7 @@ const RECIPES=[
  {out:'picoOro',n:1,lvl:1,req:{tablon:2,menaOro:4}},
  {out:'picoCristal',n:1,lvl:1,req:{tablon:2,cristalCuarzo:4}},
  {out:'hachaHierro',n:1,lvl:1,req:{barraHierro:3,paloMadera:3}},
+ {out:'cuchilloCaza',n:1,lvl:1,req:{barraHierro:2,paloMadera:1}}, /* cuchillo de caza: barras de hierro x2 + palo x1, daño 26 */
  {out:'hachaAcero',n:1,lvl:1,req:{barraAcero:3,paloMadera:3}},
  {out:'muro',n:1,lvl:1,station:'mesa',req:{tablon:4}},
  {out:'martilloPiedra',n:1,lvl:1,req:{tablon:2,piedra:3}}, /* martillo de piedra: tablón x2 + piedras x3 (2026-12-13) */
@@ -10489,7 +10493,7 @@ const RECIPES=[
    material resistente (picos, hachas, martillo de hierro), materiales
    y al final muros y puertas por material con la puerta pegada a su
    muro (madera, piedra, ladrillo, hierro), igual en normal y mesa. */
-const CRAFT_ORDER=['banderaBase','picoPiedra','hachaPiedra','martilloPiedra','tablon','antorcha','fogata','tela','mesaTrabajo','hornoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','hachaHierro','hachaAcero','martillo','cemento','ladrillo','ceramica','cama','lavabo','muro','puerta','muroPiedra','puertaPiedra','muroLadrillo','puertaLadrillo','muroHierro','puertaHierro','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica'];
+const CRAFT_ORDER=['banderaBase','picoPiedra','hachaPiedra','cuchilloPiedra','martilloPiedra','tablon','antorcha','fogata','tela','mesaTrabajo','hornoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','hachaHierro','cuchilloCaza','hachaAcero','martillo','cemento','ladrillo','ceramica','cama','lavabo','muro','puerta','muroPiedra','puertaPiedra','muroLadrillo','puertaLadrillo','muroHierro','puertaHierro','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica'];
 RECIPES.sort((a,b)=>CRAFT_ORDER.indexOf(a.out)-CRAFT_ORDER.indexOf(b.out));
 function reqText(req){return Object.keys(req).map(k=>hbItem(k).n+' x'+req[k]).join(' · ')}
 let craftQty={};
@@ -11863,10 +11867,10 @@ function drawHeldTool(c,id,side,t){
  }else if(id==='martillo'||id==='martilloPiedra'){
   Ln(-sg*2,4.5,sg*4,-7.5,'#7a5230',2.4);
   if(id==='martilloPiedra'){Rc(sg*4-5.5,-11.5,11,5,'#7d7d76');Rc(sg*4-5.5,-11.5,11,1.6,'#b8b8ae');Rc(sg*4-5.5,-7.8,11,1.3,'#55554f')}else{Rc(sg*4-5,-11,10,4.4,'#8a919c');Rc(sg*4-5,-11,10,1.4,'#c8ccd4')}
- }else if(id==='machete'||id==='katana'||id==='cuchilloCaza'){
+ }else if(id==='machete'||id==='katana'||id==='cuchilloCaza'||id==='cuchilloPiedra'){
   Ln(-sg*2,5,sg*3,-7,'#4a2f16',2.4);
-  c.fillStyle=id==='katana'?'#d8dce2':id==='machete'?'#b8c4d0':'#c8ccd4';
-  c.beginPath();c.moveTo(sg*3,-7);c.lineTo(sg*(id==='cuchilloCaza'?9:13),-4);c.lineTo(sg*3,-2);c.closePath();c.fill();
+  c.fillStyle=id==='katana'?'#d8dce2':id==='machete'?'#b8c4d0':id==='cuchilloPiedra'?'#9a9a92':'#c8ccd4';
+  c.beginPath();c.moveTo(sg*3,-7);c.lineTo(sg*((id==='cuchilloCaza'||id==='cuchilloPiedra')?9:13),-4);c.lineTo(sg*3,-2);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.6)';c.fillRect(sg>0?4:-5,-6,1,2);
  }else if(id==='bate'){
   Ln(-sg*2,5,sg*2,-6,'#a8804a',2.6);c.fillStyle='#c49a5a';c.beginPath();c.ellipse(sg*3,-9,2.6,5,sg*.2,0,7);c.fill();
@@ -12134,7 +12138,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){const KS=0.75,lo=Math.round(Math.sin(e.
   R2(g1x-1.6,g1y-1.6,3.2,3.2,skin);R2(g2x-1.6,g2y-1.6,3.2,3.2,skin)}
  if(pl&&!axeOn&&o.mining===undefined)for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(melee2&&(tid==='bate'||tid==='hachaCombate'))continue; /* ya dibujada al frente con dos manos */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    let fx=(side===0?-11.5:11.5)+lx,fy=-16.5+bob2;
    /* Reparando un muro (2026-12-13): la mano del martillo golpea hacia
       el muro en ciclos de 0,45 s, una sola mano, tocándolo al final
@@ -14094,7 +14098,7 @@ function drawPilotChar(c,cx,gy,e,o){
   R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    const h=handOf(side);c.save();c.translate(Math.round(cx+h[0]*KS),Math.round(gy+(h[1]+bob)*KS));c.scale(KS,KS);
    drawHeldTool(c,tid,side,o.t);c.restore();R2(h[0]-1.6,h[1]-1.6,3.2,3.2,skin);
    if(tid==='bate'||tid==='hachaCombate'){const h2=handOf(1-side);Ln2(side===0?7:-7,shoulderY+1,h[0],h[1]-2,shirt,3.2);R2(h[0]-1.6,h[1]-3.6,3.2,3.2,skin)}}}
@@ -14291,7 +14295,7 @@ function drawPilotCharNew(c,cx,gy,e,o){
   hand(h[0],h[1],true,h[0]<0)}
  for(const side of[0,1]){const tid=side===0?o.tool0:o.tool1;
   if(side===1&&(tid==='bate'||tid==='hachaCombate')&&o.tool0===tid)continue; /* dos manos: una sola arma */
-  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza'].includes(tid))){
+  if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    const h=handOf(side);item(h,()=>drawHeldTool(c,tid,side,o.t));
    if(tid==='bate'||tid==='hachaCombate'){seg(side===0?Q.sh-0.6:-Q.sh+0.6,Q.sho+2,h[0],h[1]-2.4,shirt,4);hand(h[0],h[1]-2.4,true,h[0]<0)}}}
  /* manos libres con deditos visibles */

@@ -183,7 +183,7 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #survSlots::-webkit-scrollbar{width:calc(.9 * var(--u))}
 #survSlots::-webkit-scrollbar-track{background:var(--brown-700);border:var(--bw-2) solid var(--brown-500)}
 #survSlots::-webkit-scrollbar-thumb{background:linear-gradient(var(--cream),var(--parchment));border:var(--bw-2) solid var(--brown-500)}
-.surv-slot{display:flex;align-items:center;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-300);padding:calc(.6 * var(--u));cursor:pointer;text-align:left}
+.surv-slot{display:flex;align-items:center;gap:calc(1 * var(--u));background:var(--parchment-light);border:var(--bw-2) solid var(--brown-300);padding:calc(.6 * var(--u));cursor:pointer;text-align:left;position:relative}
 .surv-slot:hover{border-color:var(--gold-dark)}
 .surv-slot img{width:calc(8.2 * var(--u));height:calc(4.6 * var(--u));flex:none;object-fit:cover;border:var(--bw-2) solid var(--brown-500);background:var(--brown-700)}
 .surv-slot .ss-thumb-empty{width:calc(8.2 * var(--u));height:calc(4.6 * var(--u));flex:none;display:flex;align-items:center;justify-content:center;border:var(--bw-2) solid var(--brown-500);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8)}
@@ -191,6 +191,12 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 .surv-slot-other{opacity:.62;cursor:not-allowed}
 .surv-slot-other:hover{border-color:var(--brown-300)}
 .surv-slot .ss-empty{font-family:var(--font-pixel);font-size:var(--fs-8);color:var(--brown-500);line-height:1.7}
+/* Guardado más reciente (2026-12-13): fondo dorado de la hoja de
+   estilos (--gold/--gold-dark), borde dorado grueso y distintivo con
+   estrella «MÁS RECIENTE» sobre la miniatura. */
+.surv-slot.ss-recent{background:linear-gradient(180deg,var(--gold-light),var(--gold));border-color:var(--gold-dark);box-shadow:0 0 0 2px var(--gold-dark),0 4px 10px rgba(0,0,0,.35)}
+.surv-slot.ss-recent .ss-info{color:#4a2c10}
+.ss-recent-badge{position:absolute;top:6px;left:6px;z-index:2;background:var(--gold-dark);color:#fff8e6;font:700 11px Oswald,sans-serif;letter-spacing:1px;padding:2px 8px;border:2px solid #6b4423;border-radius:4px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
 #overwritePop{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:80;background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);padding:calc(1.2 * var(--u));display:flex;flex-direction:column;gap:calc(.8 * var(--u));align-items:center;text-align:center;max-width:calc(34 * var(--u))}
 #overwritePop[hidden]{display:none}
 .ow-btns{display:flex;gap:calc(.8 * var(--u))}
@@ -274,3 +280,24 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #survSaveTabs button{font-family:var(--font-pixel);font-size:var(--fs-12);letter-spacing:calc(.06 * var(--u));padding:calc(.6 * var(--u)) calc(1.6 * var(--u));background:linear-gradient(180deg,var(--disabled),var(--brown-500));color:var(--parchment);border:calc(.2 * var(--u)) solid var(--brown-500);cursor:pointer}
 #survSaveTabs button.active{background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink)}
 #survSaveTabs button[hidden]{display:none}
+
+/* Horno de piedra: ventana de fundir minerales (2026-12-13) */
+.furnace-panel{width:calc(48 * var(--u))}
+.furnace-body{display:flex;gap:calc(1.6 * var(--u))}
+.furnace-left{flex:1}.furnace-right{flex:1.4;text-align:center}
+.furnace-h{font-family:var(--font-pixel);font-size:calc(1.1 * var(--u));color:var(--brown-700);margin-bottom:calc(.8 * var(--u));text-align:center}
+#furnaceOres{display:flex;flex-wrap:wrap;gap:calc(.7 * var(--u));justify-content:center}
+.furnace-slot{position:relative;width:calc(7.5 * var(--u));height:calc(5.2 * var(--u));background:var(--brown-700);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.furnace-slot canvas{width:100%;height:100%}
+.furnace-slot span{position:absolute;right:calc(.3 * var(--u));bottom:calc(.1 * var(--u));font-family:var(--font-pixel);font-size:calc(1 * var(--u));color:var(--cream);text-shadow:1px 1px 0 #241105}
+.furnace-slot.big{width:calc(9 * var(--u));height:calc(6.2 * var(--u))}
+.furnace-slots{display:flex;align-items:center;justify-content:center;gap:calc(1 * var(--u))}
+.furnace-arrow{font-size:calc(2.2 * var(--u));color:var(--brown-700)}
+#furnaceBar{height:calc(1.1 * var(--u));background:rgba(26,13,5,.55);border:calc(.18 * var(--u)) solid var(--brown-700);margin:calc(1 * var(--u)) 0 calc(.6 * var(--u))}
+#furnaceBarFill{height:100%;width:0;background:#57c84a;transition:width .15s linear}
+#furnaceInfo{font-size:calc(1.15 * var(--u));color:var(--brown-900);min-height:calc(1.6 * var(--u))}
+#furnaceCancel{margin-top:calc(.6 * var(--u))}
+.furnace-hint{font-size:calc(1 * var(--u));color:var(--brown-700);margin-top:calc(.8 * var(--u))}
+.furnace-empty{font-size:calc(1.1 * var(--u));color:var(--brown-700)}
+#furnaceTip{position:absolute;left:50%;bottom:calc(-3.4 * var(--u));transform:translateX(-50%);white-space:nowrap;background:#efe0bd;color:#4a2f14;border:calc(.2 * var(--u)) solid #8a5f30;padding:calc(.5 * var(--u)) calc(1 * var(--u));font-size:calc(1.1 * var(--u))}
+#furnaceClose{position:absolute;top:calc(-1.4 * var(--u));right:calc(-1.4 * var(--u));width:calc(3 * var(--u));height:calc(3 * var(--u));border-radius:50%;background:var(--brown-900);color:var(--cream);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;z-index:3}

@@ -6,10 +6,18 @@ machete_corte:'__ASSET__audio/sounds/machete_corte.ogg__',bate_golpe:'__ASSET__a
 /* Fogata encendida (2026-12-12): "Campfire 02" de HECKFRICKER, CC0,
    loop real de 60 s elegido por Stiven (ver CREDITS.txt). */
 fogata:'__ASSET__audio/sounds/fogata.ogg__',
+/* Horno fundiendo (2026-12-13): "boiler room, furnace ambience, coal
+   crackling through open door" de be_a_hero_not_a_patriot
+   (Freesound 460775, CC0), grabación real, loop 30 s con crossfade. */
+hornoFundicion:'__ASSET__audio/sounds/horno_fundicion.ogg__',
 /* Meteorito (2026-12-12): entrada "meteor flyby" de humanoide9000
    (Freesound 329029, CC0, recorte 4,6-6,8 s); impacto derivado de
    "Large explosion" de SamsterBirdies (Freesound 592000, CC0). */
-meteorito_entrada:'__ASSET__audio/sounds/meteorito_entrada.ogg__',meteorito_impacto:'__ASSET__audio/sounds/meteorito_impacto.ogg__'};
+meteorito_entrada:'__ASSET__audio/sounds/meteorito_entrada.ogg__',meteorito_impacto:'__ASSET__audio/sounds/meteorito_impacto.ogg__',
+/* Sonidos que colocó Stiven en la carpeta sounds de Drive (2026-12-13):
+   pick_item1 y money venían en MP3 y se convirtieron a OGG Vorbis;
+   weapon_pickup e item_pickup1 ya eran OGG. */
+pick_item1:'__ASSET__audio/sounds/pick_item1.ogg__',weapon_pickup:'__ASSET__audio/sounds/weapon_pickup.ogg__',item_pickup1:'__ASSET__audio/sounds/item_pickup1.ogg__',money:'__ASSET__audio/sounds/money.ogg__'};
 let AC,out,outMusic,outAmb,mute=false;
 const ac=()=>{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const cm=AC.createDynamicsCompressor();out=AC.createGain();out.gain.value=mute?0:vol;out.connect(cm);cm.connect(AC.destination);outMusic=AC.createGain();outMusic.gain.value=mute?0:volMusic;outMusic.connect(cm);outAmb=AC.createGain();outAmb.gain.value=mute?0:volAmb;outAmb.connect(cm);const dl=AC.createDelay(),fb=AC.createGain(),wt=AC.createGain();dl.delayTime.value=.14;fb.gain.value=.28;wt.gain.value=.16;out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wt);wt.connect(cm);
  const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),o=AC.createOscillator(),og=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=380;g.gain.value=.05;ambG=g;s.connect(f);f.connect(g);g.connect(outAmb);s.start();o.type='sine';o.frequency.value=48;og.gain.value=.05;ambOG=og;o.connect(og);og.connect(outAmb);o.start();const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),na=nb.getChannelData(0);for(let i=0;i<na.length;i++)na[i]=Math.random()*2-1;const rs=AC.createBufferSource();rs.buffer=nb;rs.loop=true;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=1400;const rg=AC.createGain();rg.gain.value=0;rainG=rg;rs.connect(rf);rf.connect(rg);rg.connect(AC.destination);rs.start();if(typeof setRainSound==='function')setRainSound()}AC.resume()};

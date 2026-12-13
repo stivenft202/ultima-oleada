@@ -1,3 +1,7 @@
+2026-12-13 18:29:38
+- CUCHILLO DE PIEDRA nuevo en fabricación: piedras x2 + palo de madera x1, daño 14, una mano, entre los básicos junto al hacha de piedra y en DIOS
+- CUCHILLO DE CAZA fabricable: barras de hierro x2 + palo de madera x1, daño subido de 18 a 26 (mucho más que el de piedra, bajo machete 30 y katana 34), con las armas de hierro
+
 2026-12-13 18:00:56
 - HACHAS con más daño en la misma proporción (factor 11/6): piedra 11, hierro 22 y acero 37 a zombis normales
 
@@ -5,9 +9,3 @@
 - HACHA DE PIEDRA con daño 11 a zombis normales (antes 6): mata mucho más rápido
 - SUPERVIVENCIA sin dinero ni racha al matar enemigos: el dinero y la racha quedan solo en OLEADAS; el dinero de botín en supervivencia sigue igual
 
-2026-12-13 17:50:47
-- BANDERITA DE REFERENCIA en cualquier parte del minimapa, también en los bordes: los botones de zoom y cerrar ya no tapan el clic y al ponerla lejos avisa que se verá al pasar por esa zona
-- HACHA DE PIEDRA con daño 6 a zombis normales
-- ICONOS DE LA BANDERA más pequeños y sin el texto del color cambiado; ESTABLECER BASE ahora es un cuadrado con un chulito verde encima
-- CUADRADO DE BASE en el minimapa: solo el cuadrado del color de la bandera, sin cruz, parpadeando lentamente siempre; al pasar el cursor encima dice «TU BASE»
-- COMIDA con hambre al 100% sí se puede usar porque también cura salud; solo se bloquea con salud y hambre al máximo: «SALUD Y HAMBRE AL MÁXIMO»

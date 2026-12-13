@@ -11,7 +11,14 @@ sHurt=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('mujerHer
 sErr=()=>{tn(160,.16,'square',.12,90);tn(110,.2,'square',.1,70)},
 sSpit=()=>{tn(300,.15,'sawtooth',.07,120);nz(.1,.15,1200,'highpass')},
 sCoin=()=>{tn(988,.07,'square',.1);setTimeout(()=>tn(1319,.3,'square',.1),70)},
-sPickup=()=>{playAU('pickupCard')},
+sPickup=(id)=>{/* Sonidos de recogida de Stiven (2026-12-13): arma, munición
+   o equipo (linterna, antorcha, mechero, chaleco, botas) = weapon_pickup;
+   dinero = money; el resto de ítems del suelo = item_pickup1. Sin id
+   (acciones de interfaz: colocar, desmontar, fabricar) sigue el de antes. */
+  if(id==='money'||id==='dinero'){sMoney();return}
+  if(id&&typeof isWeaponId==='function'&&(isWeaponId(id)||isMeleeId(id)||['lamp','antorcha','mechero','arm','boots','ammo','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas'].includes(id))){playAU('weapon_pickup');return}
+  if(id){playAU('item_pickup1');return}
+  playAU('pickupCard')},
 sBoom=()=>{nz(.8,.6,900);tn(70,.7,'sine',.7,24)},
 sThunder=(v=1)=>{nz(1.6,.35*v,120,undefined,outAmb);tn(55,1.4,'sine',.5*v,28,outAmb)},
 sPunchA=()=>{playAU('punch1')},
@@ -20,6 +27,12 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
 /* Pico de minero (2026-12-11): uno de los 3 audios MINAR de Stiven, al
    azar, en cada golpe con impacto; si el audio no cargó, cae al golpe
    sintético de siempre para no quedarse en silencio. */
+/* Equiparse cualquier arma o equipo (pick_item1) y obtener dinero
+   (money, con freno de 350 ms para que matar varios zombis seguidos
+   no lo repita como metralleta). */
+function sEquip(){try{playAU('pick_item1')}catch(e){}}
+let _lastMoneySnd=0;
+function sMoney(){const n=Date.now();if(n-_lastMoneySnd<350)return;_lastMoneySnd=n;try{playAU('money')}catch(e){}}
 function playMinarSound(){try{const k='minar'+(1+Math.floor(Math.random()*3));if(typeof SND!=='undefined'&&SND[k]){playAU(k);return}}catch(e){}sHit()}
 /* Grito de dolor/muerte del jugador: uno de los 4 audios, al azar. */
 const sScream=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('screamFemale'+(1+Math.floor(Math.random()*2)));else playAU('scream'+(1+Math.floor(Math.random()*4)))}catch(e){playAU('scream'+(1+Math.floor(Math.random()*4)))}};
@@ -38,7 +51,7 @@ let AU={},AUp={};
    crean al primer uso de cada sonido (preload='none' hasta entonces),
    así el primer clic ya suena y la carga inicial es mucho más ligera. */
 function auPool(k){if(!AU[k]){AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='none';AU[k].push(a)}}return AU[k]}
-function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard','minar1','minar2','minar3']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
+function initAU(){try{if(typeof Audio==='undefined')return;for(const k of['click','pickupCard','minar1','minar2','minar3','pick_item1','weapon_pickup','item_pickup1','money']){if(!SND[k])continue;AU[k]=[];AUp[k]=0;for(let i=0;i<4;i++){const a=new Audio(SND[k]);a.preload='auto';try{a.load()}catch(e){}AU[k].push(a)}}
  /* Desbloqueo al primer gesto: reanuda el AudioContext sintetizado y
     «ceba» el clic para que el primer botón ya suene. */
  const unlock=()=>{try{if(typeof ac==='function'){const c=ac();if(c&&c.resume)c.resume()}}catch(e){}try{const a=AU.click&&AU.click[0];if(a&&a.readyState<2)a.load()}catch(e){}};
@@ -120,7 +133,7 @@ function playShot(wi){const w=typeof WP!=='undefined'?WP[wi]:null;const snd=w&&w
  if(snd&&typeof SND!=='undefined'&&SND[snd]){playAU(snd,SHOT_VOL);return}
  if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else if(wi===3)playAU('rifleShot',SHOT_VOL);else sShot()} /* rifle = rifle-shot.ogg, sonido propio (orden 2026-12-12; la recarga sí es la de la escopeta) */
 function playReload(wi){const _rs={5:'revolver_recarga',6:'fusil_caza_recarga',7:'ametralladora_recarga',9:'escopeta_recortada_recarga',10:'lanzallamas_recarga',11:'lanzacohetes_recarga',12:'ballesta_recarga'}; /* lanzallamas: su recarga propia de 2 s (orden 2026-12-12) */if(_rs[wi]){playAU(_rs[wi]);return}if(wi===0)playAU('pistolReload');else if(wi===1||wi===3)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()} /* recarga del rifle = la de la escopeta, mismo archivo shotgunReload.ogg (orden 2026-12-12; antes caía al sonido sintético sRel) */
-function playMeleeSnd(id){const _m={machete:'machete_corte',katana:'katana_corte',cuchilloCaza:'cuchillo_caza',hachaCombate:'hacha_combate'};if(id==='bate'){/* Balanceo en el aire (Stiven 2026-12-11 18:14): alterna al azar entre Aire 2 y Aire 3 (qubodup, CC0). El hit NO suena aquí: playMeleeSnd se llama al balancear, antes de saber si golpea; el hit lo pondrá otro agente. */playAU(Math.random()<.5?'bate_aire2':'bate_aire3');return}if(_m[id])playAU(_m[id])}
+function playMeleeSnd(id){const _m={machete:'machete_corte',katana:'katana_corte',cuchilloCaza:'cuchillo_caza',cuchilloPiedra:'cuchillo_caza',hachaCombate:'hacha_combate'};if(id==='bate'){/* Balanceo en el aire (Stiven 2026-12-11 18:14): alterna al azar entre Aire 2 y Aire 3 (qubodup, CC0). El hit NO suena aquí: playMeleeSnd se llama al balancear, antes de saber si golpea; el hit lo pondrá otro agente. */playAU(Math.random()<.5?'bate_aire2':'bate_aire3');return}if(_m[id])playAU(_m[id])}
 let noAmmoLast=0;
 function playNoAmmo(){try{const now=Date.now();if(now-noAmmoLast<500)return;noAmmoLast=now;playAU('noAmmo')}catch(e){}}
 /* Pasos según el suelo bajo el personaje: baldosas (94-97 y superficies duras) o hierba. La hierba elige al azar entre step_grass1.ogg y step_grass2.ogg. Dirt no se usa por ahora en ningún bioma: tierra, pantano, arena y cueva no suenan. Todos los pasos suenan un 20% más bajos (×0.8). */

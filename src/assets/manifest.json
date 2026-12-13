@@ -11,6 +11,10 @@
   "bytes": 595303,
   "mime": "audio/ogg"
  },
+ "audio/ambient/grillos_noche.ogg": {
+  "bytes": 817095,
+  "mime": "audio/ogg"
+ },
  "audio/music/intro-buccaneers-haul.ogg": {
   "bytes": 890108,
   "mime": "audio/ogg"
@@ -95,6 +99,10 @@
   "bytes": 5535,
   "mime": "audio/ogg"
  },
+ "audio/sounds/fogata.ogg": {
+  "bytes": 1759574,
+  "mime": "audio/ogg"
+ },
  "audio/sounds/fusil_caza_disparo.ogg": {
   "bytes": 24196,
   "mime": "audio/ogg"
@@ -151,6 +159,10 @@
   "bytes": 11918,
   "mime": "audio/ogg"
  },
+ "audio/sounds/item_pickup1.ogg": {
+  "bytes": 10803,
+  "mime": "audio/ogg"
+ },
  "audio/sounds/katana_corte.ogg": {
   "bytes": 30215,
   "mime": "audio/ogg"
@@ -167,10 +179,6 @@
   "bytes": 48431,
   "mime": "audio/ogg"
  },
- "audio/sounds/lanzallamas_recarga.ogg": {
-  "bytes": 32620,
-  "mime": "audio/ogg"
- },
  "audio/sounds/lanzallamas_encendido.ogg": {
   "bytes": 10141,
   "mime": "audio/ogg"
@@ -181,6 +189,10 @@
  },
  "audio/sounds/lanzallamas_loop.ogg": {
   "bytes": 33510,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/lanzallamas_recarga.ogg": {
+  "bytes": 32620,
   "mime": "audio/ogg"
  },
  "audio/sounds/limpar_sangre.ogg": {
@@ -199,6 +211,14 @@
   "bytes": 7521,
   "mime": "audio/ogg"
  },
+ "audio/sounds/meteorito_entrada.ogg": {
+  "bytes": 48986,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/meteorito_impacto.ogg": {
+  "bytes": 30021,
+  "mime": "audio/ogg"
+ },
  "audio/sounds/minar1.ogg": {
   "bytes": 17310,
   "mime": "audio/ogg"
@@ -209,6 +229,10 @@
  },
  "audio/sounds/minar3.ogg": {
   "bytes": 11079,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/money.ogg": {
+  "bytes": 8723,
   "mime": "audio/ogg"
  },
  "audio/sounds/mujer_herida1.ogg": {
@@ -225,6 +249,10 @@
  },
  "audio/sounds/noAmmo.ogg": {
   "bytes": 9120,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/pick_item1.ogg": {
+  "bytes": 12084,
   "mime": "audio/ogg"
  },
  "audio/sounds/pickup-card03.ogg": {
@@ -375,6 +403,10 @@
   "bytes": 83998,
   "mime": "audio/ogg"
  },
+ "audio/sounds/weapon_pickup.ogg": {
+  "bytes": 14292,
+  "mime": "audio/ogg"
+ },
  "audio/sounds/zombie_growl1.ogg": {
   "bytes": 26860,
   "mime": "audio/ogg"
@@ -415,8 +447,24 @@
   "bytes": 66709,
   "mime": "image/png"
  },
+ "images/charco_salpica_pixelbolt.png": {
+  "bytes": 1499,
+  "mime": "image/png"
+ },
  "images/cohete_proyectil.png": {
   "bytes": 283,
+  "mime": "image/png"
+ },
+ "images/explosion_pixelbolt.png": {
+  "bytes": 9771,
+  "mime": "image/png"
+ },
+ "images/fogata_iconos.png": {
+  "bytes": 10660,
+  "mime": "image/png"
+ },
+ "images/hojas_viento_pixelbolt.png": {
+  "bytes": 703,
   "mime": "image/png"
  },
  "images/intro/panel1.webp": {
@@ -470,6 +518,10 @@
  "images/mode-waves.webp": {
   "bytes": 6618,
   "mime": "image/webp"
+ },
+ "images/niebla_baja_pixelbolt.png": {
+  "bytes": 12402,
+  "mime": "image/png"
  },
  "images/pilot/apartamentos.png": {
   "bytes": 60940,
@@ -847,40 +899,8 @@
   "bytes": 4752,
   "mime": "image/webp"
  },
- "images/charco_salpica_pixelbolt.png": {
-  "bytes": 1499,
-  "mime": "image/png"
- },
- "images/explosion_pixelbolt.png": {
-  "bytes": 9771,
-  "mime": "image/png"
- },
- "images/hojas_viento_pixelbolt.png": {
-  "bytes": 703,
-  "mime": "image/png"
- },
- "images/niebla_baja_pixelbolt.png": {
-  "bytes": 12402,
-  "mime": "image/png"
- },
- "images/fogata_iconos.png": {
-  "bytes": 10660,
-  "mime": "image/png"
- },
- "audio/sounds/fogata.ogg": {
-  "bytes": 1759574,
-  "mime": "audio/ogg"
- },
- "audio/ambient/grillos_noche.ogg": {
-  "bytes": 817095,
-  "mime": "audio/ogg"
- },
- "audio/sounds/meteorito_entrada.ogg": {
-  "bytes": 48986,
-  "mime": "audio/ogg"
- },
- "audio/sounds/meteorito_impacto.ogg": {
-  "bytes": 30021,
+ "audio/sounds/horno_fundicion.ogg": {
+  "bytes": 499517,
   "mime": "audio/ogg"
  }
 }
