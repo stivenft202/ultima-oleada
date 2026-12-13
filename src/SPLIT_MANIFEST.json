@@ -1,0 +1,481 @@
+{
+ "css": {
+  "tokens.css": {
+   "rules": 0,
+   "note": "variables Fase D (no sustituyen literales en esta fase)"
+  },
+  "layout.css": {
+   "rules": 10,
+   "lines_orig": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  "hud.css": {
+   "rules": 22,
+   "lines_orig": [
+    17,
+    18,
+    18,
+    19,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    36,
+    37,
+    40,
+    41,
+    80,
+    81,
+    82,
+    94,
+    95,
+    162,
+    195
+   ]
+  },
+  "inventory.css": {
+   "rules": 16,
+   "lines_orig": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    73,
+    74,
+    75,
+    76,
+    77,
+    83,
+    84,
+    85,
+    86
+   ]
+  },
+  "components.css": {
+   "rules": 17,
+   "lines_orig": [
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    59,
+    61,
+    61,
+    62,
+    63,
+    64,
+    72,
+    131
+   ]
+  },
+  "menus.css": {
+   "rules": 60,
+   "lines_orig": [
+    58,
+    60,
+    60,
+    60,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175
+   ]
+  },
+  "shop.css": {
+   "rules": 84,
+   "lines_orig": [
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    38,
+    39,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    78,
+    79,
+    87,
+    88,
+    89,
+    91,
+    92,
+    93,
+    146,
+    147,
+    149,
+    150,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    208,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209,
+    209
+   ]
+  }
+ },
+ "js": {
+  "core.js": {
+   "lines_orig": [
+    269,
+    272
+   ],
+   "lines": 4
+  },
+  "world.js": {
+   "lines_orig": [
+    273,
+    496
+   ],
+   "lines": 224
+  },
+  "audio.js": {
+   "lines_orig": [
+    497,
+    503
+   ],
+   "lines": 7
+  },
+  "data.js": {
+   "lines_orig": [
+    504,
+    534
+   ],
+   "lines": 31
+  },
+  "sfx.js": {
+   "lines_orig": [
+    535,
+    564
+   ],
+   "lines": 30
+  },
+  "game.js": {
+   "lines_orig": [
+    565,
+    625
+   ],
+   "lines": 61
+  },
+  "gore.js": {
+   "lines_orig": [
+    626,
+    668
+   ],
+   "lines": 43
+  },
+  "entities.js": {
+   "lines_orig": [
+    669,
+    789
+   ],
+   "lines": 121
+  },
+  "input.js": {
+   "lines_orig": [
+    790,
+    804
+   ],
+   "lines": 15
+  },
+  "characters.js": {
+   "lines_orig": [
+    805,
+    817
+   ],
+   "lines": 13
+  },
+  "clock.js": {
+   "lines_orig": [
+    818,
+    841
+   ],
+   "lines": 24
+  },
+  "ui/ui-components.js": {
+   "lines_orig": [
+    842,
+    867
+   ],
+   "lines": 26
+  },
+  "ui/shop-ui.js": {
+   "lines_orig": [
+    868,
+    897
+   ],
+   "lines": 30
+  },
+  "ui/inventory-ui.js": {
+   "lines_orig": [
+    898,
+    942
+   ],
+   "lines": 45
+  },
+  "ui/menu-ui.js": {
+   "lines_orig": [
+    943,
+    984
+   ],
+   "lines": 42
+  },
+  "combat.js": {
+   "lines_orig": [
+    985,
+    1010
+   ],
+   "lines": 26
+  },
+  "update.js": {
+   "lines_orig": [
+    1011,
+    1068
+   ],
+   "lines": 58
+  },
+  "renderer.js": {
+   "lines_orig": [
+    1069,
+    1251
+   ],
+   "lines": 183
+  },
+  "main.js": {
+   "lines_orig": [
+    1252,
+    1270
+   ],
+   "lines": 19
+  }
+ },
+ "assets": {
+  "images/shop-bg.jpg": {
+   "mime": "image/jpeg",
+   "bytes": 381678
+  },
+  "audio/punch1.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 13836
+  },
+  "audio/punch2.wav": {
+   "mime": "audio/wav",
+   "bytes": 5754
+  },
+  "audio/pistolShot.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 46498
+  },
+  "audio/pistolReload.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 16800
+  },
+  "audio/shotgunShot.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 61858
+  },
+  "audio/shotgunReload.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 11314
+  },
+  "audio/subShot.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 3262
+  },
+  "audio/subReload.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 24850
+  },
+  "audio/noAmmo.ogg": {
+   "mime": "audio/ogg",
+   "bytes": 9120
+  },
+  "audio/scream1.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 66873
+  },
+  "audio/scream2.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 66816
+  },
+  "audio/scream3.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 44544
+  },
+  "audio/scream4.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 76032
+  },
+  "audio/grProx1.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 19688
+  },
+  "audio/grHurt1.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 10075
+  },
+  "audio/grProx2.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 20781
+  },
+  "audio/grHurt2.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 10029
+  },
+  "audio/grProx3.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 21069
+  },
+  "audio/grHurt3.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 10075
+  },
+  "audio/grProx4.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 20781
+  },
+  "audio/grHurt4.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 10075
+  },
+  "audio/click.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 2342
+  },
+  "audio/menu-music.mp3": {
+   "mime": "audio/mpeg",
+   "bytes": 320685
+  }
+ },
+ "template": "src/index.html"
+}
