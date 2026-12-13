@@ -1,12 +1,13 @@
+2026-12-13 16:58:29
+- HORNO DE PIEDRA nuevo (8 piedras + 2 carbón): se coloca como la mesa y con E abre la ventana de FUNDIR minerales (no cocina). A la izquierda tus menas, a la derecha la mena a fundir y las barras producidas, con barrita, botón CANCELAR sin perder materiales y tooltip si la salida está ocupada. Con la ventana abierta no te mueves; si recibes daño se cierra pero la producción sigue
+- BARRAS solo en el horno: cobre 3 menas/5 s, hierro 3/7 s, plata 4/9 s, acero 4/11 s, oro 5/13 s, cristal 5/15 s, obsidiana 6/15 s. El martillo de hierro ahora pide 4 BARRAS de hierro en vez de 4 menas
+- PICAR rinde menos: por ciclo completo cobre, carbón, hierro y plata dan x2; acero, oro, cristal y obsidiana x1
+- FRUTAS en el suelo con su color (antes se veían grises) y talar un árbol con resina también da la resina
+- MENÚ DE FABRICACIÓN ordenado: pico de piedra primero, básicos de arranque, herramientas por material y muros con su puerta pegada (madera, piedra, ladrillo, hierro), igual en la mesa
+- DESMONTAR horno y mesa con clic derecho e icono, con cualquier martillo en el inventario: vuelve el ítem al inventario, sin materiales; sin martillo avisa y sin espacio no se pierde nada. El horno también se mueve en modo construcción con la manito y fantasma verde/rojo
+
 2026-12-13 16:26:01
 - RESINA con menos gotitas en el tronco: pino y ciprés muestran solo 2 gotitas ámbar (dan resina x2) y mezquite, álamo y abedul solo 1 (dan x1); son un poco más grandes y claras para verse bien sin tapar el tronco
 
 2026-12-13 16:22:20
 - REPARAR PUERTAS cuesta la MITAD de los materiales de creación, redondeando hacia arriba y sin bajar de 1 por material: puerta de madera 2 tablones; de piedra 2 piedras + 1 tablón; de ladrillo 2 ladrillos + 1 tablón + 1 cemento; de hierro 2 menas de hierro + 1 tablón. Los muros siguen costando creación menos 1 de cada ítem. Mismas reglas: barrita, tiempo según daño y resistencia, martillo de piedra solo puertas de madera y piedra, martillo de hierro cualquier puerta, y avisos de mejor material o de materiales requeridos
-
-2026-12-13 16:18:40
-- MARTILLO DE PIEDRA nuevo: 2 tablones + 3 piedras en fabricación normal; repara y desmonta solo muros de madera y piedra. El de antes se llama ahora MARTILLO DE HIERRO y repara/desmonta cualquier muro; si intentas con uno mejor sin tenerlo avisa «Debes tener un martillo de mejor material». Cualquiera de los dos abre el modo construcción y sirve para fabricar la mesa de trabajo básica
-- RESINA: gotitas ámbar doradas/anaranjadas con brillo en el tronco de pino, ciprés, mezquite, álamo y abedul, solo cuando está lista; agitar con E (además de frutos) deja un montoncito ámbar en el suelo que se recoge con E: pino y ciprés x2, mezquite, álamo y abedul x1; regenera en 2 días de juego
-- ANTORCHA nueva receta: 2 palos de madera + 1 yesca + 2 resina. Se fabrica YA ENCENDIDA, sin necesitar mechero ni fogata: alumbra en la mano y colocada. Es la fogata la que necesita mechero o antorcha para encenderse
-- SIN NIVEL DE FABRICACIÓN en la interfaz: ya no sale el texto de nivel en fabricación ni en la mesa; ninguna receta se bloquea por nivel por ahora
-- COFRES DE CUEVA con curación según dificultad: cada cofre sortea si trae venda o botiquín — FÁCIL 70%, NORMAL 50%, DIFÍCIL 25% (venda 75% / botiquín 25%, el botiquín más raro), sin quitar el resto del botín
