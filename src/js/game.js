@@ -600,10 +600,10 @@ let dyns=[],dynLatch=false;
 const DYN_R=210,DYN_FUSE=5;
 const DYN_WALL_DMG={madera:[340,320,270,185,95,32],piedra:[540,500,415,250,115,42],ladrillo:[185,165,132,86,46,18],hierro:[42,38,31,21,11,4]};
 function activeDynamite(){const h=hotbar[activeHand];return !!(h&&h.id==='dinamita'&&invCount('dinamita')>0)}
-/* Antorcha (2026-12-13): nace APAGADA al fabricarla; solo se enciende
-   en una fogata encendida o junto a una antorcha puesta encendida.
-   El mechero NO la enciende. Apagada no alumbra ni sirve de fuego. */
-function torchIsLit(){return !!(P&&P.torchLit&&invCount('antorcha')>0)}
+/* Antorcha (corrección 2026-12-13): se fabrica YA ENCENDIDA, sin
+   mechero ni fogata. Es la FOGATA la que necesita mechero o antorcha
+   para encenderse. Alumbra en mano, colocada y sirve de fuego. */
+function torchIsLit(){return invCount('antorcha')>0}
 function nearFireSource(){
  if(typeof placedCampfires!=='undefined'&&!inCave)for(const c of placedCampfires)
   if(c.lit&&Math.hypot(c.tx*T+16-P.x,c.ty*T+16-P.y)<=2.6*T)return true;
@@ -611,11 +611,7 @@ function nearFireSource(){
   const cv=inCave&&curCave?curCave.idx:-1;
   if(t.cave===cv&&t.lit!==false&&Math.hypot(t.tx*T+16-P.x,t.ty*T+16-P.y)<=2.6*T)return true}
  return false}
-function tryLightTorch(){
- if(torchIsLit())return true;
- if(invCount('antorcha')<=0)return false;
- if(nearFireSource()){P.torchLit=1;sPickup();showSign('Antorcha encendida',P.x,P.y-44);return true}
- showSign('Enciéndela en una fogata encendida',P.x,P.y-44);return false}
+function tryLightTorch(){return torchIsLit()}
 function hasFireInHand(){return [0,1].some(i=>hotbar[i]&&((hotbar[i].id==='antorcha'&&torchIsLit())||(hotbar[i].id==='mechero'&&P&&P.mecheroOn)))}
 /* Fuego en inventario (orden Stiven 2026-12-10 18:05): antorcha o mechero
    en el inventario bastan para encender; el mechero no necesita estar

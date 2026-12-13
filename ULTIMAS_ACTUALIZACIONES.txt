@@ -1,7 +1,7 @@
-2026-12-13 16:12:53
+2026-12-13 16:18:40
 - MARTILLO DE PIEDRA nuevo: 2 tablones + 3 piedras en fabricación normal; repara y desmonta solo muros de madera y piedra. El de antes se llama ahora MARTILLO DE HIERRO y repara/desmonta cualquier muro; si intentas con uno mejor sin tenerlo avisa «Debes tener un martillo de mejor material». Cualquiera de los dos abre el modo construcción y sirve para fabricar la mesa de trabajo básica
 - RESINA: gotitas ámbar doradas/anaranjadas con brillo en el tronco de pino, ciprés, mezquite, álamo y abedul, solo cuando está lista; agitar con E (además de frutos) deja un montoncito ámbar en el suelo que se recoge con E: pino y ciprés x2, mezquite, álamo y abedul x1; regenera en 2 días de juego
-- ANTORCHA nueva receta: 2 palos de madera + 1 yesca + 2 resina. Nace apagada y solo se enciende en una fogata encendida o junto a una antorcha puesta encendida (clic en su ranura); el mechero no la enciende. Apagada no alumbra ni sirve de fuego
+- ANTORCHA nueva receta: 2 palos de madera + 1 yesca + 2 resina. Se fabrica YA ENCENDIDA, sin necesitar mechero ni fogata: alumbra en la mano y colocada. Es la fogata la que necesita mechero o antorcha para encenderse
 - SIN NIVEL DE FABRICACIÓN en la interfaz: ya no sale el texto de nivel en fabricación ni en la mesa; ninguna receta se bloquea por nivel por ahora
 - COFRES DE CUEVA con curación según dificultad: cada cofre sortea si trae venda o botiquín — FÁCIL 70%, NORMAL 50%, DIFÍCIL 25% (venda 75% / botiquín 25%, el botiquín más raro), sin quitar el resto del botín
 
