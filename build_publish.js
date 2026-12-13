@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path');
 const ROOT=__dirname,SRC=path.join(ROOT,'src'),OUT=path.join(ROOT,'publish');
 const CSS_ORDER=['fonts.css','tokens.css','layout.css','hud.css','inventory.css','components.css','menus.css','shop.css','design-system.css'];
-const JS_ORDER=['core.js','platform.js','sprites_pilot.js','world.js','audio.js','data.js','sfx.js','save.js','game.js','gore.js','entities.js','input.js','characters.js','clock.js','ui/item-art.js','ui/ui-components.js','ui/shop-ui.js','ui/inventory-ui.js','ui/menu-ui.js','combat.js','update.js','renderer.js','design-system.js','main.js'];
+const JS_ORDER=['core.js','platform.js','sprites_pilot.js','world.js','audio.js','data.js','sfx.js','save.js','game.js','random_events.js','gore.js','entities.js','input.js','characters.js','clock.js','ui/item-art.js','ui/ui-components.js','ui/shop-ui.js','ui/inventory-ui.js','ui/menu-ui.js','combat.js','update.js','renderer.js','design-system.js','main.js'];
 const HEADERS={
  'core.js':'Constantes, canvas y utilidades base. Define los globales de arranque que usa todo lo demás.',
  'platform.js':'Capa de plataforma: storageGet/storageSet/storageRemove (mismas claves), toggleFullscreen, quitGame, unlockAchievement (stub).',
@@ -18,6 +18,7 @@ const HEADERS={
  'data.js':'Estado y datos: armas, dificultad, opciones y preferencias guardadas.',
  'sfx.js':'Efectos de sonido sintetizados y de ambiente.',
  'save.js':'Guardado manual (SAVE_KEY) y pantallas de guardado; usa la capa platform.js.',
+ 'random_events.js':'Eventos aleatorios del mundo: registro de fichas, motor de sorteos único y evento METEORITO.',
  'game.js':'Flujo de partida, tienda entre oleadas, música del menú y ambiente de cueva.',
  'gore.js':'Sangre, desmembramientos y muerte.',
  'entities.js':'Entidades, récords y objetos del mundo.',

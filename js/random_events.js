@@ -1,0 +1,136 @@
+/* random_events.js — Eventos aleatorios del mundo: registro de fichas, motor de sorteos único y evento METEORITO.
+   Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
+/* ---------- EVENTOS ALEATORIOS (2026-12-12) ----------
+   Script exclusivo de eventos aleatorios del mundo. Cada evento es una
+   FICHA en el registro RANDOM_EVENTS con: id, nombre, descripción,
+   condiciones(ctx) — cuándo puede ocurrir —, sorteo(ctx,estado) — qué
+   probabilidad toca hoy (null si hoy no toca; {p:1,obligatorio:true}
+   si es seguro) — y ejecutar(ctx) — lo que pasa cuando sale. El MOTOR
+   (randomEventsTick) es único para todos: una vez por día hace el
+   sorteo de cada ficha, deja el evento «pendiente» si sale y lo ejecuta
+   en cuanto las condiciones se cumplen. El estado de cada evento
+   (cuántas veces ocurrió, si está pendiente, día del último sorteo y
+   datos propios como el día programado) vive en randomEventsState y
+   se guarda en la partida (save.js, clave eventosAleatorios); una
+   partida nueva lo reinicia (resetRandomEvents, desde newGame).
+   Forzar un evento con el modo DIOS NO gasta el conteo de la partida:
+   es solo para probar.
+   La ficha del METEORITO es la plantilla para futuros eventos: copiar
+   su forma (condiciones + sorteo + ejecutar) y registrar la nueva. */
+
+let randomEventsState={};
+function randomEventState(id){
+ if(!randomEventsState[id])randomEventsState[id]={count:0,pending:false,rolledDay:-1,lastDay:0};
+ return randomEventsState[id];
+}
+function resetRandomEvents(){
+ randomEventsState={};
+ placedMeteors.length=0;meteorFx=null;
+}
+function randomEventsCtx(){
+ const day=(typeof wxDayIndex==='function')?wxDayIndex():1;
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+ const biome=(typeof BM!=='undefined'&&BM&&BM[pty*MW+ptx]!==undefined)?BM[pty*MW+ptx]
+   :((typeof biomeAt==='function')?biomeAt(ptx,pty):0);
+ return{day,gameMin,surface:!inCave&&!(typeof inBunker!=='undefined'&&inBunker)
+   &&!(typeof inTestZone!=='undefined'&&inTestZone),
+   daytime:gameMin>=420&&gameMin<1140, /* de día: 07:00-18:59 */
+   biome,ptx,pty};
+}
+/* Motor único de sorteos: lo llama meteorTick (update.js) cada frame. */
+function randomEventsTick(dt){
+ if(st!=='play')return;
+ const ctx=randomEventsCtx();
+ for(const ev of RANDOM_EVENTS){
+  const est=randomEventState(ev.id);
+  if(est.rolledDay!==ctx.day&&gameMin>=720){ /* sorteo del día, a las 12:00 */
+   est.rolledDay=ctx.day;
+   const s=ev.sorteo(ctx,est);
+   if(s&&(s.obligatorio||Math.random()<s.p))est.pending=true;
+  }
+  if(est.pending&&ev.condiciones(ctx)){
+   if(ev.ejecutar(ctx)){est.pending=false;est.count++;est.lastDay=ctx.day}
+  }
+ }
+}
+
+/* ---------- EVENTO METEORITO (reglas nuevas 2026-12-12) ----------
+   Sustituyen el sorteo anterior de 2%/4%. Ahora:
+   - Primera vez: OBLIGATORIO entre el día 5 y el 9 (día y hora diurna
+     sorteados al empezar la partida), solo de DÍA (07:00-18:59), solo
+     en superficie, solo en jungla o pradera, nunca en la base ni cerca
+     de exteriores (búnker, ruinas, edificios), nunca encima del
+     jugador; mata a los enemigos cercanos como antes. Si entre el 5 y
+     el 9 no se dan las condiciones (cueva, noche, otro bioma, base),
+     queda pendiente y cae en la primera oportunidad diurna válida.
+   - Segunda vez: solo desde el día 30, sorteo diario a las 12:00 con
+     3% exacto (dentro del 1-5% pedido), mismas condiciones.
+   - Tercera vez: solo desde el día 40, sorteo diario con 0,5%.
+   - Después de la tercera: nunca más.
+   El conteo y el estado se guardan en la partida; partida nueva
+   reinicia. DIOS 15 lo fuerza para probar SIN gastar el conteo.
+   La roca mide de 5 a 10 tiles, vuela 2 segundos con estela de fuego
+   (hoja Pixelbolt de explosión reutilizada), deja cráter con pedacitos
+   y la roca principal queda en el mundo (se guarda y se carga): nadie
+   puede pisarla, hay que rodearla. Daño al jugador: la caída directa
+   nunca le daña; la onda cercana, máximo 25 decreciente, sin muerte
+   instantánea injusta. El dibujo vive en renderer.js y los sonidos en
+   audio.js, como antes. */
+let placedMeteors=[],meteorFx=null;
+function meteorSolidAt(x,y){if(inCave||(typeof inBunker!=='undefined'&&inBunker))return false;for(const m of placedMeteors){const r=m.d*T/2,dx=(x-m.x)/(r*.82),dy=(y-(m.y+r*.18))/(r*.6);if(dx*dx+dy*dy<1)return true}return false}
+function meteorNearBase(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);for(let ty=pty-8;ty<=pty+8;ty++)for(let tx=ptx-8;tx<=ptx+8;tx++){const t=M[ty]&&M[ty][tx];if(t===90||t===91||t===92||t===93||(t>=94&&t<=97))return true}const near=a=>(a||[]).some(o=>Math.max(Math.abs(o.tx-ptx),Math.abs(o.ty-pty))<=8);return near(placedBeds)||near(placedWorkbenches)||near(placedLavabos)||near(placedCampfires)}
+function meteorSpotFree(cx,cy,d){const r=d/2+1;for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;const t=M[ty]&&M[ty][tx];if(t===undefined)return false;if(![0,1,6,7,11,12,13,16,20,32].includes(t))return false;if(sol(tx*T+16,ty*T+16))return false;if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false}return true}
+function meteorFindSpot(natural){let fallback=null;for(let i=0;i<(natural?900:320);i++){const d=5+Math.floor(Math.random()*6);const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*4.5)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(Math.hypot(x-P.x,y-P.y)<(d/2+2.5)*T)continue;if(!meteorSpotFree(x/T,y/T,d))continue;if(natural&&!meteorSpotNatural(x/T,y/T,d))continue;if(Math.abs(x-P.x)<VW/2-30&&Math.abs(y-P.y)<VH/2-10)return{x,y,d};if(!fallback)fallback={x,y,d}}if(fallback)return fallback;for(let i=0;i<220;i++){const d=5;const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*8)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(meteorSpotFree(x/T,y/T,d)&&(!natural||meteorSpotNatural(x/T,y/T,d)))return{x,y,d}}return null}
+function startMeteor(forced,natural){if(st!=='play'||inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){if(forced)toast('EL METEORITO SOLO CAE EN LA SUPERFICIE');return false}if(meteorFx)return false;const s=meteorFindSpot(natural);if(!s){if(forced)toast('SIN TERRENO LIBRE PARA EL METEORITO');return false}meteorFx={x:s.x,y:s.y,d:s.d,t:0,dur:2,sx:s.x-430,sy:s.y-320,seed:Math.floor(Math.random()*1e9),forced:!!forced,natural:!!natural};playAU('meteorito_entrada',.95);return true}
+function godMeteor(){startMeteor(true)}
+function meteorImpact(fx){const r=fx.d*T/2;placedMeteors.push({x:fx.x,y:fx.y,d:fx.d,seed:fx.seed});grenadeFx.push({x:fx.x,y:fx.y-r*.3,t:0,w:Math.round(r*2.6)});playAU('meteorito_impacto',1);const pd=Math.hypot(P.x-fx.x,P.y-fx.y);shake=Math.max(shake,pd<340?16:pd<560?9:4);flashLight(fx.x,fx.y-r*.3,r*2.2);for(let i=0;i<90;i++){const a=Math.random()*6.283,sp=rr(60,420);Pa.push({x:fx.x+rr(-r*.5,r*.5),y:fx.y+rr(-8,8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.45-rr(60,240),l:rr(.5,1.4),c:['#5a4632','#7a6248','#3e3226','#ff9a3a','#ffd166'][i%5],s:rr(2,5)})}const killR=r+130;for(const z of Z){if(z.dead)continue;const d=Math.hypot(z.x-fx.x,(z.y-12)-fx.y);if(d<=killR){z.hp=0;z.dead=1;z.exploded=1;z.kb={vx:(z.x-fx.x)*2.2,vy:(z.y-fx.y)*2.2};blood(z.x,z.y-12,(z.x-fx.x)*2,(z.y-fx.y)*2,16)}}reap();if(pd<killR+90&&!godMode){const dmg=Math.max(0,Math.round(25*(1-pd/(killR+90))));if(dmg>0){P.hp=Math.max(1,P.hp-dmg);P.hu=.3;hurtFx(P.x,P.y);sHurt()}}if(typeof dynamiteChain==='function')dynamiteChain(fx.x,fx.y,killR);toast('¡HA CAÍDO UN METEORITO!')}
+function meteorFallTick(dt){if(meteorFx){meteorFx.t+=dt;const p=Math.min(1,meteorFx.t/meteorFx.dur),e=p*p*(3-2*p)*.35+p*.65;const x=meteorFx.sx+(meteorFx.x-meteorFx.sx)*e,y=meteorFx.sy+(meteorFx.y-meteorFx.sy)*e;const _dl=Math.hypot(meteorFx.x-meteorFx.sx,meteorFx.y-meteorFx.sy)||1,_ux=(meteorFx.x-meteorFx.sx)/_dl,_uy=(meteorFx.y-meteorFx.sy)/_dl;for(let i=0;i<5;i++){const _b=rr(0,26),_sp=rr(50,150);Pa.push({x:x-_ux*_b+rr(-10,10),y:y-_uy*_b+rr(-8,8),vx:-_ux*_sp+rr(-22,22),vy:-_uy*_sp+rr(-22,22),l:rr(.3,.8),c:['#ff7a2a','#ffb03a','#ffe9a0','#8a7a68'][i%4],s:rr(3,7),k:'f'})}if(meteorFx.t>=meteorFx.dur){const fx=meteorFx;meteorFx=null;meteorImpact(fx)}}}
+
+/* ¿El punto de impacto natural es válido? Centro en pradera (0) o
+   jungla (3) y sin base ni exteriores cerca: ningún muro, baldosa de
+   base, búnker, ruina o edificio en el radio de la roca + 5 tiles, y
+   fuera del recinto cercado del búnker con margen. */
+function meteorSpotNatural(cx,cy,d){
+ const b=(typeof BM!=='undefined'&&BM)?BM[Math.floor(cy)*MW+Math.floor(cx)]
+   :((typeof biomeAt==='function')?biomeAt(Math.floor(cx),Math.floor(cy)):0);
+ if(b!==0&&b!==3)return false;
+ if(typeof bunker!=='undefined'&&bunker&&bunker.fence){
+  const f=bunker.fence;
+  if(cx>f[0]-6&&cx<f[2]+6&&cy>f[1]-6&&cy<f[3]+6)return false;
+ }
+ const r=d/2+5;
+ for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)
+  for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){
+   if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;
+   const t=M[ty]&&M[ty][tx];if(t===undefined)return false;
+   if(t===25||t===26||t===27||t===28||t===36||t===45||t===46||t===47
+     ||(t>=90&&t<=97)||(t>=111&&t<=124))return false;
+  }
+ const near=a=>(a||[]).some(o=>Math.hypot(o.tx+.5-cx,o.ty+.5-cy)<=r);
+ return !near(placedBeds)&&!near(placedWorkbenches)
+   &&!near(placedLavabos)&&!near(placedCampfires);
+}
+const RANDOM_EVENTS=[
+ {
+  id:'meteorito',nombre:'METEORITO',
+  descripcion:'Cae un meteorito en jungla o pradera de día: primera vez obligatoria entre el día 5 y el 9, segunda desde el día 30 con 3% diario, tercera desde el día 40 con 0,5% diario; después, nunca más.',
+  condiciones(ctx){
+   return ctx.surface&&ctx.daytime&&(ctx.biome===0||ctx.biome===3)
+     &&!meteorNearBase()&&!meteorFx;
+  },
+  sorteo(ctx,est){
+   if(est.count>=3)return null; /* tras la tercera, nunca más */
+   if(est.count===0){
+    if(!est.firstDay){est.firstDay=5+Math.floor(Math.random()*5);
+      est.firstMin=480+Math.floor(Math.random()*540)} /* 08:00-16:59 */
+    return(ctx.day>est.firstDay||(ctx.day===est.firstDay&&gameMin>=est.firstMin))
+      ?{p:1,obligatorio:true}:null;
+   }
+   if(est.count===1)return ctx.day>=30?{p:.03}:null;
+   return ctx.day>=40?{p:.005}:null;
+  },
+  ejecutar(){return startMeteor(false,true)}
+ }
+];
+/* update.js llama meteorTick cada frame: motor de eventos + caída. */
+function meteorTick(dt){randomEventsTick(dt);meteorFallTick(dt)}

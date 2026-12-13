@@ -1,5 +1,11 @@
+2026-12-12 21:32:51
+- EVENTOS ALEATORIOS: nuevo script exclusivo js/random_events.js con el registro de eventos (cada uno con nombre, condiciones y sorteo), un motor de sorteos único y la ficha del meteorito como plantilla para futuros eventos; el dibujo sigue en renderer.js, el guardado en save.js y los sonidos en audio.js
+- METEORITO, REGLAS NUEVAS: la primera vez cae obligatorio entre el día 5 y el 9, solo de día (07:00-18:59), solo en superficie y solo en jungla o pradera, nunca en la base ni cerca de exteriores como el búnker o las ruinas, y nunca encima de ti; si entre el 5 y el 9 no se dan las condiciones, queda pendiente y cae en la primera oportunidad diurna válida
+- METEORITO, REPETICIONES: la segunda vez solo puede salir desde el día 30 con un sorteo diario a las 12:00 del 3%, la tercera solo desde el día 40 con 0,5% diario, y después de la tercera nunca más; el conteo se guarda en la partida y una partida nueva lo reinicia. Forzarlo con DIOS 15 para probar no gasta el conteo
+
 2026-12-12 21:10:24
 - METEORITO CORREGIDO: la roca y la bola de fuego ahora son una sola cosa, la roca ardiendo con su estela pegada detrás en la misma trayectoria diagonal hasta el impacto; ya no se ven la roca por arriba y el fuego por un lado como dos cosas distintas
+
 
 2026-12-12 19:00:03
 - EVENTO METEORITO: solo en superficie, nunca en cuevas ni búnker; sorteo cada día a las 12:00 con 2% y a las 23:00 con 4% si es de noche y no estás cerca de muros ni de tu base (cerca baja a 2%). Entra en el encuadre, vuela 2 segundos con estela de fuego Pixelbolt y cae en terreno libre cercano, nunca en tu tile ni sobre muros, árboles u objetos
@@ -7,10 +13,3 @@
 - SONIDOS DEL METEORITO: entrada real «meteor flyby» de humanoide9000 (CC0) e impacto grave derivado de «Large explosion» de SamsterBirdies (CC0), en OGG con licencia registrada. Botón DIOS 15 para forzarlo
 - CANCELAR CON CLIC DERECHO: con la fogata prefabricada pegada al cursor, el clic derecho la quita y vuelve al inventario sin perderla; cama y lavabo ya lo hacían y la mesa de trabajo ahora también
 
-2026-12-12 18:33:02
-- SONIDO DE FOGATA NUEVO: el elegido 1, «Campfire 02» de HECKFRICKER (CC0), loop real de 60 segundos sin corte, volumen por distancia hasta 8 tiles; reemplaza el loop corto de 3 segundos
-- HIERBA BAJO COLOCABLES: al poner la fogata sobre una mata de hierba, esa hierba desaparece y la llama nunca queda debajo de una hierbita; misma regla en cama, mesa de trabajo, lavabo, antorcha de suelo y montoncitos (los muros ya no tenían hierba en su tile)
-- CARTEL DE LA FOGATA CAFÉ OSCURO: el cartel de los 3 iconos (Apagar, Depositar leña y COCINAR) ahora tiene el fondo café oscuro del juego y los iconos conservan su fondo propio
-- ANILLO AL ACERCARSE: la fogata, la arcilla, la arena, la yesca y los demás montoncitos e interactuables se resaltan con el anillo crema al acercarse, sin pasar el cursor por encima
-- DESCRIPCIONES SIN SPOILER: arena, arcilla, yesca, cerámica y cemento dicen «Material de fabricación» y el ladrillo «Material de construcción»; ya no dicen dónde se consiguen ni para qué sirven en concreto
-- GRILLOS DE NOCHE: grabación real CC0 de OwlStorm en pradera y selva de noche, por episodios aleatorios (no siempre), nunca con lluvia ni nieve, con fundido de entrada y salida y volumen de ambiente
