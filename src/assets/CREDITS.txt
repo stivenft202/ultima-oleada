@@ -37,3 +37,13 @@ Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-12
 Ashe Kirk / Owlish Media). Loop real de 42 s con crossfade
 (assets/audio/ambient/grillos_noche.ogg), preparado desde la vista
 previa HQ de Freesound.
+
+Meteorito (2026-12-12):
+- Entrada: "meteor flyby" de humanoide9000 (Freesound 329029),
+  https://freesound.org/people/humanoide9000/sounds/329029/
+  Licencia Creative Commons 0 (CC0 1.0), verificada el 2026-12-12.
+  Recorte 4,6-6,8 s de la vista previa HQ, convertido a OGG
+  (assets/audio/sounds/meteorito_entrada.ogg, 2,2 s).
+- Impacto: derivado de "Large explosion" de SamsterBirdies
+  (Freesound 592000), CC0, el mismo original del cohete, bajado de
+  tono y con graves reforzados (meteorito_impacto.ogg, 2,97 s).
