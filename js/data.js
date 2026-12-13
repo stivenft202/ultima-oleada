@@ -231,12 +231,12 @@ function takeChestSlot(idx,count){
  const s=miniInv.slots[idx];if(!s)return 0;
  const want=Math.min(count===undefined?Infinity:count,s.n);
  let took=0;
- if(s.id==='dinero'){money+=want;took=want;sPickup();itemFeed('money',want)}
- else if(s.id==='balas'){if(gameMode==='supervivencia'){if(!invCanAdd('balasPistola')){showChestFullTip();return 0}invAdd('balasPistola',want)}else P.res[0]+=want;took=want;sPickup()}
+ if(s.id==='dinero'){money+=want;took=want;sPickup('money');itemFeed('money',want)}
+ else if(s.id==='balas'){if(gameMode==='supervivencia'){if(!invCanAdd('balasPistola')){showChestFullTip();return 0}invAdd('balasPistola',want)}else P.res[0]+=want;took=want;sPickup('balasPistola')}
  else{
   if(typeof isUniqueId==='function'&&isUniqueId(s.id)&&invHas(s.id)){showChestFullTip('YA TIENES '+hbItem(s.id).n);return 0}
   if(!invCanAdd(s.id)){showChestFullTip();return 0}
-  invAdd(s.id,want);took=want;itemFeed(s.id,want);sPickup();
+  invAdd(s.id,want);took=want;itemFeed(s.id,want);sPickup(s.id);
  }
  s.n-=took;if(s.n<=0)miniInv.slots[idx]=null;
  if(took>0)hideChestFullTip();
@@ -283,7 +283,7 @@ function ruinDirect(i,j,id,n,label){
   if(!invCanAdd(id)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',i*T+16,j*T);return}
   invAdd(id,n);itemFeed(id,n);
  }
- P.useT=.4;P.useKind='pick';sPickup();
+ P.useT=.4;P.useKind='pick';sPickup(id);
  showSign(label+' x'+n,i*T+16,j*T);
  ruinMarkEmpty(i,j);
 }
@@ -412,7 +412,7 @@ const INTERACTABLES={
  }},
  87:{use(i,j){openChestInv(i,j)}},
  88:{use(i,j){if(!invCanAdd('key')){showSign('Inventario lleno',i*T+16,j*T);return}M[j][i]=82;paintTile(i,j);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
- 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup();showSign('Cristal: $15',i*T+16,j*T)}},
+ 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup('money');showSign('Cristal: $15',i*T+16,j*T)}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
@@ -510,7 +510,7 @@ function tryCaveGather(){
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);gatherTaken['cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty]=fruitTotalMin()+1440;
- P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;
+ P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 function tryGatherNode(){
  if(!P||inCave||typeof gatherNodes==='undefined')return false;
@@ -520,11 +520,11 @@ function tryGatherNode(){
   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
  }
  if(!best)return false;
- const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
- const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):(best.big?2+Math.floor(Math.random()*2):1);
+ const item=best.kind==='arcilla'?'bloqueArcilla':best.kind==='marmol'?'bloqueMarmol':best.kind;
+ const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
- P.useT=.3;P.useKind='pick';sPickup();itemFeed(item,n);return true;
+ P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
 const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};

@@ -1,7 +1,15 @@
 /* clock.js — Reloj, clima y ciclo día/noche.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* ---------- RELOJ, CLIMA Y CICLO DÍA/NOCHE ---------- */
-/* 1 s real = 1 min de juego (un día completo = 1440 s reales = 24 min). */
+/* Día de 18 minutos reales (orden de Stiven 2026-12-13): el reloj
+   avanza 1440 min de juego en 1080 s reales, o sea 4/3 min de juego
+   por segundo real. Todo lo demás sigue en minutos/horas de juego
+   (horarios de luz, sorteos a las 12:00, sesiones de clima de 2-5 h,
+   reaparición de montoncitos a las 24 h, fogata de 5 h, meteorito
+   diurno), así que no hubo que tocar eventos ni el núcleo: solo
+   cambia la velocidad del reloj y esos tiempos duran en proporción
+   menos tiempo real, como debe ser en un día más corto. */
+const DAY_RATE=1440/1080; /* min de juego por segundo real */
 let gameMin=420,clockVisible=true,weather='sunny',wxT=25,Wx=[],wxAcc=0;
 let thunderT=rr(8,18),flash=0,bolt=null;let wxWheelOpen=false,timePanelOpen=false,wxWheelFrom='play',timePrevSt='play',timeEditH=7,timeEditM=0;
 function fmtTime(){return String(Math.floor(gameMin/60)%24).padStart(2,'0')+':'+String(Math.floor(gameMin)%60).padStart(2,'0')}

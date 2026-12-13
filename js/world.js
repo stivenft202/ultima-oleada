@@ -1858,7 +1858,20 @@ function buildMap(seed){
      la condición de sitio), con los centros separados entre sí para
      que no se amontonen en una sola zona. */
   const clusterNode=(kind,centers,cond,bigP)=>{const cs=[];let c=0,g=0;while(c<centers&&g++<14000){const x=2+(rnd()*(MW-4)|0),y=2+(rnd()*(MH-4)|0);if(!cond(x,y))continue;if(cs.some(([cx,cy])=>Math.hypot(cx-x,cy-y)<9))continue;if(!putNode(kind,x,y,rnd()<(bigP||0),2))continue;cs.push([x,y]);c++;const extra=1+((rnd()*3)|0);for(let k=0;k<extra;k++){const a=rnd()*6.283,d=1.5+rnd()*2.2;const nx=Math.round(x+Math.cos(a)*d),ny=Math.round(y+Math.sin(a)*d);if(nx>0&&ny>0&&nx<MW-1&&ny<MH-1&&cond(nx,ny))putNode(kind,nx,ny,rnd()<(bigP||0),1.6)}}};
-  scatterNode('piedra',300,(x,y)=>landOk(x,y)&&(BM[y*MW+x]!==1||rnd()<0.35),0.25);
+  /* Piedras normales (2026-12-13): 3 variedades por tamaño/forma al
+     dibujarlas (pequeña, mediana y mediana de otra forma, según el
+     tile). Un poco más abundantes sobre todo en pradera (0) y jungla
+     (3), y en la zona inicial cerca de la playa pero siempre del lado
+     de los tiles de pradera (hierba, nunca arena). */
+  scatterNode('piedra',240,(x,y)=>landOk(x,y)&&(BM[y*MW+x]!==1||rnd()<0.35),0.25);
+  scatterNode('piedra',110,(x,y)=>landOk(x,y)&&(BM[y*MW+x]===0||BM[y*MW+x]===3),0.25);
+  scatterNode('piedra',40,(x,y)=>M[y][x]===0&&BM[y*MW+x]===0&&Math.hypot(x-spawnTX,y-spawnTY)>=6&&Math.hypot(x-spawnTX,y-spawnTY)<=42,0.25);
+  /* Rocas claras de mármol (2026-12-13): no existían como nodo (solo el
+     bloque salía a veces de la roca grande). Un poco más grandes que
+     las piedras normales al dibujarlas, en todos los biomas excepto el
+     desierto y menos abundantes que las piedras. Con E dan bloque de
+     mármol (ya estaba en DIOS con su icono). */
+  scatterNode('marmol',110,(x,y)=>landOk(x,y)&&M[y][x]!==32&&BM[y*MW+x]!==1,0.3);
   /* Arena: SOLO playa (20) y desierto (32), en grupitos. */
   clusterNode('arena',24,(x,y)=>M[y][x]===20&&landOk(x,y),0.3); /* playa */
   clusterNode('arena',24,(x,y)=>M[y][x]===32&&landOk(x,y),0.3); /* desierto */
@@ -2020,6 +2033,7 @@ function buildMap(seed){
    if(n.kind==='arena')return t===20||t===32;
    if(n.kind==='arcilla')return t!==20&&t!==32&&BM[n.ty*MW+n.tx]!==1&&(_nf(n.tx,n.ty)||(BM[n.ty*MW+n.tx]===5&&t===41));
    if(n.kind==='yesca')return (t===0&&BM[n.ty*MW+n.tx]!==5&&BM[n.ty*MW+n.tx]!==6)||t===32;
+   if(n.kind==='marmol')return BM[n.ty*MW+n.tx]!==1&&t!==32&&(t===0||t===41||t===20);
    if(n.kind==='paloMadera'){if(!((t===0||t===41)&&BM[n.ty*MW+n.tx]!==1&&BM[n.ty*MW+n.tx]!==2&&BM[n.ty*MW+n.tx]!==6))return false;
      for(let j=n.ty-3;j<=n.ty+3;j++)for(let i=n.tx-3;i<=n.tx+3;i++){const tt=M[j]&&M[j][i];if((tt===22||tt===23||tt===42)&&Math.hypot(i-n.tx,j-n.ty)>=1.8&&Math.hypot(i-n.tx,j-n.ty)<=3.4)return true}return false}
    return true})}
