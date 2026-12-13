@@ -2007,7 +2007,7 @@ function buildMap(seed){
    return true})}
  chunkCache.clear();
 }
-const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===111||t===114||t===118||t===119||t===122||t===124)return false;return t>=2};
+const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof meteorSolidAt==='function'&&meteorSolidAt(x,y))return true; /* roca del meteorito: nadie la pisa, se rodea */const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===111||t===114||t===118||t===119||t===122||t===124)return false;return t>=2};
 /* ---------- MAPA POR TROZOS (chunks, v2026-11-23c) ---------- */
 /* El mapa ya NO se prerenderiza entero en dos lienzos gigantes (eso
    limitaba el tamaño por memoria y por el tope del lienzo del navegador,
