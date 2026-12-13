@@ -1,3 +1,6 @@
+2026-12-13 16:26:01
+- RESINA con menos gotitas en el tronco: pino y ciprés muestran solo 2 gotitas ámbar (dan resina x2) y mezquite, álamo y abedul solo 1 (dan x1); son un poco más grandes y claras para verse bien sin tapar el tronco
+
 2026-12-13 16:22:20
 - REPARAR PUERTAS cuesta la MITAD de los materiales de creación, redondeando hacia arriba y sin bajar de 1 por material: puerta de madera 2 tablones; de piedra 2 piedras + 1 tablón; de ladrillo 2 ladrillos + 1 tablón + 1 cemento; de hierro 2 menas de hierro + 1 tablón. Los muros siguen costando creación menos 1 de cada ítem. Mismas reglas: barrita, tiempo según daño y resistencia, martillo de piedra solo puertas de madera y piedra, martillo de hierro cualquier puerta, y avisos de mejor material o de materiales requeridos
 
@@ -7,12 +10,3 @@
 - ANTORCHA nueva receta: 2 palos de madera + 1 yesca + 2 resina. Se fabrica YA ENCENDIDA, sin necesitar mechero ni fogata: alumbra en la mano y colocada. Es la fogata la que necesita mechero o antorcha para encenderse
 - SIN NIVEL DE FABRICACIÓN en la interfaz: ya no sale el texto de nivel en fabricación ni en la mesa; ninguna receta se bloquea por nivel por ahora
 - COFRES DE CUEVA con curación según dificultad: cada cofre sortea si trae venda o botiquín — FÁCIL 70%, NORMAL 50%, DIFÍCIL 25% (venda 75% / botiquín 25%, el botiquín más raro), sin quitar el resto del botín
-
-2026-12-13 15:20:34
-- MINAS GARANTIZADAS EN SUPERFICIE: siempre 3 zonas de hierro y 3 de cobre, una de cada una no muy lejos del punto inicial y las demás repartidas y separadas por el mapa; cada una con 4-5 montoncitos de su mineral; el resto de zonas sigue procedural
-- CARGAR PARTIDA abre siempre en la pestaña SUPERVIVENCIA
-- ITEMS REQUERIDOS ya no dice «xundefined» bajo el martillo ni bajo ninguna herramienta requerida: dice «requerido»
-- REPARAR SIN MATERIALES avisa solo «No tienes los materiales requeridos», sin repetir la lista de ítems que faltan
-- PROCESO DE REPARACIÓN DE MURO: un clic y empieza, con barrita verde encima del muro llenándose, animación de martilleo con una mano y sonido de golpe; tarda según el daño y la resistencia del material, de 3 a 14 segundos; el martillo se pone solo en una mano respetando la iluminación (si hay dos, se quita una) y se queda en la mano al terminar; cancelar con clic derecho en cualquier parte o moviéndote no gasta material ni repara a medias, se cobra solo al completar
-- BARRITA DE ESTADO DEL MURO: al dar clic derecho en un muro sale arriba su barrita de estado junto a los iconos (100% = intacto); se oculta con los iconos al moverte a otro tile, recibir daño de un enemigo, clic derecho en otra parte o ESC
-
