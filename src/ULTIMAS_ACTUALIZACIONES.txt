@@ -1,3 +1,7 @@
+2026-12-13 17:58:32
+- HACHA DE PIEDRA con daño 11 a zombis normales (antes 6): mata mucho más rápido
+- SUPERVIVENCIA sin dinero ni racha al matar enemigos: el dinero y la racha quedan solo en OLEADAS; el dinero de botín en supervivencia sigue igual
+
 2026-12-13 17:50:47
 - BANDERITA DE REFERENCIA en cualquier parte del minimapa, también en los bordes: los botones de zoom y cerrar ya no tapan el clic y al ponerla lejos avisa que se verá al pasar por esa zona
 - HACHA DE PIEDRA con daño 6 a zombis normales
@@ -11,11 +15,3 @@
 - CON HAMBRE AL 100% no se puede comer de las ranuras: aviso «NO HAY NECESIDAD DE COMER EN ESTE MOMENTO» y la comida no se consume
 - TALAR un árbol siempre da 3 o 4 palos de madera, con un solo palo visible entre los troncos de la pila
 - HACHAS EN COMBATE: piedra daño 4 (muy débil), hierro 12 (normal) y acero 20 (eficaz), con sus descripciones nuevas
-
-2026-12-13 16:58:29
-- HORNO DE PIEDRA nuevo (8 piedras + 2 carbón): se coloca como la mesa y con E abre la ventana de FUNDIR minerales (no cocina). A la izquierda tus menas, a la derecha la mena a fundir y las barras producidas, con barrita, botón CANCELAR sin perder materiales y tooltip si la salida está ocupada. Con la ventana abierta no te mueves; si recibes daño se cierra pero la producción sigue
-- BARRAS solo en el horno: cobre 3 menas/5 s, hierro 3/7 s, plata 4/9 s, acero 4/11 s, oro 5/13 s, cristal 5/15 s, obsidiana 6/15 s. El martillo de hierro ahora pide 4 BARRAS de hierro en vez de 4 menas
-- PICAR rinde menos: por ciclo completo cobre, carbón, hierro y plata dan x2; acero, oro, cristal y obsidiana x1
-- FRUTAS en el suelo con su color (antes se veían grises) y talar un árbol con resina también da la resina
-- MENÚ DE FABRICACIÓN ordenado: pico de piedra primero, básicos de arranque, herramientas por material y muros con su puerta pegada (madera, piedra, ladrillo, hierro), igual en la mesa
-- DESMONTAR horno y mesa con clic derecho e icono, con cualquier martillo en el inventario: vuelve el ítem al inventario, sin materiales; sin martillo avisa y sin espacio no se pierde nada. El horno también se mueve en modo construcción con la manito y fantasma verde/rojo

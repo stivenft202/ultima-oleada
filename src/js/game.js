@@ -392,7 +392,7 @@ const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
    por talada, caída inclinándose lejos del jugador, pila de 4-5
    troncos recogible con E, y rebrote lejos de pantalla. */
 const AXE_DMG=18,AXE_RATE=.55,AXE_RANGE=58;
-const MELEE_DMG={axe:18,hachaPiedra:6,hachaHierro:12,hachaAcero:20, /* hachas en combate: piedra 6 a zombis normales (4+2, corrección 2026-12-13), hierro 12, acero 20 */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:18};
+const MELEE_DMG={axe:18,hachaPiedra:11,hachaHierro:12,hachaAcero:20, /* hachas en combate: piedra 11 a zombis normales (6+5, corrección 2026-12-13), hierro 12, acero 20 */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:18};
 const MELEE_NAME={axe:'HACHA',hachaPiedra:'HACHA DE PIEDRA',hachaHierro:'HACHA DE HIERRO',hachaAcero:'HACHA DE ACERO',martilloPiedra:'MARTILLO DE PIEDRA',martillo:'MARTILLO DE HIERRO',picoCobre:'PICO DE COBRE',picoHierro:'PICO DE HIERRO',machete:'MACHETE',bate:'BATE DE BÉISBOL',hachaCombate:'HACHA DE COMBATE',katana:'KATANA',cuchilloCaza:'CUCHILLO DE CAZA'};
 const MELEE_RANGE={axe:58,hachaPiedra:58,hachaHierro:58,hachaAcero:58,martilloPiedra:58,martillo:58,picoCobre:58,picoHierro:58,machete:62,bate:66,hachaCombate:64,katana:66,cuchilloCaza:52};
 const MELEE_RATE={axe:.55,hachaPiedra:.55,hachaHierro:.5,hachaAcero:.45,martilloPiedra:.6,martillo:.55,picoCobre:.55,picoHierro:.55,machete:.45,bate:.6,hachaCombate:.7,katana:.38,cuchilloCaza:.3};

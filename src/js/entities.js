@@ -136,7 +136,7 @@ function kill(z,b){for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];if(d.z===z||Mat
     Si murió ardiendo queda quemado (negro). */
  if(!z.exploded&&z.t!==6){corpses.push({x:z.x,y:z.y,t:z.t,variante:z.variante||1,dm:{arm:z.dm.arm,leg:z.dm.leg,head:z.dm.head},rot:rr(-.35,.35),burned:z.burnT>0?1:0});if(corpses.length>60)corpses.shift()}
  sDie();kills++;
- streak++;streakT=3;money+=ZT[z.t].m+Math.floor(streak/5);
- if(streak%10===0)toast('¡RACHA x'+streak+'!');
+ if(gameMode!=='supervivencia'){streak++;streakT=3;money+=ZT[z.t].m+Math.floor(streak/5);if(typeof sMoney==='function')sMoney(); /* dinero y racha por abatir: solo oleadas; en supervivencia nada (2026-12-13), el botín con dinero no se toca */
+ if(streak%10===0)toast('¡RACHA x'+streak+'!')}
  $('klT').textContent='Abatidos: '+kills;
  if(Math.random()<.12)dropPickup(z.x,z.y)}
