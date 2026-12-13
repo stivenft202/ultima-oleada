@@ -1,3 +1,6 @@
+2026-12-12 21:10:24
+- METEORITO CORREGIDO: la roca y la bola de fuego ahora son una sola cosa, la roca ardiendo con su estela pegada detrás en la misma trayectoria diagonal hasta el impacto; ya no se ven la roca por arriba y el fuego por un lado como dos cosas distintas
+
 2026-12-12 19:00:03
 - EVENTO METEORITO: solo en superficie, nunca en cuevas ni búnker; sorteo cada día a las 12:00 con 2% y a las 23:00 con 4% si es de noche y no estás cerca de muros ni de tu base (cerca baja a 2%). Entra en el encuadre, vuela 2 segundos con estela de fuego Pixelbolt y cae en terreno libre cercano, nunca en tu tile ni sobre muros, árboles u objetos
 - ROCA Y CRÁTER PERMANENTES: la roca mide de 5 a 10 tiles, mata a los enemigos en un radio considerable, deja un gran hueco de tierra destruida con pedacitos esparcidos y queda en el mundo al guardar y cargar; nadie puede pisarla, hay que rodearla. Si estás cerca, la onda te hace máximo 25 de daño, nunca muerte instantánea
@@ -11,12 +14,3 @@
 - ANILLO AL ACERCARSE: la fogata, la arcilla, la arena, la yesca y los demás montoncitos e interactuables se resaltan con el anillo crema al acercarse, sin pasar el cursor por encima
 - DESCRIPCIONES SIN SPOILER: arena, arcilla, yesca, cerámica y cemento dicen «Material de fabricación» y el ladrillo «Material de construcción»; ya no dicen dónde se consiguen ni para qué sirven en concreto
 - GRILLOS DE NOCHE: grabación real CC0 de OwlStorm en pradera y selva de noche, por episodios aleatorios (no siempre), nunca con lluvia ni nieve, con fundido de entrada y salida y volumen de ambiente
-
-2026-12-12 18:07:06
-- LLAMA DE LA FOGATA PROPORCIONADA: la llama Pixelbolt ahora es pequeña, acorde a los 4 troncos y al sprite del personaje; la luz que da no cambia
-- RECETAS EN FABRICACIÓN NORMAL: ladrillo x2 con arcilla x3 y cerámica x2 con arcilla x2 (ya no solo en la mesa); rollo de tela con fibra x4 y cemento con piedra x2 + arena x1 ya estaban y quedan verificados. La fogata prefabricada dice «Cocina o ilumina el entorno»
-- MONTONCITOS DE ARCILLA en orillas de río, lago y pantano (arcilla húmeda, como dice RECETAS GENERAL), en grupitos aleatorios, recogibles con E como las piedras
-- YESCAS en superficie (hierba seca) y también dentro de las cuevas, aleatorias y recogibles con E; sirven para fabricar antorchas (tablón x2 + yesca x1)
-- MONTONCITOS DE ARENA en grupitos solo en playa y desierto, recogibles con E
-- CARTEL TRONCOS LEGIBLE: el texto TRONCOS de la fogata (y el icono de encender y la barrita) se dibuja encima de la hierba alta y de los objetos del suelo, ya no lo tapan
-- ICONOS DE LA FOGATA NUEVOS: Apagar, Depositar leña y COCINAR con iconos pixel art generados con IA, sin texto debajo; el nombre sale solo en el tooltip del juego al pasar el cursor, sin tooltip de Windows
