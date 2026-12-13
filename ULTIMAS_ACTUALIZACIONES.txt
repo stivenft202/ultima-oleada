@@ -1,3 +1,6 @@
+2026-12-12 21:39:56
+- ZOMBI HINCHADO Y ESCUPIDOR, ASPECTOS NUEVOS: el hinchado varía entre panza verde con camisa oliva rota, delantal de carnicero manchado y camiseta a rayas estirada con botones; el escupidor entre camisa lima rota con parche, capucha verde con tanque de ácido y manguera a la boca, y camisa amarilla verdosa manchada de ácido. Cada uno nace con una variante al azar y la conserva, con los brazos corregidos a la altura de la cadera; vidas, velocidades, daños y comportamiento intactos: el hinchado sigue explotando en ácido al morir y el escupidor sigue escupiendo
+
 2026-12-12 21:36:35
 - ZOMBI CORREDOR, ASPECTOS NUEVOS: las 3 variantes (atlético rojo con vendas en los brazos, camiseta negra con franja roja y cresta, chaqueta deportiva azul con gorra hacia atrás) ahora corren de verdad, con los codos flexionados, los puños a la altura del pecho bombeando alternos y la zancada marcada; se distinguen del zombi normal a simple vista. Cada corredor nace con una variante al azar y la conserva; velocidad, vida, daño y comportamiento intactos
 
@@ -5,6 +8,3 @@
 - EVENTOS ALEATORIOS: nuevo script exclusivo js/random_events.js con el registro de eventos (cada uno con nombre, condiciones y sorteo), un motor de sorteos único y la ficha del meteorito como plantilla para futuros eventos; el dibujo sigue en renderer.js, el guardado en save.js y los sonidos en audio.js
 - METEORITO, REGLAS NUEVAS: la primera vez cae obligatorio entre el día 5 y el 9, solo de día (07:00-18:59), solo en superficie y solo en jungla o pradera, nunca en la base ni cerca de exteriores como el búnker o las ruinas, y nunca encima de ti; si entre el 5 y el 9 no se dan las condiciones, queda pendiente y cae en la primera oportunidad diurna válida
 - METEORITO, REPETICIONES: la segunda vez solo puede salir desde el día 30 con un sorteo diario a las 12:00 del 3%, la tercera solo desde el día 40 con 0,5% diario, y después de la tercera nunca más; el conteo se guarda en la partida y una partida nueva lo reinicia. Forzarlo con DIOS 15 para probar no gasta el conteo
-
-2026-12-12 21:10:24
-- METEORITO CORREGIDO: la roca y la bola de fuego ahora son una sola cosa, la roca ardiendo con su estela pegada detrás en la misma trayectoria diagonal hasta el impacto; ya no se ven la roca por arriba y el fuego por un lado como dos cosas distintas
