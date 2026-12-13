@@ -2410,10 +2410,12 @@ function drawMinimap(){
  if(!inCave&&typeof placedFlags!=='undefined')for(const f of placedFlags){if(!f.base)continue;const i=f.tx-px,j=f.ty-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;
   const sx=Math.round((i+R+.5)*cell),sy=Math.round((j+R+.5)*cell),ss=Math.max(10,Math.round(cell*2.4));
   const cols=(typeof FLAG_COLORS!=='undefined'&&FLAG_COLORS[f.color||0])||['#1e3a8a','#2e56c8'];
+  /* Solo un cuadrado normal del color de la bandera, sin cruz,
+     parpadeando lentamente en todo momento (2026-12-13). */
+  g.globalAlpha=.55+.45*(0.5+0.5*Math.sin(now/450));
   g.fillStyle='#efe0bd';g.fillRect(sx-ss/2-1,sy-ss/2-1,ss+2,ss+2);
   g.fillStyle=cols[0];g.fillRect(sx-ss/2,sy-ss/2,ss,ss);
-  g.fillStyle=cols[1];g.fillRect(sx-ss/2,sy-ss/2,ss,Math.max(3,ss/3));
-  g.fillStyle='#fff3d0';g.fillRect(sx-1,sy-3,2,6);g.fillRect(sx-3,sy-1,6,2)}
+  g.globalAlpha=1}
  /* Banderita roja de referencia: solo si ya se pasó por esa zona. */
  if(mmRef&&!inCave){if(Math.hypot(mmRef.tx-px,mmRef.ty-py)<=15)mmRef.seen=true;
   if(mmRef.seen){const i=mmRef.tx-px,j=mmRef.ty-py;
@@ -2450,18 +2452,49 @@ function drawMinimap(){
    document.getElementById('wrap').appendChild(quitBtn);
    quitBtn.onclick=e=>{e.stopPropagation();mmRef=null;quitBtn.style.display='none';_mmLast=0;drawMinimap()};}
   const mmTileAt=e=>{const r=mmCvEl.getBoundingClientRect();const R=MM_RADII[mmZoom],cell=r.width/(2*R+1);
-   const i=Math.floor((e.clientX-r.left)/cell)-R,j=Math.floor((e.clientY-r.top)/cell)-R;
-   return[Math.floor(P.x/T)+i,Math.floor(P.y/T)+j]};
-  mmCvEl.addEventListener('mousedown',e=>{e.stopPropagation();if(!P||st!=='play')return;
+   /* Bordes incluidos: el clic se recorta al minimapa y al mapa,
+      para poder poner la banderita en cualquier parte (2026-12-13). */
+   const i=Math.max(-R,Math.min(R,Math.floor((e.clientX-r.left)/cell)-R));
+   const j=Math.max(-R,Math.min(R,Math.floor((e.clientY-r.top)/cell)-R));
+   return[Math.max(0,Math.min(MW-1,Math.floor(P.x/T)+i)),Math.max(0,Math.min(MH-1,Math.floor(P.y/T)+j))]};
+  /* El clic vale en todo el marco del minimapa, no solo en el canvas:
+     el marco y sus bordes ya no se comen el clic. Los botones +/-
+     y el de cerrar quedan fuera del canvas para no taparlo. */
+  const mmBox=document.getElementById('minimap')||mmCvEl;
+  mmBox.addEventListener('mousedown',e=>{e.stopPropagation();if(!P||(st!=='play'&&st!=='inventory'))return;
+   if(e.target.closest&&e.target.closest('button'))return;
    if(e.button===0){const[tx,ty]=mmTileAt(e);
     mmRef={tx:tx,ty:ty,seen:Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=15};
-    quitBtn.style.display='none';sClick();_mmLast=0;drawMinimap()}
+    quitBtn.style.display='none';sClick();_mmLast=0;drawMinimap();
+    toast(mmRef.seen?'Referencia puesta':'Referencia puesta: se verá al pasar por esa zona')}
    else if(e.button===2){if(!mmRef)return;
     const wr=document.getElementById('wrap').getBoundingClientRect();
     quitBtn.style.left=((e.clientX-wr.left)/wr.width*100)+'%';
     quitBtn.style.top=((e.clientY-wr.top)/wr.height*100)+'%';
     quitBtn.style.display='block'}});
-  mmCvEl.addEventListener('contextmenu',e=>e.preventDefault());
+  mmBox.addEventListener('contextmenu',e=>e.preventDefault());
+  /* «TU BASE» al pasar el cursor justo sobre el cuadradito de la
+     bandera en el minimapa (2026-12-13). */
+  let baseTip=document.getElementById('mmBaseTip');
+  if(!baseTip){baseTip=document.createElement('div');baseTip.id='mmBaseTip';baseTip.textContent='TU BASE';
+   baseTip.style.cssText='position:absolute;z-index:60;display:none;pointer-events:none;background:#efe0bd;border:2px solid #7a5a34;border-radius:6px;padding:2px 7px;font-family:Oswald,sans-serif;font-size:11px;font-weight:700;color:#4a3421;transform:translate(-50%,-140%);white-space:nowrap;box-shadow:0 2px 0 rgba(42,29,18,.35)';
+   document.getElementById('wrap').appendChild(baseTip)}
+  mmCvEl.addEventListener('mousemove',e=>{
+   let over=false;
+   if(P&&!inCave&&typeof placedFlags!=='undefined'){
+    const r=mmCvEl.getBoundingClientRect(),R=MM_RADII[mmZoom],cell=r.width/(2*R+1);
+    const px=Math.floor(P.x/T),py=Math.floor(P.y/T);
+    const ss=Math.max(10,Math.round((144/(2*R+1))*2.4))*r.width/144;
+    for(const f of placedFlags){if(!f.base)continue;const i=f.tx-px,j=f.ty-py;
+     if(Math.abs(i)>R||Math.abs(j)>R)continue;
+     const sx=r.left+(i+R+.5)*cell,sy=r.top+(j+R+.5)*cell;
+     if(Math.abs(e.clientX-sx)<=ss/2+2&&Math.abs(e.clientY-sy)<=ss/2+2){over=true;break}}}
+   if(over){const wr=document.getElementById('wrap').getBoundingClientRect();
+    baseTip.style.left=((e.clientX-wr.left)/wr.width*100)+'%';
+    baseTip.style.top=((e.clientY-wr.top)/wr.height*100)+'%';
+    baseTip.style.display='block'}
+   else baseTip.style.display='none'});
+  mmCvEl.addEventListener('mouseleave',()=>{baseTip.style.display='none'});
  }
 }
 

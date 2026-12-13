@@ -394,7 +394,7 @@ const d4=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
    por talada, caída inclinándose lejos del jugador, pila de 4-5
    troncos recogible con E, y rebrote lejos de pantalla. */
 const AXE_DMG=18,AXE_RATE=.55,AXE_RANGE=58;
-const MELEE_DMG={axe:18,hachaPiedra:4,hachaHierro:12,hachaAcero:20, /* hachas en combate (2026-12-13): piedra muy débil (zombi más débil 35 hp = 9 golpes), hierro 12, acero moderado 20 */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:18};
+const MELEE_DMG={axe:18,hachaPiedra:6,hachaHierro:12,hachaAcero:20, /* hachas en combate: piedra 6 a zombis normales (4+2, corrección 2026-12-13), hierro 12, acero 20 */martilloPiedra:8,martillo:14,picoCobre:16,picoHierro:20,machete:30,bate:22,hachaCombate:38,katana:34,cuchilloCaza:18};
 const MELEE_NAME={axe:'HACHA',hachaPiedra:'HACHA DE PIEDRA',hachaHierro:'HACHA DE HIERRO',hachaAcero:'HACHA DE ACERO',martilloPiedra:'MARTILLO DE PIEDRA',martillo:'MARTILLO DE HIERRO',picoCobre:'PICO DE COBRE',picoHierro:'PICO DE HIERRO',machete:'MACHETE',bate:'BATE DE BÉISBOL',hachaCombate:'HACHA DE COMBATE',katana:'KATANA',cuchilloCaza:'CUCHILLO DE CAZA'};
 const MELEE_RANGE={axe:58,hachaPiedra:58,hachaHierro:58,hachaAcero:58,martilloPiedra:58,martillo:58,picoCobre:58,picoHierro:58,machete:62,bate:66,hachaCombate:64,katana:66,cuchilloCaza:52};
 const MELEE_RATE={axe:.55,hachaPiedra:.55,hachaHierro:.5,hachaAcero:.45,martilloPiedra:.6,martillo:.55,picoCobre:.55,picoHierro:.55,machete:.45,bate:.6,hachaCombate:.7,katana:.38,cuchilloCaza:.3};
@@ -2256,7 +2256,7 @@ function campfireMenuEl(){
  let el=document.getElementById('campfireMenu');
  if(el)return el;
  el=document.createElement('div');el.id='campfireMenu';
- el.style.cssText='position:absolute;z-index:36;display:none;gap:6px;background:var(--brown-700,#3a2410);border:2px solid var(--brown-300,#8a6a3a);border-radius:8px;padding:6px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
+ el.style.cssText='position:absolute;z-index:36;display:none;gap:4px;background:var(--brown-700,#3a2410);border:2px solid var(--brown-300,#8a6a3a);border-radius:8px;padding:4px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
  const tip=campfireTipEl();
  const mk=(idx,label,fn,disabled)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);
@@ -2354,17 +2354,17 @@ function flagMenuEl(){
  el.style.cssText='position:absolute;z-index:36;display:none;gap:6px;background:var(--brown-700,#3a2410);border:2px solid var(--brown-300,#8a6a3a);border-radius:8px;padding:6px;transform:translate(-50%,-100%);box-shadow:0 3px 0 rgba(42,29,18,.35)';
  const mk=(label,drawIcon,fn)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.dataset.flagAction=label;
-  b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,#f7ecd2,#e8d3a8);border:2px solid #7a5a34;border-radius:6px;padding:4px 6px;cursor:pointer;font-family:Oswald,sans-serif;font-size:10px;font-weight:700;color:#4a3421;white-space:nowrap';
-  const cv=document.createElement('canvas');cv.width=36;cv.height=36;cv.style.background='transparent';b.appendChild(cv);
-  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;drawIcon(g);
+  b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(180deg,#f7ecd2,#e8d3a8);border:2px solid #7a5a34;border-radius:6px;padding:3px 5px;cursor:pointer;font-family:Oswald,sans-serif;font-size:9px;font-weight:700;color:#4a3421;white-space:nowrap';
+  const cv=document.createElement('canvas');cv.width=26;cv.height=26;cv.style.cssText='background:transparent;width:26px;height:26px;flex:none';b.appendChild(cv);
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.scale(26/36,26/36);drawIcon(g);
   const tx=document.createElement('span');tx.textContent=label;b.appendChild(tx);
   b.onclick=e=>{e.stopPropagation();fn()};
   el.appendChild(b);return b;
  };
- mk('ESTABLECER BASE',g=>{g.fillStyle='#efe0bd';g.fillRect(4,4,28,28);g.fillStyle='#1e3a8a';g.fillRect(7,7,22,22);g.fillStyle='#2e56c8';g.fillRect(7,7,22,8);g.fillStyle='#fff3d0';g.fillRect(15,13,6,10);g.fillRect(12,16,12,4)},
+ mk('ESTABLECER BASE',g=>{g.fillStyle='#efe0bd';g.fillRect(4,4,28,28);g.fillStyle='#1e3a8a';g.fillRect(7,7,22,22);g.strokeStyle='#efe0bd';g.lineWidth=7;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(11,19);g.lineTo(16,25);g.lineTo(26,11);g.stroke();g.strokeStyle='#2ea85a';g.lineWidth=4.5;g.beginPath();g.moveTo(11,19);g.lineTo(16,25);g.lineTo(26,11);g.stroke()}, /* cuadrado con chulito verde encima, sin cruz (2026-12-13) */
   ()=>{const f=_flagMenuFor;if(!f)return;for(const o of placedFlags)o.base=false;f.base=true;sPickup();toast('Base establecida en el minimapa');hideFlagMenu()});
  mk('CAMBIAR COLOR',g=>{const cols=['#a81e2a','#c8860a','#1e7a3a','#1e3a8a'];cols.forEach((c,i)=>{g.fillStyle=c;g.fillRect(4+i*8,10,7,16)});g.fillStyle='#4a3421';g.fillRect(4,28,28,3)},
-  ()=>{const f=_flagMenuFor;if(!f)return;f.color=((f.color||0)+1)%FLAG_COLORS.length;sClick();toast('Color de bandera: '+FLAG_COLORS[f.color][2])});
+  ()=>{const f=_flagMenuFor;if(!f)return;f.color=((f.color||0)+1)%FLAG_COLORS.length;sClick();_mmLast=0;drawMinimap()}); /* sin texto del color cambiado (2026-12-13) */
  mk('QUITAR BANDERA',g=>{g.fillStyle='#6b4423';g.fillRect(9,4,4,28);g.fillStyle='#1e3a8a';g.beginPath();g.moveTo(13,5);g.lineTo(30,10);g.lineTo(13,17);g.closePath();g.fill();g.strokeStyle='#a81e2a';g.lineWidth=4;g.beginPath();g.moveTo(6,28);g.lineTo(30,6);g.stroke()},
   ()=>{const f=_flagMenuFor;if(!f)return;if(!invCanAdd('banderaBase')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44);return}placedFlags.splice(placedFlags.indexOf(f),1);invAdd('banderaBase',1);sPickup();hideFlagMenu()});
  document.getElementById('wrap').appendChild(el);

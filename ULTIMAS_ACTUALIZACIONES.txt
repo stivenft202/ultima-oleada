@@ -1,3 +1,10 @@
+2026-12-13 17:50:47
+- BANDERITA DE REFERENCIA en cualquier parte del minimapa, también en los bordes: los botones de zoom y cerrar ya no tapan el clic y al ponerla lejos avisa que se verá al pasar por esa zona
+- HACHA DE PIEDRA con daño 6 a zombis normales
+- ICONOS DE LA BANDERA más pequeños y sin el texto del color cambiado; ESTABLECER BASE ahora es un cuadrado con un chulito verde encima
+- CUADRADO DE BASE en el minimapa: solo el cuadrado del color de la bandera, sin cruz, parpadeando lentamente siempre; al pasar el cursor encima dice «TU BASE»
+- COMIDA con hambre al 100% sí se puede usar porque también cura salud; solo se bloquea con salud y hambre al máximo: «SALUD Y HAMBRE AL MÁXIMO»
+
 2026-12-13 17:32:57
 - BANDERA DE BASE nueva, primer objeto del menú de fabricación (2 palos + 3 rollos de tela): azul oscuro, se coloca en lugar libre desde la barra rápida o el inventario y con E salen ESTABLECER BASE (cuadrado grande de su color en el minimapa), CAMBIAR COLOR (6 colores) y QUITAR BANDERA (vuelve al inventario)
 - PUNTO DE REFERENCIA en el minimapa: clic pone o mueve una banderita roja, clic derecho muestra QUITAR REFERENCIA; la banderita solo se ve si ya pasaste por esa zona
@@ -12,6 +19,3 @@
 - FRUTAS en el suelo con su color (antes se veían grises) y talar un árbol con resina también da la resina
 - MENÚ DE FABRICACIÓN ordenado: pico de piedra primero, básicos de arranque, herramientas por material y muros con su puerta pegada (madera, piedra, ladrillo, hierro), igual en la mesa
 - DESMONTAR horno y mesa con clic derecho e icono, con cualquier martillo en el inventario: vuelve el ítem al inventario, sin materiales; sin martillo avisa y sin espacio no se pierde nada. El horno también se mueve en modo construcción con la manito y fantasma verde/rojo
-
-2026-12-13 16:26:01
-- RESINA con menos gotitas en el tronco: pino y ciprés muestran solo 2 gotitas ámbar (dan resina x2) y mezquite, álamo y abedul solo 1 (dan x1); son un poco más grandes y claras para verse bien sin tapar el tronco

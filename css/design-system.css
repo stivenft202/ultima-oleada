@@ -263,7 +263,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
    carga último): toda X redonda de ventana va en la esquina superior
    derecha, mitad afuera y mitad adentro, café oscuro. */
 #invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#paintClose,#sleepClose,#godTpClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
-#mmWrap #mmToggle{top:calc(-1.1 * var(--u));right:calc(-1.1 * var(--u));width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));background:var(--brown-900);color:var(--cream);border:calc(.15 * var(--u)) solid var(--gold-dark)}
+#mmWrap #mmToggle{top:calc(-2.4 * var(--u));right:calc(-2.4 * var(--u));width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));background:var(--brown-900);color:var(--cream);border:calc(.15 * var(--u)) solid var(--gold-dark)}
 /* Cartelitos elegidos por Stiven (2026-12-10): descartar pergamino (op.2)
    y equipar/descartar/agrupar madera (op.6), compactos: el ancho lo manda
    el texto más largo, sin sobrar. Letra como la de las ranuras del
