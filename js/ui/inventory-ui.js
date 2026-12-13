@@ -375,7 +375,7 @@ addEventListener('contextmenu',e=>{if(typeof hideRepairSign==='function')hideRep
    (torchMode=false, orden de Stiven 2026-12-11) pero NO ninguna puesta.
    No hay icono pendiente (colocación directa 2026-12-11). Si el clic
    cayó justo sobre una puesta, torchRightClick ya lo atendió
-   (torchRcHandled) y aquí no se toca el modo. */if(typeof lavaboMode!=='undefined')lavaboMode=false;if(typeof trapoMode!=='undefined'&&!(typeof cleanTarget!=='undefined'&&cleanTarget))trapoMode=false;{const _rcH=typeof torchRcHandled!=='undefined'&&torchRcHandled;if(typeof torchRcHandled!=='undefined')torchRcHandled=false;if(!_rcH&&st==='play'&&typeof torchMode!=='undefined'&&torchMode)torchMode=false}if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
+   (torchRcHandled) y aquí no se toca el modo. */if(typeof lavaboMode!=='undefined')lavaboMode=false;if(typeof mesaMode!=='undefined')mesaMode=false;if(typeof fogataMode!=='undefined'){fogataMode=false;fogataFromInv=false}if(typeof trapoMode!=='undefined'&&!(typeof cleanTarget!=='undefined'&&cleanTarget))trapoMode=false;{const _rcH=typeof torchRcHandled!=='undefined'&&torchRcHandled;if(typeof torchRcHandled!=='undefined')torchRcHandled=false;if(!_rcH&&st==='play'&&typeof torchMode!=='undefined'&&torchMode)torchMode=false}if(dragId){dragId=null;dragFromType=null;hbGhostHide()}});
 /* ---------- DESCARTAR OBJETOS ---------- */
 let discardSlot=-1,discardQty=1,discardOpen=false,discardSource='hb';
 function discardItem(){if(discardSlot<0)return null;return discardSource==='inv'?inv[discardSlot]:hotbar[discardSlot]}
