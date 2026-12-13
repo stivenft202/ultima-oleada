@@ -247,7 +247,7 @@ function helpIconTarget(){
   if(typeof lavaboMode!=='undefined'&&lavaboMode)return null;
   if(typeof buildMode!=='undefined'&&buildMode)return null;
   if(typeof sleepSeq!=='undefined'&&sleepSeq)return null;
-  for(const id of ['pause','options','controls','menu','shop','biome','charCreate','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
+  for(const id of ['pause','options','controls','menu','shop','biome','charCreate','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','furnaceWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
    const e=$(id);if(e&&!e.hidden)return null}
   const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
   let best=null,bd=1e9;
@@ -264,6 +264,8 @@ function helpIconTarget(){
   const cheb=(tx,ty)=>Math.max(Math.abs(tx-ptx),Math.abs(ty-pty));
   if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const w of placedWorkbenches)
    if(mesaTiles(w.tx,w.ty).some(([x,y])=>cheb(x,y)<=1))cand((w.tx+1)*T,w.ty*T-4,Math.hypot((w.tx+1)*T-P.x,w.ty*T+16-P.y));
+  if(typeof placedFurnaces!=='undefined'&&!inCave)for(const f of placedFurnaces)
+   if(mesaTiles(f.tx,f.ty).some(([x,y])=>cheb(x,y)<=1))cand((f.tx+1)*T,f.ty*T-8,Math.hypot((f.tx+1)*T-P.x,f.ty*T+16-P.y));
   if(typeof placedLavabos!=='undefined'&&!inCave)for(const l of placedLavabos)
    if(cheb(l.tx,l.ty)<=1)cand(l.tx*T+16,l.ty*T-2,Math.hypot(l.tx*T+16-P.x,l.ty*T+16-P.y));
   if(typeof placedBeds!=='undefined'&&!inCave)for(const b of placedBeds){
