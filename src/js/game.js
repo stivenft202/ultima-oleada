@@ -403,7 +403,8 @@ const TREE_LEAF={roble:'#3f7a34',pino:'#2c5a34',palmera:'#4a9a44',sauce:'#6aa84a
 const TREE_WOOD={roble:'#6b4423',pino:'#5a3a20',palmera:'#a8804a',sauce:'#8a6a3a',ceiba:'#7a4a2a',abedul:'#d8cfc0',cipres:'#6a4a30',saguaro:'#5a9a5a',mezquite:'#6a4a2a',datilera:'#a8804a',alamo:'#c9b896',caoba:'#7a2f1a',bambu:'#b8c86a',manglar:'#5a3a2a',jacaranda:'#8a6a4a',platano:'#a8804a'};
 function treeKey(tx,ty){return tx+','+ty}
 function meleeSwing(){
- const _mid0=activeMeleeId();if(!P||P.cd>0||P.rl>0||P.dead)return;P.cd=MELEE_RATE[_mid0]||AXE_RATE;P.useT=.3;P.useKind='axe';if(typeof playMeleeSnd==='function')playMeleeSnd(_mid0);
+ const _mid0=activeMeleeId();if(!P||P.cd>0||P.rl>0||P.dead)return;P.cd=MELEE_RATE[_mid0]||AXE_RATE;P.useT=.3;P.useKind='axe';
+ if(_mid0==='cuchilloPiedra'||_mid0==='cuchilloCaza'){P._knifeT0=performance.now();P._knifeId=_mid0;P._knifeHand=activeHand;P._knifeAim=aim} /* puñalada: renderer extiende el brazo hacia el enemigo */if(typeof playMeleeSnd==='function')playMeleeSnd(_mid0);
  /* Enemigo en el arco del hachazo. */
  let best=null,bd=1e9;
  for(const z of Z){if(z.dead)continue;const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);

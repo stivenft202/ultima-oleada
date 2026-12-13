@@ -1,11 +1,10 @@
+2026-12-13 18:38:42
+- CUCHILLOS con animación nueva: al caminar con cuchillo de piedra o de caza en la mano, el brazo va levantado y flexionado en modo ataque, sin balanceo; al golpear, puñalada con el brazo extendido horizontal hacia el enemigo y el cuchillo visible en la mano
+- CUCHILLO DE CAZA en fabricación normal confirmado junto al hacha de hierro: barras de hierro x2 + palo de madera x1, sin DIOS (queda más abajo en la lista, se llega con la ruedita del mouse)
+
 2026-12-13 18:29:38
 - CUCHILLO DE PIEDRA nuevo en fabricación: piedras x2 + palo de madera x1, daño 14, una mano, entre los básicos junto al hacha de piedra y en DIOS
 - CUCHILLO DE CAZA fabricable: barras de hierro x2 + palo de madera x1, daño subido de 18 a 26 (mucho más que el de piedra, bajo machete 30 y katana 34), con las armas de hierro
 
 2026-12-13 18:00:56
 - HACHAS con más daño en la misma proporción (factor 11/6): piedra 11, hierro 22 y acero 37 a zombis normales
-
-2026-12-13 17:58:32
-- HACHA DE PIEDRA con daño 11 a zombis normales (antes 6): mata mucho más rápido
-- SUPERVIVENCIA sin dinero ni racha al matar enemigos: el dinero y la racha quedan solo en OLEADAS; el dinero de botín en supervivencia sigue igual
-
