@@ -57,3 +57,19 @@ Grabación real de sala de calderas de una fábrica de leche, carbón
 crepitando tras la puerta abierta del horno. Loop de 30 s con
 crossfade de 2 s sin corte, preparado desde la vista previa HQ de
 Freesound (assets/audio/sounds/horno_fundicion.ogg).
+
+Caja de madera colocable, abrir (2026-12-13):
+"Wooden Box: Open / Close 1" de Sheyvan (Freesound 475266),
+https://freesound.org/people/Sheyvan/sounds/475266/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-13.
+Grabación real; recorte 1,98-2,83 s (0,850 s), fade-out de 0,08 s,
+desde la vista previa HQ de Freesound
+(assets/audio/sounds/caja_abrir.ogg).
+
+Cofre colocable, abrir (2026-12-13):
+"Wooden Chest Open.wav" de The_Frisbee_of_Peace (Freesound 573654),
+https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-13.
+Grabación real; recorte 0,17-1,17 s (1,000 s), fade-out de 0,08 s,
+desde la vista previa HQ de Freesound
+(assets/audio/sounds/cofre_abrir.ogg).

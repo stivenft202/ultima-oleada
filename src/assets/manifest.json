@@ -902,5 +902,13 @@
  "audio/sounds/horno_fundicion.ogg": {
   "bytes": 499517,
   "mime": "audio/ogg"
+ },
+ "audio/sounds/caja_abrir.ogg": {
+  "bytes": 14354,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/cofre_abrir.ogg": {
+  "bytes": 29504,
+  "mime": "audio/ogg"
  }
 }

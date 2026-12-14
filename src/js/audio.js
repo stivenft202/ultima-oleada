@@ -10,6 +10,9 @@ fogata:'__ASSET__audio/sounds/fogata.ogg__',
    crackling through open door" de be_a_hero_not_a_patriot
    (Freesound 460775, CC0), grabación real, loop 30 s con crossfade. */
 hornoFundicion:'__ASSET__audio/sounds/horno_fundicion.ogg__',
+/* Caja/cofre colocables (2026-12-13): grabaciones reales CC0 de Freesound,
+   recortadas a 0,850 s y 1,000 s (ver CREDITS.txt). */
+cajaAbrir:'__ASSET__audio/sounds/caja_abrir.ogg__',cofreAbrir:'__ASSET__audio/sounds/cofre_abrir.ogg__',
 /* Meteorito (2026-12-12): entrada "meteor flyby" de humanoide9000
    (Freesound 329029, CC0, recorte 4,6-6,8 s); impacto derivado de
    "Large explosion" de SamsterBirdies (Freesound 592000, CC0). */
