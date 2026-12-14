@@ -501,8 +501,8 @@ const INTERACTABLES={
 
 };
 let fruitShake={},resinShake={};
-function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
-function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=fruitTotalMin()+2*1440;delete resinShake[tx+','+ty]}
+function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=respawnAt('fruta',f);delete fruitShake[tx+','+ty]}
+function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=respawnAt('fruta','resina');delete resinShake[tx+','+ty]}
 function shakeFruit(tx,ty){const k=tx+','+ty;let did=false;
  if(fruitReady(tx,ty)){let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;did=true;if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
  if(typeof resinReady==='function'&&resinReady(tx,ty)){let rs=resinShake[k];if(!rs)rs=resinShake[k]={n:0,need:4+Math.floor(Math.random()*3)};rs.n++;did=true;if(rs.n>=rs.need){dropResin(tx,ty);sPickup()}}
@@ -514,31 +514,30 @@ function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;c
 function tryCaveGather(){
  if(!P||!inCave||typeof curGather==='undefined')return false;
  let best=null,bd=1e9;
- for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
+ for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- invAdd(item,n);gatherTaken['cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty]=fruitTotalMin()+1440;
+ invAdd(item,n);respawnScheduleGather('cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty,'cueva',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 function tryGatherNode(){
  if(!P||inCave||typeof gatherNodes==='undefined')return false;
  let best=null,bd=1e9;
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+  const k=n.tx+','+n.ty;if(respawnGatherPending(k))continue;
   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
  }
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind==='marmol'?'bloqueMarmol':best.kind;
  const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
+ invAdd(item,n);respawnScheduleGather(best.tx+','+best.ty,'superficie',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
 const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};
-function mineRespawnHours(tier){return tier<=2?5:tier<=4?6:tier===5?7:8}
 /* Reserva de cada montoncito en CICLOS completos de picado (orden de Stiven
    2026-12-08): entre más rara la mina, menos ciclos. El cobre da 3 veces la
    cantidad asignada y el montoncito desaparece. Un ciclo completo (las 4
@@ -548,8 +547,6 @@ const MINE_CYCLES={carbon:5,cobre:3,hierro:4,plata:3,acero:3,oro:3,cristal:3,obs
 function mineCyclesFor(type){return MINE_CYCLES[type]||3}
 function mineKey(m){return m.key||((curCave?curCave.idx:0)+','+m.tx+','+m.ty)}
 function mineResLeft(m){const k=mineKey(m),max=mineCyclesFor(m.type);let st=mineState[k];if(st===undefined){st={r:max,at:0};mineState[k]=st}else if(typeof st==='number'){st={r:max,at:0};mineState[k]=st}else if(st.r>max)st.r=max;/* partidas viejas: la reserva era 20-40 tandas, se recorta a la nueva escala */return st}
-function mineDeplete(m,st){const info=MINE_INFO[m.type];st.at=fruitTotalMin()+mineRespawnHours(info.tier)*60;showSign('Mina agotada',m.x,m.y-8)}
-function mineRespawnTick(){if(!P)return;const now=fruitTotalMin();const _list=(inCave||inTestZone)?(curMines||[]):((typeof surfaceMines!=='undefined')?surfaceMines:[]);for(const m of _list){const st=mineState[mineKey(m)];if(!st||typeof st==='number'||!st.at)continue;if(now>=st.at&&Math.hypot(P.x-m.x,P.y-m.y)>320){st.r=mineCyclesFor(m.type);st.at=0}}}
 function tryMine(){
  if(!P)return false;
  const _ml=(inCave||inTestZone)?(typeof curMines!=='undefined'?curMines:[]):((typeof surfaceMines!=='undefined')?surfaceMines:[]);
@@ -560,7 +557,7 @@ function tryMine(){
  let tier=0;for(const s of hotbar.slice(0,2))if(s&&PICK_TIER[s.id])tier=Math.max(tier,PICK_TIER[s.id]);
  if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return true}
  if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- const st=mineResLeft(best);st.r-=0.25;if(st.r<=0)mineDeplete(best,st);
+ const st=mineResLeft(best);st.r-=0.25;if(st.r<=0)respawnMineDeplete(best,st);
  invAdd(info.item,1);itemFeed(info.item,1);
  if(best.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}
  P.useT=.3;P.useKind='pick';sPickup();return true;

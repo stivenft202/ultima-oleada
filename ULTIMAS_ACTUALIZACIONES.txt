@@ -1,3 +1,7 @@
+2026-12-14 17:55:20
+- Nuevo script js/respawn.js con la tabla única de reaparición por recurso y dificultad: minas, montoncitos de superficie y cueva, fruta, resina y árboles talados, con los tiempos exactos del formulario
+- Árboles talados ahora rebrotan en 1 día en fácil y normal y 2 días en difícil, con resina o sin ella; guardar y cargar no reinicia ninguna cuenta
+
 2026-12-14 17:38:16
 - Rebrote de árboles talados por dificultad y tipo: con resina (pino, ciprés, mezquite, álamo, abedul) fácil 12 horas de juego, normal 1 día, difícil 2 días; el resto fácil 1 día, normal 2 días, difícil 3 días
 - Guardar y cargar ya no reinicia la cuenta del rebrote: se guarda la hora de juego en que debe reaparecer; sigue reapareciendo solo con el jugador lejos y el suelo libre
@@ -5,8 +9,3 @@
 2026-12-14 17:25:07
 - Árboles que no se dejaban talar arreglados: eran árboles ya talados que al cargar la partida reaparecían en pie pero marcados como caídos por dentro; ahora siguen tumbados como quedaron y rebrotan con el tiempo
 - Talar clicando la copa funciona desde cualquier lado, también parado detrás del árbol (al norte): si el cursor está sobre el árbol y estás cerca, el hachazo conecta y suena
-
-2026-12-14 17:07:03
-- Banderita roja del minimapa fiable: cada clic en el minimapa o su marco la pone o la mueve y se ve al instante, también en esquinas y bordes sin recortarse
-- Si el sitio ya fue explorado, la banderita se ve aunque ahora estés lejos; si aún no, se muestra un momento como confirmación y avisa «se verá al pasar por esa zona»
-- Clic derecho sigue mostrando «QUITAR REFERENCIA»; lo explorado y la referencia se conservan al guardar y cargar

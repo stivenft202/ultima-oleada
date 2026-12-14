@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path');
 const ROOT=__dirname,SRC=path.join(ROOT,'src'),OUT=path.join(ROOT,'publish');
 const CSS_ORDER=['fonts.css','tokens.css','layout.css','hud.css','inventory.css','components.css','menus.css','shop.css','design-system.css'];
-const JS_ORDER=['core.js','platform.js','sprites_pilot.js','world.js','audio.js','data.js','sfx.js','save.js','game.js','random_events.js','gore.js','entities.js','input.js','characters.js','clock.js','ui/item-art.js','ui/ui-components.js','ui/shop-ui.js','ui/inventory-ui.js','ui/menu-ui.js','combat.js','update.js','renderer.js','design-system.js','main.js'];
+const JS_ORDER=['core.js','platform.js','sprites_pilot.js','world.js','audio.js','data.js','sfx.js','save.js','game.js','respawn.js','random_events.js','gore.js','entities.js','input.js','characters.js','clock.js','ui/item-art.js','ui/ui-components.js','ui/shop-ui.js','ui/inventory-ui.js','ui/menu-ui.js','combat.js','update.js','renderer.js','design-system.js','main.js'];
 const HEADERS={
  'core.js':'Constantes, canvas y utilidades base. Define los globales de arranque que usa todo lo demás.',
  'platform.js':'Capa de plataforma: storageGet/storageSet/storageRemove (mismas claves), toggleFullscreen, quitGame, unlockAchievement (stub).',
@@ -20,6 +20,7 @@ const HEADERS={
  'save.js':'Guardado manual (SAVE_KEY) y pantallas de guardado; usa la capa platform.js.',
  'random_events.js':'Eventos aleatorios del mundo: registro de fichas, motor de sorteos único y evento METEORITO.',
  'game.js':'Flujo de partida, tienda entre oleadas, música del menú y ambiente de cueva.',
+ 'respawn.js':'Respawn: tabla única por recurso y dificultad, reloj común y revisiones de minas, montoncitos y rebrote de árboles.',
  'gore.js':'Sangre, desmembramientos y muerte.',
  'entities.js':'Entidades, récords y objetos del mundo.',
  'input.js':'Teclas reasignables y mando.',
@@ -54,7 +55,21 @@ let tpl=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
 const _ts=new Date().toLocaleString('sv-SE',{timeZone:'America/Bogota'});
 const _v=_ts.replace(/[^0-9]/g,'');/* versión anti-caché: el index nuevo obliga a cargar JS/CSS nuevos */
 tpl=tpl.replace('<style>\n/*__CSS__*/\n</style>',CSS_ORDER.map(f=>'<link rel="stylesheet" href="css/'+f+'?v='+_v+'">').join('\n'));
-tpl=tpl.replace('<script>\n/*__JS__*/\n</script>',JS_ORDER.map((f,i)=>'<script src="js/'+f+'?v='+_v+'" onload="window.__bootStep&&window.__bootStep('+(i+1)+','+JS_ORDER.length+')"></script>').join('\n'));
+/* Carga por pasos desde 0% (2026-12-13): antes los scripts clásicos
+   bloqueaban el primer pintado y el primer número que se veía era 86%.
+   Ahora se cargan uno a uno en el mismo orden, dejando pintar la
+   pantalla de carga entre archivo y archivo, y el porcentaje avanza
+   según el tamaño real ya cargado (world.js pesa ~7,5 MB por los
+   árboles incrustados, por eso su tramo es el grande). */
+const _sizes=JS_ORDER.map(f=>fs.statSync(path.join(OUT,'js',f)).size);
+const _total=_sizes.reduce((a,b)=>a+b,0);let _acc=0;
+const _steps=JS_ORDER.map((f,i)=>{_acc+=_sizes[i];return['js/'+f+'?v='+_v,Math.round(_acc/_total*90)]});
+const _loader='<script>\n(function(){var steps='+JSON.stringify(_steps)+';var i=0;'
+ +'function next(){if(i>=steps.length)return;var s=document.createElement("script");s.src=steps[i][0];'
+ +'s.onload=function(){window.__boot&&window.__boot(steps[i][1]);i++;requestAnimationFrame(function(){setTimeout(next,0)})};'
+ +'s.onerror=function(){i++;next()};document.body.appendChild(s)}'
+ +'requestAnimationFrame(function(){requestAnimationFrame(next)})})();\n</'+'script>';
+tpl=tpl.replace('<script>\n/*__JS__*/\n</script>',_loader);
 if(tpl.includes('__CSS__')||tpl.includes('__JS__')||tpl.includes('__ASSET__'))throw new Error('quedan marcadores sin sustituir');
 tpl=tpl.replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!-- Última actualización: '+_ts+' (America/Bogota) -->');
 fs.writeFileSync(path.join(OUT,'index.html'),tpl);

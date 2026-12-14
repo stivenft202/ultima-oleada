@@ -1972,15 +1972,15 @@ function treeActionable(tx,ty){if(M[ty]&&(M[ty][tx]===100||M[ty][tx]===107))retu
 /* Reaparición de montoncitos: a las 24 h de juego (misma hora del día
    siguiente) y SOLO fuera del campo de visión: si el jugador está
    mirando el sitio cuando toca, espera a que se aleje. */
-function gatherReady(n,k){const at=gatherTaken[k];if(!at)return true;if(fruitTotalMin()<at)return false;if(P&&Math.hypot(P.x-n.x,P.y-n.y)<460)return false;delete gatherTaken[k];return true}
+/* Revisión de montoncitos de superficie: js/respawn.js. */
 function drawGatherNodes(cx,cy){
  if(inCave){drawCaveMines(cx,cy);drawCaveGather(cx,cy);return}
  if(inTestZone){drawCaveMines(cx,cy);drawTestZone(cx,cy);return}
  if(typeof gatherNodes==='undefined')return;
  let _nearNode=null,_nearD=2.4*T;
- for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
+ for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;
+  const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;
   const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-40||x>VW+40||y<-40||y>VH+40)continue;
   const hov=hoverAt(x,y,26);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,n.big?15:10,3,0,0,6.3);X.fill();
@@ -2035,7 +2035,7 @@ function drawSurfaceMines(cx,cy){
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){X.save();X.translate(x,y-34);X.rotate(-0.5);X.fillStyle='#7a5a34';X.fillRect(-1.5,-8,3,16);X.fillStyle='#c8c8d0';X.fillRect(-8,-11,16,3);X.fillRect(-8,-11,2,5);X.fillRect(6,-11,2,5);X.restore()}}
  }
 }
-function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
+function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
 function drawCaveMines(cx,cy){
  if(typeof curMines==='undefined')return;
  const COL={cobre:'#c87a3a',carbon:'#2a2a30',hierro:'#c8c8d0',plata:'#e8e8f4',acero:'#9ab0c4',oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#4a4a66'};
@@ -2373,7 +2373,11 @@ function dmgNum(x,y,n,z){if(Dm.length>24)Dm.shift();Dm.push({x:x+rr(-4,4),y:y-6,
    puntos rojos en tiempo real y flecha del personaje según su dirección
    (0 arriba, 1 derecha, 2 abajo, 3 izquierda). Zoom en 3 pasos. */
 let mmZoom=1,mmUserHidden=false,_mmLast=0;
-let mmRef=null; /* punto de referencia del minimapa {tx,ty,seen}: banderita roja; solo se ve si el jugador ya pasó por esa zona (<=15 tiles), respeta lo explorado (2026-12-13) */
+let mmRef=null; /* punto de referencia del minimapa {tx,ty,seen}: banderita roja; solo se ve si el jugador ya pasó por esa zona, respeta lo explorado (2026-12-13) */
+let mmExplored=new Set(); /* zonas de superficie ya pisadas/vistas (celdas de 5 tiles): si clicas un sitio explorado aunque ahora estés lejos, la banderita se ve igual (2026-12-14) */
+let _mmRefFlashUntil=0; /* confirmación visual breve al ponerla en zona aún no explorada */
+function mmMarkExplored(px,py){if(inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))return;for(let j=-15;j<=15;j+=5)for(let i=-15;i<=15;i+=5){if(i*i+j*j<=225)mmExplored.add(Math.floor((px+i)/5)+','+Math.floor((py+j)/5))}}
+function mmIsExplored(tx,ty,px,py){return Math.hypot(tx-px,ty-py)<=15||mmExplored.has(Math.floor(tx/5)+','+Math.floor(ty/5))}
 const MM_RADII=[18,36,72];
 function mmTileColor(tx,ty){
  const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;
@@ -2415,7 +2419,7 @@ function drawMinimap(){
  const now=performance.now();if(now-_mmLast<120)return;_mmLast=now;
  const cv=$('mmCv');if(!cv)return;const g=cv.getContext('2d');
  const R=MM_RADII[mmZoom],S=cv.width,cell=S/(2*R+1);
- const px=Math.floor(P.x/T),py=Math.floor(P.y/T);
+ const px=Math.floor(P.x/T),py=Math.floor(P.y/T);mmMarkExplored(px,py);
  const _safes=[];
  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
   g.fillStyle=mmTileColor(px+i,py+j);
@@ -2463,12 +2467,19 @@ function drawMinimap(){
   g.fillStyle=cols[0];g.fillRect(sx-ss/2,sy-ss/2,ss,ss);
   g.globalAlpha=1}
  /* Banderita roja de referencia: solo si ya se pasó por esa zona. */
- if(mmRef&&!inCave){if(Math.hypot(mmRef.tx-px,mmRef.ty-py)<=15)mmRef.seen=true;
-  if(mmRef.seen){const i=mmRef.tx-px,j=mmRef.ty-py;
-   if(Math.abs(i)<=R&&Math.abs(j)<=R){const sx=Math.round((i+R+.5)*cell),sy=Math.round((j+R+.5)*cell);
-    g.fillStyle='#efe0bd';g.fillRect(sx-1,sy-7,2,12);
-    g.fillStyle='#d81e2a';g.beginPath();g.moveTo(sx+1,sy-7);g.lineTo(sx+8,sy-4);g.lineTo(sx+1,sy-1);g.closePath();g.fill();
-    g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(sx+1,sy-7);g.lineTo(sx+8,sy-4);g.lineTo(sx+1,sy-4);g.closePath();g.fill()}}}
+ if(mmRef&&!inCave){if(mmIsExplored(mmRef.tx,mmRef.ty,px,py))mmRef.seen=true;
+  if(mmRef.seen||now<_mmRefFlashUntil){const i=mmRef.tx-px,j=mmRef.ty-py;
+   if(Math.abs(i)<=R&&Math.abs(j)<=R){
+    /* En bordes/esquinas la banderita se mete hacia adentro y se voltea
+       si hace falta: antes quedaba recortada y parecía no salir. */
+    let sx=Math.round((i+R+.5)*cell),sy=Math.round((j+R+.5)*cell);
+    sx=Math.max(3,Math.min(S-3,sx));sy=Math.max(11,Math.min(S-7,sy));
+    const dir=sx>S-12?-1:1;
+    g.fillStyle='#2a1a0c';g.fillRect(sx-2,sy-10,4,17);
+    g.fillStyle='#efe0bd';g.fillRect(sx-1,sy-9,2,15);
+    g.fillStyle='#d81e2a';g.beginPath();g.moveTo(sx+dir,sy-9);g.lineTo(sx+dir*11,sy-5);g.lineTo(sx+dir,sy-1);g.closePath();g.fill();
+    g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(sx+dir,sy-9);g.lineTo(sx+dir*11,sy-5);g.lineTo(sx+dir,sy-5);g.closePath();g.fill();
+    g.fillStyle='#fff3d6';g.fillRect(sx-2,sy+5,4,2)}}}
  /* Flecha del personaje según su dirección. */
  const cx=S/2,cy=S/2,ang=[-Math.PI/2,0,Math.PI/2,Math.PI][(typeof P.mmDir==='number')?P.mmDir:(P.dir||0)]; /* flecha: solo dirección de movimiento, no de mirada (2026-12-11) */
  g.save();g.translate(cx,cy);g.rotate(ang);
@@ -2496,7 +2507,7 @@ function drawMinimap(){
   if(!quitBtn){quitBtn=document.createElement('button');quitBtn.id='mmRefQuit';quitBtn.type='button';quitBtn.textContent='QUITAR REFERENCIA';
    quitBtn.style.cssText='position:absolute;z-index:60;display:none;background:#efe0bd;border:2px solid #7a5a34;border-radius:6px;padding:3px 8px;font-family:Oswald,sans-serif;font-size:11px;font-weight:700;color:#4a3421;cursor:pointer;transform:translate(-50%,-130%);white-space:nowrap;box-shadow:0 2px 0 rgba(42,29,18,.35)';
    document.getElementById('wrap').appendChild(quitBtn);
-   quitBtn.onclick=e=>{e.stopPropagation();mmRef=null;quitBtn.style.display='none';_mmLast=0;drawMinimap()};}
+   quitBtn.onclick=e=>{e.stopPropagation();mmRef=null;_mmRefFlashUntil=0;quitBtn.style.display='none';_mmLast=-1e9;drawMinimap()};}
   const mmTileAt=e=>{const r=mmCvEl.getBoundingClientRect();const R=MM_RADII[mmZoom],cell=r.width/(2*R+1);
    /* Bordes incluidos: el clic se recorta al minimapa y al mapa,
       para poder poner la banderita en cualquier parte (2026-12-13). */
@@ -2507,18 +2518,19 @@ function drawMinimap(){
      el marco y sus bordes ya no se comen el clic. Los botones +/-
      y el de cerrar quedan fuera del canvas para no taparlo. */
   const mmBox=document.getElementById('minimap')||mmCvEl;
-  mmBox.addEventListener('mousedown',e=>{e.stopPropagation();if(!P||(st!=='play'&&st!=='inventory'))return;
+  mmBox.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();if(!P||(st!=='play'&&st!=='inventory'))return;
    if(e.target.closest&&e.target.closest('button'))return;
    if(e.button===0){const[tx,ty]=mmTileAt(e);
-    mmRef={tx:tx,ty:ty,seen:Math.hypot(tx-Math.floor(P.x/T),ty-Math.floor(P.y/T))<=15};
-    quitBtn.style.display='none';sClick();_mmLast=0;drawMinimap();
+    const _px=Math.floor(P.x/T),_py=Math.floor(P.y/T);mmMarkExplored(_px,_py);
+    mmRef={tx:tx,ty:ty,seen:mmIsExplored(tx,ty,_px,_py)};_mmRefFlashUntil=performance.now()+2600;
+    quitBtn.style.display='none';sClick();_mmLast=-1e9;drawMinimap();
     toast(mmRef.seen?'Referencia puesta':'Referencia puesta: se verá al pasar por esa zona')}
    else if(e.button===2){if(!mmRef)return;
     const wr=document.getElementById('wrap').getBoundingClientRect();
     quitBtn.style.left=((e.clientX-wr.left)/wr.width*100)+'%';
     quitBtn.style.top=((e.clientY-wr.top)/wr.height*100)+'%';
     quitBtn.style.display='block'}});
-  mmBox.addEventListener('contextmenu',e=>e.preventDefault());
+  mmBox.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation()});
   /* «TU BASE» al pasar el cursor justo sobre el cuadradito de la
      bandera en el minimapa (2026-12-13). */
   let baseTip=document.getElementById('mmBaseTip');

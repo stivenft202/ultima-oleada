@@ -16,7 +16,7 @@ const DIST = path.join(ROOT, 'dist');
 const CSS_ORDER = ['fonts.css', 'tokens.css', 'layout.css', 'hud.css', 'inventory.css',
                    'components.css', 'menus.css', 'shop.css', 'design-system.css'];
 const JS_ORDER = ['core.js', 'platform.js', 'sprites_pilot.js', 'world.js', 'audio.js', 'data.js', 'sfx.js',
-                  'save.js', 'game.js', 'random_events.js', 'gore.js', 'entities.js', 'input.js',
+                  'save.js', 'game.js', 'respawn.js', 'random_events.js', 'gore.js', 'entities.js', 'input.js',
                   'characters.js', 'clock.js', 'ui/item-art.js', 'ui/ui-components.js',
                   'ui/shop-ui.js', 'ui/inventory-ui.js', 'ui/menu-ui.js',
                   'combat.js', 'update.js', 'renderer.js', 'design-system.js', 'main.js'];
@@ -48,14 +48,17 @@ function readJS(name) {
 }
 
 const css = embed(CSS_ORDER.map(readCSS).join('\n'));
-const _jsParts = JS_ORDER.map(readJS);
+/* Un bloque <script> por archivo (2026-12-13): la pantalla de carga
+   arranca en 0% y avanza según el tamaño REAL ya incrustado de cada
+   archivo ejecutado, no de golpe al final. */
+const _jsParts = JS_ORDER.map((n) => embed(readJS(n)));
 const _jsTotal = _jsParts.reduce((a, t) => a + t.length, 0);
 let _jsAcc = 0;
-const js = embed(_jsParts.map((t) => {
+const js = _jsParts.map((t) => {
   _jsAcc += t.length;
   const pct = Math.round(_jsAcc / _jsTotal * 90);
-  return t + '\n;window.__boot&&window.__boot(' + pct + ');\n';
-}).join('\n'));
+  return t + '\n;window.__boot&&window.__boot(' + pct + ');\n</script>\n<script>\n';
+}).join('');
 
 let tpl = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
 if (!tpl.includes('/*__CSS__*/') || !tpl.includes('/*__JS__*/')) {
@@ -70,9 +73,9 @@ const out = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js
 if (out.includes('__ASSET__')) {
   throw new Error('quedaron placeholders __ASSET__ sin sustituir');
 }
-if ((out.match(/<script/g) || []).length !== 2 ||
-    (out.match(/<\/script>/g) || []).length !== 2) {
-  throw new Error('el ensamblado debe tener exactamente DOS bloques <script> (carga + juego)');
+if ((out.match(/<script/g) || []).length !== JS_ORDER.length + 2 ||
+    (out.match(/<\/script>/g) || []).length !== JS_ORDER.length + 2) {
+  throw new Error('el ensamblado debe tener un bloque <script> de carga + uno por archivo JS');
 }
 if ((out.match(/<style/g) || []).length !== 1 ||
     (out.match(/<\/style>/g) || []).length !== 1) {

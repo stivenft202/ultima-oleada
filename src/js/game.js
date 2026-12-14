@@ -512,29 +512,16 @@ function treeGroundAfterFell(tx,ty,st){
 /* Rebrote de árboles talados (orden de Stiven 2026-12-14), por
    dificultad y por tipo. Día de juego = 18 min reales (1440 min de
    juego). Con resina (pino, ciprés, mezquite, álamo, abedul):
-   fácil 12 h de juego (9 min reales), normal 1 día (18 min reales),
-   difícil 2 días (36 min reales). Resto de talables: fácil 1 día,
-   normal 2 días (36 min reales), difícil 3 días (54 min reales).
+   fácil 1 día (18 min reales), normal 1 día, difícil 2 días
+   (36 min reales). Resto de talables: igual, fácil 1 día, normal
+   1 día, difícil 2 días (formulario 2026-12-14, js/respawn.js).
    La duración se fija al caer el árbol, con la dificultad de ese
    momento; cambiar la dificultad después no acorta ni alarga una
    cuenta ya empezada. Se guarda la hora de juego absoluta del
    rebrote (regrowAtGameMin, mismo reloj que fruta/resina:
    fruitTotalMin), así guardar/cargar NO reinicia la cuenta. */
-const TREE_REGROW_MIN={resina:{FACIL:720,NORMAL:1440,DIFICIL:2880},resto:{FACIL:1440,NORMAL:2880,DIFICIL:4320}};
+/* Tabla de rebrote: js/respawn.js (formulario 2026-12-14). */
 function treeSpeciesOfState(tx,ty,st){return st.tile===30?'platano':treeSpecies(st.tile,tx,ty)}
-function treeRegrowMinutes(tx,ty,st){
- const sp=treeSpeciesOfState(tx,ty,st);
- const conResina=typeof RESIN_SPECIES!=='undefined'&&!!RESIN_SPECIES[sp];
- const tabla=conResina?TREE_REGROW_MIN.resina:TREE_REGROW_MIN.resto;
- return tabla[typeof diff!=='undefined'?diff:'NORMAL']||tabla.NORMAL}
-function treeNowMin(){return typeof fruitTotalMin==='function'?fruitTotalMin():(typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
-function armTreeRegrow(tx,ty,st){
- const minutos=treeRegrowMinutes(tx,ty,st);
- st.regrowAtGameMin=treeNowMin()+minutos;
- /* regrowAt (segundos reales de sesión) queda solo como espejo
-    informativo/compatibilidad; quien manda es regrowAtGameMin. */
- st.regrowAt=playT+minutos/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
- return minutos}
 /* Al cargar partida el mapa se regenera desde la semilla CON los
    árboles en pie, pero treeState trae los ya talados como «dead».
    Sin aplicarlos, esos árboles reaparecían visibles e intalables
@@ -552,8 +539,8 @@ function applyLoadedTreeState(){
   if(!M[ty]||M[ty][tx]===undefined){delete treeState[k];continue}
   if(st.tile===undefined&&TREE_TILES.includes(M[ty][tx]))st.tile=M[ty][tx];
   if(st.dead){st.falling=false;
-   if(typeof st.regrowAtGameMin!=='number'||!isFinite(st.regrowAtGameMin))armTreeRegrow(tx,ty,st);
-   else st.regrowAt=playT+Math.max(0,st.regrowAtGameMin-treeNowMin())/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
+   if(typeof st.regrowAtGameMin!=='number'||!isFinite(st.regrowAtGameMin))respawnArmTree(tx,ty,st);
+   else st.regrowAt=playT+Math.max(0,st.regrowAtGameMin-respawnNowMin())/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
    if(M[ty][tx]===st.tile){M[ty][tx]=treeGroundAfterFell(tx,ty,st);paintTile(tx,ty)}}
   else if(st.tile!==undefined&&M[ty][tx]!==st.tile&&!st.falling)delete treeState[k]}}
 function fellTree(tx,ty,st){
@@ -561,7 +548,7 @@ function fellTree(tx,ty,st){
     (p. ej. se entró a una cueva mientras caía), no tocarlo: su caída
     queda en pausa y se retoma al volver a su mapa. */
  if(!M[ty]||M[ty][tx]===undefined||M[ty][tx]!==st.tile)return;
- st.dead=true;st.falling=false;armTreeRegrow(tx,ty,st);
+ st.dead=true;st.falling=false;respawnArmTree(tx,ty,st);
  const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
  const bestG=treeGroundAfterFell(tx,ty,st);
  if(fruitReady(tx,ty))dropFruits(tx,ty);if(typeof resinReady==='function'&&resinReady(tx,ty)&&typeof dropResin==='function')dropResin(tx,ty); /* talar también da la resina */
@@ -599,11 +586,9 @@ function treeTick(dt){
      for(let i=0;i<5;i++)Pa.push({x:bx2+rr(-46,46),y:by2+rr(-26,26),vx:rr(-46,46)+st.dir*22,vy:rr(-38,26),l:rr(.5,1.15),c:Math.random()<.68?lc2:wc2,s:rr(1.6,3.4),k:'l'})}
     if(st.disT>=1.15)fellTree(tx,ty,st)}
    else{st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45){st.ang=1.45;st.disT=0}}}
-  else if(st.dead&&(typeof st.regrowAtGameMin==='number'?treeNowMin()>=st.regrowAtGameMin:playT>=st.regrowAt)){
-   /* Cumplido el tiempo, solo reaparece con el jugador lejos
-      (>900 px, ~28 tiles) y el suelo libre: nunca brota en la cara
-      ni encima de algo construido; si no se cumple, espera. */
-   if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&[0,1,6,7,13,20,32,41,95].includes(M[ty][tx])){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
+  /* Árbol caído: su rebrote lo revisa respawnTreeTick (js/respawn.js). */
+ }
+ if(typeof respawnTreeTick==='function')respawnTreeTick();
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
 }
 
@@ -835,7 +820,7 @@ function dynamiteExplode(d){
  /* Plantas recolectables quemadas en el radio. */
  if(typeof gatherNodes!=='undefined'&&typeof gatherTaken!=='undefined'&&!inCave){
   for(const n of gatherNodes){
-   if(Math.hypot(n.x-x,n.y-y)<=DYN_R)gatherTaken[n.tx+','+n.ty]=fruitTotalMin()+1440;
+   if(Math.hypot(n.x-x,n.y-y)<=DYN_R)respawnScheduleGather(n.tx+','+n.ty,'superficie',n.kind);
   }
  }
 }
@@ -2228,7 +2213,7 @@ function drawConstructCursor(){if(!constructMode||st!=='play'||gameMode!=='super
 
 let mining=null,miningTarget=null;/* mineKey vive en data.js (soporta m.key para la zona de pruebas) */
 const MINE_YIELD={cobre:2,carbon:2,hierro:2,plata:2,acero:1,oro:1,cristal:1,obsidiana:1}; /* por ciclo completo de picado (2026-12-13): cobre x2, no 5 */
-function harvestMine(m){const info=MINE_INFO[m.type];const n=MINE_YIELD[m.type]||1;if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}invAdd(info.item,n);itemFeed(info.item,n);if(m.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}const st=mineResLeft(m);st.r-=1;if(st.r<=0)mineDeplete(m,st);P.useT=.3;P.useKind='pick';sPickup()}
+function harvestMine(m){const info=MINE_INFO[m.type];const n=MINE_YIELD[m.type]||1;if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}invAdd(info.item,n);itemFeed(info.item,n);if(m.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}const st=mineResLeft(m);st.r-=1;if(st.r<=0)respawnMineDeplete(m,st);P.useT=.3;P.useKind='pick';sPickup()}
 /* Limpia el estado de minado al cambiar de mapa (cueva/búnker/zona de
    pruebas): si quedaba un picado a medias, no debe sobrevivir al cambio
    ni bloquear el hacha en el otro mapa. */
@@ -2250,7 +2235,7 @@ function mineSparks(m){
   Pa.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-45,l:rr(.18,.34),c:i%2?c[0]:c[1],s:1.6,k:'g'})}
  for(let i=0;i<3;i++)Pa.push({x:ix,y:iy,vx:rr(-45,45),vy:rr(-70,-25),l:rr(.3,.45),c:i%2?'#8a7a62':'#6a5a46',s:2.4,k:'g'}); /* pedacitos de roca */
 }
-function miningTick(dt){if(typeof mineRespawnTick==='function')mineRespawnTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();mineSparks(m)} /* chispas del color del mineral, en el golpe */if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
+function miningTick(dt){if(typeof respawnMineTick==='function')respawnMineTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();mineSparks(m)} /* chispas del color del mineral, en el golpe */if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
 let moveShootLock=0;function moveTick(){if(!moveObj)return;if(!md){moveLatch=false;return}if(moveLatch||_mouseOverUI)return;moveLatch=true;const[tx,ty]=buildTileAtMouse();if(moveObj.kind==='bed'){if(!bedOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedBeds.push({tx,ty,rot:bedRot});moveShootLock=.35}else if(moveObj.kind==='mesa'){if(!mesaOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedWorkbenches.push({tx,ty});wbClickGuardUntil=Date.now()+500}else if(moveObj.kind==='horno'){if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}moveObj.obj.tx=tx;moveObj.obj.ty=ty;placedFurnaces.push(moveObj.obj);moveShootLock=.35}else if(moveObj.kind==='caja'||moveObj.kind==='cofre'){if(!storageOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}moveObj.obj.tx=tx;moveObj.obj.ty=ty;placedStorage.push(moveObj.obj);moveShootLock=.35}else{if(!lavaboOk(tx,ty)){showSign('Colócalo en el suelo',P.x,P.y-44);return}placedLavabos.push({tx,ty})}if(typeof constructLatch!=='undefined')constructLatch=true;moveObj=null;moveShootLock=.35;sPickup();P.useT=.3;P.useKind='pick'}
 /* Icono LAVAR TRAPO al pulsar E junto al lavabo. */
 let washTarget=null,washBusy=false;

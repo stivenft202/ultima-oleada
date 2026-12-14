@@ -1452,7 +1452,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-14 17:38';
+const LAST_UPDATE_TEXT='2026-12-14 17:55';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
@@ -4578,10 +4578,10 @@ function drawTreeTall(tx,ty,sp){
 const TREE_TILES=[21,22,23,30,31,33,42,100];
 /* Árboles frutales: fruta fija por árbol (determinista por semilla).
    Comunes: manzana, pera, naranja, limón, mango, cereza, coco y plátano.
-   Rara: fruta lunar. Se cosecha con E y vuelve a dar fruto en 2 días. */
+   Rara: fruta lunar. Se cosecha con E y vuelve según js/respawn.js. */
 const FRUIT_COLOR={manzana:'#c8283c',pera:'#7ab648',naranja:'#e8742c',limon:'#e8d44d',mango:'#f0a832',cereza:'#a01830',coco:'#6b4a2a',platano:'#f0d84d',frutaLunar:'#b8c8ff'};
 let fruitHarvested={};
-const FRUIT_REGROW_DAYS={cereza:1,manzana:2,pera:2,limon:2,platano:2,naranja:3,mango:3,coco:3,frutaLunar:3};
+/* Tiempos de vuelta de fruta/resina: tabla única en js/respawn.js. */
 function fruitDropCount(tx,ty){const bm=BM?BM[ty*MW+tx]:0;const base=bm===3?4:3;return Math.min(5,base+Math.floor(Math.random()*2))}
 function fruitOf(tx,ty){
  if(typeof inTestZone!=='undefined'&&inTestZone&&testTreeSpecies[tx+','+ty]){
@@ -4598,17 +4598,17 @@ function fruitOf(tx,ty){
  return h<0.2?'manzana':h<0.38?'pera':h<0.55?'naranja':h<0.68?'limon':h<0.83?'mango':'cereza';
 }
 function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
-function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const r=fruitHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
+function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;return respawnReadyAt(fruitHarvested[tx+','+ty])}
 /* RESINA (2026-12-13, sprite elegido por Stiven: gotitas en el tronco):
    pino, ciprés, mezquite, álamo y abedul. Gotitas ámbar doradas/
    anaranjadas con brillo en el tronco, visibles solo con resina lista.
    Agitar (E) además de frutos: cae un montoncito ámbar al suelo que se
    recoge con E. Pino/ciprés dan x2; mezquite/álamo/abedul x1.
-   Regenera en 2 días de juego, ritmo de fruta. */
+   Regenera según la tabla de js/respawn.js (1 día de juego). */
 const RESIN_SPECIES={pino:2,cipres:2,mezquite:1,alamo:1,abedul:1};
 let resinHarvested={};
 function resinOf(tx,ty){const t=M[ty]&&M[ty][tx];if(!TREE_TILES.includes(t))return 0;const sp=treeSpecies(t,tx,ty);return RESIN_SPECIES[sp]||0}
-function resinReady(tx,ty){if(!resinOf(tx,ty))return false;const r=resinHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
+function resinReady(tx,ty){if(!resinOf(tx,ty))return false;return respawnReadyAt(resinHarvested[tx+','+ty])}
 const treeSprites={};
 let _noFlowers=false;
 /* Árboles nuevos (2026-12-07, rama arboles-nuevos): 16 PNG transparentes
@@ -6793,8 +6793,8 @@ const INTERACTABLES={
 
 };
 let fruitShake={},resinShake={};
-function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=fruitTotalMin()+(FRUIT_REGROW_DAYS[f]||2)*1440;delete fruitShake[tx+','+ty]}
-function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=fruitTotalMin()+2*1440;delete resinShake[tx+','+ty]}
+function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=respawnAt('fruta',f);delete fruitShake[tx+','+ty]}
+function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=respawnAt('fruta','resina');delete resinShake[tx+','+ty]}
 function shakeFruit(tx,ty){const k=tx+','+ty;let did=false;
  if(fruitReady(tx,ty)){let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;did=true;if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
  if(typeof resinReady==='function'&&resinReady(tx,ty)){let rs=resinShake[k];if(!rs)rs=resinShake[k]={n:0,need:4+Math.floor(Math.random()*3)};rs.n++;did=true;if(rs.n>=rs.need){dropResin(tx,ty);sPickup()}}
@@ -6806,31 +6806,30 @@ function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;c
 function tryCaveGather(){
  if(!P||!inCave||typeof curGather==='undefined')return false;
  let best=null,bd=1e9;
- for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
+ for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- invAdd(item,n);gatherTaken['cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty]=fruitTotalMin()+1440;
+ invAdd(item,n);respawnScheduleGather('cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty,'cueva',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 function tryGatherNode(){
  if(!P||inCave||typeof gatherNodes==='undefined')return false;
  let best=null,bd=1e9;
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+  const k=n.tx+','+n.ty;if(respawnGatherPending(k))continue;
   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
  }
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind==='marmol'?'bloqueMarmol':best.kind;
  const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- invAdd(item,n);gatherTaken[best.tx+','+best.ty]=fruitTotalMin()+1440;
+ invAdd(item,n);respawnScheduleGather(best.tx+','+best.ty,'superficie',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
 const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};
-function mineRespawnHours(tier){return tier<=2?5:tier<=4?6:tier===5?7:8}
 /* Reserva de cada montoncito en CICLOS completos de picado (orden de Stiven
    2026-12-08): entre más rara la mina, menos ciclos. El cobre da 3 veces la
    cantidad asignada y el montoncito desaparece. Un ciclo completo (las 4
@@ -6840,8 +6839,6 @@ const MINE_CYCLES={carbon:5,cobre:3,hierro:4,plata:3,acero:3,oro:3,cristal:3,obs
 function mineCyclesFor(type){return MINE_CYCLES[type]||3}
 function mineKey(m){return m.key||((curCave?curCave.idx:0)+','+m.tx+','+m.ty)}
 function mineResLeft(m){const k=mineKey(m),max=mineCyclesFor(m.type);let st=mineState[k];if(st===undefined){st={r:max,at:0};mineState[k]=st}else if(typeof st==='number'){st={r:max,at:0};mineState[k]=st}else if(st.r>max)st.r=max;/* partidas viejas: la reserva era 20-40 tandas, se recorta a la nueva escala */return st}
-function mineDeplete(m,st){const info=MINE_INFO[m.type];st.at=fruitTotalMin()+mineRespawnHours(info.tier)*60;showSign('Mina agotada',m.x,m.y-8)}
-function mineRespawnTick(){if(!P)return;const now=fruitTotalMin();const _list=(inCave||inTestZone)?(curMines||[]):((typeof surfaceMines!=='undefined')?surfaceMines:[]);for(const m of _list){const st=mineState[mineKey(m)];if(!st||typeof st==='number'||!st.at)continue;if(now>=st.at&&Math.hypot(P.x-m.x,P.y-m.y)>320){st.r=mineCyclesFor(m.type);st.at=0}}}
 function tryMine(){
  if(!P)return false;
  const _ml=(inCave||inTestZone)?(typeof curMines!=='undefined'?curMines:[]):((typeof surfaceMines!=='undefined')?surfaceMines:[]);
@@ -6852,7 +6849,7 @@ function tryMine(){
  let tier=0;for(const s of hotbar.slice(0,2))if(s&&PICK_TIER[s.id])tier=Math.max(tier,PICK_TIER[s.id]);
  if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return true}
  if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- const st=mineResLeft(best);st.r-=0.25;if(st.r<=0)mineDeplete(best,st);
+ const st=mineResLeft(best);st.r-=0.25;if(st.r<=0)respawnMineDeplete(best,st);
  invAdd(info.item,1);itemFeed(info.item,1);
  if(best.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}
  P.useT=.3;P.useKind='pick';sPickup();return true;
@@ -7666,29 +7663,16 @@ function treeGroundAfterFell(tx,ty,st){
 /* Rebrote de árboles talados (orden de Stiven 2026-12-14), por
    dificultad y por tipo. Día de juego = 18 min reales (1440 min de
    juego). Con resina (pino, ciprés, mezquite, álamo, abedul):
-   fácil 12 h de juego (9 min reales), normal 1 día (18 min reales),
-   difícil 2 días (36 min reales). Resto de talables: fácil 1 día,
-   normal 2 días (36 min reales), difícil 3 días (54 min reales).
+   fácil 1 día (18 min reales), normal 1 día, difícil 2 días
+   (36 min reales). Resto de talables: igual, fácil 1 día, normal
+   1 día, difícil 2 días (formulario 2026-12-14, js/respawn.js).
    La duración se fija al caer el árbol, con la dificultad de ese
    momento; cambiar la dificultad después no acorta ni alarga una
    cuenta ya empezada. Se guarda la hora de juego absoluta del
    rebrote (regrowAtGameMin, mismo reloj que fruta/resina:
    fruitTotalMin), así guardar/cargar NO reinicia la cuenta. */
-const TREE_REGROW_MIN={resina:{FACIL:720,NORMAL:1440,DIFICIL:2880},resto:{FACIL:1440,NORMAL:2880,DIFICIL:4320}};
+/* Tabla de rebrote: js/respawn.js (formulario 2026-12-14). */
 function treeSpeciesOfState(tx,ty,st){return st.tile===30?'platano':treeSpecies(st.tile,tx,ty)}
-function treeRegrowMinutes(tx,ty,st){
- const sp=treeSpeciesOfState(tx,ty,st);
- const conResina=typeof RESIN_SPECIES!=='undefined'&&!!RESIN_SPECIES[sp];
- const tabla=conResina?TREE_REGROW_MIN.resina:TREE_REGROW_MIN.resto;
- return tabla[typeof diff!=='undefined'?diff:'NORMAL']||tabla.NORMAL}
-function treeNowMin(){return typeof fruitTotalMin==='function'?fruitTotalMin():(typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
-function armTreeRegrow(tx,ty,st){
- const minutos=treeRegrowMinutes(tx,ty,st);
- st.regrowAtGameMin=treeNowMin()+minutos;
- /* regrowAt (segundos reales de sesión) queda solo como espejo
-    informativo/compatibilidad; quien manda es regrowAtGameMin. */
- st.regrowAt=playT+minutos/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
- return minutos}
 /* Al cargar partida el mapa se regenera desde la semilla CON los
    árboles en pie, pero treeState trae los ya talados como «dead».
    Sin aplicarlos, esos árboles reaparecían visibles e intalables
@@ -7706,8 +7690,8 @@ function applyLoadedTreeState(){
   if(!M[ty]||M[ty][tx]===undefined){delete treeState[k];continue}
   if(st.tile===undefined&&TREE_TILES.includes(M[ty][tx]))st.tile=M[ty][tx];
   if(st.dead){st.falling=false;
-   if(typeof st.regrowAtGameMin!=='number'||!isFinite(st.regrowAtGameMin))armTreeRegrow(tx,ty,st);
-   else st.regrowAt=playT+Math.max(0,st.regrowAtGameMin-treeNowMin())/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
+   if(typeof st.regrowAtGameMin!=='number'||!isFinite(st.regrowAtGameMin))respawnArmTree(tx,ty,st);
+   else st.regrowAt=playT+Math.max(0,st.regrowAtGameMin-respawnNowMin())/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
    if(M[ty][tx]===st.tile){M[ty][tx]=treeGroundAfterFell(tx,ty,st);paintTile(tx,ty)}}
   else if(st.tile!==undefined&&M[ty][tx]!==st.tile&&!st.falling)delete treeState[k]}}
 function fellTree(tx,ty,st){
@@ -7715,7 +7699,7 @@ function fellTree(tx,ty,st){
     (p. ej. se entró a una cueva mientras caía), no tocarlo: su caída
     queda en pausa y se retoma al volver a su mapa. */
  if(!M[ty]||M[ty][tx]===undefined||M[ty][tx]!==st.tile)return;
- st.dead=true;st.falling=false;armTreeRegrow(tx,ty,st);
+ st.dead=true;st.falling=false;respawnArmTree(tx,ty,st);
  const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
  const bestG=treeGroundAfterFell(tx,ty,st);
  if(fruitReady(tx,ty))dropFruits(tx,ty);if(typeof resinReady==='function'&&resinReady(tx,ty)&&typeof dropResin==='function')dropResin(tx,ty); /* talar también da la resina */
@@ -7753,11 +7737,9 @@ function treeTick(dt){
      for(let i=0;i<5;i++)Pa.push({x:bx2+rr(-46,46),y:by2+rr(-26,26),vx:rr(-46,46)+st.dir*22,vy:rr(-38,26),l:rr(.5,1.15),c:Math.random()<.68?lc2:wc2,s:rr(1.6,3.4),k:'l'})}
     if(st.disT>=1.15)fellTree(tx,ty,st)}
    else{st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45){st.ang=1.45;st.disT=0}}}
-  else if(st.dead&&(typeof st.regrowAtGameMin==='number'?treeNowMin()>=st.regrowAtGameMin:playT>=st.regrowAt)){
-   /* Cumplido el tiempo, solo reaparece con el jugador lejos
-      (>900 px, ~28 tiles) y el suelo libre: nunca brota en la cara
-      ni encima de algo construido; si no se cumple, espera. */
-   if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&[0,1,6,7,13,20,32,41,95].includes(M[ty][tx])){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
+  /* Árbol caído: su rebrote lo revisa respawnTreeTick (js/respawn.js). */
+ }
+ if(typeof respawnTreeTick==='function')respawnTreeTick();
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
 }
 
@@ -7989,7 +7971,7 @@ function dynamiteExplode(d){
  /* Plantas recolectables quemadas en el radio. */
  if(typeof gatherNodes!=='undefined'&&typeof gatherTaken!=='undefined'&&!inCave){
   for(const n of gatherNodes){
-   if(Math.hypot(n.x-x,n.y-y)<=DYN_R)gatherTaken[n.tx+','+n.ty]=fruitTotalMin()+1440;
+   if(Math.hypot(n.x-x,n.y-y)<=DYN_R)respawnScheduleGather(n.tx+','+n.ty,'superficie',n.kind);
   }
  }
 }
@@ -9382,7 +9364,7 @@ function drawConstructCursor(){if(!constructMode||st!=='play'||gameMode!=='super
 
 let mining=null,miningTarget=null;/* mineKey vive en data.js (soporta m.key para la zona de pruebas) */
 const MINE_YIELD={cobre:2,carbon:2,hierro:2,plata:2,acero:1,oro:1,cristal:1,obsidiana:1}; /* por ciclo completo de picado (2026-12-13): cobre x2, no 5 */
-function harvestMine(m){const info=MINE_INFO[m.type];const n=MINE_YIELD[m.type]||1;if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}invAdd(info.item,n);itemFeed(info.item,n);if(m.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}const st=mineResLeft(m);st.r-=1;if(st.r<=0)mineDeplete(m,st);P.useT=.3;P.useKind='pick';sPickup()}
+function harvestMine(m){const info=MINE_INFO[m.type];const n=MINE_YIELD[m.type]||1;if(!invCanAdd(info.item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}invAdd(info.item,n);itemFeed(info.item,n);if(m.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}const st=mineResLeft(m);st.r-=1;if(st.r<=0)respawnMineDeplete(m,st);P.useT=.3;P.useKind='pick';sPickup()}
 /* Limpia el estado de minado al cambiar de mapa (cueva/búnker/zona de
    pruebas): si quedaba un picado a medias, no debe sobrevivir al cambio
    ni bloquear el hacha en el otro mapa. */
@@ -9404,7 +9386,7 @@ function mineSparks(m){
   Pa.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-45,l:rr(.18,.34),c:i%2?c[0]:c[1],s:1.6,k:'g'})}
  for(let i=0;i<3;i++)Pa.push({x:ix,y:iy,vx:rr(-45,45),vy:rr(-70,-25),l:rr(.3,.45),c:i%2?'#8a7a62':'#6a5a46',s:2.4,k:'g'}); /* pedacitos de roca */
 }
-function miningTick(dt){if(typeof mineRespawnTick==='function')mineRespawnTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();mineSparks(m)} /* chispas del color del mineral, en el golpe */if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
+function miningTick(dt){if(typeof respawnMineTick==='function')respawnMineTick();if(st!=='play'||!P){if(mining){mining=null;P.mining=null}return}const _ml=(inCave||inTestZone)?curMines:((typeof surfaceMines!=='undefined')?surfaceMines:[]);if(!_ml){if(mining){mining=null;P.mining=null}return}const stop=()=>{mining=null;P.mining=null};if(!md||_mouseOverUI){miningTarget=null;stop();return}if(mining){const m=mining.mine;if(mineResLeft(m).r<=0){stop();return}const dd=Math.hypot(P.x-m.x,P.y-m.y);if(dd>34){stop();return}const hand=hotbar[activeHand];if(!hand||!PICK_TIER[hand.id]||PICK_TIER[hand.id]<MINE_INFO[m.type].tier){stop();return}mining.ph+=dt;if(mining.ph>=0.66&&!mining.hit){mining.hit=true;playMinarSound();mineSparks(m)} /* chispas del color del mineral, en el golpe */if(mining.ph>=1){mining.ph-=1;mining.hit=false;mining.cycles++;if(mining.cycles>=4){mining.cycles=0;harvestMine(m)}}P.dir=d4(m.x-P.x,m.y-P.y);P.mining={ph:mining.ph};return}let best=miningTarget;if(!best||mineResLeft(best).r<=0){miningTarget=null;best=null;const[mtx,mty]=buildTileAtMouse();let bd=1e9;for(const m of _ml){if(mineResLeft(m).r<=0)continue;const dm=Math.hypot(mx+camX-m.x,my+camY-m.y);if(dm<42&&dm<bd){bd=dm;best=m}}if(best)miningTarget=best}if(!best)return;const _dd=Math.hypot(P.x-best.x,P.y-best.y);if(_dd>30){const _tx=best.x-(best.x-P.x)/_dd*26,_ty=best.y-(best.y-P.y)/_dd*26,_mx=_tx-P.x,_my=_ty-P.y,_ml=Math.hypot(_mx,_my);if(_ml>2){const _sp=105*dt;mv(P,_mx/_ml*_sp,0);mv(P,0,_my/_ml*_sp)}return}const info=MINE_INFO[best.type];let tier=0,slot=-1;hotbar.slice(0,2).forEach((s,i)=>{if(s&&PICK_TIER[s.id]&&PICK_TIER[s.id]>tier){tier=PICK_TIER[s.id];slot=i}});if(tier<info.tier){showSign('Necesitas un pico mejor para esta mina',best.x,best.y-8);return}if(slot>=0&&slot!==activeHand)activeHand=slot;mining={mine:best,ph:0,cycles:0};P.mining={ph:0}}
 let moveShootLock=0;function moveTick(){if(!moveObj)return;if(!md){moveLatch=false;return}if(moveLatch||_mouseOverUI)return;moveLatch=true;const[tx,ty]=buildTileAtMouse();if(moveObj.kind==='bed'){if(!bedOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedBeds.push({tx,ty,rot:bedRot});moveShootLock=.35}else if(moveObj.kind==='mesa'){if(!mesaOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedWorkbenches.push({tx,ty});wbClickGuardUntil=Date.now()+500}else if(moveObj.kind==='horno'){if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}moveObj.obj.tx=tx;moveObj.obj.ty=ty;placedFurnaces.push(moveObj.obj);moveShootLock=.35}else if(moveObj.kind==='caja'||moveObj.kind==='cofre'){if(!storageOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}moveObj.obj.tx=tx;moveObj.obj.ty=ty;placedStorage.push(moveObj.obj);moveShootLock=.35}else{if(!lavaboOk(tx,ty)){showSign('Colócalo en el suelo',P.x,P.y-44);return}placedLavabos.push({tx,ty})}if(typeof constructLatch!=='undefined')constructLatch=true;moveObj=null;moveShootLock=.35;sPickup();P.useT=.3;P.useKind='pick'}
 /* Icono LAVAR TRAPO al pulsar E junto al lavabo. */
 let washTarget=null,washBusy=false;
@@ -10045,6 +10027,167 @@ function tryPickupStones(){
 
 /* El evento METEORITO vive ahora en js/random_events.js (2026-12-12):
    registro de eventos aleatorios, motor de sorteos y reglas nuevas. */
+
+;window.__boot&&window.__boot(69);
+</script>
+<script>
+/* RESPAWN — libro único de reglas de reaparición (orden de Stiven
+   2026-12-14). Aquí viven la tabla completa por recurso y dificultad,
+   el reloj común y las revisiones de minas, montoncitos y rebrote de
+   árboles. La generación de nodos sigue en world.js, el dibujo en
+   renderer.js, las acciones de recoger/picar/talar en sus sistemas y
+   el guardado en save.js con los MISMOS campos de siempre
+   (gatherTaken, mineState.at, fruitHarvested, resinHarvested y
+   treeState.regrowAtGameMin): son horas de juego absolutas, así las
+   partidas viejas conservan sus cuentas y cargar no reinicia nada.
+
+   Todos los tiempos van en MINUTOS DE JUEGO: 12 h = 720, 1 día =
+   1440, 2 días = 2880, 3 días = 4320. Un día de juego dura 18
+   minutos reales (1 hora de juego = 45 segundos reales).
+   La duración se fija en el momento de recoger/agotar/talar, con la
+   dificultad de ese momento: cambiar la dificultad después no
+   acorta ni alarga una cuenta ya empezada. */
+const RESPAWN_MIN={
+ minas:{
+  cobre:{FACIL:360,NORMAL:720,DIFICIL:1440},
+  carbon:{FACIL:360,NORMAL:720,DIFICIL:1440},
+  hierro:{FACIL:1440,NORMAL:1440,DIFICIL:2880},
+  plata:{FACIL:1440,NORMAL:1440,DIFICIL:2880},
+  acero:{FACIL:720,NORMAL:1440,DIFICIL:2880},
+  oro:{FACIL:1440,NORMAL:2880,DIFICIL:4320},
+  cristal:{FACIL:1440,NORMAL:2880,DIFICIL:4320},
+  obsidiana:{FACIL:2880,NORMAL:4320,DIFICIL:4320}},
+ superficie:{
+  piedra:{FACIL:720,NORMAL:720,DIFICIL:720},
+  marmol:{FACIL:720,NORMAL:720,DIFICIL:720},
+  arena:{FACIL:720,NORMAL:720,DIFICIL:1440},
+  arcilla:{FACIL:720,NORMAL:720,DIFICIL:1440},
+  cemento:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  yesca:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  fibra:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  paloMadera:{FACIL:1440,NORMAL:1440,DIFICIL:1440}},
+ cueva:{
+  piedra:{FACIL:720,NORMAL:720,DIFICIL:1440},
+  arena:{FACIL:720,NORMAL:1440,DIFICIL:1440},
+  arcilla:{FACIL:1440,NORMAL:720,DIFICIL:720},
+  yesca:{FACIL:720,NORMAL:1440,DIFICIL:1440}},
+ fruta:{
+  cereza:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  manzana:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  pera:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  limon:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  platano:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  naranja:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  mango:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  coco:{FACIL:2880,NORMAL:1440,DIFICIL:1440},
+  frutaLunar:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
+  resina:{FACIL:1440,NORMAL:1440,DIFICIL:1440}},
+ arboles:{
+  resina:{FACIL:1440,NORMAL:1440,DIFICIL:2880},
+  resto:{FACIL:1440,NORMAL:1440,DIFICIL:2880}}};
+
+/* Reloj común: minutos de juego absolutos desde el día 1 a las 00:00.
+   Es el mismo reloj que ya usaban fruta/resina (fruitTotalMin). */
+function respawnNowMin(){
+ return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+
+        (typeof gameMin!=='undefined'?gameMin:0)}
+function respawnDiffKey(d){
+ const k=d||(typeof diff!=='undefined'?diff:'NORMAL');
+ return (k==='FACIL'||k==='DIFICIL')?k:'NORMAL'}
+/* Minutos que tarda un recurso según la tabla y la dificultad.
+   Si un recurso no está en la tabla (no debería pasar), 1 día. */
+function respawnMinutes(grupo,clave,d){
+ const g=RESPAWN_MIN[grupo],t=g&&g[clave];
+ if(!t)return 1440;
+ return t[respawnDiffKey(d)]||t.NORMAL}
+/* Hora de juego absoluta en la que debe volver el recurso. */
+function respawnAt(grupo,clave){return respawnNowMin()+respawnMinutes(grupo,clave)}
+/* ¿Ya llegó la hora guardada? Sin hora (0/undefined) = listo. */
+function respawnReadyAt(at){return !at||respawnNowMin()>=at}
+
+/* ---------- Montoncitos (superficie y cueva) ---------- */
+/* Apunta la vuelta de un montoncito en gatherTaken (mismo campo de
+   guardado de siempre). grupo: 'superficie' o 'cueva'. */
+function respawnScheduleGather(key,grupo,kind){
+ gatherTaken[key]=respawnAt(grupo,kind);
+ return gatherTaken[key]}
+/* ¿Sigue esperando su hora? Para E, ayuda y dibujo de cueva. */
+function respawnGatherPending(key){
+ const at=gatherTaken[key];
+ return !!at&&respawnNowMin()<at}
+/* Revisión de superficie: cumplido el tiempo, solo se vuelve a ver
+   con el jugador a 460 px o más, nunca reaparece en su cara; si está
+   cerca, espera. Al volver se borra la cuenta. */
+function respawnSurfaceGatherReady(n,k){
+ const at=gatherTaken[k];
+ if(!at)return true;
+ if(respawnNowMin()<at)return false;
+ if(P&&Math.hypot(P.x-n.x,P.y-n.y)<460)return false;
+ delete gatherTaken[k];
+ return true}
+/* Revisión de cueva: sin condición de distancia; al cumplirse la
+   hora vuelve y se borra la cuenta. */
+function respawnCaveGatherReady(k){
+ if(respawnGatherPending(k))return false;
+ if(gatherTaken[k])delete gatherTaken[k];
+ return true}
+
+/* ---------- Minas ---------- */
+/* Al agotarse la reserva se apunta la hora de relleno según el tipo
+   de mina y la dificultad (mineState.at, mismo campo de siempre). */
+function respawnMineDeplete(m,st){
+ st.at=respawnAt('minas',m.type);
+ showSign('Mina agotada',m.x,m.y-8)}
+/* Revisión de minas: cumplido el tiempo, la reserva se rellena solo
+   con el jugador a más de 320 px; si está al lado, espera. */
+function respawnMineTick(){
+ if(!P)return;
+ const now=respawnNowMin();
+ const _list=(inCave||inTestZone)?(curMines||[]):
+   ((typeof surfaceMines!=='undefined')?surfaceMines:[]);
+ for(const m of _list){
+  const st=mineState[mineKey(m)];
+  if(!st||typeof st==='number'||!st.at)continue;
+  if(now>=st.at&&Math.hypot(P.x-m.x,P.y-m.y)>320){
+   st.r=mineCyclesFor(m.type);st.at=0}}}
+
+/* ---------- Árboles talados ---------- */
+/* Con resina (pino, ciprés, mezquite, álamo, abedul) o resto: en el
+   formulario vigente ambos tardan lo mismo, pero quedan separados
+   por si Stiven los diferencia después. */
+function respawnTreeMinutes(tx,ty,st){
+ const sp=(typeof treeSpeciesOfState==='function')
+   ?treeSpeciesOfState(tx,ty,st)
+   :(st&&st.tile===30?'platano':treeSpecies(st.tile,tx,ty));
+ const conResina=typeof RESIN_SPECIES!=='undefined'&&!!RESIN_SPECIES[sp];
+ return respawnMinutes('arboles',conResina?'resina':'resto')}
+/* Apunta el rebrote al caer el árbol (o al cargar una partida vieja
+   sin hora guardada). regrowAtGameMin manda; regrowAt (segundos
+   reales de sesión) queda solo como espejo de compatibilidad. */
+function respawnArmTree(tx,ty,st){
+ const minutos=respawnTreeMinutes(tx,ty,st);
+ st.regrowAtGameMin=respawnNowMin()+minutos;
+ st.regrowAt=playT+minutos/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
+ return minutos}
+/* Revisión del rebrote: cumplido el tiempo, el árbol solo vuelve con
+   el jugador lejos (>900 px, ~28 tiles) y el suelo libre: nunca
+   brota en la cara ni encima de algo construido; si no se cumple,
+   espera. La caída/animación sigue en treeTick (game.js). */
+function respawnTreeTick(){
+ if(typeof treeState==='undefined'||!P)return;
+ const now=respawnNowMin();
+ for(const k in treeState){
+  const st=treeState[k];
+  if(!st||!st.dead||st.falling)continue;
+  const[tx,ty]=k.split(',').map(Number);
+  if(!M[ty]||M[ty][tx]===undefined)continue;
+  const due=(typeof st.regrowAtGameMin==='number')
+    ?now>=st.regrowAtGameMin
+    :(typeof playT!=='undefined'&&playT>=st.regrowAt);
+  if(!due||typeof st.tile!=='number')continue;
+  if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&
+     [0,1,6,7,13,20,32,41,95].includes(M[ty][tx])){
+   M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
 
 ;window.__boot&&window.__boot(69);
 </script>
@@ -14005,15 +14148,15 @@ function treeActionable(tx,ty){if(M[ty]&&(M[ty][tx]===100||M[ty][tx]===107))retu
 /* Reaparición de montoncitos: a las 24 h de juego (misma hora del día
    siguiente) y SOLO fuera del campo de visión: si el jugador está
    mirando el sitio cuando toca, espera a que se aleje. */
-function gatherReady(n,k){const at=gatherTaken[k];if(!at)return true;if(fruitTotalMin()<at)return false;if(P&&Math.hypot(P.x-n.x,P.y-n.y)<460)return false;delete gatherTaken[k];return true}
+/* Revisión de montoncitos de superficie: js/respawn.js. */
 function drawGatherNodes(cx,cy){
  if(inCave){drawCaveMines(cx,cy);drawCaveGather(cx,cy);return}
  if(inTestZone){drawCaveMines(cx,cy);drawTestZone(cx,cy);return}
  if(typeof gatherNodes==='undefined')return;
  let _nearNode=null,_nearD=2.4*T;
- for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
+ for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(!gatherReady(n,k))continue;
+  const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;
   const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-40||x>VW+40||y<-40||y>VH+40)continue;
   const hov=hoverAt(x,y,26);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,n.big?15:10,3,0,0,6.3);X.fill();
@@ -14068,7 +14211,7 @@ function drawSurfaceMines(cx,cy){
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){X.save();X.translate(x,y-34);X.rotate(-0.5);X.fillStyle='#7a5a34';X.fillRect(-1.5,-8,3,16);X.fillStyle='#c8c8d0';X.fillRect(-8,-11,16,3);X.fillRect(-8,-11,2,5);X.fillRect(6,-11,2,5);X.restore()}}
  }
 }
-function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
+function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
 function drawCaveMines(cx,cy){
  if(typeof curMines==='undefined')return;
  const COL={cobre:'#c87a3a',carbon:'#2a2a30',hierro:'#c8c8d0',plata:'#e8e8f4',acero:'#9ab0c4',oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#4a4a66'};
@@ -15327,11 +15470,11 @@ function helpIconTarget(){
    const d=Math.hypot(P.x-lp.x,P.y-lp.y);if(d<44)cand(lp.x,lp.y-6,d)}
   if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
    const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
-   if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+   if(respawnGatherPending(k))continue;
    const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48)cand(n.x,n.y-10,d)}
   if(!inCave&&typeof gatherNodes!=='undefined')for(const n of gatherNodes){
    const k=n.tx+','+n.ty;
-   if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+   if(respawnGatherPending(k))continue;
    const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46)cand(n.x,n.y-10,d)}
   for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
    if((typeof fruitReady==='function'&&fruitReady(i,j))||(typeof resinReady==='function'&&resinReady(i,j)))
