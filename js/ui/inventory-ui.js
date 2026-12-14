@@ -241,7 +241,7 @@ const RECIPES=[
  {out:'puertaLadrillo',n:1,lvl:1,station:'mesa',req:{ladrillo:4,tablon:2,cemento:1}},
  {out:'puertaHierro',n:1,lvl:1,station:'mesa',req:{menaHierro:4,tablon:2}},
  {out:'mesaTrabajo',n:1,lvl:1,tool:'martilloCualquiera',req:{tablon:6}} /* mesa básica: cualquier martillo */,
- {out:'hornoPiedra',n:1,lvl:1,req:{piedra:8,carbon:2}} /* horno de piedra: solo fundir minerales, no cocina */,
+ {out:'hornoPiedra',n:1,lvl:1,req:{piedra:8,carbon:2,bloqueArcilla:2}} /* horno de piedra: piedra x8 + carbón x2 + bloque de arcilla x2 (Stiven 2026-12-14); solo fundir minerales, no cocina */,
  {out:'caja',n:1,lvl:1,req:{tablon:5}} /* caja colocable 3x3, fabricación básica */,
  {out:'cofre',n:1,lvl:1,req:{barraCobre:5,tablon:3}} /* cofre colocable 4x4, fabricación básica */,
  {out:'fogata',n:1,lvl:1,pre:true,req:{log:3}}]; /* fogata: PRE-FABRICAR sin gastar; los 3 troncos y el mechero/antorcha son para encenderla ya puesta */
