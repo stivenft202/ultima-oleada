@@ -28,7 +28,7 @@ function pad(){let g=null;try{const pads=navigator.getGamepads?navigator.getGame
   if(eUse)hbUse(sel);
   if(ePrev)hbSelect((sel-1+HB_N)%HB_N);
   if(eNext)hbSelect((sel+1)%HB_N);
-  if(eUi)setUiVisible(!uiVisible);
+  if(eUi&&!(typeof storageWinOpen!=='undefined'&&storageWinOpen))setUiVisible(!uiVisible);
   return;
  }
  if(dev!=='pad')return;

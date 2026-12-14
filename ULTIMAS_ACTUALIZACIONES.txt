@@ -1,3 +1,8 @@
+2026-12-14 16:35:53
+- Mesa de trabajo y horno: clic derecho muestra el icono «Mover» junto al de «Desmontar», como en caja y cofre; mover pega el objeto al cursor y clic derecho lo devuelve a su sitio
+- Los iconos de mover y desmontar van más arribita, separados de la E de ayuda, también en caja y cofre
+- Con la ventana de caja o cofre abierta ya no se puede abrir el inventario ni otros menús con sus teclas (I, K, L, P, Tab, Caps Lock, E); al cerrarla todo vuelve a funcionar
+
 2026-12-14 16:19:42
 - Cartel de Dividir más pequeño en caja, cofre e inventario; si cierras el inventario o la ventana de caja/cofre sin tocar ningún botón, el cartel se oculta inmediatamente
 - Doble clic en un ítem dentro de la ventana de caja/cofre pasa toda su cantidad al otro lado (inventario a caja/cofre y viceversa), fusionando con la pila igual; sin espacio avisa y no se pierde nada
@@ -6,8 +11,3 @@
 - Caja y cofre: la descripción de cada ítem se ve igual que en el inventario (título en fuente pixel y descripción en Oswald, como «MENA DE HIERRO x3 / Material de fabricación»); el botón del inventario dice «Dividir» con solo la primera en mayúscula
 - Clic derecho en un ítem de la caja/cofre muestra dos botones con el estilo del menú del inventario: «Descargar» (pasa el ítem al inventario) y «Dividir»
 - Sprite de la caja y del cofre en el suelo un poquito más pequeños; con E se abre el contenedor más cercano de verdad, sin confundir caja y cofre pegados
-
-2026-12-14 15:51:53
-- Caja y cofre: la descripción del ítem sale junto a él dentro de la ventana, legible y sin apeñuscar; al arrastrar entre inventario y caja/cofre el ítem se ve pegado al cursor; el filtro por categoría solo muestra los de esa categoría, los demás no se ven
-- Al pulsar E primero se ve la animación de la caja/cofre abriéndose con su sonido y después aparece la ventana; arrastrar la ventana desde su label ya no arrastra el rectángulo café del modo construir
-- Nueva mecánica DIVIDIR: clic derecho en un ítem con 2 o más (inventario, caja o cofre) muestra el botón DIVIDIR y un selector de cantidad con - / + y atajo MITAD; la parte elegida va a otra ranura del mismo contenedor si hay espacio
