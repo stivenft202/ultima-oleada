@@ -509,19 +509,51 @@ function treeGroundAfterFell(tx,ty,st){
  const soil0=groundSoil(tx,ty);const cnt={};let bestG=(typeof inTestZone!=='undefined'&&inTestZone)?95:st.tile===100?40:soil0==='sand'?32:soil0==='swamp'?41:0,bestN=0; /* manglar talado: vuelve el agua de la poza, no tierra */
  if(st.tile!==100)for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(i===tx&&j===ty)continue;const n=M[j]&&M[j][i];if([0,1,6,7,13,20,32,41,95].includes(n)){cnt[n]=(cnt[n]||0)+1;if(cnt[n]>bestN){bestN=cnt[n];bestG=n}}}
  return bestG}
+/* Rebrote de árboles talados (orden de Stiven 2026-12-14), por
+   dificultad y por tipo. Día de juego = 18 min reales (1440 min de
+   juego). Con resina (pino, ciprés, mezquite, álamo, abedul):
+   fácil 12 h de juego (9 min reales), normal 1 día (18 min reales),
+   difícil 2 días (36 min reales). Resto de talables: fácil 1 día,
+   normal 2 días (36 min reales), difícil 3 días (54 min reales).
+   La duración se fija al caer el árbol, con la dificultad de ese
+   momento; cambiar la dificultad después no acorta ni alarga una
+   cuenta ya empezada. Se guarda la hora de juego absoluta del
+   rebrote (regrowAtGameMin, mismo reloj que fruta/resina:
+   fruitTotalMin), así guardar/cargar NO reinicia la cuenta. */
+const TREE_REGROW_MIN={resina:{FACIL:720,NORMAL:1440,DIFICIL:2880},resto:{FACIL:1440,NORMAL:2880,DIFICIL:4320}};
+function treeSpeciesOfState(tx,ty,st){return st.tile===30?'platano':treeSpecies(st.tile,tx,ty)}
+function treeRegrowMinutes(tx,ty,st){
+ const sp=treeSpeciesOfState(tx,ty,st);
+ const conResina=typeof RESIN_SPECIES!=='undefined'&&!!RESIN_SPECIES[sp];
+ const tabla=conResina?TREE_REGROW_MIN.resina:TREE_REGROW_MIN.resto;
+ return tabla[typeof diff!=='undefined'?diff:'NORMAL']||tabla.NORMAL}
+function treeNowMin(){return typeof fruitTotalMin==='function'?fruitTotalMin():(typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
+function armTreeRegrow(tx,ty,st){
+ const minutos=treeRegrowMinutes(tx,ty,st);
+ st.regrowAtGameMin=treeNowMin()+minutos;
+ /* regrowAt (segundos reales de sesión) queda solo como espejo
+    informativo/compatibilidad; quien manda es regrowAtGameMin. */
+ st.regrowAt=playT+minutos/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
+ return minutos}
 /* Al cargar partida el mapa se regenera desde la semilla CON los
    árboles en pie, pero treeState trae los ya talados como «dead».
    Sin aplicarlos, esos árboles reaparecían visibles e intalables
    para siempre (chopTree rechazaba el estado dead y el rebrote
    exigía suelo, no árbol): causa raíz del bug 2026-12-14. Aquí se
    les pone su suelo, como cuando cayeron, sin dar botín otra vez.
-   El reloj playT no se guarda: el rebrote cuenta desde la carga. */
+   La hora de rebrote guardada se respeta tal cual: cargar no
+   reinicia la cuenta. Solo una partida vieja sin regrowAtGameMin
+   (guardada antes de 2026-12-14) arranca la cuenta completa nueva
+   desde la carga, porque su tiempo ya transcurrido no quedó
+   guardado en ninguna parte y no se puede recuperar. */
 function applyLoadedTreeState(){
  for(const k in treeState){const st=treeState[k];if(!st)continue;
   const[tx,ty]=k.split(',').map(Number);
   if(!M[ty]||M[ty][tx]===undefined){delete treeState[k];continue}
   if(st.tile===undefined&&TREE_TILES.includes(M[ty][tx]))st.tile=M[ty][tx];
-  if(st.dead){st.falling=false;st.regrowAt=playT+180;
+  if(st.dead){st.falling=false;
+   if(typeof st.regrowAtGameMin!=='number'||!isFinite(st.regrowAtGameMin))armTreeRegrow(tx,ty,st);
+   else st.regrowAt=playT+Math.max(0,st.regrowAtGameMin-treeNowMin())/(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3);
    if(M[ty][tx]===st.tile){M[ty][tx]=treeGroundAfterFell(tx,ty,st);paintTile(tx,ty)}}
   else if(st.tile!==undefined&&M[ty][tx]!==st.tile&&!st.falling)delete treeState[k]}}
 function fellTree(tx,ty,st){
@@ -529,7 +561,7 @@ function fellTree(tx,ty,st){
     (p. ej. se entró a una cueva mientras caía), no tocarlo: su caída
     queda en pausa y se retoma al volver a su mapa. */
  if(!M[ty]||M[ty][tx]===undefined||M[ty][tx]!==st.tile)return;
- st.dead=true;st.falling=false;st.regrowAt=playT+180;
+ st.dead=true;st.falling=false;armTreeRegrow(tx,ty,st);
  const sp=st.tile===30?'platano':treeSpecies(st.tile,tx,ty);
  const bestG=treeGroundAfterFell(tx,ty,st);
  if(fruitReady(tx,ty))dropFruits(tx,ty);if(typeof resinReady==='function'&&resinReady(tx,ty)&&typeof dropResin==='function')dropResin(tx,ty); /* talar también da la resina */
@@ -567,7 +599,10 @@ function treeTick(dt){
      for(let i=0;i<5;i++)Pa.push({x:bx2+rr(-46,46),y:by2+rr(-26,26),vx:rr(-46,46)+st.dir*22,vy:rr(-38,26),l:rr(.5,1.15),c:Math.random()<.68?lc2:wc2,s:rr(1.6,3.4),k:'l'})}
     if(st.disT>=1.15)fellTree(tx,ty,st)}
    else{st.ang+=dt*(0.5+Math.abs(st.ang)*1.6);if(Math.abs(st.ang)>=1.45){st.ang=1.45;st.disT=0}}}
-  else if(st.dead&&playT>=st.regrowAt){
+  else if(st.dead&&(typeof st.regrowAtGameMin==='number'?treeNowMin()>=st.regrowAtGameMin:playT>=st.regrowAt)){
+   /* Cumplido el tiempo, solo reaparece con el jugador lejos
+      (>900 px, ~28 tiles) y el suelo libre: nunca brota en la cara
+      ni encima de algo construido; si no se cumple, espera. */
    if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&[0,1,6,7,13,20,32,41,95].includes(M[ty][tx])){M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}
  for(let i=leafGround.length-1;i>=0;i--){leafGround[i].l-=dt;if(leafGround[i].l<=0)leafGround.splice(i,1)}
 }
