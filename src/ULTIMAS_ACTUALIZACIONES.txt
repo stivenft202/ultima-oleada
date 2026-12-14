@@ -1,3 +1,6 @@
+2026-12-14 10:32:16
+- Pestañas de la caja y el cofre (ALL, armas, comida, fabricación, equipo y varios) ahora IDÉNTICAS a las del inventario: redondas, pergamino, mismo tamaño e icono, dorada la elegida
+
 2026-12-13 21:11:19
 - CAJA colocable nueva (fabricación básica: 5 tablones, 1 tile): se pega al cursor como la mesa, se abre con E con sonido real de caja de madera (0,85 s) y animación de tapa, guarda 3x3 con pestañitas de filtro, nombre editable y 10 colores que se ven en el sprite
 - COFRE colocable nuevo (5 barras de cobre + 3 tablones, 1 tile): igual que la caja pero 4x4, con sonido real de cofre (1 s) y bandas de cobre; ambos en DIOS, se mueven en construcción con la manito, clic derecho para mover o agregar al inventario (solo vacío: «Primero debes vaciar la caja/cofre») y guardar/cargar conserva contenido, nombre y color
@@ -5,7 +8,3 @@
 2026-12-13 19:48:27
 - REPARAR un muro o puerta caído (restos en el suelo) ahora lo levanta de vuelta en pie con vida llena al completar la barrita, cobrando los materiales solo al completar; si cae mientras se repara, el proceso sigue y queda en pie
 - Textos «REPARAR» y «DESMONTAR» más arriba para que la barrita verde no los tape, y barritas de muros y puertas más angostas y menos altas
-
-2026-12-13 18:45:00
-- SUPERVIVENCIA más suave: zombis solo FÁCIL 20:00-00:00, NORMAL 19:00-01:00 y DIFÍCIL 19:00-02:00, con total por noche y tope a la vez según dificultad y tramo de días (días 1-2, 3-5 y día 6+), sin abusar
-- EXPLOSIVO solo desde el día 6; especiales en curva suave (corredor día 2, hinchado día 3, escupidor día 4, tanque día 9) y un día de respiro por semana, sorteado por la semilla, con casi ningún zombi y sin aviso
