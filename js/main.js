@@ -279,11 +279,11 @@ function helpIconTarget(){
    const d=Math.hypot(P.x-lp.x,P.y-lp.y);if(d<44)cand(lp.x,lp.y-6,d)}
   if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
    const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
-   if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+   if(respawnGatherPending(k))continue;
    const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48)cand(n.x,n.y-10,d)}
   if(!inCave&&typeof gatherNodes!=='undefined')for(const n of gatherNodes){
    const k=n.tx+','+n.ty;
-   if(gatherTaken[k]&&fruitTotalMin()<gatherTaken[k])continue;
+   if(respawnGatherPending(k))continue;
    const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46)cand(n.x,n.y-10,d)}
   for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
    if((typeof fruitReady==='function'&&fruitReady(i,j))||(typeof resinReady==='function'&&resinReady(i,j)))

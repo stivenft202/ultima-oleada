@@ -2491,7 +2491,7 @@ function _groundFam(tx,ty){
  if(t>=90&&t<=97)return null; /* muros/puertas/baldosas colocadas */
  if(t===13||t===1)return{key:'dirt',col:'#6b5a42'}; /* tierra de mina/sendero: marrón, nunca arena amarilla (marco en la mini-zona, 2026-12-12) */
  const soil=groundSoil(tx,ty),bm=BM?BM[ty*MW+tx]:0;
- if(soil==='sand'&&t!==32&&t!==33)return null; /* banda de arena de costa: la forma suave ya la pinta, sin dientes amarillos sobre la hierba */
+ if(soil==='sand'&&t!==32&&t!==33&&![21,22,23,30,31,42].includes(t))return null; /* banda de arena de costa: la forma suave ya la pinta, sin dientes amarillos sobre la hierba. Los ÁRBOLES sí entran en la mezcla (2026-12-14): un árbol junto a la playa cuyo suelo sale arena quedaba como cuadrado amarillo sobre la hierba porque su familia era nula y ningún lado mezclaba; ahora el campo continuo lo funde con el suelo vecino en cualquier transición */
  const col=soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty);
  return{key:soil==='grass'?'grass'+bm:soil,col:col};
 }
@@ -3024,10 +3024,10 @@ function drawTreeTall(tx,ty,sp){
 const TREE_TILES=[21,22,23,30,31,33,42,100];
 /* Árboles frutales: fruta fija por árbol (determinista por semilla).
    Comunes: manzana, pera, naranja, limón, mango, cereza, coco y plátano.
-   Rara: fruta lunar. Se cosecha con E y vuelve a dar fruto en 2 días. */
+   Rara: fruta lunar. Se cosecha con E y vuelve según js/respawn.js. */
 const FRUIT_COLOR={manzana:'#c8283c',pera:'#7ab648',naranja:'#e8742c',limon:'#e8d44d',mango:'#f0a832',cereza:'#a01830',coco:'#6b4a2a',platano:'#f0d84d',frutaLunar:'#b8c8ff'};
 let fruitHarvested={};
-const FRUIT_REGROW_DAYS={cereza:1,manzana:2,pera:2,limon:2,platano:2,naranja:3,mango:3,coco:3,frutaLunar:3};
+/* Tiempos de vuelta de fruta/resina: tabla única en js/respawn.js. */
 function fruitDropCount(tx,ty){const bm=BM?BM[ty*MW+tx]:0;const base=bm===3?4:3;return Math.min(5,base+Math.floor(Math.random()*2))}
 function fruitOf(tx,ty){
  if(typeof inTestZone!=='undefined'&&inTestZone&&testTreeSpecies[tx+','+ty]){
@@ -3044,17 +3044,17 @@ function fruitOf(tx,ty){
  return h<0.2?'manzana':h<0.38?'pera':h<0.55?'naranja':h<0.68?'limon':h<0.83?'mango':'cereza';
 }
 function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
-function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const r=fruitHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
+function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;return respawnReadyAt(fruitHarvested[tx+','+ty])}
 /* RESINA (2026-12-13, sprite elegido por Stiven: gotitas en el tronco):
    pino, ciprés, mezquite, álamo y abedul. Gotitas ámbar doradas/
    anaranjadas con brillo en el tronco, visibles solo con resina lista.
    Agitar (E) además de frutos: cae un montoncito ámbar al suelo que se
    recoge con E. Pino/ciprés dan x2; mezquite/álamo/abedul x1.
-   Regenera en 2 días de juego, ritmo de fruta. */
+   Regenera según la tabla de js/respawn.js (1 día de juego). */
 const RESIN_SPECIES={pino:2,cipres:2,mezquite:1,alamo:1,abedul:1};
 let resinHarvested={};
 function resinOf(tx,ty){const t=M[ty]&&M[ty][tx];if(!TREE_TILES.includes(t))return 0;const sp=treeSpecies(t,tx,ty);return RESIN_SPECIES[sp]||0}
-function resinReady(tx,ty){if(!resinOf(tx,ty))return false;const r=resinHarvested[tx+','+ty];return !r||fruitTotalMin()>=r}
+function resinReady(tx,ty){if(!resinOf(tx,ty))return false;return respawnReadyAt(resinHarvested[tx+','+ty])}
 const treeSprites={};
 let _noFlowers=false;
 /* Árboles nuevos (2026-12-07, rama arboles-nuevos): 16 PNG transparentes
