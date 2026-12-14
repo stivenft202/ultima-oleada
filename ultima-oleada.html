@@ -766,10 +766,19 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .storage-slot.dim{opacity:.28}
 .storage-q{position:absolute;right:calc(.35 * var(--u));bottom:calc(.2 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:1px 1px 0 var(--brown-900);pointer-events:none}
 #storageHint{margin-top:calc(1.2 * var(--u));margin-bottom:calc(.6 * var(--u));text-align:center;font-family:Oswald,sans-serif;font-size:calc(1.5 * var(--u));color:var(--brown-700)}
-#storageTip{position:absolute;z-index:9;background:#efe0bd;color:#6b4423;border:2px solid #6b4423;border-radius:4px;padding:7px 10px;font:500 14px/1.4 Oswald,sans-serif;pointer-events:none;max-width:230px;box-sizing:border-box;overflow-wrap:break-word}
-#storageTip b{display:block;font-size:15px;margin-bottom:2px}
-#splitMenu{position:absolute;z-index:95;background:#efe0bd;border:2px solid #6b4423;border-radius:6px;padding:4px}
-#splitMenu button,#splitPop button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:2px solid var(--brown-900);color:var(--brown-900);font-family:var(--font-pixel);font-size:var(--fs-12);padding:6px 10px;cursor:pointer;border-radius:4px}
+/* Tooltip de caja/cofre identico al del inventario: titulo en fuente
+   pixel y descripcion en Oswald, pergamino crema. */
+#storageTip{position:absolute;z-index:9;background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.18 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));box-shadow:var(--shadow-pixel);text-shadow:none;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-12);line-height:1.5;pointer-events:none;max-width:340px;box-sizing:border-box;overflow-wrap:break-word}
+#storageTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u));color:var(--ink);white-space:nowrap;text-align:left}
+#storageTip .hb-tip-title:last-child{margin-bottom:0}
+#storageTip .hb-tip-desc{display:block;color:var(--brown-500);white-space:normal;overflow-wrap:break-word;line-height:1.35}
+#storageTip .hb-tip-hands{display:block;color:var(--brown-700);white-space:nowrap}
+/* Menu Descargar/Dividir con el mismo estilo que el del inventario. */
+#splitMenu{position:absolute;z-index:95;display:flex;flex-direction:column;width:max-content;min-width:0;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold);box-shadow:var(--shadow-pixel)}
+#splitMenu[hidden]{display:none}
+#splitMenu button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-12);line-height:1.15;letter-spacing:calc(.03 * var(--u));color:var(--cream);background:none;border:none;padding:calc(.4 * var(--u)) calc(.8 * var(--u));text-align:left;white-space:nowrap;cursor:pointer}
+#splitMenu button:hover{background:var(--brown-500);color:var(--cream)}
+#splitPop button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:2px solid var(--brown-900);color:var(--brown-900);font-family:var(--font-pixel);font-size:var(--fs-12);padding:6px 10px;cursor:pointer;border-radius:4px}
 #splitPop{position:absolute;z-index:96;background:var(--parchment);border:calc(.3 * var(--u)) solid var(--gold-dark);padding:calc(1.2 * var(--u));text-align:center;box-shadow:calc(.5 * var(--u)) calc(.5 * var(--u)) 0 rgba(26,13,5,.55)}
 #splitName{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-700);margin-bottom:calc(.8 * var(--u))}
 .split-row{display:flex;gap:calc(.6 * var(--u));justify-content:center;align-items:center;margin-top:calc(.6 * var(--u))}
@@ -1371,7 +1380,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
   </div>
   <button id="invClose">×</button>
   <div id="invTip" hidden></div>
-  <div id="invCtx" hidden><button id="invCtxUnequip">Desequipar</button><button id="invCtxEquip">Equipar</button><button id="invCtxDrop">Descartar</button><button id="invCtxGroup">Agrupar</button><button id="invCtxSplit">DIVIDIR</button></div>
+  <div id="invCtx" hidden><button id="invCtxUnequip">Desequipar</button><button id="invCtxEquip">Equipar</button><button id="invCtxDrop">Descartar</button><button id="invCtxGroup">Agrupar</button><button id="invCtxSplit">Dividir</button></div>
   <div id="charCtx" hidden><button id="charCtxUnequip">Desequipar</button><button id="charCtxCancel">Cancelar</button></div>
  </div>
  <div id="discardPop" hidden><div id="discardPopHead"><div id="discardPopName"></div><button id="discardPopX">×</button></div><div class="opt-row" id="discardPopQtyRow"><button class="opt-btn" id="discardPopMinus">−</button><span id="discardPopQty">1</span><button class="opt-btn" id="discardPopPlus">+</button></div><button class="b" id="discardPopUnequip">DESEQUIPAR</button><button class="b" id="discardPopOk">DESCARTAR</button><button class="b" id="discardPopCancel">CANCELAR</button></div>
@@ -1443,7 +1452,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-14 15:51';
+const LAST_UPDATE_TEXT='2026-12-14 16:05';
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
@@ -8963,6 +8972,8 @@ function drawStorageAt(tx,ty,cx,cy,alpha,obj){
  const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);
  const open=obj?storageOpen01(obj):0;
  X.save();X.globalAlpha=alpha===undefined?1:alpha;
+ /* sprite un poquito mas pequeno (orden de Stiven), anclado a la base */
+ X.translate(x+16,y+30);X.scale(.84,.84);X.translate(-(x+16),-(y+30));
  const R=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};
  X.fillStyle='rgba(20,12,6,.35)';X.beginPath();X.ellipse(x+16,y+29,14,4,0,0,6.3);X.fill();
  if(nearPlayer(tx*T+16,ty*T+16)||hoverAt(x+16,y+16,24))hoverRing(x+16,y+28,17,6);
@@ -9000,10 +9011,17 @@ function drawStorageAt(tx,ty,cx,cy,alpha,obj){
  }
  X.restore()}
 function tryStorageInteract(){if(inCave||gameMode!=='supervivencia')return false;
+ /* E abre el contenedor MAS CERCANO de verdad (distancia real al centro),
+    no el primero de la lista: con caja y cofre pegados, el vecino ya no
+    se confunde. En empate exacto manda el que queda frente al jugador. */
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
- let best=null,bd=9;
- for(const s of placedStorage){const d=Math.max(Math.abs(s.tx-ptx),Math.abs(s.ty-pty));
-  if(d<=1&&d<bd){bd=d;best=s}}
+ const fx=[0,1,0,-1][P.dir]||0,fy=[-1,0,1,0][P.dir]||0;
+ let best=null,bs=1e9;
+ for(const s of placedStorage){
+  if(Math.max(Math.abs(s.tx-ptx),Math.abs(s.ty-pty))>1)continue;
+  const dx=s.tx*T+16-P.x,dy=s.ty*T+16-P.y;
+  const score=Math.hypot(dx,dy)-((dx*fx+dy*fy)>0?6:0);
+  if(score<bs){bs=score;best=s}}
  if(!best)return false;
  openStorageWin(best);return true}
 let _storageOpenTimer=null;
@@ -9030,7 +9048,8 @@ function storageTipShow(html,x,y){const t=$('storageTip');if(!t)return;
     pegado al cursor, sin salirse de la ventana (antes se calculaba
     contra #wrap y salía lejos a la derecha, apeñuscado). */
  const p=t.parentElement.getBoundingClientRect();
- const w=Math.min(230,p.width-16);t.style.width=w+'px';
+ t.style.width='max-content';
+ const w=Math.min(t.offsetWidth,Math.max(160,p.width-16));t.style.width=w+'px';
  let lx=x-p.left+16,ly=y-p.top+14;
  if(lx+w>p.width-6)lx=x-p.left-w-10;
  t.style.left=Math.max(6,lx)+'px';
@@ -9047,11 +9066,13 @@ function storageSlotEl(it,from,idx,dim){
   e.preventDefault()});
  d.addEventListener('mousemove',e=>{if(!it||storageDrag)return;
   const info=hbItem(it.id)||{n:it.id,d:''};
-  storageTipShow('<b>'+info.n+(it.n>1?' ×'+it.n:'')+'</b>'+(info.d?'<br>'+info.d:'')+
-   '<br><span class="storage-tip-hint">Arrastra para mover</span>',e.clientX,e.clientY)});
+  storageTipShow('<span class="hb-tip-title"><b>'+info.n+(it.n>1?' x'+it.n:'')+'</b></span>'+
+   (info.d?'<span class="hb-tip-desc">'+info.d+'</span>':'')+
+   (info.hands?'<span class="hb-tip-hands">'+info.hands+'</span>':'')+
+   '<span class="hb-tip-desc storage-tip-hint">Arrastra para mover</span>',e.clientX,e.clientY)});
  d.addEventListener('mouseleave',()=>{const t=$('storageTip');if(t)t.hidden=true});
  d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();
-  if(it&&it.n>=2)showSplitMenu(e.clientX,e.clientY,from,idx)});
+  if(it&&(from==='box'||it.n>=2))showSplitMenu(e.clientX,e.clientY,from,idx)});
  return d}
 function renderStorage(){if(!storageCur)return;const s=storageCur;
  $('storageTitle').textContent=s.kind==='cofre'?'COFRE':'CAJA';
@@ -9063,7 +9084,7 @@ function renderStorage(){if(!storageCur)return;const s=storageCur;
   b.style.background='linear-gradient(180deg,'+c.light+','+c.main+' 55%,'+c.dark+')';
   b.setAttribute('aria-label','Color '+c.n);
   b.onclick=()=>{s.color=i;renderStorage()};
-  b.onmousemove=e=>storageTipShow('<b>'+c.n+'</b>',e.clientX,e.clientY);
+  b.onmousemove=e=>storageTipShow('<span class="hb-tip-title"><b>'+c.n+'</b></span>',e.clientX,e.clientY);
   b.onmouseleave=()=>{const t=$('storageTip');if(t)t.hidden=true};
   cols.appendChild(b)});
  /* pestañitas de filtro del inventario */
@@ -9104,16 +9125,34 @@ let _splitCtx=null;
 function splitArr(from){return from==='inv'?inv:(storageCur?storageCur.items:null)}
 function splitMenuEl(){let m=$('splitMenu');if(m)return m;
  m=document.createElement('div');m.id='splitMenu';m.hidden=true;
- m.innerHTML='<button id="splitBtn">DIVIDIR</button>';
- $('wrap').appendChild(m);
- $('splitBtn').onclick=e=>{e.stopPropagation();m.hidden=true;openSplitPop()};
- return m}
+ $('wrap').appendChild(m);return m}
+/* Descargar: pasa el item de la caja/cofre al inventario (fusiona con
+   la pila igual si es apilable; si no hay espacio avisa y no se pierde). */
+function storageDownload(idx){if(!storageCur)return;const it=storageCur.items[idx];
+ if(!it)return;
+ let dst=-1;
+ if(hbStackable(it.id))dst=inv.findIndex(x=>x&&x.id===it.id);
+ if(dst<0)dst=inv.findIndex(x=>!x);
+ if(dst<0){if(typeof toast==='function')toast('Inventario lleno');sErr();return}
+ if(inv[dst])inv[dst].n+=it.n;else inv[dst]=it;
+ storageCur.items[idx]=null;sPickup();syncInv();renderStorage()}
 function showSplitMenu(x,y,from,idx){const arr=splitArr(from);const it=arr&&arr[idx];
- if(!it||it.n<2)return;_splitCtx={from:from,idx:idx};
+ if(!it||(from!=='box'&&it.n<2))return;_splitCtx={from:from,idx:idx};
  const m=splitMenuEl();const r=$('wrap').getBoundingClientRect();
+ /* Mismo menu que el inventario: en caja/cofre Descargar + Dividir. */
+ m.innerHTML='';
+ if(from==='box'){const b=document.createElement('button');
+  b.textContent='Descargar';
+  b.onclick=e=>{e.stopPropagation();m.hidden=true;storageDownload(idx)};
+  m.appendChild(b)}
+ if(it.n>=2){const b=document.createElement('button');
+  b.textContent='Dividir';
+  b.onclick=e=>{e.stopPropagation();m.hidden=true;openSplitPop()};
+  m.appendChild(b)}
+ if(!m.children.length)return;
  m.hidden=false;
- m.style.left=Math.max(4,Math.min(r.width-120,x-r.left))+'px';
- m.style.top=Math.max(4,Math.min(r.height-50,y-r.top))+'px'}
+ m.style.left=Math.max(4,Math.min(r.width-140,x-r.left))+'px';
+ m.style.top=Math.max(4,Math.min(r.height-90,y-r.top))+'px'}
 function splitPopEl(){let p=$('splitPop');if(p)return p;
  p=document.createElement('div');p.id='splitPop';p.hidden=true;
  p.innerHTML='<div id="splitName"></div><div class="split-row">'+
@@ -9135,7 +9174,7 @@ function splitPopEl(){let p=$('splitPop');if(p)return p;
 function openSplitPop(){if(!_splitCtx)return;const arr=splitArr(_splitCtx.from);
  const it=arr&&arr[_splitCtx.idx];if(!it||it.n<2)return;
  const p=splitPopEl();const r=$('wrap').getBoundingClientRect();
- $('splitName').textContent='DIVIDIR '+(hbItem(it.id)||{n:it.id}).n+' ×'+it.n;
+ $('splitName').textContent='Dividir '+(hbItem(it.id)||{n:it.id}).n+' ×'+it.n;
  $('splitQty').textContent=Math.max(1,Math.floor(it.n/2));
  p.hidden=false;
  p.style.left=Math.max(4,(r.width-p.offsetWidth)/2)+'px';

@@ -1,3 +1,8 @@
+2026-12-14 16:05:12
+- Caja y cofre: la descripción de cada ítem se ve igual que en el inventario (título en fuente pixel y descripción en Oswald, como «MENA DE HIERRO x3 / Material de fabricación»); el botón del inventario dice «Dividir» con solo la primera en mayúscula
+- Clic derecho en un ítem de la caja/cofre muestra dos botones con el estilo del menú del inventario: «Descargar» (pasa el ítem al inventario) y «Dividir»
+- Sprite de la caja y del cofre en el suelo un poquito más pequeños; con E se abre el contenedor más cercano de verdad, sin confundir caja y cofre pegados
+
 2026-12-14 15:51:53
 - Caja y cofre: la descripción del ítem sale junto a él dentro de la ventana, legible y sin apeñuscar; al arrastrar entre inventario y caja/cofre el ítem se ve pegado al cursor; el filtro por categoría solo muestra los de esa categoría, los demás no se ven
 - Al pulsar E primero se ve la animación de la caja/cofre abriéndose con su sonido y después aparece la ventana; arrastrar la ventana desde su label ya no arrastra el rectángulo café del modo construir
@@ -5,7 +10,3 @@
 
 2026-12-14 10:32:16
 - Pestañas de la caja y el cofre (ALL, armas, comida, fabricación, equipo y varios) ahora IDÉNTICAS a las del inventario: redondas, pergamino, mismo tamaño e icono, dorada la elegida
-
-2026-12-13 21:11:19
-- CAJA colocable nueva (fabricación básica: 5 tablones, 1 tile): se pega al cursor como la mesa, se abre con E con sonido real de caja de madera (0,85 s) y animación de tapa, guarda 3x3 con pestañitas de filtro, nombre editable y 10 colores que se ven en el sprite
-- COFRE colocable nuevo (5 barras de cobre + 3 tablones, 1 tile): igual que la caja pero 4x4, con sonido real de cofre (1 s) y bandas de cobre; ambos en DIOS, se mueven en construcción con la manito, clic derecho para mover o agregar al inventario (solo vacío: «Primero debes vaciar la caja/cofre») y guardar/cargar conserva contenido, nombre y color
