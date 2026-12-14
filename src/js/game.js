@@ -1884,7 +1884,7 @@ function openStorageWin(s){storageCur=s;storageWinOpen=true;storageCat='all';
   if(win)win.hidden=false;
   const nm=$('storageName');if(nm)nm.value=s.name;
   renderStorage()},450)}
-function closeStorageWin(){clearTimeout(_storageOpenTimer);if(storageCur){storageCur.animT0=Date.now();storageCur.animDir=-1}
+function closeStorageWin(){if(typeof hideSplitUI==='function')hideSplitUI();clearTimeout(_storageOpenTimer);if(storageCur){storageCur.animT0=Date.now();storageCur.animDir=-1}
  storageWinOpen=false;storageCur=null;storageDrag=null;hbGhostHide();
  const win=$('storageWin');if(win)win.hidden=true;
  const t=$('storageTip');if(t)t.hidden=true;$('wrap').focus()}
@@ -1919,6 +1919,8 @@ function storageSlotEl(it,from,idx,dim){
  d.addEventListener('mouseleave',()=>{const t=$('storageTip');if(t)t.hidden=true});
  d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();
   if(it&&(from==='box'||it.n>=2))showSplitMenu(e.clientX,e.clientY,from,idx)});
+ d.addEventListener('dblclick',e=>{if(!it)return;e.preventDefault();e.stopPropagation();
+  storageQuickTransfer(from,idx)});
  return d}
 function renderStorage(){if(!storageCur)return;const s=storageCur;
  $('storageTitle').textContent=s.kind==='cofre'?'COFRE':'CAJA';
@@ -1967,6 +1969,24 @@ function storageDrop(from,fromIdx,to,toIdx){
    DIVIDIR -> selector simple: cantidad con - / +, atajo MITAD, y
    DIVIDIR confirma. La parte elegida va a la primera ranura vacía del
    MISMO contenedor; sin espacio avisa y no toca nada. */
+function hideSplitUI(){_splitCtx=null;const m=$('splitMenu');if(m)m.hidden=true;
+ const p=$('splitPop');if(p)p.hidden=true}
+/* Doble clic en la ventana de caja/cofre: pasa TODA la pila al otro
+   lado (fusiona con la pila igual si es apilable); sin espacio avisa
+   y no se pierde nada (orden de Stiven 2026-12-14). */
+function storageQuickTransfer(from,idx){if(!storageCur||!storageWinOpen)return;
+ const srcArr=from==='inv'?inv:storageCur.items;
+ const dstArr=from==='inv'?storageCur.items:inv;
+ const it=srcArr[idx];if(!it)return;hideSplitUI();
+ let dst=-1;
+ if(hbStackable(it.id))dst=dstArr.findIndex(x=>x&&x.id===it.id);
+ if(dst<0)dst=dstArr.findIndex(x=>!x);
+ if(dst<0){if(typeof toast==='function')toast(from==='inv'?
+   (storageCur.kind==='cofre'?'El cofre está lleno':'La caja está llena'):
+   'Inventario lleno');sErr();return}
+ if(dstArr[dst])dstArr[dst].n+=it.n;else dstArr[dst]=it;
+ srcArr[idx]=null;const t=$('storageTip');if(t)t.hidden=true;
+ sPickup();syncInv();renderStorage()}
 let _splitCtx=null;
 function splitArr(from){return from==='inv'?inv:(storageCur?storageCur.items:null)}
 function splitMenuEl(){let m=$('splitMenu');if(m)return m;
@@ -2014,8 +2034,8 @@ function splitPopEl(){let p=$('splitPop');if(p)return p;
  $('splitPlus').onclick=()=>setQ(qty()+1);
  $('splitHalf').onclick=()=>{const arr=splitArr(_splitCtx.from);
   const it=arr&&arr[_splitCtx.idx];if(it)setQ(Math.floor(it.n/2))};
- $('splitCancel').onclick=()=>{p.hidden=true};
- $('splitOk').onclick=()=>{doSplit(qty());p.hidden=true};
+ $('splitCancel').onclick=()=>hideSplitUI();
+ $('splitOk').onclick=()=>{doSplit(qty());hideSplitUI()};
  return p}
 function openSplitPop(){if(!_splitCtx)return;const arr=splitArr(_splitCtx.from);
  const it=arr&&arr[_splitCtx.idx];if(!it||it.n<2)return;

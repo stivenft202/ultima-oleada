@@ -1,3 +1,7 @@
+2026-12-14 16:19:42
+- Cartel de Dividir más pequeño en caja, cofre e inventario; si cierras el inventario o la ventana de caja/cofre sin tocar ningún botón, el cartel se oculta inmediatamente
+- Doble clic en un ítem dentro de la ventana de caja/cofre pasa toda su cantidad al otro lado (inventario a caja/cofre y viceversa), fusionando con la pila igual; sin espacio avisa y no se pierde nada
+
 2026-12-14 16:05:12
 - Caja y cofre: la descripción de cada ítem se ve igual que en el inventario (título en fuente pixel y descripción en Oswald, como «MENA DE HIERRO x3 / Material de fabricación»); el botón del inventario dice «Dividir» con solo la primera en mayúscula
 - Clic derecho en un ítem de la caja/cofre muestra dos botones con el estilo del menú del inventario: «Descargar» (pasa el ítem al inventario) y «Dividir»
@@ -7,6 +11,3 @@
 - Caja y cofre: la descripción del ítem sale junto a él dentro de la ventana, legible y sin apeñuscar; al arrastrar entre inventario y caja/cofre el ítem se ve pegado al cursor; el filtro por categoría solo muestra los de esa categoría, los demás no se ven
 - Al pulsar E primero se ve la animación de la caja/cofre abriéndose con su sonido y después aparece la ventana; arrastrar la ventana desde su label ya no arrastra el rectángulo café del modo construir
 - Nueva mecánica DIVIDIR: clic derecho en un ítem con 2 o más (inventario, caja o cofre) muestra el botón DIVIDIR y un selector de cantidad con - / + y atajo MITAD; la parte elegida va a otra ranura del mismo contenedor si hay espacio
-
-2026-12-14 10:32:16
-- Pestañas de la caja y el cofre (ALL, armas, comida, fabricación, equipo y varios) ahora IDÉNTICAS a las del inventario: redondas, pergamino, mismo tamaño e icono, dorada la elegida
