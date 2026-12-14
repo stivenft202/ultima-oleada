@@ -336,7 +336,14 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .storage-slot.dim{opacity:.28}
 .storage-q{position:absolute;right:calc(.35 * var(--u));bottom:calc(.2 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:1px 1px 0 var(--brown-900);pointer-events:none}
 #storageHint{margin-top:calc(1.2 * var(--u));margin-bottom:calc(.6 * var(--u));text-align:center;font-family:Oswald,sans-serif;font-size:calc(1.5 * var(--u));color:var(--brown-700)}
-#storageTip{position:absolute;z-index:9;background:#efe0bd;color:#6b4423;border:2px solid #6b4423;border-radius:4px;padding:6px 9px;font:500 13px Oswald,sans-serif;pointer-events:none;max-width:220px}
+#storageTip{position:absolute;z-index:9;background:#efe0bd;color:#6b4423;border:2px solid #6b4423;border-radius:4px;padding:7px 10px;font:500 14px/1.4 Oswald,sans-serif;pointer-events:none;max-width:230px;box-sizing:border-box;overflow-wrap:break-word}
+#storageTip b{display:block;font-size:15px;margin-bottom:2px}
+#splitMenu{position:absolute;z-index:95;background:#efe0bd;border:2px solid #6b4423;border-radius:6px;padding:4px}
+#splitMenu button,#splitPop button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:2px solid var(--brown-900);color:var(--brown-900);font-family:var(--font-pixel);font-size:var(--fs-12);padding:6px 10px;cursor:pointer;border-radius:4px}
+#splitPop{position:absolute;z-index:96;background:var(--parchment);border:calc(.3 * var(--u)) solid var(--gold-dark);padding:calc(1.2 * var(--u));text-align:center;box-shadow:calc(.5 * var(--u)) calc(.5 * var(--u)) 0 rgba(26,13,5,.55)}
+#splitName{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-700);margin-bottom:calc(.8 * var(--u))}
+.split-row{display:flex;gap:calc(.6 * var(--u));justify-content:center;align-items:center;margin-top:calc(.6 * var(--u))}
+#splitQty{font-family:var(--font-pixel);font-size:var(--fs-16);min-width:calc(4 * var(--u));color:var(--brown-900)}
 .storage-tip-hint{opacity:.75}
 .storage-menu-btn{position:relative;width:44px;height:44px;border-radius:50%;background:var(--brown-900);border:2px solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .storage-menu-tip{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#efe0bd;color:#6b4423;border:2px solid #6b4423;font:700 11px Oswald,sans-serif;padding:2px 8px;border-radius:4px;display:none;white-space:nowrap;pointer-events:none}

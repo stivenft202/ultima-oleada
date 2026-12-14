@@ -1863,23 +1863,35 @@ function tryStorageInteract(){if(inCave||gameMode!=='supervivencia')return false
   if(d<=1&&d<bd){bd=d;best=s}}
  if(!best)return false;
  openStorageWin(best);return true}
+let _storageOpenTimer=null;
 function openStorageWin(s){storageCur=s;storageWinOpen=true;storageCat='all';
  s.animT0=Date.now();s.animDir=1;
  playAU(s.kind==='cofre'?'cofreAbrir':'cajaAbrir');
  P.useT=.45;P.useKind='pick';
  hideGameTooltips();
- const win=$('storageWin');if(win)win.hidden=false;
- const nm=$('storageName');if(nm)nm.value=s.name;
- renderStorage()}
-function closeStorageWin(){if(storageCur){storageCur.animT0=Date.now();storageCur.animDir=-1}
+ /* Primero la animación del sprite abriéndose con su sonido (420 ms);
+    la ventana aparece una vez abierta (orden de Stiven). */
+ const win=$('storageWin');if(win)win.hidden=true;
+ clearTimeout(_storageOpenTimer);
+ _storageOpenTimer=setTimeout(()=>{if(!storageWinOpen||storageCur!==s)return;
+  if(win)win.hidden=false;
+  const nm=$('storageName');if(nm)nm.value=s.name;
+  renderStorage()},450)}
+function closeStorageWin(){clearTimeout(_storageOpenTimer);if(storageCur){storageCur.animT0=Date.now();storageCur.animDir=-1}
  storageWinOpen=false;storageCur=null;storageDrag=null;hbGhostHide();
  const win=$('storageWin');if(win)win.hidden=true;
  const t=$('storageTip');if(t)t.hidden=true;$('wrap').focus()}
 function storageTipShow(html,x,y){const t=$('storageTip');if(!t)return;
  t.innerHTML=html;t.hidden=false;
- const r=$('wrap').getBoundingClientRect();
- t.style.left=Math.min(r.width-190,Math.max(4,x-r.left+14))+'px';
- t.style.top=Math.max(4,y-r.top-10)+'px'}
+ /* El tip vive dentro del panel: coordenadas relativas al panel y
+    pegado al cursor, sin salirse de la ventana (antes se calculaba
+    contra #wrap y salía lejos a la derecha, apeñuscado). */
+ const p=t.parentElement.getBoundingClientRect();
+ const w=Math.min(230,p.width-16);t.style.width=w+'px';
+ let lx=x-p.left+16,ly=y-p.top+14;
+ if(lx+w>p.width-6)lx=x-p.left-w-10;
+ t.style.left=Math.max(6,lx)+'px';
+ t.style.top=Math.max(6,Math.min(p.height-t.offsetHeight-6,ly))+'px'}
 function storageSlotEl(it,from,idx,dim){
  const d=document.createElement('div');d.className='storage-slot'+(dim?' dim':'');
  d.dataset.from=from;d.dataset.idx=idx;
@@ -1895,6 +1907,8 @@ function storageSlotEl(it,from,idx,dim){
   storageTipShow('<b>'+info.n+(it.n>1?' ×'+it.n:'')+'</b>'+(info.d?'<br>'+info.d:'')+
    '<br><span class="storage-tip-hint">Arrastra para mover</span>',e.clientX,e.clientY)});
  d.addEventListener('mouseleave',()=>{const t=$('storageTip');if(t)t.hidden=true});
+ d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();
+  if(it&&it.n>=2)showSplitMenu(e.clientX,e.clientY,from,idx)});
  return d}
 function renderStorage(){if(!storageCur)return;const s=storageCur;
  $('storageTitle').textContent=s.kind==='cofre'?'COFRE':'CAJA';
@@ -1913,16 +1927,23 @@ function renderStorage(){if(!storageCur)return;const s=storageCur;
  document.querySelectorAll('#storageTabs .storage-tab').forEach(b=>{
   b.classList.toggle('sel',b.dataset.cat===storageCat)});
  try{document.querySelectorAll('#storageTabs [data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true))}catch(e){}
- const ig=$('storageInvGrid');ig.innerHTML='';
- inv.forEach((it,i)=>{const dim=it&&storageCat!=='all'&&invCatOf(it.id)!==storageCat;
-  ig.appendChild(storageSlotEl(it,'inv',i,dim))});
+ /* Filtro como en el inventario: solo se ven los de la categoría;
+    los demás NO se muestran (nada de cremita). El relleno usa las
+    ranuras vacías reales para poder soltar ahí. */
+ const fill=(arr,from,grid,total)=>{
+  const shown=arr.map((it,i)=>[it,i]).filter(([it])=>it&&(storageCat==='all'||invCatOf(it.id)===storageCat));
+  const empties=arr.map((it,i)=>i).filter(i=>!arr[i]);
+  shown.forEach(([it,i])=>grid.appendChild(storageSlotEl(it,from,i,false)));
+  for(let k=shown.length;k<total;k++)
+   grid.appendChild(storageSlotEl(null,from,empties.length?empties.shift():-1,false))};
+ const ig=$('storageInvGrid');ig.innerHTML='';fill(inv,'inv',ig,inv.length);
  const g=$('storageGrid');g.innerHTML='';
  g.className='storage-grid '+(s.kind==='cofre'?'cols4':'cols3');
- s.items.forEach((it,i)=>g.appendChild(storageSlotEl(it,'box',i,false)));
+ fill(s.items,'box',g,s.items.length);
  $('storageHint').textContent='Arrastra objetos entre tu inventario y '+
   (s.kind==='cofre'?'el cofre':'la caja')+' · ESC para cerrar'}
 function storageDrop(from,fromIdx,to,toIdx){
- if(!storageCur||(from===to&&fromIdx===toIdx))return;
+ if(!storageCur||toIdx<0||(from===to&&fromIdx===toIdx))return;
  const srcArr=from==='inv'?inv:storageCur.items;
  const dstArr=to==='inv'?inv:storageCur.items;
  const src=srcArr[fromIdx];if(!src)return;
@@ -1930,6 +1951,63 @@ function storageDrop(from,fromIdx,to,toIdx){
  if(dst&&dst.id===src.id&&hbStackable(src.id)){dst.n+=src.n;srcArr[fromIdx]=null}
  else{srcArr[fromIdx]=dst||null;dstArr[toIdx]=src}
  sPickup();syncInv();renderStorage()}
+
+/* ---------- DIVIDIR pilas (orden de Stiven 2026-12-14) ----------
+   Clic derecho en un ítem con 2+ (inventario, caja o cofre) -> botón
+   DIVIDIR -> selector simple: cantidad con - / +, atajo MITAD, y
+   DIVIDIR confirma. La parte elegida va a la primera ranura vacía del
+   MISMO contenedor; sin espacio avisa y no toca nada. */
+let _splitCtx=null;
+function splitArr(from){return from==='inv'?inv:(storageCur?storageCur.items:null)}
+function splitMenuEl(){let m=$('splitMenu');if(m)return m;
+ m=document.createElement('div');m.id='splitMenu';m.hidden=true;
+ m.innerHTML='<button id="splitBtn">DIVIDIR</button>';
+ $('wrap').appendChild(m);
+ $('splitBtn').onclick=e=>{e.stopPropagation();m.hidden=true;openSplitPop()};
+ return m}
+function showSplitMenu(x,y,from,idx){const arr=splitArr(from);const it=arr&&arr[idx];
+ if(!it||it.n<2)return;_splitCtx={from:from,idx:idx};
+ const m=splitMenuEl();const r=$('wrap').getBoundingClientRect();
+ m.hidden=false;
+ m.style.left=Math.max(4,Math.min(r.width-120,x-r.left))+'px';
+ m.style.top=Math.max(4,Math.min(r.height-50,y-r.top))+'px'}
+function splitPopEl(){let p=$('splitPop');if(p)return p;
+ p=document.createElement('div');p.id='splitPop';p.hidden=true;
+ p.innerHTML='<div id="splitName"></div><div class="split-row">'+
+  '<button id="splitMinus">−</button><span id="splitQty">1</span>'+
+  '<button id="splitPlus">+</button><button id="splitHalf">MITAD</button></div>'+
+  '<div class="split-row"><button id="splitOk">DIVIDIR</button>'+
+  '<button id="splitCancel">CANCELAR</button></div>';
+ $('wrap').appendChild(p);
+ const qty=()=>+($('splitQty').textContent)||1;
+ const setQ=v=>{const arr=splitArr(_splitCtx.from);const it=arr&&arr[_splitCtx.idx];
+  if(!it)return;$('splitQty').textContent=Math.max(1,Math.min(it.n-1,v))};
+ $('splitMinus').onclick=()=>setQ(qty()-1);
+ $('splitPlus').onclick=()=>setQ(qty()+1);
+ $('splitHalf').onclick=()=>{const arr=splitArr(_splitCtx.from);
+  const it=arr&&arr[_splitCtx.idx];if(it)setQ(Math.floor(it.n/2))};
+ $('splitCancel').onclick=()=>{p.hidden=true};
+ $('splitOk').onclick=()=>{doSplit(qty());p.hidden=true};
+ return p}
+function openSplitPop(){if(!_splitCtx)return;const arr=splitArr(_splitCtx.from);
+ const it=arr&&arr[_splitCtx.idx];if(!it||it.n<2)return;
+ const p=splitPopEl();const r=$('wrap').getBoundingClientRect();
+ $('splitName').textContent='DIVIDIR '+(hbItem(it.id)||{n:it.id}).n+' ×'+it.n;
+ $('splitQty').textContent=Math.max(1,Math.floor(it.n/2));
+ p.hidden=false;
+ p.style.left=Math.max(4,(r.width-p.offsetWidth)/2)+'px';
+ p.style.top=Math.max(4,(r.height-p.offsetHeight)/2)+'px'}
+function doSplit(q){if(!_splitCtx)return;const arr=splitArr(_splitCtx.from);
+ const it=arr&&arr[_splitCtx.idx];if(!it||it.n<2)return;
+ q=Math.max(1,Math.min(it.n-1,q|0));
+ const free=arr.findIndex(x=>!x);
+ if(free<0){if(typeof toast==='function')toast('No hay espacio para dividir');
+  sErr();return}
+ arr[free]={id:it.id,n:q,u:it.u};it.n-=q;sPickup();
+ if(_splitCtx.from==='inv'){syncInv();if(invOpen)renderInventory()}
+ if(storageWinOpen)renderStorage()}
+addEventListener('mousedown',e=>{const m=$('splitMenu');
+ if(m&&!m.hidden&&!m.contains(e.target))m.hidden=true});
 addEventListener('mousemove',e=>{if(!storageDrag)return;
  if(Math.hypot(e.clientX-storageDrag.x,e.clientY-storageDrag.y)>6){
   storageDrag.moved=true;dragId=storageDrag.id;hbGhostShow(e.clientX,e.clientY)}});
@@ -2380,7 +2458,7 @@ function makeWindowDraggable(panel,handle){
 }
 try{
  const D=(pid,hsel)=>{const panel=document.getElementById(pid);if(panel)makeWindowDraggable(panel,typeof hsel==='string'?panel.querySelector('#'+hsel):document.getElementById(hsel))};
- D('inventory','invTitle');D('storageWin','storageTitle');D('godInv','godInvTitle');D('chestInv','chestTitle');D('safeLock','safeTitle');
+ D('inventory','invTitle');{const _sp=document.querySelector('#storageWin .storage-panel');if(_sp)makeWindowDraggable(_sp,document.getElementById('storageTitle'))}D('godInv','godInvTitle');D('chestInv','chestTitle');D('safeLock','safeTitle');
  document.querySelectorAll('#sleepWin .sleep-panel,#paintWin .paint-panel,#floorPaintWin .paint-panel,#workbenchWin .wb-panel,#furnaceWin .wb-panel').forEach(panel=>{
   makeWindowDraggable(panel,panel.querySelector('.sleep-title,.paint-title,.wb-title'))});
 }catch(e){}
