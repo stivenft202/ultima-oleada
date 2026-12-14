@@ -1743,6 +1743,129 @@ function drawTuft(u,cx,cy){
 /* Agua animada de lagos, ríos y pozas: onditas cortas que se desplazan
    y se apagan, patrón determinista por tile (sin coste por píxel).
    Tope de trazos por frame para no afectar el rendimiento. */
+
+/* Espuma y olas de playa (muestra aprobada por Stiven 2026-12-14):
+   textura de burbujitas Pixelbolt (hoja charco_salpica, frames de onda)
+   movida por código siguiendo la CURVA REAL de la costa (coastPts).
+   Dos trenes de ola desfasados: el frente sube sobre la arena y se
+   retira en ciclos de 3,6 s por tiempo real (igual a 60 que a 144 FPS),
+   dejando encaje de espuma y burbujitas que nacen y se apagan al
+   retirarse. Capa suelo: se dibuja tras el mapa y antes que
+   personaje/zombis/objetos, nunca los tapa. Solo costa visible y con
+   tope de trazos (90 tramos + 42 burbujitas por frame). REVERSIBLE:
+   poner SEA_FOAM_ON=false vuelve a las dos líneas punteadas de antes. */
+/* Hoja de burbujitas en blanco puro: la hoja Pixelbolt charco_salpica
+   tiene contorno oscuro y sobre la arena se leía como anillos/platitos;
+   se pre-renderiza una sola vez en blanco (source-in) y queda espuma. */
+let _foamSheet=null;
+function foamBubbleSheet(){
+ if(_foamSheet)return _foamSheet;
+ const im=puddleImg();if(!im||!im.complete||!im.naturalWidth)return null;
+ const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+ const g=cv.getContext('2d');g.drawImage(im,0,0);
+ g.globalCompositeOperation='source-in';g.fillStyle='#f4fbfd';g.fillRect(0,0,cv.width,cv.height);
+ _foamSheet=cv;return cv;
+}
+let SEA_FOAM_ON=true;
+let _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6};
+function drawSeaFoam(cx,cy){
+ _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6};
+ if(inCave||inTestZone||!coastPts.length||!coastNearView(cx,cy))return;
+ const t=Date.now()/1000;
+ if(!SEA_FOAM_ON){ /* respaldo reversible: las dos líneas punteadas */
+  for(const cfg of [[2,'rgba(190,225,245,0.45)',[16,26],45],[5,'rgba(190,225,245,0.18)',[30,40],70]]){
+   X.save();X.lineWidth=cfg[0];X.strokeStyle=cfg[1];X.setLineDash(cfg[2]);X.lineDashOffset=-Date.now()/cfg[3];
+   X.beginPath();let st=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);
+    if(fx<-40||fx>VW+40||fy<-40||fy>VH+40){st=false;continue}
+    if(!st){X.moveTo(fx,fy);st=true}else X.lineTo(fx,fy)}
+   X.stroke();X.restore()}
+  return;
+ }
+ /* Puntos visibles con su normal hacia tierra (hacia el centro de la
+    isla) y su tangente; el alcance de cada ola varía a lo largo de la
+    costa para que no suba como una regla. */
+ const vis=[];
+ for(let i=0;i<coastPts.length;i++){
+  const wx=coastPts[i][0],wy=coastPts[i][1],sx=wx-cx,sy=wy-cy;
+  if(sx<-70||sx>VW+70||sy<-70||sy>VH+70)continue;
+  let nx=islandCX-wx,ny=islandCY-wy;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=ny;
+  const pv=coastPts[(i+coastPts.length-1)%coastPts.length],nv=coastPts[(i+1)%coastPts.length];
+  let tx=nv[0]-pv[0],ty=nv[1]-pv[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+  vis.push({i:i,sx:sx,sy:sy,nx:nx,ny:ny,tx:tx,ty:ty});
+ }
+ if(vis.length<3)return;
+ const CYCLE=3.6;
+ /* alcance de un tren de ola: -8 (en el agua) .. +maxReach (sobre la
+    arena), subida suave y retirada un poco más lenta con encaje. */
+ const reachAt=(ph,maxReach)=>{
+  const p=((ph%1)+1)%1;
+  const e=p<.42?(0.5-0.5*Math.cos(p/.42*Math.PI)):(0.5+0.5*Math.cos((p-.42)/.58*Math.PI));
+  return -8+(maxReach+8)*e;
+ };
+ const trains=[{ph:t/CYCLE,max:27,front:.78,wet:.2},{ph:t/CYCLE+.5,max:15,front:.5,wet:.12}];
+ X.save();X.lineCap='round';X.lineJoin='round';
+ for(const tr of trains){
+  const baseReach=reachAt(tr.ph,tr.max);
+  if(tr===trains[0])_seaFoamStats.reach=Math.round(baseReach*10)/10;
+  const ptAt=(v,extra)=>{const wob=Math.sin(v.i*.55-t*1.7)*2.6+Math.sin(v.i*.17+t*.9)*2;
+   const r=baseReach+wob+extra;return[v.sx+v.nx*r,v.sy+v.ny*r]};
+  /* arena mojada tras el frente: banda ancha translúcida */
+  X.strokeStyle='rgba(96,110,96,'+tr.wet+')';X.lineWidth=15;X.setLineDash([]);
+  X.beginPath();let started=false,lastI=-99;
+  for(const v of vis){const q=ptAt(v,-7);
+   if(!started||v.i-lastI>3){X.moveTo(q[0],q[1]);started=true}else X.lineTo(q[0],q[1]);lastI=v.i}
+  X.stroke();
+  /* encaje que queda al retirarse: línea punteada detrás del frente */
+  X.strokeStyle='rgba(235,248,252,.42)';X.lineWidth=3;X.setLineDash([7,6,3,9]);
+  X.lineDashOffset=-t*14;
+  X.beginPath();started=false;lastI=-99;
+  for(const v of vis){const q=ptAt(v,-6);
+   if(!started||v.i-lastI>3){X.moveTo(q[0],q[1]);started=true}else X.lineTo(q[0],q[1]);lastI=v.i}
+  X.stroke();
+  /* frente de espuma por tramos: alfa que viaja a lo largo de la costa */
+  X.setLineDash([26,7,9,13]);X.lineDashOffset=-t*22;
+  const CH=5;
+  for(let s0=0;s0<vis.length&&_seaFoamStats.chunks<90;s0+=CH){
+   const seg=vis.slice(s0,Math.min(vis.length,s0+CH+1));
+   if(seg.length<2)continue;
+   const mid=seg[Math.floor(seg.length/2)];
+   const travel=.55+.45*Math.sin(mid.i*.32-t*2.4);
+   X.strokeStyle='rgba(244,251,253,'+(tr.front*travel).toFixed(3)+')';
+   X.lineWidth=3.4;
+   X.beginPath();
+   seg.forEach((v,k)=>{const q=ptAt(v,0);if(k===0)X.moveTo(q[0],q[1]);else X.lineTo(q[0],q[1])});
+   X.stroke();_seaFoamStats.chunks++;
+  }
+ }
+ X.setLineDash([]);
+ /* Burbujitas Pixelbolt sobre el frente y el encaje: nacen con la
+    subida y se apagan en la retirada (frame de onda según la fase). */
+ const im=foamBubbleSheet();
+ if(im){
+  X.imageSmoothingEnabled=false;
+  for(let k=0;k<vis.length&&_seaFoamStats.bubbles<42;k++){
+   const v=vis[k];
+   for(let sub=0;sub<2&&_seaFoamStats.bubbles<42;sub++){
+   const h=hsU(v.i*2+sub,77,6101);if(h<.22)continue;
+   const ph=((t/CYCLE+h*.5)%1+1)%1;
+   const a=.66*Math.sin(ph*Math.PI);if(a<.07)continue;
+   const r=reachAt(t/CYCLE,27)+Math.sin(v.i*.55-t*1.7)*2.6-2-h*11;
+   const along=(sub-.5)*16+(h-.5)*10;
+   const bx=v.sx+v.nx*r+v.tx*along,by=v.sy+v.ny*r+v.ty*along;
+   const idx=12+Math.min(4,Math.floor(ph*5));
+   const w=21+h*13,hh=w*32/48;
+   X.save();X.translate(Math.round(bx),Math.round(by));
+   X.rotate(Math.atan2(v.ty,v.tx));
+   X.globalAlpha=a;
+   X.drawImage(im,(idx%11)*48,Math.floor(idx/11)*32,48,32,-w/2,-hh/2,w,hh);
+   X.restore();_seaFoamStats.bubbles++;
+   }
+  }
+  try{X.filter='none'}catch(e){}
+ }
+ X.restore();X.globalAlpha=1;
+}
+
 function drawWaterShimmer(cx,cy){
  if(inCave||inTestZone||!M)return;
  /* Ríos y lagos vivos (orden 2026-12-12): corriente con vetas que
@@ -2189,11 +2312,9 @@ function render(){
    if(Math.abs(_tx2-camX)<.05)camX=_tx2;
    if(Math.abs(_ty2-camY)<.05)camY=_ty2}}
  const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,true); /* goteo cueva: sombra y ondita en capa suelo */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
- /* Espuma del mar: sigue la costa suave y se mueve (olas vivas, no rejilla). */
+ /* Espuma y olas de playa (muestra 2026-12-14): capa suelo, antes que personaje/zombis. */
  if(_pon)_t0=performance.now();
- if(!inCave&&!inTestZone&&coastNearView(cx,cy)){X.save();X.lineWidth=2;X.strokeStyle='rgba(190,225,245,0.45)';X.setLineDash([16,26]);X.lineDashOffset=-Date.now()/45;X.beginPath();let _st=false,_f0x=0,_f0y=0,_f0v=false,_fLv=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);const _v=fx>=-40&&fx<=VW+40&&fy>=-40&&fy<=VH+40;if(i===0){_f0x=fx;_f0y=fy;_f0v=_v}if(!_v){_st=false;_fLv=false;continue}if(!_st){X.moveTo(fx,fy);_st=true}else X.lineTo(fx,fy);_fLv=_v}if(_f0v&&_fLv)X.lineTo(_f0x,_f0y);X.stroke();X.restore()}
- /* Segunda línea de espuma (más ancha, más tenue, otro ritmo). */
- if(!inCave&&!inTestZone&&coastNearView(cx,cy)){X.save();X.lineWidth=5;X.strokeStyle='rgba(190,225,245,0.18)';X.setLineDash([30,40]);X.lineDashOffset=-Date.now()/70;X.beginPath();let _st=false,_f0x=0,_f0y=0,_f0v=false,_fLv=false;for(let i=0;i<coastPts.length;i++){const fx=Math.round(coastPts[i][0]-cx),fy=Math.round(coastPts[i][1]-cy);const _v=fx>=-40&&fx<=VW+40&&fy>=-40&&fy<=VH+40;if(i===0){_f0x=fx;_f0y=fy;_f0v=_v}if(!_v){_st=false;_fLv=false;continue}if(!_st){X.moveTo(fx,fy);_st=true}else X.lineTo(fx,fy);_fLv=_v}if(_f0v&&_fLv)X.lineTo(_f0x,_f0y);X.stroke();X.restore()}
+ drawSeaFoam(cx,cy);
  if(_pon)_perf.sec.foam=performance.now()-_t0;
  drawWaterShimmer(cx,cy);drawCaveRiverAnim(cx,cy);
  for(const L of Limbs)drawLimb(L,cx,cy); /* mutilados SIEMPRE en capa de abajo: sobre el suelo, bajo nodos, objetos Y-sort, personaje y zombis (Stiven 2026-12-10) */for(const cp of (typeof corpses!=='undefined'?corpses:[]))drawZombieCorpse(cp,cx,cy);

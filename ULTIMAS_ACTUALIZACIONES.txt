@@ -1,3 +1,6 @@
+2026-12-14 18:48:23
+- Muestra de espuma y olas en la playa: dos trenes de ola suben sobre la arena y se retiran en ciclos de 3,6 segundos siguiendo la curva de la costa, con burbujitas Pixelbolt que nacen y se apagan; reversible si no gusta
+
 2026-12-14 18:31:51
 - Horno: pasar la mena ya no funde sola; nuevo botón «Fundir mineral» que solo funde al pulsarlo cumpliendo el carbón por barra (cobre 4, hierro y plata 5, acero y oro 6, cristal y obsidiana 7), bloqueado sin carbón o menas suficientes y con aviso
 - Descripción de ítems en inventario, caja, cofre, horno y modo DIOS: cartel más angosto a la derecha del icono, sin tapar el cursor ni el icono, palabras que bajan de renglón y texto justificado
@@ -12,7 +15,3 @@
 - Horno un poquito más angosto, la hierba alta ya no tapa horno, mesa, caja ni cofre, y el personaje ya no traspasa el horno
 - Ventana del horno sin el fondo grandote cremita: solo el interior sobre el juego
 - Fundir ahora pide carbón por barra: cobre 4, hierro y plata 5, acero y oro 6, cristal y obsidiana 7; sin carbón suficiente no pasa la mena y avisa, y el carbón se consume al completar cada barra
-
-2026-12-14 17:55:20
-- Nuevo script js/respawn.js con la tabla única de reaparición por recurso y dificultad: minas, montoncitos de superficie y cueva, fruta, resina y árboles talados, con los tiempos exactos del formulario
-- Árboles talados ahora rebrotan en 1 día en fácil y normal y 2 días en difícil, con resina o sin ella; guardar y cargar no reinicia ninguna cuenta
