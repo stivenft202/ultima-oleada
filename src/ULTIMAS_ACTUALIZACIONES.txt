@@ -1,13 +1,12 @@
-2026-12-14 16:35:53
-- Mesa de trabajo y horno: clic derecho muestra el icono «Mover» junto al de «Desmontar», como en caja y cofre; mover pega el objeto al cursor y clic derecho lo devuelve a su sitio
-- Los iconos de mover y desmontar van más arribita, separados de la E de ayuda, también en caja y cofre
-- Con la ventana de caja o cofre abierta ya no se puede abrir el inventario ni otros menús con sus teclas (I, K, L, P, Tab, Caps Lock, E); al cerrarla todo vuelve a funcionar
+2026-12-14 17:25:07
+- Árboles que no se dejaban talar arreglados: eran árboles ya talados que al cargar la partida reaparecían en pie pero marcados como caídos por dentro; ahora siguen tumbados como quedaron y rebrotan con el tiempo
+- Talar clicando la copa funciona desde cualquier lado, también parado detrás del árbol (al norte): si el cursor está sobre el árbol y estás cerca, el hachazo conecta y suena
 
-2026-12-14 16:19:42
-- Cartel de Dividir más pequeño en caja, cofre e inventario; si cierras el inventario o la ventana de caja/cofre sin tocar ningún botón, el cartel se oculta inmediatamente
-- Doble clic en un ítem dentro de la ventana de caja/cofre pasa toda su cantidad al otro lado (inventario a caja/cofre y viceversa), fusionando con la pila igual; sin espacio avisa y no se pierde nada
+2026-12-14 17:07:03
+- Banderita roja del minimapa fiable: cada clic en el minimapa o su marco la pone o la mueve y se ve al instante, también en esquinas y bordes sin recortarse
+- Si el sitio ya fue explorado, la banderita se ve aunque ahora estés lejos; si aún no, se muestra un momento como confirmación y avisa «se verá al pasar por esa zona»
+- Clic derecho sigue mostrando «QUITAR REFERENCIA»; lo explorado y la referencia se conservan al guardar y cargar
 
-2026-12-14 16:05:12
-- Caja y cofre: la descripción de cada ítem se ve igual que en el inventario (título en fuente pixel y descripción en Oswald, como «MENA DE HIERRO x3 / Material de fabricación»); el botón del inventario dice «Dividir» con solo la primera en mayúscula
-- Clic derecho en un ítem de la caja/cofre muestra dos botones con el estilo del menú del inventario: «Descargar» (pasa el ítem al inventario) y «Dividir»
-- Sprite de la caja y del cofre en el suelo un poquito más pequeños; con E se abre el contenedor más cercano de verdad, sin confundir caja y cofre pegados
+2026-12-14 16:42:53
+- Receta del horno de piedra corregida: Piedra ×8, Carbón ×2 y Bloque de arcilla ×2 (antes no pedía la arcilla); se muestra así en ÍTEMS REQUERIDOS y consume exacto al fabricar
+- Horno: clic derecho muestra los iconos «Mover» y «Desmontar» sobre el horno, como en la mesa, la caja y el cofre
