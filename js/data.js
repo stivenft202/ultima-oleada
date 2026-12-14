@@ -223,8 +223,7 @@ function renderChestInv(){
    d.onmouseover=()=>{const tip=document.getElementById('chestTip');if(!tip)return;
     const it=s.id==='dinero'?{n:'DINERO',d:'Dinero para la tienda'}:s.id==='balas'?{n:'BALAS',d:'Munición de pistola'}:hbItem(s.id);
     tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+(it.d||'')+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');
-    const host=document.getElementById('chestInv'),hr=host.getBoundingClientRect(),r=d.getBoundingClientRect();
-    tip.style.left=(r.left-hr.left+r.width/2)+'px';tip.style.top=(r.top-hr.top)+'px';tip.hidden=false};
+    placeItemTip(tip,d,document.getElementById('chestInv'))};
    d.onmouseout=()=>hideChestTip();
    d.onclick=e=>{e.stopPropagation();takeChestSlot(idx,Infinity)};
    d.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();takeChestSlot(idx,1)};

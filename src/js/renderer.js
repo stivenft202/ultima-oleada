@@ -1664,6 +1664,7 @@ function collectTufts(cx,cy){
  if(typeof placedFlags!=='undefined')for(const f of placedFlags)_blk(f.tx,f.ty);
  if(typeof placedBeds!=='undefined')for(const b of placedBeds){if(typeof bedTiles==='function')for(const[bx,by]of bedTiles(b.tx,b.ty,b.rot))_blk(bx,by);else _blk(b.tx,b.ty)}
  if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}
+ if(typeof placedFurnaces!=='undefined')for(const w of placedFurnaces){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)} /* el horno faltaba (2026-12-14): la hierba alta crecía encima de sus dos tiles */
  if(typeof placedLavabos!=='undefined')for(const l of placedLavabos)_blk(l.tx,l.ty);if(typeof placedStorage!=='undefined')for(const s of placedStorage)_blk(s.tx,s.ty);
  if(typeof placedTorches!=='undefined')for(const t of placedTorches)if(t.cave===-1&&t.ground)_blk(t.tx,t.ty);
  if(typeof gatherNodes!=='undefined')for(const n of gatherNodes)_blk(n.tx,n.ty);
@@ -1675,7 +1676,16 @@ function collectTufts(cx,cy){
   if(typeof floorAt==='function'&&floorAt(tx,ty))continue; /* baldosa de base: sin mata */
   const list=_tuftFixed(tx,ty);
   for(let j=0;j<list.length;j++){
-   const f=list[j];let bend=0,bd2=1e12,bdx=0,_ff=0;
+   const f=list[j];
+   /* Ni las matas del tile de abajo tapan la base (2026-12-14):
+      sus briznas suben ~20 px y se metían sobre horno/mesa/caja/cofre. */
+   let _sobre=false;
+   const _rect=(ox,oy,w)=>{if(f.x>=ox*T-3&&f.x<=(ox+w)*T+3&&f.y>=oy*T&&f.y<=(oy+1)*T+15)_sobre=true};
+   if(typeof placedFurnaces!=='undefined')for(const w of placedFurnaces)_rect(w.tx,w.ty,2);
+   if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches)_rect(w.tx,w.ty,2);
+   if(typeof placedStorage!=='undefined')for(const w of placedStorage)_rect(w.tx,w.ty,1);
+   if(_sobre)continue;
+   let bend=0,bd2=1e12,bdx=0,_ff=0;
    for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
    if(bd2<1156){const d=Math.sqrt(bd2)||1,ff=1-d/34;bend=(bdx/d)*ff*8;_ff=ff}
    let u=_tuftPool[n];if(!u){u={x:0,y:0,h:0,pal:null,ph:0,bend:0,alpha:1,gust:0,t:0,seed:0};_tuftPool[n]=u}

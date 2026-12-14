@@ -13,6 +13,8 @@ hornoFundicion:'__ASSET__audio/sounds/horno_fundicion.ogg__',
 /* Caja/cofre colocables (2026-12-13): grabaciones reales CC0 de Freesound,
    recortadas a 0,850 s y 1,000 s (ver CREDITS.txt). */
 cajaAbrir:'__ASSET__audio/sounds/caja_abrir.ogg__',cofreAbrir:'__ASSET__audio/sounds/cofre_abrir.ogg__',
+/* Mesa/horno al abrir (2026-12-14): martillo en madera "nailing.wav" y puerta de horno "furnace_open.wav", ambos de Mihacappy, CC0, recortes de 0,900 s y 1,000 s (ver CREDITS.txt). */
+mesaMartillo:'__ASSET__audio/sounds/mesa_martillo.ogg__',hornoAbrir:'__ASSET__audio/sounds/horno_abrir.ogg__',
 /* Meteorito (2026-12-12): entrada "meteor flyby" de humanoide9000
    (Freesound 329029, CC0, recorte 4,6-6,8 s); impacto derivado de
    "Large explosion" de SamsterBirdies (Freesound 592000, CC0). */

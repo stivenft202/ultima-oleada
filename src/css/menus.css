@@ -282,7 +282,15 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #survSaveTabs button[hidden]{display:none}
 
 /* Horno de piedra: ventana de fundir minerales (2026-12-13) */
-.furnace-panel{width:calc(48 * var(--u))}
+/* Sin ventana grandota cremita (Stiven 2026-12-14): solo el interior
+   del horno flotando sobre el juego, sin fondo ni marco ancho. */
+#furnaceWin.ov{background:transparent}
+.furnace-panel{width:calc(42 * var(--u));background:transparent;border:none;box-shadow:none;padding-top:calc(3.2 * var(--u))}
+#furnaceWin .furnace-h{color:var(--cream);background:rgba(58,36,16,.82);border:calc(.18 * var(--u)) solid var(--gold-dark);padding:calc(.35 * var(--u)) calc(.8 * var(--u));width:max-content;margin-left:auto;margin-right:auto}
+#furnaceWin .furnace-arrow{color:var(--cream);text-shadow:2px 2px 0 #241105}
+#furnaceWin #furnaceInfo{color:var(--cream);text-shadow:1px 1px 0 #241105,0 0 6px rgba(26,13,5,.8);font-weight:700}
+#furnaceWin .furnace-hint{color:var(--cream);text-shadow:1px 1px 0 #241105,0 0 6px rgba(26,13,5,.8)}
+#furnaceWin .furnace-empty{color:var(--cream);text-shadow:1px 1px 0 #241105}
 .furnace-body{display:flex;gap:calc(1.6 * var(--u))}
 .furnace-left{flex:1}.furnace-right{flex:1.4;text-align:center}
 .furnace-h{font-family:var(--font-pixel);font-size:calc(1.1 * var(--u));color:var(--brown-700);margin-bottom:calc(.8 * var(--u));text-align:center}

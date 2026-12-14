@@ -2489,7 +2489,7 @@ function _groundFam(tx,ty){
  if(t>=90&&t<=97)return null; /* muros/puertas/baldosas colocadas */
  if(t===13||t===1)return{key:'dirt',col:'#6b5a42'}; /* tierra de mina/sendero: marrón, nunca arena amarilla (marco en la mini-zona, 2026-12-12) */
  const soil=groundSoil(tx,ty),bm=BM?BM[ty*MW+tx]:0;
- if(soil==='sand'&&t!==32&&t!==33)return null; /* banda de arena de costa: la forma suave ya la pinta, sin dientes amarillos sobre la hierba */
+ if(soil==='sand'&&t!==32&&t!==33&&![21,22,23,30,31,42].includes(t))return null; /* banda de arena de costa: la forma suave ya la pinta, sin dientes amarillos sobre la hierba. Los ÁRBOLES sí entran en la mezcla (2026-12-14): un árbol junto a la playa cuyo suelo sale arena quedaba como cuadrado amarillo sobre la hierba porque su familia era nula y ningún lado mezclaba; ahora el campo continuo lo funde con el suelo vecino en cualquier transición */
  const col=soil==='sand'?'#d8b878':soil==='swamp'?'#3a3a2e':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':soil==='dirt'?'#6b5a42':grassBaseCol(tx,ty);
  return{key:soil==='grass'?'grass'+bm:soil,col:col};
 }

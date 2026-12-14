@@ -184,10 +184,10 @@ function finishWave(){if(gameMode==='supervivencia')return;waveSpawned=waveTotal
 const GOD_ITEMS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','hachaPiedra','cuchilloPiedra','hachaHierro','hachaAcero','paloMadera','barraHierro','barraAcero','martilloPiedra','martillo','antorcha','picoPiedra','picoCobre','picoHierro','picoPlata','picoAcero','picoOro','picoCristal','muro','puerta','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','cama','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','log','tablon','piedra','arena','cemento','bloqueMarmol','bloqueArcilla','fibra','tela','yesca','resina','menaCobre','carbon','menaHierro','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','hornoPiedra','banderaBase','caja','cofre','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana'];
 let godQtyId=null,godQtyN=1,godCat='all';
 function godTransfer(id,n){if(!P)return false;const wi=hbWi(id);if(wi>=0&&wi!==4){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res;if(gameMode==='supervivencia')invAdd(WP[wi].ammo,WP[wi].res)}const ok=invAdd(id,(isUniqueId(id)||isHandId(id)||id==='trapo'||id==='trapo_sucio')?1:n);if(ok){sPickup();toast(hbItem(id).n+' al inventario')}else sErr();return ok}
-function openGodInv(){if(!godMode||st!=='play')return;if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return;hideGameTooltips();try{document.querySelectorAll('#godCats [data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true))}catch(e){}const g=$('godInvGrid');g.innerHTML='';g.scrollTop=0;g.onscroll=()=>{$('godTip').hidden=true};GOD_ITEMS.filter(id=>godCat==='all'||(typeof invCatOf==='function'&&invCatOf(id)===godCat)).forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip');tip.textContent=hbItem(id).n;const gr=$('godInv').getBoundingClientRect(),r=d.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
+function openGodInv(){if(!godMode||st!=='play')return;if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return;hideGameTooltips();try{document.querySelectorAll('#godCats [data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true))}catch(e){}const g=$('godInvGrid');g.innerHTML='';g.scrollTop=0;g.onscroll=()=>{$('godTip').hidden=true};GOD_ITEMS.filter(id=>godCat==='all'||(typeof invCatOf==='function'&&invCatOf(id)===godCat)).forEach(id=>{const d=document.createElement('div');d.className='god-slot';d.dataset.id=id;const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,id);const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x100';d.appendChild(ct);d.addEventListener('mouseover',()=>{const tip=$('godTip'),it=hbItem(id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+'</b></span>'+(it.d?'<span class="hb-tip-desc">'+it.d+'</span>':'')+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');placeItemTip(tip,d,$('godInv'))});d.addEventListener('mouseout',()=>{$('godTip').hidden=true});d.onclick=()=>godTransfer(id,1);d.oncontextmenu=e=>{e.preventDefault();godQtyId=id;godQtyN=1;$('godQtyName').textContent=hbItem(id).n;$('godQtyN').textContent='1';$('godQty').hidden=false};g.appendChild(d)});$('godQty').hidden=true;$('godInv').hidden=false}
 function closeGodInv(){$('godInv').hidden=true;$('godQty').hidden=true}
 $('godInvClose').onclick=closeGodInv;
-try{document.querySelectorAll('.god-cat').forEach(b=>{b.onclick=()=>{godCat=b.dataset.godcat;document.querySelectorAll('.god-cat').forEach(x=>x.classList.toggle('active',x===b));hideGameTooltips();openGodInv()};b.addEventListener('mouseover',()=>{const tip=$('godTip');const names={all:'TODO',armas:'ARMAS',comida:'COMIDA',materiales:'FABRICACIÓN',equipo:'EQUIPO',varios:'VARIOS'};tip.textContent=names[b.dataset.godcat];const gr=$('godInv').getBoundingClientRect(),r=b.getBoundingClientRect();tip.style.left=(r.left-gr.left+r.width/2)+'px';tip.style.top=(r.top-gr.top)+'px';tip.hidden=false});b.addEventListener('mouseout',()=>{$('godTip').hidden=true})})}catch(e){}
+try{document.querySelectorAll('.god-cat').forEach(b=>{b.onclick=()=>{godCat=b.dataset.godcat;document.querySelectorAll('.god-cat').forEach(x=>x.classList.toggle('active',x===b));hideGameTooltips();openGodInv()};b.addEventListener('mouseover',()=>{const tip=$('godTip');const names={all:'TODO',armas:'ARMAS',comida:'COMIDA',materiales:'FABRICACIÓN',equipo:'EQUIPO',varios:'VARIOS'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.godcat]+'</b></span>';placeItemTip(tip,b,$('godInv'))});b.addEventListener('mouseout',()=>{$('godTip').hidden=true})})}catch(e){}
 $('godQtyMinus').onclick=()=>{godQtyN=godQtyN<=1?100:godQtyN-1;$('godQtyN').textContent=''+godQtyN};
 $('godQtyPlus').onclick=()=>{godQtyN=godQtyN>=100?1:godQtyN+1;$('godQtyN').textContent=''+godQtyN};
 $('godQtyOk').onclick=()=>{if(godQtyId)godTransfer(godQtyId,godQtyN);$('godQty').hidden=true};
@@ -412,7 +412,7 @@ const blk=(x,y)=>{const _tx=Math.floor(x/T),_ty=Math.floor(y/T);if(typeof workbe
 /* Junto a vallas y puertas el personaje baja unos píxeles más: la parte
    alta de la baldosa (10 px) no bloquea al personaje, así al acercarse
    del todo hacia abajo se le ve la parte superior sobre la cerca. */
-const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return true;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return true;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return true;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return true; /* fogata: nadie se para encima */if(typeof flagAt==='function'&&flagAt(tx,ty)>=0)return true; /* bandera de base: tampoco se pisa */if(typeof storageAt==='function'&&storageAt(tx,ty)>=0)return true; /* caja/cofre: no se pisan */const t=M[ty]&&M[ty][tx];if(t===90&&[1,2,4].includes(wallRot[tx+','+ty]))return true;if(t===90||t===92){const n=M[ty-1]&&M[ty-1][tx];if(n===90||n===92)return true;return (y-ty*T)>=14}return sol(x,y)};
+const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return true;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return true;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return true;if(typeof furnaceAt==='function'&&furnaceAt(tx,ty)>=0)return true; /* horno: faltaba en la colisión y se traspasaba (2026-12-14); mesa y caja/cofre ya estaban */if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return true; /* fogata: nadie se para encima */if(typeof flagAt==='function'&&flagAt(tx,ty)>=0)return true; /* bandera de base: tampoco se pisa */if(typeof storageAt==='function'&&storageAt(tx,ty)>=0)return true; /* caja/cofre: no se pisan */const t=M[ty]&&M[ty][tx];if(t===90&&[1,2,4].includes(wallRot[tx+','+ty]))return true;if(t===90||t===92){const n=M[ty-1]&&M[ty-1][tx];if(n===90||n===92)return true;return (y-ty*T)>=14}return sol(x,y)};
 /* Agua visual por píxel: el borde suave de lagos, pozas y río puede entrar
    en una baldosa de tierra; para el jugador manda lo que se ve, no solo el
    tile. Los puentes (38) y las baldosas colocadas (94-97) sí se pisan. */
@@ -1240,7 +1240,8 @@ function moveBtnEl(){let el=$('moveBtn');if(el)return el;el=document.createEleme
 let moveBtnPos=[-1,-1];
 function showMoveBtn(cx,oy,kind,top){const el=moveBtnEl();moveBtnTarget=kind;const wr=$('wrap').getBoundingClientRect();el.style.left=((cx-camX)/VW*wr.width-47)+'px';el.style.top=top+'px';el.style.display='flex'}
 function hideMoveBtn(){moveBtnTarget=null;const el=$('moveBtn');if(el)el.style.display='none'}
-function showDismantle(tx,ty,kind){const el=dismantleEl();dismantleKind=kind||'wall';dismantleTarget=[tx,ty];dismantleFrom=[Math.floor(P.x/T),Math.floor(P.y/T)];const wr=$('wrap').getBoundingClientRect();let cx=tx*T+16,oy=ty;const pair=dismantleKind==='mesa'||dismantleKind==='horno';if(pair){const i=dismantleKind==='mesa'?workbenchAt(tx,ty):furnaceAt(tx,ty);const o=i>=0?(dismantleKind==='mesa'?placedWorkbenches[i]:placedFurnaces[i]):null;if(o){cx=o.tx*T+32;oy=o.ty;dismantleTarget=[o.tx,o.ty];moveBtnPos=[o.tx,o.ty]}}const raised=pair||dismantleKind==='bed'||dismantleKind==='lavabo';const top=(oy*T-camY)/VH*wr.height-(raised?50+30*(wr.height/VH):50);el.style.left=((cx-camX)/VW*wr.width+(pair?3:-22))+'px';el.style.top=top+'px';el.style.display='block';if(pair)showMoveBtn(cx,oy,dismantleKind,top);else hideMoveBtn()}
+function showDismantle(tx,ty,kind){const el=dismantleEl();dismantleKind=kind||'wall';dismantleTarget=[tx,ty];dismantleFrom=[Math.floor(P.x/T),Math.floor(P.y/T)];const wr=$('wrap').getBoundingClientRect();let cx=tx*T+16,oy=ty;const pair=dismantleKind==='mesa'||dismantleKind==='horno';if(pair){const i=dismantleKind==='mesa'?workbenchAt(tx,ty):furnaceAt(tx,ty);const o=i>=0?(dismantleKind==='mesa'?placedWorkbenches[i]:placedFurnaces[i]):null;if(o){cx=o.tx*T+32;oy=o.ty;dismantleTarget=[o.tx,o.ty];moveBtnPos=[o.tx,o.ty]}}if(el._tip)el._tip.style.top=dismantleKind==='wall'?'-54px':'-30px'; /* en muros el texto DESMONTAR va más arriba (2026-12-14), igual que REPARAR/PINTAR: a -30 la barrita de estado (z mayor) lo tapaba y casi no se veía */
+const raised=pair||dismantleKind==='bed'||dismantleKind==='lavabo';const top=(oy*T-camY)/VH*wr.height-(raised?50+30*(wr.height/VH):50);el.style.left=((cx-camX)/VW*wr.width+(pair?3:-22))+'px';el.style.top=top+'px';el.style.display='block';if(pair)showMoveBtn(cx,oy,dismantleKind,top);else hideMoveBtn()}
 function hideDismantle(){dismantleTarget=null;dismantleFrom=null;dismantleKind='wall';hideMoveBtn();const el=$('dismantleBtn');if(el)el.style.display='none';const pb=$('paintBtn');if(pb)pb.style.display='none';if(typeof hideRepairWallBtn==='function')hideRepairWallBtn();if(typeof hideWallStateBar==='function'&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))hideWallStateBar()}
 /* ---------- REPARAR MURO/PUERTA DETERIORADO (Stiven 2026-12-13) ----------
    Clic derecho en un muro/puerta deteriorado de cualquier material:
@@ -1714,7 +1715,7 @@ function tryLavaboInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave|
    clavos). Junto a ella, E o clic abre su ventana propia de fabricación.
    La mesa NO guarda la partida: guardar sigue siendo solo de la cama. */
 let mesaMode=false,mesaSlot=-1,mesaLatch=false,placedWorkbenches=[];
-let workbenchWinOpen=false,wbSelRecipe=-1,wbClickGuardUntil=0;
+let workbenchWinOpen=false,wbSelRecipe=-1,wbClickGuardUntil=0,_wbOpenTimer=null;
 const _mesaImg=(typeof Image!=='undefined')?(()=>{const im=new Image();im.src='__ASSET__images/mesaTrabajo.png__';return im})():null;
 function workbenchAt(tx,ty){return placedWorkbenches.findIndex(w=>w.ty===ty&&(w.tx===tx||w.tx+1===tx))}
 function mesaTiles(tx,ty){return [[tx,ty],[tx+1,ty]]}
@@ -1725,8 +1726,13 @@ function nearWorkbench(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);retur
 function tryWorkbenchInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||workbenchWinOpen)return false;if(!nearWorkbench())return false;openWorkbenchWin();return true}
 function showWorkbenchReq(r,rowEl){wbSelRecipe=RECIPES.indexOf(r);const list=$('wbList');if(list)list.querySelectorAll('.craft-row').forEach(row=>row.classList.toggle('sel',+row.dataset.recipe===wbSelRecipe));if(rowEl&&typeof showCraftTip==='function')showCraftTip(r,rowEl)}
 function renderWorkbench(){const win=$('workbenchWin');if(!win||win.hidden)return;const lvl=$('wbLvl');if(lvl)lvl.textContent=''; /* nivel dormido: sin texto */const list=$('wbList');if(!list)return;list.innerHTML=craftRowsHTML('mesa');bindCraftRows(list,renderWorkbench,showWorkbenchReq);if(typeof hideCraftTip==='function')hideCraftTip()}
-function openWorkbenchWin(){if(typeof hideGameTooltips==='function')hideGameTooltips();workbenchWinOpen=true;const win=$('workbenchWin');if(win)win.hidden=false;renderWorkbench()}
-function closeWorkbenchWin(){if(typeof hideCraftTip==='function')hideCraftTip();workbenchWinOpen=false;const win=$('workbenchWin');if(win)win.hidden=true;$('wrap').focus()}
+function openWorkbenchWin(){if(typeof hideGameTooltips==='function')hideGameTooltips();workbenchWinOpen=true;const win=$('workbenchWin');if(win)win.hidden=true;
+ /* Primero el sonido de martillo (0,900 s) y luego la ventana
+    (orden de Stiven 2026-12-14), como caja/cofre. */
+ playAU('mesaMartillo');P.useT=.45;P.useKind='pick';
+ clearTimeout(_wbOpenTimer);
+ _wbOpenTimer=setTimeout(()=>{if(!workbenchWinOpen)return;if(win)win.hidden=false;renderWorkbench()},700)}
+function closeWorkbenchWin(){clearTimeout(_wbOpenTimer);if(typeof hideCraftTip==='function')hideCraftTip();workbenchWinOpen=false;const win=$('workbenchWin');if(win)win.hidden=true;$('wrap').focus()}
 try{$('wbClose').onclick=()=>closeWorkbenchWin()}catch(e){}
 
 /* ---------- HORNO DE PIEDRA (2026-12-13): SOLO fundir minerales.
@@ -1735,17 +1741,23 @@ try{$('wbClose').onclick=()=>closeWorkbenchWin()}catch(e){}
    Ocupa 2 tiles como la mesa, fantasma verde/rojo, E junto a él abre
    la ventana de fundir. Barras: menas por barra y segundos por barra
    según valor/resistencia del mineral. */
-const SMELT={menaCobre:{out:'barraCobre',need:3,secs:5},menaHierro:{out:'barraHierro',need:3,secs:7},menaPlata:{out:'barraPlata',need:4,secs:9},menaAcero:{out:'barraAcero',need:4,secs:11},menaOro:{out:'barraOro',need:5,secs:13},cristalCuarzo:{out:'barraCristal',need:5,secs:15},obsidiana:{out:'barraObsidiana',need:6,secs:15}};
+/* Carbón por barra (Stiven 2026-12-14): cobre 4 y luego +1 cada dos
+   minerales en el orden del código: hierro 5, plata 5, acero 6,
+   oro 6, cristal 7, obsidiana 7. Pasar la mena NO funde sola: hay
+   que pulsar el botón «Fundir mineral» (f.smelting) cumpliendo el
+   carbón; el carbón se consume al completarse cada barra. */
+const SMELT={menaCobre:{out:'barraCobre',need:3,secs:5,coal:4},menaHierro:{out:'barraHierro',need:3,secs:7,coal:5},menaPlata:{out:'barraPlata',need:4,secs:9,coal:5},menaAcero:{out:'barraAcero',need:4,secs:11,coal:6},menaOro:{out:'barraOro',need:5,secs:13,coal:6},cristalCuarzo:{out:'barraCristal',need:5,secs:15,coal:7},obsidiana:{out:'barraObsidiana',need:6,secs:15,coal:7}};
 let hornoMode=false,hornoSlot=-1,hornoLatch=false,placedFurnaces=[];
-let furnaceWinOpen=false,furnaceCur=null,_furnaceHpSeen=null,_furnaceLastT=0;
+let furnaceWinOpen=false,furnaceCur=null,_furnaceHpSeen=null,_furnaceLastT=0,_furnaceOpenTimer=null;
 function furnaceAt(tx,ty){return placedFurnaces.findIndex(f=>f.ty===ty&&(f.tx===tx||f.tx+1===tx))}
-function hornoTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){hornoMode=false;return}if(!hornoMode)return;const slot=hotbar[hornoSlot];if(!slot||slot.id!=='hornoPiedra'){hornoMode=false;return}if(!md){hornoLatch=false;return}if(hornoLatch||_mouseOverUI)return;hornoLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}placedFurnaces.push({tx,ty,input:null,output:null,prog:0});invRemove('hornoPiedra',1);if(invCount('hornoPiedra')<=0)hornoMode=false;sPickup();P.useT=.3;P.useKind='pick'}
-function drawFurnaceAt(tx,ty,cx,cy,alpha,f){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+30,30,5,0,0,6.3);X.fill();
+function hornoTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){hornoMode=false;return}if(!hornoMode)return;const slot=hotbar[hornoSlot];if(!slot||slot.id!=='hornoPiedra'){hornoMode=false;return}if(!md){hornoLatch=false;return}if(hornoLatch||_mouseOverUI)return;hornoLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}placedFurnaces.push({tx,ty,input:null,output:null,prog:0,smelting:false});invRemove('hornoPiedra',1);if(invCount('hornoPiedra')<=0)hornoMode=false;sPickup();P.useT=.3;P.useKind='pick'}
+function drawFurnaceAt(tx,ty,cx,cy,alpha,f){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+30,26,5,0,0,6.3);X.fill();
+ X.translate(x+32,0);X.scale(.88,1);X.translate(-(x+32),0); /* un poquito más angosto (2026-12-14): 64 -> ~56 px, sigue ocupando 2 tiles */
  if(alpha>=1&&st==='play'&&typeof hoverRing==='function'&&((typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-16&&my<y+32)||(typeof nearPlayer==='function'&&nearPlayer(tx*T+32,ty*T+16,2.6*T))))hoverRing(x+32,y+30,34,8);
  const R2=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};
  R2(2,2,60,28,'#6e6558');R2(2,2,60,4,'#948a7a');R2(4,8,16,9,'#8a8174');R2(44,8,16,9,'#7a7163');R2(4,20,14,9,'#7a7163');R2(46,20,14,9,'#8a8174');R2(2,28,60,3,'#4a4238');
  R2(48,-14,9,17,'#5d564c');R2(48,-14,9,3,'#8a8174');R2(50,-11,3,12,'#7a7163');
- const lit=f&&f.input&&SMELT[f.input.id]&&f.input.n>=SMELT[f.input.id].need;
+ const lit=f&&f.smelting&&f.input&&SMELT[f.input.id]&&f.input.n>=SMELT[f.input.id].need&&invCount('carbon')>=SMELT[f.input.id].coal;
  R2(22,10,20,20,'#241105');R2(22,10,20,3,'#17100a');
  if(lit){const fl=Math.sin(Date.now()/90+tx)*2;R2(26,18+fl*.3,12,12,'#e8742c');R2(29,21,7,9,'#ff9a3a');R2(31,24,4,6,'#ffd166')}
  else{R2(26,22,12,8,'#3a2a18');R2(28,25,8,3,'#5a3a1a')}
@@ -1755,28 +1767,47 @@ function nearFurnace(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return 
 function tryFurnaceInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||furnaceWinOpen)return false;const f=nearFurnace();if(!f)return false;openFurnaceWin(f);return true}
 function furnaceTip(msg){const t=$('furnaceTip');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
 function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnaceCur)return;const f=furnaceCur;
- const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id in SMELT){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot';d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);d.title='';d.onclick=()=>furnaceLoad(id);ores.appendChild(d)}
+ const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id in SMELT){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot';d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);d.onclick=()=>furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
   if(!ores.children.length)ores.innerHTML='<div class="furnace-empty">Sin menas</div>'}
  const setSlot=(elId,item)=>{const el=$(elId);if(!el)return;el.innerHTML=item?'<canvas width="64" height="40"></canvas><span>x'+item.n+'</span>':'<span class="furnace-empty">—</span>';if(item)drawShopIcon(el.querySelector('canvas'),item.id)};
  setSlot('furnaceIn',f.input);setSlot('furnaceOut',f.output);
+ const _fi=$('furnaceIn'),_fo=$('furnaceOut');
+ if(_fi){_fi.onmouseenter=()=>{if(f.input)furnaceItemTipShow(f.input.id,f.input.n,_fi)};_fi.onmouseleave=furnaceItemTipHide}
+ if(_fo){_fo.onmouseenter=()=>{if(f.output)furnaceItemTipShow(f.output.id,f.output.n,_fo)};_fo.onmouseleave=furnaceItemTipHide}
  const sm=f.input?SMELT[f.input.id]:null;const pc=sm?Math.min(1,(f.prog||0)/sm.secs):0;
  const bar=$('furnaceBarFill');if(bar)bar.style.width=(pc*100)+'%';
- const info=$('furnaceInfo');if(info)info.textContent=sm?(hbItem(f.input.id).n+' x'+sm.need+' → '+hbItem(sm.out).n+' · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'+(f.input.n<sm.need?' · faltan '+(sm.need-f.input.n)+' menas':'')):'Elige una mena de la izquierda';
- const cb=$('furnaceCancel');if(cb)cb.disabled=!(f.input&&f.prog>0)}
+ const info=$('furnaceInfo');if(info)info.textContent=sm?(hbItem(f.input.id).n+' x'+sm.need+' + Carbón x'+sm.coal+' (tienes '+invCount('carbon')+') → '+hbItem(sm.out).n+' · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'+(f.input.n<sm.need?' · faltan '+(sm.need-f.input.n)+' menas':'')+(invCount('carbon')<sm.coal?' · SIN CARBÓN SUFICIENTE':'')):'Pasa una mena y pulsa «Fundir mineral» · Carbón por barra: cobre 4 · hierro/plata 5 · acero/oro 6 · cristal/obsidiana 7 (tienes '+invCount('carbon')+')';
+ const cb=$('furnaceCancel');if(cb)cb.disabled=!(f.input&&(f.prog>0||f.smelting));
+ const sb=$('furnaceSmelt');if(sb){const puede=!!(sm&&!f.smelting&&f.input.n>=sm.need&&invCount('carbon')>=sm.coal&&!(f.output&&f.output.id!==sm.out));
+  sb.disabled=!puede;sb.textContent=f.smelting?'Fundiendo…':'Fundir mineral'}}
 function furnaceLoad(id){const f=furnaceCur;if(!f)return;const sm=SMELT[id];
  if(f.output&&f.output.id!==sm.out){furnaceTip('Debes mover a tu inventario el mineral producido');return}
- if(f.input&&f.input.id!==id){furnaceTip('Ya hay otra mena fundiéndose');return}
+ if(f.input&&f.input.id!==id){furnaceTip('Ya hay otra mena en el horno');return}
  const n=invCount(id);if(n<=0)return;invRemove(id,n);
- if(f.input)f.input.n+=n;else{f.input={id,n};f.prog=0}
+ if(f.input)f.input.n+=n;else{f.input={id,n};f.prog=0;f.smelting=false}
  sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
+function furnaceItemTipShow(id,n,anchor){const t=$('furnaceItemTip');if(!t)return;const it=hbItem(id);
+ t.innerHTML='<span class="hb-tip-title"><b>'+it.n+(n>1?' x'+n:'')+'</b></span>'+(it.d?'<span class="hb-tip-desc">'+it.d+'</span>':'')+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');
+ placeItemTip(t,anchor,t.parentElement)}
+function furnaceItemTipHide(){const t=$('furnaceItemTip');if(t)t.hidden=true}
+function furnaceSmeltStart(){const f=furnaceCur;if(!f||!f.input)return;const sm=SMELT[f.input.id];if(!sm)return;
+ if(f.output&&f.output.id!==sm.out){furnaceTip('Debes mover a tu inventario el mineral producido');sErr();return}
+ if(f.input.n<sm.need){furnaceTip('Faltan '+(sm.need-f.input.n)+' menas de '+hbItem(f.input.id).n+' para fundir');sErr();return}
+ if(invCount('carbon')<sm.coal){furnaceTip('Necesitas Carbón x'+sm.coal+' para fundir '+hbItem(sm.out).n+' (tienes '+invCount('carbon')+')');sErr();return}
+ f.smelting=true;sPickup();renderFurnace()}
 function furnaceTakeOut(){const f=furnaceCur;if(!f||!f.output)return;
  if(!invCanAdd(f.output.id)){furnaceTip('Inventario lleno');return}
  invAdd(f.output.id,f.output.n);itemFeed(f.output.id,f.output.n);f.output=null;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
-function furnaceCancel(){const f=furnaceCur;if(!f||!f.input||!(f.prog>0))return;
- invAdd(f.input.id,f.input.n);f.input=null;f.prog=0;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
-function openFurnaceWin(f){if(typeof hideGameTooltips==='function')hideGameTooltips();furnaceCur=f;furnaceWinOpen=true;_furnaceHpSeen=P?P.hp:null;const win=$('furnaceWin');if(win)win.hidden=false;renderFurnace()}
-function closeFurnaceWin(){furnaceWinOpen=false;const win=$('furnaceWin');if(win)win.hidden=true;const t=$('furnaceTip');if(t)t.hidden=true;$('wrap').focus()}
-try{$('furnaceClose').onclick=()=>closeFurnaceWin();$('furnaceCancel').onclick=()=>furnaceCancel();$('furnaceOut').ondblclick=()=>furnaceTakeOut();$('furnaceOut').onclick=()=>furnaceTakeOut()}catch(e){}
+function furnaceCancel(){const f=furnaceCur;if(!f||!f.input||!(f.prog>0||f.smelting))return;
+ invAdd(f.input.id,f.input.n);f.input=null;f.prog=0;f.smelting=false;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
+function openFurnaceWin(f){if(typeof hideGameTooltips==='function')hideGameTooltips();furnaceCur=f;furnaceWinOpen=true;_furnaceHpSeen=P?P.hp:null;const win=$('furnaceWin');if(win)win.hidden=true;
+ /* Primero el sonido de la puerta del horno (1,000 s) y luego la
+    ventana (orden de Stiven 2026-12-14), como caja/cofre. */
+ playAU('hornoAbrir');P.useT=.45;P.useKind='pick';
+ clearTimeout(_furnaceOpenTimer);
+ _furnaceOpenTimer=setTimeout(()=>{if(!furnaceWinOpen||furnaceCur!==f)return;if(win)win.hidden=false;renderFurnace()},750)}
+function closeFurnaceWin(){clearTimeout(_furnaceOpenTimer);furnaceWinOpen=false;const win=$('furnaceWin');if(win)win.hidden=true;const t=$('furnaceTip');if(t)t.hidden=true;furnaceItemTipHide();$('wrap').focus()}
+try{$('furnaceClose').onclick=()=>closeFurnaceWin();$('furnaceSmelt').onclick=()=>furnaceSmeltStart();$('furnaceCancel').onclick=()=>furnaceCancel();$('furnaceOut').ondblclick=()=>furnaceTakeOut();$('furnaceOut').onclick=()=>furnaceTakeOut()}catch(e){}
 
 /* Sonido del horno fundiendo (2026-12-13): grabación real de sala de
    calderas con carbón crepitando tras la puerta abierta, de
@@ -1789,7 +1820,7 @@ let _furnSndEl=null;
 function furnaceSoundTick(){try{
  let fv=0;
  if(st==='play'&&P&&!inCave)for(const f of placedFurnaces){const sm=f.input?SMELT[f.input.id]:null;
-  if(!sm||f.input.n<sm.need)continue;
+  if(!f.smelting||!sm||f.input.n<sm.need||invCount('carbon')<sm.coal)continue;
   if(f.output&&f.output.id!==sm.out)continue;
   const d=Math.hypot(f.tx*T+32-P.x,f.ty*T+16-P.y);
   if(d<8*T)fv=Math.max(fv,(1-d/(8*T))*.55)}
@@ -1805,10 +1836,11 @@ function furnaceProdTick(){const now=performance.now();const dt=_furnaceLastT?Ma
  if(furnaceWinOpen&&P&&_furnaceHpSeen!==null&&P.hp<_furnaceHpSeen-0.01){closeFurnaceWin()} /* daño cierra la ventana, la producción sigue */
  if(P)_furnaceHpSeen=P.hp;
  let changed=false;
- for(const f of placedFurnaces){if(!f.input)continue;const sm=SMELT[f.input.id];if(!sm||f.input.n<sm.need)continue;
+ for(const f of placedFurnaces){if(!f.input||!f.smelting)continue;const sm=SMELT[f.input.id];if(!sm||f.input.n<sm.need){if(f.smelting){f.smelting=false;changed=true}continue}
   if(f.output&&f.output.id!==sm.out)continue;
+  if(invCount('carbon')<sm.coal){if(furnaceWinOpen&&furnaceCur===f)changed=true;continue} /* sin carbón: en pausa, no funde ni gasta */
   f.prog=(f.prog||0)+dt;changed=true;
-  if(f.prog>=sm.secs){f.prog=0;f.input.n-=sm.need;if(f.input.n<=0)f.input=null;
+  if(f.prog>=sm.secs){f.prog=0;f.input.n-=sm.need;invRemove('carbon',sm.coal);if(f.input.n<=0){f.input=null;f.smelting=false}else if(f.input.n<sm.need||invCount('carbon')<sm.coal)f.smelting=false;
    if(f.output)f.output.n+=1;else f.output={id:sm.out,n:1};
    if(furnaceCur===f)sPickup()}}
  if(changed&&furnaceWinOpen)renderFurnace();furnaceSoundTick()}
@@ -1950,18 +1982,10 @@ function closeStorageWin(){if(typeof hideSplitUI==='function')hideSplitUI();clea
  storageWinOpen=false;storageCur=null;storageDrag=null;hbGhostHide();
  const win=$('storageWin');if(win)win.hidden=true;
  const t=$('storageTip');if(t)t.hidden=true;$('wrap').focus()}
-function storageTipShow(html,x,y){const t=$('storageTip');if(!t)return;
- t.innerHTML=html;t.hidden=false;
- /* El tip vive dentro del panel: coordenadas relativas al panel y
-    pegado al cursor, sin salirse de la ventana (antes se calculaba
-    contra #wrap y salía lejos a la derecha, apeñuscado). */
- const p=t.parentElement.getBoundingClientRect();
- t.style.width='max-content';
- const w=Math.min(t.offsetWidth,Math.max(160,p.width-16));t.style.width=w+'px';
- let lx=x-p.left+16,ly=y-p.top+14;
- if(lx+w>p.width-6)lx=x-p.left-w-10;
- t.style.left=Math.max(6,lx)+'px';
- t.style.top=Math.max(6,Math.min(p.height-t.offsetHeight-6,ly))+'px'}
+function storageTipShow(html,anchor){const t=$('storageTip');if(!t)return;
+ t.innerHTML=html;t.style.width='';
+ /* A la derecha del icono, sin tapar cursor ni icono (2026-12-14). */
+ placeItemTip(t,anchor,t.parentElement)}
 function storageSlotEl(it,from,idx,dim){
  const d=document.createElement('div');d.className='storage-slot'+(dim?' dim':'');
  d.dataset.from=from;d.dataset.idx=idx;
@@ -1977,7 +2001,7 @@ function storageSlotEl(it,from,idx,dim){
   storageTipShow('<span class="hb-tip-title"><b>'+info.n+(it.n>1?' x'+it.n:'')+'</b></span>'+
    (info.d?'<span class="hb-tip-desc">'+info.d+'</span>':'')+
    (info.hands?'<span class="hb-tip-hands">'+info.hands+'</span>':'')+
-   '<span class="hb-tip-desc storage-tip-hint">Arrastra para mover</span>',e.clientX,e.clientY)});
+   '<span class="hb-tip-desc storage-tip-hint">Arrastra para mover</span>',d)});
  d.addEventListener('mouseleave',()=>{const t=$('storageTip');if(t)t.hidden=true});
  d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();
   if(it&&(from==='box'||it.n>=2))showSplitMenu(e.clientX,e.clientY,from,idx)});
@@ -1994,7 +2018,7 @@ function renderStorage(){if(!storageCur)return;const s=storageCur;
   b.style.background='linear-gradient(180deg,'+c.light+','+c.main+' 55%,'+c.dark+')';
   b.setAttribute('aria-label','Color '+c.n);
   b.onclick=()=>{s.color=i;renderStorage()};
-  b.onmousemove=e=>storageTipShow('<span class="hb-tip-title"><b>'+c.n+'</b></span>',e.clientX,e.clientY);
+  b.onmouseenter=()=>storageTipShow('<span class="hb-tip-title"><b>'+c.n+'</b></span>',b);
   b.onmouseleave=()=>{const t=$('storageTip');if(t)t.hidden=true};
   cols.appendChild(b)});
  /* pestañitas de filtro del inventario */
@@ -2784,7 +2808,7 @@ function tryCampfireInteract(){
    en el suelo), CAMBIAR COLOR (6 colores, bandera y cuadrado) y
    QUITAR BANDERA (vuelve al inventario, cuadrado fuera). Guardado. */
 let placedFlags=[],banderaMode=false,banderaSlot=-1,banderaLatch=false,banderaFromInv=false;
-let _flagMenuFor=null;
+let _flagMenuFor=null,_flagMenuFrom=null;
 const FLAG_COLORS=[['#1e3a8a','#2e56c8','azul oscuro'],['#a81e2a','#d83a4a','rojo'],['#1e7a3a','#2ea85a','verde'],['#c8860a','#f0b13a','dorado'],['#6a2a8a','#9a4ac8','morado'],['#1a7a8a','#2ab8d8','celeste']];
 function flagAt(tx,ty){return placedFlags.findIndex(f=>f.tx===tx&&f.ty===ty)}
 function flagNear(maxD){let best=null,bd=1e9;for(const f of placedFlags){const d=Math.hypot(f.tx*T+16-P.x,f.ty*T+16-P.y);if(d<bd){bd=d;best=f}}return bd<=(maxD||2.4*T)?best:null}
@@ -2808,7 +2832,7 @@ function banderaOk(tx,ty){
  return true;
 }
 function banderaTick(){
- if(_flagMenuFor&&(st!=='play'||invOpen||Math.hypot(_flagMenuFor.tx*T+16-P.x,_flagMenuFor.ty*T+16-P.y)>3*T))hideFlagMenu();
+ if(_flagMenuFor&&(st!=='play'||invOpen||Math.hypot(_flagMenuFor.tx*T+16-P.x,_flagMenuFor.ty*T+16-P.y)>3*T||(_flagMenuFrom&&Math.hypot(P.x-_flagMenuFrom[0],P.y-_flagMenuFrom[1])>2)||(typeof K!=='undefined'&&(K.l||K.r||K.u||K.d))||(typeof PD!=='undefined'&&Math.hypot(PD.x,PD.y)>.25)))hideFlagMenu(); /* se oculta AL MOVERSE, de inmediato (2026-12-14): antes solo al alejarse 3 tiles, tardaba >2 s */
  if(st!=='play'||gameMode!=='supervivencia'){banderaMode=false;return}
  if(!banderaMode)return;
  if(!banderaFromInv){const slot=hotbar[banderaSlot];if(!slot||slot.id!=='banderaBase'){banderaMode=false;return}}
@@ -2846,9 +2870,9 @@ function flagMenuEl(){
  document.getElementById('wrap').appendChild(el);
  return el;
 }
-function hideFlagMenu(){const el=document.getElementById('flagMenu');if(el)el.style.display='none';_flagMenuFor=null}
+function hideFlagMenu(){const el=document.getElementById('flagMenu');if(el)el.style.display='none';_flagMenuFor=null;_flagMenuFrom=null}
 function showFlagMenu(f){
- const el=flagMenuEl();_flagMenuFor=f;
+ const el=flagMenuEl();_flagMenuFor=f;_flagMenuFrom=[P.x,P.y];
  el.style.display='flex';
  el.style.left=((f.tx*T+16-camX)/VW*100)+'%';
  el.style.top=((f.ty*T-16-camY)/VH*100)+'%';

@@ -194,3 +194,35 @@
 #craftTip .craft-tip-name{color:var(--ink)}
 #craftTip .craft-tip-qty{color:var(--brown-500);white-space:nowrap}
 #furnaceTip{white-space:normal;text-align:center}
+
+/* Tooltip de ítem (Stiven 2026-12-14): más angosto, palabras que bajan
+   de renglón, texto justificado; la posición la pone placeItemTip a la
+   derecha del icono para no tapar cursor ni icono. */
+#wrap #hbTip,#wrap #invTip,#wrap #chestTip,#wrap #godTip,#wrap #storageTip,#wrap #furnaceItemTip{max-width:min(calc(24 * var(--u)),80vw);text-align:left}
+#wrap #hbTip .hb-tip-desc,#wrap #invTip .hb-tip-desc,#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #storageTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc{text-align:justify;text-justify:inter-word;hyphens:auto}
+#wrap #chestTip,#wrap #godTip,#wrap #furnaceItemTip{background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.18 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));box-shadow:var(--shadow-pixel);text-shadow:none;width:max-content;box-sizing:border-box;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-12);line-height:1.5;pointer-events:none}
+#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u));color:var(--ink);white-space:normal;text-align:left;font-family:var(--font-pixel)}
+#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc{display:block;color:var(--brown-500);font-family:var(--font-desc);white-space:normal;overflow-wrap:break-word;line-height:1.35}
+#wrap #godTip{white-space:normal;transform:none}
+#wrap #chestTip{transform:none}
+#furnaceItemTip{position:absolute;z-index:9}
+#furnaceItemTip[hidden]{display:none}
+#furnaceSmelt{margin-top:calc(.6 * var(--u));margin-right:calc(.6 * var(--u))}
+#furnaceSmelt:disabled{opacity:.65;cursor:default}
+#wrap #hbTip .hb-tip-title,#wrap #invTip .hb-tip-title,#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #storageTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title{white-space:nowrap}
+
+/* Barra rápida con contraste (Stiven 2026-12-14): fondo oscuro
+   70-85% opaco, borde sólido claro/dorado bien visible en cada
+   ranura; ocupadas más opacas que vacías; solo la actual brilla y la
+   otra mano pierde el borde de selección. */
+#hotbar .slot{background:rgba(26,13,5,.78);border:2px solid var(--gold-dark);opacity:1}
+#hotbar .slot:not(.empty){background:rgba(26,13,5,.88)}
+#hotbar .slot.empty{background:rgba(26,13,5,.70);opacity:1}
+#hotbar .slot.hand{border-color:var(--gold-dark);background:rgba(26,13,5,.78)}
+#hotbar .slot.hand:not(.empty){background:rgba(26,13,5,.88)}
+#hotbar .slot.hand:not(.active-hand){box-shadow:none}
+#hotbar .slot.hand:not(.active-hand) .slot-num{color:var(--parchment-light)}
+#hotbar .slot.sel:not(.active-hand){border-color:var(--gold-dark);box-shadow:none}
+#hotbar .slot.sel:not(.active-hand) .sel-arrow{display:none}
+#hotbar .slot.active-hand{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 calc(1.2 * var(--u)) color-mix(in srgb,var(--gold) 65%,transparent)}
+#hotbar .slot.active-hand .sel-arrow{display:block}

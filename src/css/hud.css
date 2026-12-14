@@ -72,7 +72,7 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 /* Minimapa: esquina inferior izquierda, marco del sistema de diseño. */
 #mmWrap{position:absolute;left:calc(1.5 * var(--u));bottom:calc(1.5 * var(--u));z-index:40;pointer-events:none}
 #mmWrap[hidden]{display:none}
-#minimap{position:relative;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.25 * var(--u)) solid var(--gold-dark);box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45);padding:calc(.3 * var(--u))}
+#minimap{position:relative;pointer-events:auto;cursor:pointer;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.25 * var(--u)) solid var(--gold-dark);box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45);padding:calc(.3 * var(--u))}
 #mmWrap.closed #minimap{display:none}
 #mmCv{pointer-events:auto;cursor:pointer;display:block;width:calc(13 * var(--u));height:calc(13 * var(--u));image-rendering:pixelated;background:#1c130b}
 #mmZoom{position:absolute;right:calc(-2.4 * var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:0} /* fuera del canvas: no tapa clics de la banderita (2026-12-13) */

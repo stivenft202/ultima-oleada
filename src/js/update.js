@@ -406,7 +406,7 @@ function upd(dt){
     if(blkP(nx*T+16,ny*T+16))continue;
     P.x=nx*T+16;P.y=ny*T+16;break outer;}}}
  const ox=P.x,oy=P.y;
- let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof washBusy!=='undefined'&&washBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)){ix=0;iy=0}if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+ let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof washBusy!=='undefined'&&washBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)){ix=0;iy=0}if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){/* Resistencia (2026-12-13): en FÁCIL y NORMAL dura un poco más
    antes de agotarse corriendo (antes 20/s = 5 s en todas); FÁCIL 14/s
    (~7,1 s), NORMAL 16/s (6,25 s), DIFÍCIL igual que antes, 20/s.

@@ -1,3 +1,8 @@
+2026-12-14 18:31:51
+- Horno: pasar la mena ya no funde sola; nuevo botón «Fundir mineral» que solo funde al pulsarlo cumpliendo el carbón por barra (cobre 4, hierro y plata 5, acero y oro 6, cristal y obsidiana 7), bloqueado sin carbón o menas suficientes y con aviso
+- Descripción de ítems en inventario, caja, cofre, horno y modo DIOS: cartel más angosto a la derecha del icono, sin tapar el cursor ni el icono, palabras que bajan de renglón y texto justificado
+- Barra de acceso rápido con más contraste: fondo oscuro 70-88% opaco, borde dorado sólido visible en cada ranura, ocupadas más opacas que vacías y solo la mano actual brillante
+
 2026-12-14 18:22:08
 - Árboles cerca de la playa ya no dejan un cuadrado de otro color en la base: su suelo se mezcla con el terreno vecino en todas las transiciones
 - La cantidad de fabricación vuelve a 1 después de fabricar, en fabricación normal y en la mesa
@@ -11,7 +16,3 @@
 2026-12-14 17:55:20
 - Nuevo script js/respawn.js con la tabla única de reaparición por recurso y dificultad: minas, montoncitos de superficie y cueva, fruta, resina y árboles talados, con los tiempos exactos del formulario
 - Árboles talados ahora rebrotan en 1 día en fácil y normal y 2 días en difícil, con resina o sin ella; guardar y cargar no reinicia ninguna cuenta
-
-2026-12-14 17:38:16
-- Rebrote de árboles talados por dificultad y tipo: con resina (pino, ciprés, mezquite, álamo, abedul) fácil 12 horas de juego, normal 1 día, difícil 2 días; el resto fácil 1 día, normal 2 días, difícil 3 días
-- Guardar y cargar ya no reinicia la cuenta del rebrote: se guarda la hora de juego en que debe reaparecer; sigue reapareciendo solo con el jugador lejos y el suelo libre

@@ -3,7 +3,18 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-14 17:55';
+const LAST_UPDATE_TEXT='2026-12-14 18:31';
+/* Tooltip de ítem sin tapar cursor ni icono (Stiven 2026-12-14): se
+   coloca a la DERECHA del icono (o a la izquierda si no cabe en la
+   ventana), nunca encima; el texto va justificado por CSS y el cartel
+   es más angosto para que las palabras bajen de renglón. */
+function placeItemTip(tip,anchor,host){if(!tip||!anchor)return;tip.style.transform='none';tip.hidden=false;
+ const hr=host?host.getBoundingClientRect():{left:0,top:0};
+ const r=anchor.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ let x=r.right+10;if(x+w>window.innerWidth-6)x=r.left-w-10;
+ x=Math.max(6,Math.min(x,window.innerWidth-w-6));
+ let y=Math.max(6,Math.min(r.top,window.innerHeight-h-6));
+ tip.style.left=(x-hr.left)+'px';tip.style.top=(y-hr.top)+'px'}
 try{const _mu=$('menuUpdate');if(_mu)_mu.innerHTML='<b>ÚLTIMA ACTUALIZACIÓN:</b> '+LAST_UPDATE_TEXT}catch(e){}
 /* Rendimiento (2026-12-07): el juego se dibuja en un canvas offscreen (X) y
    se vuelca al canvas visible con presentGame(). El filtro de saturación
