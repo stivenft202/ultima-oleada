@@ -388,9 +388,9 @@ addEventListener('contextmenu',e=>{if(typeof wallRepairProc!=='undefined'&&wallR
    Con martillo equipado el clic derecho desmonta sin modo construir
    (muros nuevos incluidos: piedra/ladrillo/hierro y sus puertas). */
  let _wx=tx,_wy=ty,_wt=t;
- if(!(_wt===90||_wt===92||_wt===93)){const _bt=M[ty+1]&&M[ty+1][tx];if(_bt===90||_bt===92||_bt===93){_wy=ty+1;_wt=_bt}}
+ if(!(_wt===90||_wt===91||_wt===92||_wt===93)){const _bt=M[ty+1]&&M[ty+1][tx];if(_bt===90||_bt===91||_bt===92||_bt===93){_wy=ty+1;_wt=_bt}}
  const _wcheb=Math.max(Math.abs(_wx-Math.floor(P.x/T)),Math.abs(_wy-Math.floor(P.y/T)));
- const _isWall=_wt===90||_wt===92||_wt===93;
+ const _isWall=_wt===90||_wt===91||_wt===92||_wt===93; /* 91 caído: reparar lo levanta */
  if(typeof constructMode!=='undefined'&&constructMode){if(near2&&typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)showDismantle(tx,ty,'mesa');else if(near2&&typeof furnaceAt==='function'&&furnaceAt(tx,ty)>=0)showDismantle(tx,ty,'horno');else if(near2&&typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)showDismantle(tx,ty,'lavabo');else if(near2&&typeof bedAt==='function'&&bedAt(tx,ty)>=0)showDismantle(tx,ty,'bed');else if(near&&ft&&onFloor)showDismantle(tx,ty,'floor');else if(_isWall&&_wcheb<=2)showDismantle(_wx,_wy,'wall');else hideDismantle();if(_isWall&&_wcheb<=2)showPaintBtn(_wx,_wy,'wall');else if(near&&ft&&onFloor)showPaintBtn(tx,ty,'floor',ft);else hidePaintBtn()}
  else if(near2&&typeof furnaceAt==='function'&&furnaceAt(tx,ty)>=0){showDismantle(tx,ty,'horno');hidePaintBtn()}
  else if(near2&&typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0){showDismantle(tx,ty,'mesa');hidePaintBtn()}

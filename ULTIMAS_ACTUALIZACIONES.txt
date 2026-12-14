@@ -1,3 +1,7 @@
+2026-12-13 19:48:27
+- REPARAR un muro o puerta caído (restos en el suelo) ahora lo levanta de vuelta en pie con vida llena al completar la barrita, cobrando los materiales solo al completar; si cae mientras se repara, el proceso sigue y queda en pie
+- Textos «REPARAR» y «DESMONTAR» más arriba para que la barrita verde no los tape, y barritas de muros y puertas más angostas y menos altas
+
 2026-12-13 18:45:00
 - SUPERVIVENCIA más suave: zombis solo FÁCIL 20:00-00:00, NORMAL 19:00-01:00 y DIFÍCIL 19:00-02:00, con total por noche y tope a la vez según dificultad y tramo de días (días 1-2, 3-5 y día 6+), sin abusar
 - EXPLOSIVO solo desde el día 6; especiales en curva suave (corredor día 2, hinchado día 3, escupidor día 4, tanque día 9) y un día de respiro por semana, sorteado por la semilla, con casi ningún zombi y sin aviso
@@ -5,7 +9,3 @@
 2026-12-13 18:38:42
 - CUCHILLOS con animación nueva: al caminar con cuchillo de piedra o de caza en la mano, el brazo va levantado y flexionado en modo ataque, sin balanceo; al golpear, puñalada con el brazo extendido horizontal hacia el enemigo y el cuchillo visible en la mano
 - CUCHILLO DE CAZA en fabricación normal confirmado junto al hacha de hierro: barras de hierro x2 + palo de madera x1, sin DIOS (queda más abajo en la lista, se llega con la ruedita del mouse)
-
-2026-12-13 18:29:38
-- CUCHILLO DE PIEDRA nuevo en fabricación: piedras x2 + palo de madera x1, daño 14, una mano, entre los básicos junto al hacha de piedra y en DIOS
-- CUCHILLO DE CAZA fabricable: barras de hierro x2 + palo de madera x1, daño subido de 18 a 26 (mucho más que el de piedra, bajo machete 30 y katana 34), con las armas de hierro
