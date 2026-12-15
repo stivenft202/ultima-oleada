@@ -1,3 +1,8 @@
+2026-12-15 13:57:21
+- Mapa grande: leyenda inferior nueva, Tú con la misma flechita del minimapa, Tu base con el cuadrado de la bandera solo si hay bandera colocada (con varias, el color de la primera) y Cuevas con cuadrado amarillo
+- Horno de piedra: segunda ranura de carbón debajo de la mena; minerales y carbón salen en el mini inventario de la derecha y se pasan con clic a sus ranuras
+- Horno de piedra: el requisito y el botón Fundir cuentan el carbón de su ranura, y de ahí se consume al producir cada barra
+
 2026-12-15 13:44:46
 - Mapa grande: lo que sobra a los lados ya no se ve negro sino del color del mar, y la isla se estira en horizontal para verse como rectángulo tipo 16:9, sin abusar
 - Mapa grande: el acercamiento con la ruedita llega solo al 50% de lo de antes, y siempre se abre con el zoom lo más alejado aunque antes lo hubieras acercado
@@ -5,8 +10,3 @@
 
 2026-12-15 11:26:24
 - Mapa grande: fuera el texto «Terreno completo...», título MAPA centrado arriba y la ayuda de controles en un cuadrado mediano abajo a la derecha del mapa
-
-2026-12-15 11:17:50
-- Mapa grande con la tecla M (reasignable; el silencio pasa a la N) y botón MAPA: ventana grande con un margen pequeño a los lados y arriba para ver un poquito del juego detrás, terreno completo con el color exacto del minimapa y construcciones nuevas visibles con su color (muros, puertas, baldosas, mesa, horno, caja, cofre, bandera, fogata, cama y lavabo)
-- Al abrir el mapa el juego se pausa de verdad (zombis, reloj y hambre congelados) y la flechita del jugador apunta hacia donde mira su cabeza; ruedita para acercar, arrastrar para mover, M/ESC/X para cerrar
-- Sonido real de desplegar un mapa de papel al abrirlo ("Unfold a map" de Breviceps, Freesound 447931, CC0, 1,422 s)

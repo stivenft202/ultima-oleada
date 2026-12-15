@@ -1226,7 +1226,7 @@ function dismantleEl(){let el=$('dismantleBtn');if(el)return el;el=document.crea
     ÍTEM horno al inventario, sin materiales. Lo que tenga dentro
     (menas/barras) también vuelve para no perderlo. Sin espacio para
     todo, aviso y no se desmonta ni se pierde nada. */
- const back={hornoPiedra:1};if(f.input)back[f.input.id]=(back[f.input.id]||0)+f.input.n;if(f.output)back[f.output.id]=(back[f.output.id]||0)+f.output.n;
+ const back={hornoPiedra:1};if(f.input)back[f.input.id]=(back[f.input.id]||0)+f.input.n;if(f.fuel)back[f.fuel.id]=(back[f.fuel.id]||0)+f.fuel.n;if(f.output)back[f.output.id]=(back[f.output.id]||0)+f.output.n;
  const needSlots=Object.keys(back).filter(id=>!inv.some(sl=>sl&&sl.id===id)).length;
  const freeSlots=inv.filter(sl=>!sl).length;
  if(freeSlots<needSlots){showSign('Inventario lleno',P.x,P.y-44);return}
@@ -1747,19 +1747,24 @@ try{$('wbClose').onclick=()=>closeWorkbenchWin()}catch(e){}
    minerales en el orden del código: hierro 5, plata 5, acero 6,
    oro 6, cristal 7, obsidiana 7. Pasar la mena NO funde sola: hay
    que pulsar el botón «Fundir mineral» (f.smelting) cumpliendo el
-   carbón; el carbón se consume al completarse cada barra. */
+   carbón; el carbón se consume al completarse cada barra.
+   Segunda ranura de carbón debajo de la mena (Stiven 2026-12-15):
+   minerales y carbón salen en el mini inventario de la derecha y se
+   pasan con clic a sus ranuras; el requisito y el botón Fundir
+   cuentan el carbón DE LA RANURA (f.fuel), y de ahí se consume. */
 const SMELT={menaCobre:{out:'barraCobre',need:3,secs:5,coal:4},menaHierro:{out:'barraHierro',need:3,secs:7,coal:5},menaPlata:{out:'barraPlata',need:4,secs:9,coal:5},menaAcero:{out:'barraAcero',need:4,secs:11,coal:6},menaOro:{out:'barraOro',need:5,secs:13,coal:6},cristalCuarzo:{out:'barraCristal',need:5,secs:15,coal:7},obsidiana:{out:'barraObsidiana',need:6,secs:15,coal:7}};
 let hornoMode=false,hornoSlot=-1,hornoLatch=false,placedFurnaces=[];
+function furnaceFuelN(f){return f&&f.fuel&&f.fuel.id==='carbon'?Math.max(0,f.fuel.n|0):0}
 let furnaceWinOpen=false,furnaceCur=null,_furnaceHpSeen=null,_furnaceLastT=0,_furnaceOpenTimer=null;
 function furnaceAt(tx,ty){return placedFurnaces.findIndex(f=>f.ty===ty&&(f.tx===tx||f.tx+1===tx))}
-function hornoTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){hornoMode=false;return}if(!hornoMode)return;const slot=hotbar[hornoSlot];if(!slot||slot.id!=='hornoPiedra'){hornoMode=false;return}if(!md){hornoLatch=false;return}if(hornoLatch||_mouseOverUI)return;hornoLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}placedFurnaces.push({tx,ty,input:null,output:null,prog:0,smelting:false});invRemove('hornoPiedra',1);if(invCount('hornoPiedra')<=0)hornoMode=false;sPickup();P.useT=.3;P.useKind='pick'}
+function hornoTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){hornoMode=false;return}if(!hornoMode)return;const slot=hotbar[hornoSlot];if(!slot||slot.id!=='hornoPiedra'){hornoMode=false;return}if(!md){hornoLatch=false;return}if(hornoLatch||_mouseOverUI)return;hornoLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarlo ahí',P.x,P.y-44);return}placedFurnaces.push({tx,ty,input:null,fuel:null,output:null,prog:0,smelting:false});invRemove('hornoPiedra',1);if(invCount('hornoPiedra')<=0)hornoMode=false;sPickup();P.useT=.3;P.useKind='pick'}
 function drawFurnaceAt(tx,ty,cx,cy,alpha,f){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+30,26,5,0,0,6.3);X.fill();
  X.translate(x+32,0);X.scale(.88,1);X.translate(-(x+32),0); /* un poquito más angosto (2026-12-14): 64 -> ~56 px, sigue ocupando 2 tiles */
  if(alpha>=1&&st==='play'&&typeof hoverRing==='function'&&((typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-16&&my<y+32)||(typeof nearPlayer==='function'&&nearPlayer(tx*T+32,ty*T+16,2.6*T))))hoverRing(x+32,y+30,34,8);
  const R2=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(x+a,y+b,w,h)};
  R2(2,2,60,28,'#6e6558');R2(2,2,60,4,'#948a7a');R2(4,8,16,9,'#8a8174');R2(44,8,16,9,'#7a7163');R2(4,20,14,9,'#7a7163');R2(46,20,14,9,'#8a8174');R2(2,28,60,3,'#4a4238');
  R2(48,-14,9,17,'#5d564c');R2(48,-14,9,3,'#8a8174');R2(50,-11,3,12,'#7a7163');
- const lit=f&&f.smelting&&f.input&&SMELT[f.input.id]&&f.input.n>=SMELT[f.input.id].need&&invCount('carbon')>=SMELT[f.input.id].coal;
+ const lit=f&&f.smelting&&f.input&&SMELT[f.input.id]&&f.input.n>=SMELT[f.input.id].need&&furnaceFuelN(f)>=SMELT[f.input.id].coal;
  R2(22,10,20,20,'#241105');R2(22,10,20,3,'#17100a');
  if(lit){const fl=Math.sin(Date.now()/90+tx)*2;R2(26,18+fl*.3,12,12,'#e8742c');R2(29,21,7,9,'#ff9a3a');R2(31,24,4,6,'#ffd166')}
  else{R2(26,22,12,8,'#3a2a18');R2(28,25,8,3,'#5a3a1a')}
@@ -1771,13 +1776,14 @@ function furnaceTip(msg){const t=$('furnaceTip');if(!t)return;t.textContent=msg;
 function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnaceCur)return;const f=furnaceCur;
  /* Mini inventario pegado a la derecha (Stiven 2026-12-14): ahí salen
     los minerales y el carbón que tenga, ya no arriba de la fundición. */
- const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id of[...Object.keys(SMELT),'carbon']){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot'+(id==='carbon'?' coal':'');d.dataset.item=id;d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);if(id!=='carbon')d.onclick=()=>furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
+ const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id of[...Object.keys(SMELT),'carbon']){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot'+(id==='carbon'?' coal':'');d.dataset.item=id;d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);d.onclick=()=>id==='carbon'?furnaceLoadFuel():furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
   if(!ores.children.length)ores.innerHTML='<div class="furnace-empty">Sin minerales</div>';
   else while(ores.children.length<8){const e=document.createElement('div');e.className='furnace-slot empty';ores.appendChild(e)}}
  const setSlot=(elId,item)=>{const el=$(elId);if(!el)return;el.innerHTML=item?'<canvas width="64" height="40"></canvas><span>x'+item.n+'</span>':'<span class="furnace-empty">—</span>';if(item)drawShopIcon(el.querySelector('canvas'),item.id)};
- setSlot('furnaceIn',f.input);setSlot('furnaceOut',f.output);
- const _fi=$('furnaceIn'),_fo=$('furnaceOut');
+ setSlot('furnaceIn',f.input);setSlot('furnaceFuel',f.fuel);setSlot('furnaceOut',f.output);
+ const _fi=$('furnaceIn'),_ff=$('furnaceFuel'),_fo=$('furnaceOut');
  if(_fi){_fi.onmouseenter=()=>{if(f.input)furnaceItemTipShow(f.input.id,f.input.n,_fi)};_fi.onmouseleave=furnaceItemTipHide}
+ if(_ff){_ff.onmouseenter=()=>{if(f.fuel)furnaceItemTipShow(f.fuel.id,f.fuel.n,_ff)};_ff.onmouseleave=furnaceItemTipHide}
  if(_fo){_fo.onmouseenter=()=>{if(f.output)furnaceItemTipShow(f.output.id,f.output.n,_fo)};_fo.onmouseleave=furnaceItemTipHide}
  const sm=f.input?SMELT[f.input.id]:null;const pc=sm?Math.min(1,(f.prog||0)/sm.secs):0;
  const bar=$('furnaceBarFill');if(bar)bar.style.width=(pc*100)+'%';
@@ -1785,21 +1791,27 @@ function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnace
     las ranuras y en letra pequeña, con el icono del carbón y cuánto
     falta (Stiven 2026-12-14). Sin mena no hay texto largo. */
  const req=$('furnaceReq');
- if(req){if(sm){const have=invCount('carbon'),miss=Math.max(0,sm.coal-have),missOre=Math.max(0,sm.need-f.input.n);
+ if(req){if(sm){const have=furnaceFuelN(f),miss=Math.max(0,sm.coal-have),missOre=Math.max(0,sm.need-f.input.n);
    req.hidden=false;
-   req.innerHTML='<span>Requiere '+hbItem(f.input.id).n+' x'+sm.need+' +</span><canvas width="64" height="40"></canvas><span>Carbón x'+sm.coal+' · tienes '+have+(miss?' · <b class="furnace-miss">faltan '+miss+'</b>':'')+(missOre?' · <b class="furnace-miss">faltan '+missOre+' menas</b>':'')+((f.output&&f.output.id!==sm.out)?' · <b class="furnace-miss">salida ocupada</b>':'')+'</span>';
+   req.innerHTML='<span>Requiere '+hbItem(f.input.id).n+' x'+sm.need+' +</span><canvas width="64" height="40"></canvas><span>Carbón x'+sm.coal+' · en la ranura tienes '+have+(miss?' · <b class="furnace-miss">faltan '+miss+'</b>':'')+(missOre?' · <b class="furnace-miss">faltan '+missOre+' menas</b>':'')+((f.output&&f.output.id!==sm.out)?' · <b class="furnace-miss">salida ocupada</b>':'')+'</span>';
    drawShopIcon(req.querySelector('canvas'),'carbon');
   }else{req.hidden=true;req.innerHTML=''}}
  const info=$('furnaceInfo');if(info){const txt=(sm&&(f.smelting||f.prog>0))?('Fundiendo · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'):'';info.textContent=txt;info.hidden=!txt}
- const cb=$('furnaceCancel');if(cb)cb.disabled=!f.input;
- const sb=$('furnaceSmelt');if(sb){const puede=!!(sm&&!f.smelting&&f.input.n>=sm.need&&invCount('carbon')>=sm.coal&&!(f.output&&f.output.id!==sm.out));
+ const cb=$('furnaceCancel');if(cb)cb.disabled=!f.input&&!f.fuel;
+ const sb=$('furnaceSmelt');if(sb){const puede=!!(sm&&!f.smelting&&f.input.n>=sm.need&&furnaceFuelN(f)>=sm.coal&&!(f.output&&f.output.id!==sm.out));
   sb.disabled=!puede;sb.textContent=f.smelting?'Fundiendo…':'Fundir'}}
-function furnaceLoad(id){const f=furnaceCur;if(!f)return;const sm=SMELT[id];
+function furnaceLoad(id){const f=furnaceCur;if(!f)return;furnaceItemTipHide();const sm=SMELT[id];
  if(f.output&&f.output.id!==sm.out){furnaceTip('Debes mover a tu inventario el mineral producido');return}
  if(f.input&&f.input.id!==id){furnaceTip('Ya hay otra mena en el horno');return}
  const n=invCount(id);if(n<=0)return;invRemove(id,n);
  if(f.input)f.input.n+=n;else{f.input={id,n};f.prog=0;f.smelting=false}
  sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
+function furnaceLoadFuel(){const f=furnaceCur;if(!f)return;furnaceItemTipHide();const n=invCount('carbon');if(n<=0)return;invRemove('carbon',n);
+ if(f.fuel&&f.fuel.id==='carbon')f.fuel.n+=n;else f.fuel={id:'carbon',n};
+ sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
+function furnaceTakeFuel(){const f=furnaceCur;if(!f||!f.fuel)return;furnaceItemTipHide();
+ if(f.smelting){furnaceTip('Está fundiendo');return}
+ invAdd('carbon',f.fuel.n);f.fuel=null;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
 function furnaceItemTipShow(id,n,anchor){const t=$('furnaceItemTip');if(!t)return;const it=hbItem(id);
  t.innerHTML='<span class="hb-tip-title"><b>'+it.n+(n>1?' x'+n:'')+'</b></span>'+(it.d?'<span class="hb-tip-desc">'+it.d+'</span>':'')+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');
  placeItemTip(t,anchor,t.parentElement)}
@@ -1807,13 +1819,14 @@ function furnaceItemTipHide(){const t=$('furnaceItemTip');if(t)t.hidden=true}
 function furnaceSmeltStart(){const f=furnaceCur;if(!f||!f.input)return;const sm=SMELT[f.input.id];if(!sm)return;
  if(f.output&&f.output.id!==sm.out){furnaceTip('Debes mover a tu inventario el mineral producido');sErr();return}
  if(f.input.n<sm.need){furnaceTip('Faltan '+(sm.need-f.input.n)+' menas de '+hbItem(f.input.id).n+' para fundir');sErr();return}
- if(invCount('carbon')<sm.coal){furnaceTip('Necesitas Carbón x'+sm.coal+' para fundir '+hbItem(sm.out).n+' (tienes '+invCount('carbon')+')');sErr();return}
+ if(furnaceFuelN(f)<sm.coal){furnaceTip('Necesitas Carbón x'+sm.coal+' en la ranura para fundir '+hbItem(sm.out).n+' (en la ranura tienes '+furnaceFuelN(f)+')');sErr();return}
  f.smelting=true;sPickup();renderFurnace()}
 function furnaceTakeOut(){const f=furnaceCur;if(!f||!f.output)return;
  if(!invCanAdd(f.output.id)){furnaceTip('Inventario lleno');return}
  invAdd(f.output.id,f.output.n);itemFeed(f.output.id,f.output.n);f.output=null;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
-function furnaceCancel(){const f=furnaceCur;if(!f||!f.input)return; /* cancelar devuelve la mena puesta aunque aún no funda (p. ej. si falta carbón) */
- invAdd(f.input.id,f.input.n);f.input=null;f.prog=0;f.smelting=false;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
+function furnaceCancel(){const f=furnaceCur;if(!f||(!f.input&&!f.fuel))return; /* cancelar devuelve mena y carbón puestos aunque aún no funda */
+ if(f.input)invAdd(f.input.id,f.input.n);if(f.fuel)invAdd(f.fuel.id,f.fuel.n);
+ f.input=null;f.fuel=null;f.prog=0;f.smelting=false;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
 function openFurnaceWin(f){if(typeof hideGameTooltips==='function')hideGameTooltips();furnaceCur=f;furnaceWinOpen=true;_furnaceHpSeen=P?P.hp:null;const win=$('furnaceWin');if(win)win.hidden=true;
  /* Primero el sonido de la puerta del horno (1,000 s) y luego la
     ventana (orden de Stiven 2026-12-14), como caja/cofre. */
@@ -1821,7 +1834,7 @@ function openFurnaceWin(f){if(typeof hideGameTooltips==='function')hideGameToolt
  clearTimeout(_furnaceOpenTimer);
  _furnaceOpenTimer=setTimeout(()=>{if(!furnaceWinOpen||furnaceCur!==f)return;if(win)win.hidden=false;renderFurnace()},750)}
 function closeFurnaceWin(){clearTimeout(_furnaceOpenTimer);furnaceWinOpen=false;const win=$('furnaceWin');if(win)win.hidden=true;const t=$('furnaceTip');if(t)t.hidden=true;furnaceItemTipHide();$('wrap').focus()}
-try{$('furnaceClose').onclick=()=>closeFurnaceWin();$('furnaceSmelt').onclick=()=>furnaceSmeltStart();$('furnaceCancel').onclick=()=>furnaceCancel();$('furnaceOut').ondblclick=()=>furnaceTakeOut();$('furnaceOut').onclick=()=>furnaceTakeOut()}catch(e){}
+try{$('furnaceClose').onclick=()=>closeFurnaceWin();$('furnaceSmelt').onclick=()=>furnaceSmeltStart();$('furnaceCancel').onclick=()=>furnaceCancel();$('furnaceFuel').onclick=()=>furnaceTakeFuel();$('furnaceOut').ondblclick=()=>furnaceTakeOut();$('furnaceOut').onclick=()=>furnaceTakeOut()}catch(e){}
 
 /* Sonido del horno fundiendo (2026-12-13): grabación real de sala de
    calderas con carbón crepitando tras la puerta abierta, de
@@ -1834,7 +1847,7 @@ let _furnSndEl=null;
 function furnaceSoundTick(){try{
  let fv=0;
  if(st==='play'&&P&&!inCave)for(const f of placedFurnaces){const sm=f.input?SMELT[f.input.id]:null;
-  if(!f.smelting||!sm||f.input.n<sm.need||invCount('carbon')<sm.coal)continue;
+  if(!f.smelting||!sm||f.input.n<sm.need||furnaceFuelN(f)<sm.coal)continue;
   if(f.output&&f.output.id!==sm.out)continue;
   const d=Math.hypot(f.tx*T+32-P.x,f.ty*T+16-P.y);
   if(d<8*T)fv=Math.max(fv,(1-d/(8*T))*.55)}
@@ -1852,9 +1865,9 @@ function furnaceProdTick(){const now=performance.now();const dt=_furnaceLastT?Ma
  let changed=false;
  for(const f of placedFurnaces){if(!f.input||!f.smelting)continue;const sm=SMELT[f.input.id];if(!sm||f.input.n<sm.need){if(f.smelting){f.smelting=false;changed=true}continue}
   if(f.output&&f.output.id!==sm.out)continue;
-  if(invCount('carbon')<sm.coal){if(furnaceWinOpen&&furnaceCur===f)changed=true;continue} /* sin carbón: en pausa, no funde ni gasta */
+  if(furnaceFuelN(f)<sm.coal){if(furnaceWinOpen&&furnaceCur===f)changed=true;continue} /* sin carbón en la ranura: en pausa, no funde ni gasta */
   f.prog=(f.prog||0)+dt;changed=true;
-  if(f.prog>=sm.secs){f.prog=0;f.input.n-=sm.need;invRemove('carbon',sm.coal);if(f.input.n<=0){f.input=null;f.smelting=false}else if(f.input.n<sm.need||invCount('carbon')<sm.coal)f.smelting=false;
+  if(f.prog>=sm.secs){f.prog=0;f.input.n-=sm.need;f.fuel.n-=sm.coal;if(f.fuel.n<=0)f.fuel=null;if(f.input.n<=0){f.input=null;f.smelting=false}else if(f.input.n<sm.need||furnaceFuelN(f)<sm.coal)f.smelting=false;
    if(f.output)f.output.n+=1;else f.output={id:sm.out,n:1};
    if(furnaceCur===f)sPickup()}}
  if(changed&&furnaceWinOpen)renderFurnace();furnaceSoundTick()}

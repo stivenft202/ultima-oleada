@@ -300,7 +300,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .furnace-h{font-family:var(--font-pixel);font-size:calc(1.1 * var(--u));color:var(--brown-700);margin-bottom:calc(.5 * var(--u));text-align:center}
 #furnaceOres{display:grid;grid-template-columns:1fr 1fr;gap:calc(.5 * var(--u))}
 #furnaceOres .furnace-slot{width:auto;height:calc(4.1 * var(--u))}
-#furnaceOres .furnace-slot.coal{cursor:default;border-color:var(--brown-500)}
+#furnaceOres .furnace-slot.coal{cursor:pointer;border-color:var(--brown-500)}
 #furnaceOres .furnace-slot.empty{cursor:default;opacity:.45}
 #furnaceOres .furnace-empty{grid-column:1/-1}
 .furnace-slot{position:relative;width:calc(4.45 * var(--u));height:calc(3.1 * var(--u));background:var(--brown-700);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -308,6 +308,10 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .furnace-slot span{position:absolute;right:calc(.3 * var(--u));bottom:calc(.1 * var(--u));font-family:var(--font-pixel);font-size:calc(1 * var(--u));color:var(--cream);text-shadow:1px 1px 0 #241105}
 .furnace-slot.big{width:calc(7.5 * var(--u));height:calc(4.8 * var(--u))}
 .furnace-slots{display:flex;align-items:center;justify-content:center;gap:calc(1 * var(--u))}
+/* Segunda ranura de carbón debajo de la mena (Stiven 2026-12-15). */
+.furnace-inputs{display:flex;flex-direction:column;gap:calc(.45 * var(--u))}
+.furnace-input-wrap{text-align:center}
+.furnace-slot-label{font-family:var(--font-pixel);font-size:calc(.78 * var(--u));line-height:1.35;color:var(--brown-700);margin-top:calc(.18 * var(--u))}
 .furnace-arrow{font-size:calc(2.2 * var(--u));color:var(--brown-700)}
 #furnaceBar{height:calc(1.1 * var(--u));background:rgba(26,13,5,.55);border:calc(.18 * var(--u)) solid var(--brown-700);margin:calc(.7 * var(--u)) 0 calc(.4 * var(--u))}
 #furnaceBarFill{height:100%;width:0;background:#57c84a;transition:width .15s linear}

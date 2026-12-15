@@ -130,3 +130,6 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 #bigMapCv:active{cursor:grabbing}
 #bigMapLegend{display:flex;flex-wrap:wrap;align-items:center;gap:calc(.6 * var(--u)) calc(1.6 * var(--u));font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);color:var(--brown-700);line-height:1.25}
 #bigMapLegend i{display:inline-block;width:calc(1.2 * var(--u));height:calc(1.2 * var(--u));margin-right:calc(.5 * var(--u));border:calc(.14 * var(--u)) solid var(--brown-500);vertical-align:-calc(.15 * var(--u))}
+#bigMapLegendBase[hidden]{display:none}
+.bigMapLegendArrow{display:inline-block;width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));margin-right:calc(.35 * var(--u));vertical-align:-calc(.35 * var(--u))}
+.bigMapLegendArrow path{fill:#efe0bd;stroke:#4a2f14;stroke-width:1.2;stroke-linejoin:round}

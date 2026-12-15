@@ -2709,7 +2709,9 @@ function drawMinimap(){
    en horizontal x1,5 para leerse como rectángulo 16:9 sin abusar,
    el acercamiento máximo es la mitad del de antes (zoom 7, no 14)
    y SIEMPRE se abre con el zoom lo más alejado (zoom 1, isla entera),
-   aunque antes se hubiera acercado. */
+   aunque antes se hubiera acercado. Leyenda: Tú (flechita del
+   minimapa), Tu base solo si hay bandera colocada (con varias, el
+   color de la primera) y Cuevas (cuadrado amarillo). */
 let bigMapOpen=false,bigMapZoom=1,bigMapCX=0,bigMapCY=0,bigMapView=null;
 let _bigMapBase=null,_bigMapDrag=null;
 function bigMapBuildBase(){
@@ -2726,6 +2728,18 @@ function bigMapBuildBase(){
    g.fillRect(tx,ty,1,1)}
  }finally{M=_M;MW=_MW;MH=_MH;BM=_BM;inCave=_cave;if(typeof inBunker!=='undefined')inBunker=_bunk}
  _bigMapBase=cv;return cv}
+/* Leyenda inferior (Stiven 2026-12-15): Tú con la misma flechita del
+   minimapa, Cuevas con cuadrado amarillo y Tu base solo si hay alguna
+   bandera colocada; con varias banderas manda el color de la primera. */
+function updateBigMapLegend(){
+ const item=$('bigMapLegendBase'),icon=$('bigMapLegendBaseIcon');
+ if(!item||!icon)return;
+ const flags=(typeof placedFlags!=='undefined'&&Array.isArray(placedFlags))?placedFlags:[];
+ if(!flags.length){item.hidden=true;return}
+ const first=flags[0]||{};
+ const cols=(typeof FLAG_COLORS!=='undefined'&&FLAG_COLORS[first.color||0])||['#1e3a8a','#2e56c8'];
+ icon.style.background=cols[0];
+ item.hidden=false}
 function drawBigMap(){
  const cv=$('bigMapCv');if(!cv||!bigMapOpen||!P)return;
  const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -2818,6 +2832,7 @@ function openBigMap(){
  bigMapZoom=1; /* siempre lo más alejado al abrir, aunque antes se acercara */
  bigMapBuildBase(); /* terreno y construcciones de ahora mismo */
  bigMapCX=_bigMapBase.width/2-.5;bigMapCY=_bigMapBase.height/2-.5;
+ updateBigMapLegend(); /* Tu base solo con bandera; color de la primera */
  const el=$('bigMap');if(el)el.hidden=false;
  if(typeof playAU==='function')playAU('mapaAbrir',.9); /* pergamino real */
  drawBigMap();return true}
