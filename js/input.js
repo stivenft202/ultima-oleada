@@ -3,13 +3,13 @@
 /* ---------- ENTRADA ---------- */
 /* ---------- TECLAS REASIGNABLES ---------- */
 /* Correr = Espacio por defecto. Sin dash (eliminado 2026-12-04). */
-const BIND_DEFAULT={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',run:'Space',reload:'KeyR',action:'KeyE',inventory:'KeyI',pause:'KeyP',mute:'KeyM',god:'CapsLock',clock:'Tab',moneyUp:'PageUp',moneyDown:'PageDown',slot0:'Digit1',slot1:'Digit2',slot2:'Digit3',slot3:'Digit4',slot4:'Digit5',slot5:'Digit6'};
+const BIND_DEFAULT={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',run:'Space',reload:'KeyR',action:'KeyE',inventory:'KeyI',pause:'KeyP',mute:'KeyM',god:'CapsLock',clock:'Tab',moneyUp:'PageUp',moneyDown:'PageDown',slot0:'Digit1',slot1:'Digit2',slot2:'Digit3',slot3:'Digit4',slot4:'Digit5',slot5:'Digit6',slot6:'Digit7',slot7:'Digit8'};
 let BIND={...BIND_DEFAULT};
 function loadKeys(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('ultima_oleada_keys');if(s){const o=JSON.parse(s);if(o)for(const k in BIND_DEFAULT)if(typeof o[k]==='string')BIND[k]=o[k]}}}catch(e){}}
 function saveKeys(){try{if(typeof localStorage!=='undefined')localStorage.setItem('ultima_oleada_keys',JSON.stringify(BIND))}catch(e){}}
 const FORBIDDEN_KEYS=new Set(['Escape','Enter','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']);
 function keyLabel(c){const m={Space:'ESPACIO',ShiftLeft:'SHIFT IZQ',ShiftRight:'SHIFT DER',CapsLock:'BLOQ MAYÚS',Tab:'TAB',PageUp:'RE PÁG',PageDown:'AV PÁG',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'ESC',Enter:'ENTER'};if(m[c])return m[c];if(c.indexOf('Key')===0)return c.slice(3);if(c.indexOf('Digit')===0)return c.slice(5);return c}
-const ACTIONS=[['up','Moverse arriba'],['down','Moverse abajo'],['left','Moverse izquierda'],['right','Moverse derecha'],['run','Correr'],['reload','Recargar'],['action','Acción / interactuar'],['inventory','Inventario'],['pause','Pausa'],['mute','Silenciar sonido'],['god','Modo DIOS'],['clock','Reloj'],['slot0','Mano izquierda (1)'],['slot1','Mano derecha (2)'],['slot2','Ranura 3'],['slot3','Ranura 4'],['slot4','Ranura 5'],['slot5','Ranura 6']];
+const ACTIONS=[['up','Moverse arriba'],['down','Moverse abajo'],['left','Moverse izquierda'],['right','Moverse derecha'],['run','Correr'],['reload','Recargar'],['action','Acción / interactuar'],['inventory','Inventario'],['pause','Pausa'],['mute','Silenciar sonido'],['god','Modo DIOS'],['clock','Reloj'],['slot0','Mano izquierda (1)'],['slot1','Mano derecha (2)'],['slot2','Ranura 3'],['slot3','Ranura 4'],['slot4','Ranura 5'],['slot5','Ranura 6'],['slot6','Ranura 7'],['slot7','Ranura 8']];
 let capturing=null;
 let ctrlTab='pc';
 const PAD_BIND_DEFAULT={fire:7,run:1,reload:2,action:0,use:3,prev:4,next:5,pause:9,back:1,confirm:0,ui:8};

@@ -55,7 +55,7 @@ addEventListener('keydown',e=>{if(typeof window!=='undefined'&&window.__cineActi
  if(e.code===BIND.clock&&!e.repeat){e.preventDefault();setUiVisible(!uiVisible)}
  if((e.code===BIND.action||e.code==='Enter')&&!e.repeat&&st==='play'){e.preventDefault();tryInteract()}
 
- if(st==='play'){if(e.code===BIND.slot0)hbSelect(0);if(e.code===BIND.slot1)hbSelect(1);if(e.code===BIND.slot2)hbSelect(2);if(e.code===BIND.slot3)hbSelect(3);if(e.code===BIND.slot4)hbSelect(4);if(e.code===BIND.slot5)hbSelect(5);
+ if(st==='play'){if(e.code===BIND.slot0)hbSelect(0);if(e.code===BIND.slot1)hbSelect(1);if(e.code===BIND.slot2)hbSelect(2);if(e.code===BIND.slot3)hbSelect(3);if(e.code===BIND.slot4)hbSelect(4);if(e.code===BIND.slot5)hbSelect(5);if(e.code===BIND.slot6)hbSelect(6);if(e.code===BIND.slot7)hbSelect(7);
 }
  if(e.code===BIND.pause||e.code==='Escape')pause();if(e.code===BIND.mute){mute=!mute;if(out)out.gain.value=mute?0:vol;if(outMusic)outMusic.gain.value=mute?0:volMusic;if(typeof outAmb!=='undefined'&&outAmb)outAmb.gain.value=mute?0:volAmb;setMenuMusic();setCaveAmbience();if(typeof setBunkerAmbience==='function')setBunkerAmbience();if(typeof cricketsTick==='function')cricketsTick()}});
 addEventListener('keyup',e=>{if(typeof window!=='undefined'&&(window.__introActive||Date.now()<(window.__introGuardUntil||0))){e.preventDefault();return}if(km[e.code])K[km[e.code]]=0});

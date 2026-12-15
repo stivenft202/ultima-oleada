@@ -220,9 +220,12 @@
 #hotbar .slot.empty{background:rgba(26,13,5,.70);opacity:1}
 #hotbar .slot.hand{border-color:var(--gold-dark);background:rgba(26,13,5,.78)}
 #hotbar .slot.hand:not(.empty){background:rgba(26,13,5,.88)}
-#hotbar .slot.hand:not(.active-hand){box-shadow:none}
-#hotbar .slot.hand:not(.active-hand) .slot-num{color:var(--parchment-light)}
-#hotbar .slot.sel:not(.active-hand){border-color:var(--gold-dark);box-shadow:none}
-#hotbar .slot.sel:not(.active-hand) .sel-arrow{display:none}
-#hotbar .slot.active-hand{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 calc(1.2 * var(--u)) color-mix(in srgb,var(--gold) 65%,transparent)}
-#hotbar .slot.active-hand .sel-arrow{display:block}
+/* La selección brillante VIAJA por las 8 ranuras con la ruedita
+   (Stiven 2026-12-14): antes el brillo solo se veía en la mano activa
+   y al pasar de la ranura 2 parecía que no avanzaba. Solo brilla la
+   ranura elegida (sel); la otra mano y el resto quedan sin brillo. */
+#hotbar .slot:not(.sel){box-shadow:none}
+#hotbar .slot:not(.sel) .slot-num{color:var(--parchment-light)}
+#hotbar .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 calc(1.2 * var(--u)) color-mix(in srgb,var(--gold) 65%,transparent)}
+#hotbar .slot.sel .sel-arrow{display:block}
+#hotbar .slot.sel .slot-num{color:var(--gold)}

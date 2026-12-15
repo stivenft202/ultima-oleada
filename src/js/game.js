@@ -1708,7 +1708,7 @@ let lavaboMode=false,lavaboSlot=-1,lavaboLatch=false,placedLavabos=[];
 function lavaboAt(tx,ty){return placedLavabos.findIndex(l=>l.tx===tx&&l.ty===ty)}
 function lavaboOk(tx,ty){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return Math.hypot(tx-ptx,ty-pty)<=5&&!(tx===ptx&&ty===pty)&&lavaboAt(tx,ty)<0&&torchGroundOk(tx,ty)}
 function lavaboTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){lavaboMode=false;return}if(!lavaboMode)return;const slot=hotbar[lavaboSlot];if(!slot||slot.id!=='lavabo'){lavaboMode=false;return}if(!md){lavaboLatch=false;return}if(lavaboLatch||_mouseOverUI)return;lavaboLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!lavaboOk(tx,ty)){showSign('Colócalo en el suelo',P.x,P.y-44);return}placedLavabos.push({tx,ty});invRemove('lavabo',1);if(invCount('lavabo')<=0)lavaboMode=false;sPickup();P.useT=.3;P.useKind='pick'}
-function tryLavaboInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj)return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);const lv=placedLavabos.find(l=>Math.max(Math.abs(l.tx-ptx),Math.abs(l.ty-pty))<=1);if(!lv)return false;washTarget=[lv.tx,lv.ty];const el=washEl();el.style.display='block';updateWashState();updateWashPos();return true}
+function tryLavaboInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj)return false;const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);const lv=chosen||placedLavabos.find(l=>Math.max(Math.abs(l.tx-ptx),Math.abs(l.ty-pty))<=1);if(!lv)return false;washTarget=[lv.tx,lv.ty];const el=washEl();el.style.display='block';updateWashState();updateWashPos();return true}
 
 /* Mesa de trabajo básica colocable: ocupa 2 tiles de ancho x 1 de fondo,
    sprite cenital elegido por Stiven (madera clara, martillo, sierra y
@@ -1723,7 +1723,7 @@ function mesaOk(tx,ty){if(inCave||gameMode!=='supervivencia')return false;const 
 function mesaTick(){if(st!=='play'||gameMode!=='supervivencia'||inCave){mesaMode=false;return}if(!mesaMode)return;const slot=hotbar[mesaSlot];if(!slot||slot.id!=='mesaTrabajo'){mesaMode=false;return}if(!md){mesaLatch=false;return}if(mesaLatch||_mouseOverUI)return;mesaLatch=true;placeShootLock=true;if(typeof campfireClickPreempt==='function'&&campfireClickPreempt())return;const[tx,ty]=buildTileAtMouse();if(!mesaOk(tx,ty)){showSign('No puedes colocarla ahí',P.x,P.y-44);return}placedWorkbenches.push({tx,ty});wbClickGuardUntil=Date.now()+500;invRemove('mesaTrabajo',1);if(invCount('mesaTrabajo')<=0)mesaMode=false;sPickup();P.useT=.3;P.useKind='pick'}
 function drawWorkbenchAt(tx,ty,cx,cy,alpha){const x=Math.round(tx*T-cx),y=Math.round(ty*T-cy);X.save();X.globalAlpha=alpha;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+29,30,5,0,0,6.3);X.fill();if(alpha>=1&&st==='play'&&typeof hoverRing==='function'&&((typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-13&&my<y+32)||(typeof nearPlayer==='function'&&nearPlayer(tx*T+32,ty*T+16,2.6*T))))hoverRing(x+32,y+29,34,8);if(_mesaImg&&_mesaImg.complete&&_mesaImg.naturalWidth){X.imageSmoothingEnabled=false;X.drawImage(_mesaImg,x,y-13,64,45)}else{X.fillStyle='#e8cf9e';X.fillRect(x+2,y-8,60,34);X.fillStyle='#c49a5a';X.fillRect(x+2,y+20,60,6);X.fillStyle='#5a5a62';X.fillRect(x+12,y+2,14,6);X.fillStyle='#b8b8c0';X.fillRect(x+34,y-4,6,20)}X.restore()}
 function nearWorkbench(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return placedWorkbenches.some(w=>mesaTiles(w.tx,w.ty).some(([x,y])=>Math.max(Math.abs(x-ptx),Math.abs(y-pty))<=1))}
-function tryWorkbenchInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||workbenchWinOpen)return false;if(!nearWorkbench())return false;openWorkbenchWin();return true}
+function tryWorkbenchInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||workbenchWinOpen)return false;if(!chosen&&!nearWorkbench())return false;openWorkbenchWin();return true}
 function showWorkbenchReq(r,rowEl){wbSelRecipe=RECIPES.indexOf(r);const list=$('wbList');if(list)list.querySelectorAll('.craft-row').forEach(row=>row.classList.toggle('sel',+row.dataset.recipe===wbSelRecipe));if(rowEl&&typeof showCraftTip==='function')showCraftTip(r,rowEl)}
 function renderWorkbench(){const win=$('workbenchWin');if(!win||win.hidden)return;const lvl=$('wbLvl');if(lvl)lvl.textContent=''; /* nivel dormido: sin texto */const list=$('wbList');if(!list)return;list.innerHTML=craftRowsHTML('mesa');bindCraftRows(list,renderWorkbench,showWorkbenchReq);if(typeof hideCraftTip==='function')hideCraftTip()}
 function openWorkbenchWin(){if(typeof hideGameTooltips==='function')hideGameTooltips();workbenchWinOpen=true;const win=$('workbenchWin');if(win)win.hidden=true;
@@ -1764,7 +1764,7 @@ function drawFurnaceAt(tx,ty,cx,cy,alpha,f){const x=Math.round(tx*T-cx),y=Math.r
  if(f&&f.input&&SMELT[f.input.id]){const sm=SMELT[f.input.id];const pc=Math.min(1,(f.prog||0)/sm.secs);R2(12,-6,40,5,'rgba(26,13,5,.75)');R2(13,-5,38*pc,3,'#57c84a')}
  X.restore()}
 function nearFurnace(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return placedFurnaces.find(f=>mesaTiles(f.tx,f.ty).some(([x,y])=>Math.max(Math.abs(x-ptx),Math.abs(y-pty))<=1))||null}
-function tryFurnaceInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||furnaceWinOpen)return false;const f=nearFurnace();if(!f)return false;openFurnaceWin(f);return true}
+function tryFurnaceInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||furnaceWinOpen)return false;const f=chosen||nearFurnace();if(!f)return false;openFurnaceWin(f);return true}
 function furnaceTip(msg){const t=$('furnaceTip');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
 function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnaceCur)return;const f=furnaceCur;
  const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id in SMELT){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot';d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);d.onclick=()=>furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
@@ -1776,7 +1776,7 @@ function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnace
  if(_fo){_fo.onmouseenter=()=>{if(f.output)furnaceItemTipShow(f.output.id,f.output.n,_fo)};_fo.onmouseleave=furnaceItemTipHide}
  const sm=f.input?SMELT[f.input.id]:null;const pc=sm?Math.min(1,(f.prog||0)/sm.secs):0;
  const bar=$('furnaceBarFill');if(bar)bar.style.width=(pc*100)+'%';
- const info=$('furnaceInfo');if(info)info.textContent=sm?(hbItem(f.input.id).n+' x'+sm.need+' + Carbón x'+sm.coal+' (tienes '+invCount('carbon')+') → '+hbItem(sm.out).n+' · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'+(f.input.n<sm.need?' · faltan '+(sm.need-f.input.n)+' menas':'')+(invCount('carbon')<sm.coal?' · SIN CARBÓN SUFICIENTE':'')):'Pasa una mena y pulsa «Fundir mineral» · Carbón por barra: cobre 4 · hierro/plata 5 · acero/oro 6 · cristal/obsidiana 7 (tienes '+invCount('carbon')+')';
+ const info=$('furnaceInfo');if(info)info.textContent=sm?(hbItem(f.input.id).n+' x'+sm.need+' + Carbón x'+sm.coal+' (tienes '+invCount('carbon')+') → '+hbItem(sm.out).n+' · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'+(f.input.n<sm.need?' · faltan '+(sm.need-f.input.n)+' menas':'')+(invCount('carbon')<sm.coal?' · SIN CARBÓN SUFICIENTE':'')):'Pasa una mena y pulsa «Fundir mineral» · Carbón/barra: cobre 4 · hierro/plata 5 · acero/oro 6 · cristal/obsidiana 7 · Tienes '+invCount('carbon');
  const cb=$('furnaceCancel');if(cb)cb.disabled=!(f.input&&(f.prog>0||f.smelting));
  const sb=$('furnaceSmelt');if(sb){const puede=!!(sm&&!f.smelting&&f.input.n>=sm.need&&invCount('carbon')>=sm.coal&&!(f.output&&f.output.id!==sm.out));
   sb.disabled=!puede;sb.textContent=f.smelting?'Fundiendo…':'Fundir mineral'}}
@@ -1950,7 +1950,8 @@ function drawStorageAt(tx,ty,cx,cy,alpha,obj){
   R(14,ty2+7-squash,4,3,'#d9b13b');
  }
  X.restore()}
-function tryStorageInteract(){if(inCave||gameMode!=='supervivencia')return false;
+function tryStorageInteract(chosen){if(inCave||gameMode!=='supervivencia'||storageWinOpen)return false;
+ if(chosen){openStorageWin(chosen);return true}
  /* E abre el contenedor MAS CERCANO de verdad (distancia real al centro),
     no el primero de la lista: con caja y cofre pegados, el vecino ya no
     se confunde. En empate exacto manda el que queda frente al jugador. */
@@ -2311,7 +2312,7 @@ function sleepTick(dt){const s=sleepSeq;if(!s)return;s.t+=dt;const fade=$('sleep
  if(s.phase==='fadeIn'){if(s.t===dt){sleepMute=false;if(typeof setRainSound==='function')setRainSound()}fade.style.opacity=String(Math.max(0,1-s.t/1));if(s.t>=1){fade.style.opacity='0';document.body.classList.remove('sleeping');s.phase='wake';s.t=0}return}
  if(s.phase==='wake'){if(s.t>=2){P.x=s.side[0]*T+16;P.y=s.side[1]*T+16;sleepReadyAt=sleepTotalMin()+120;sleepSeq=null;if(s.crossed)toast('DÍA '+survDay)}return}}
 function sleepEyesOpen(){if(!sleepSeq)return true;if(sleepSeq.phase==='lie')return sleepSeq.t<2;if(sleepSeq.phase==='wake')return sleepSeq.t>=1;return false}
-function tryBedInteract(){if(st!=='play'||gameMode!=='supervivencia'||inCave||sleepSeq||sleepWinOpen||constructMode||moveObj)return false;let best=-1,bd=1e9;placedBeds.forEach((b,i)=>{for(const[tx,ty]of bedTiles(b.tx,b.ty,b.rot)){const d=Math.hypot(tx*T+16-P.x,ty*T+16-P.y);if(d<bd){bd=d;best=i}}});if(best<0||bd>2.4*T)return false;if(sleepTotalMin()<sleepReadyAt){showSign('YA ESTÁS DESCANSADO, SI DESEAS VOLVER A DORMIR ESPERA UN PAR DE HORAS',P.x,P.y-44);return true}if(sleepEnemiesNear()){showSign('Hay enemigos cerca, no puedes dormir',P.x,P.y-44);return true}sleepBed=placedBeds[best];openSleepWin();return true}
+function tryBedInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||sleepSeq||sleepWinOpen||constructMode||moveObj)return false;let best=chosen?placedBeds.indexOf(chosen):-1,bd=chosen?0:1e9;if(!chosen)placedBeds.forEach((b,i)=>{for(const[tx,ty]of bedTiles(b.tx,b.ty,b.rot)){const d=Math.hypot(tx*T+16-P.x,ty*T+16-P.y);if(d<bd){bd=d;best=i}}});if(best<0||bd>2.4*T)return false;if(sleepTotalMin()<sleepReadyAt){showSign('YA ESTÁS DESCANSADO, SI DESEAS VOLVER A DORMIR ESPERA UN PAR DE HORAS',P.x,P.y-44);return true}if(sleepEnemiesNear()){showSign('Hay enemigos cerca, no puedes dormir',P.x,P.y-44);return true}sleepBed=placedBeds[best];openSleepWin();return true}
 try{$('sleepClose').onclick=()=>closeSleepWin();$('sleepBtn').onclick=()=>startSleep();$('sleepUp').onclick=()=>sleepSetHours(sleepHours+1);$('sleepDown').onclick=()=>sleepSetHours(sleepHours-1);$('sleepWin').addEventListener('wheel',e=>{e.preventDefault();sleepSetHours(sleepHours+(e.deltaY<0?1:-1))},{passive:false})}catch(e){}
 let torchPickLatch=false;function buildTick(){torchTick();bedTick();lavaboTick();mesaTick();hornoTick();storageTick();furnaceProdTick();if(typeof fogataTick==='function')fogataTick();if(typeof banderaTick==='function')banderaTick();moveTick();constructTick();updateConstructBtn();
  /* Reparar: en modo construir, junto a un muro derribado (91) aparece
@@ -2786,9 +2787,9 @@ function showCampfireMenu(c){
  el.style.left=((c.tx*T+16-camX)/VW*100)+'%';
  el.style.top=((c.ty*T-14-camY)/VH*100)+'%';
 }
-function tryCampfireInteract(){
+function tryCampfireInteract(chosen){
  if(st!=='play'||gameMode!=='supervivencia'||inCave)return false;
- const c=campfireNear(2.4*T);if(!c)return false;
+ const c=chosen||campfireNear(2.4*T);if(!c)return false;
  if(c.lit){showCampfireMenu(c);return true}
  if(c.logs<3){
   if(invCount('log')>0){invRemove('log',1);c.logs++;P.useT=.3;P.useKind='pick';sPickup()}
@@ -2877,10 +2878,70 @@ function showFlagMenu(f){
  el.style.left=((f.tx*T+16-camX)/VW*100)+'%';
  el.style.top=((f.ty*T-16-camY)/VH*100)+'%';
 }
-function tryFlagInteract(){
+function tryFlagInteract(chosen){
  if(st!=='play'||gameMode!=='supervivencia'||inCave)return false;
- const f=flagNear(2.4*T);if(!f)return false;
+ const f=chosen||flagNear(2.4*T);if(!f)return false;
  showFlagMenu(f);return true;
+}
+
+/* ---------- E general: el objeto de enfrente / más cercano ----------
+   Stiven 2026-12-14: enfrente del horno, la E abría la caja de al lado.
+   Causa raíz: tryInteract probaba caja/cofre ANTES que horno y mesa, y
+   cada sistema aceptaba cualquier vecino a 1 tile sin comparar. Ahora
+   todos los objetos colocados compiten en una sola lista: gana el de
+   menor distancia real a su tile más cercano, con ventaja si está
+   frente al jugador (y más si ocupa justo el tile de enfrente). Así la
+   E abre horno, mesa, caja, cofre, lavabo, cama, bandera o fogata sin
+   confundir vecinos pegados. Alcances de siempre: caja/cofre/horno/
+   mesa/lavabo a 1 tile; cama/bandera/fogata hasta 2,4 tiles. */
+function placedInteractTarget(){
+ if(!P||st!=='play'||gameMode!=='supervivencia'||inCave)return null;
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+ const fx=[0,1,0,-1][P.dir]||0,fy=[-1,0,1,0][P.dir]||0;
+ const frontTx=ptx+fx,frontTy=pty+fy;
+ let best=null,bs=1e9;
+ const cand=(kind,obj,tiles,maxCheb,maxDist,ax,ay)=>{
+  let bd=1e9,bdx=0,bdy=0,cheb=99,onFront=false;
+  for(const[tx,ty]of tiles){
+   cheb=Math.min(cheb,Math.max(Math.abs(tx-ptx),Math.abs(ty-pty)));
+   if(tx===frontTx&&ty===frontTy)onFront=true;
+   const dx=tx*T+16-P.x,dy=ty*T+16-P.y,d=Math.hypot(dx,dy);
+   if(d<bd){bd=d;bdx=dx;bdy=dy}
+  }
+  if(maxCheb!==null&&cheb>maxCheb)return;
+  if(maxDist!==null&&bd>maxDist)return;
+  const score=bd-((bdx*fx+bdy*fy)>0?10:0)-(onFront?18:0);
+  if(score<bs){bs=score;best={kind:kind,obj:obj,score:score,dist:bd,x:ax,y:ay}}
+ };
+ const blocked=constructMode||moveObj;
+ if(!blocked&&!storageWinOpen)for(const s of placedStorage)
+  cand(s.kind,s,[[s.tx,s.ty]],1,null,s.tx*T+16,s.ty*T-6);
+ if(!blocked&&!furnaceWinOpen)for(const f of placedFurnaces)
+  cand('horno',f,mesaTiles(f.tx,f.ty),1,null,(f.tx+1)*T,f.ty*T-8);
+ if(!blocked&&!workbenchWinOpen)for(const w of placedWorkbenches)
+  cand('mesa',w,mesaTiles(w.tx,w.ty),1,null,(w.tx+1)*T,w.ty*T-4);
+ if(!blocked)for(const l of placedLavabos)
+  cand('lavabo',l,[[l.tx,l.ty]],1,null,l.tx*T+16,l.ty*T-2);
+ if(!blocked&&!sleepSeq&&!sleepWinOpen)for(const b of placedBeds){
+  const tiles=bedTiles(b.tx,b.ty,b.rot);
+  const cx=tiles.reduce((a,t2)=>a+t2[0],0)/tiles.length*T+16;
+  cand('cama',b,tiles,null,2.4*T,cx,Math.min(...tiles.map(t2=>t2[1]))*T-4)}
+ for(const f of placedFlags)
+  cand('bandera',f,[[f.tx,f.ty]],null,2.4*T,f.tx*T+16,f.ty*T-16);
+ for(const c of placedCampfires)
+  cand('fogata',c,[[c.tx,c.ty]],null,2.4*T,c.tx*T+16,c.ty*T-14);
+ return best;
+}
+function tryPlacedInteract(){
+ const t=placedInteractTarget();if(!t)return false;
+ if(t.kind==='caja'||t.kind==='cofre')return tryStorageInteract(t.obj);
+ if(t.kind==='horno')return tryFurnaceInteract(t.obj);
+ if(t.kind==='mesa')return tryWorkbenchInteract(t.obj);
+ if(t.kind==='lavabo')return tryLavaboInteract(t.obj);
+ if(t.kind==='cama')return tryBedInteract(t.obj);
+ if(t.kind==='bandera')return tryFlagInteract(t.obj);
+ if(t.kind==='fogata')return tryCampfireInteract(t.obj);
+ return false;
 }
 
 /* Piedras del suelo: solo con E (orden 2026-12-12). El resto de

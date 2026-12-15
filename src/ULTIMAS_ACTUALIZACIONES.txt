@@ -1,3 +1,8 @@
+2026-12-14 19:00:44
+- Barra de acceso rápido de 8 ranuras: la ruedita recorre de la 1 a la 8 en un mismo sentido y al revés vuelve, aunque estén vacías; solo brilla la ranura elegida y las teclas 7 y 8 también eligen
+- La E abre el objeto de enfrente o el más cercano entre horno, mesa, caja, cofre y demás objetos colocados, sin confundir vecinos pegados
+- Ventana del horno cuadrada y ajustada a su contenido, con fondo pergamino y borde, sin la ventana grandota ancha ni elementos flotando
+
 2026-12-14 18:48:23
 - Muestra de espuma y olas en la playa: dos trenes de ola suben sobre la arena y se retiran en ciclos de 3,6 segundos siguiendo la curva de la costa, con burbujitas Pixelbolt que nacen y se apagan; reversible si no gusta
 
@@ -5,13 +10,3 @@
 - Horno: pasar la mena ya no funde sola; nuevo botón «Fundir mineral» que solo funde al pulsarlo cumpliendo el carbón por barra (cobre 4, hierro y plata 5, acero y oro 6, cristal y obsidiana 7), bloqueado sin carbón o menas suficientes y con aviso
 - Descripción de ítems en inventario, caja, cofre, horno y modo DIOS: cartel más angosto a la derecha del icono, sin tapar el cursor ni el icono, palabras que bajan de renglón y texto justificado
 - Barra de acceso rápido con más contraste: fondo oscuro 70-88% opaco, borde dorado sólido visible en cada ranura, ocupadas más opacas que vacías y solo la mano actual brillante
-
-2026-12-14 18:22:08
-- Árboles cerca de la playa ya no dejan un cuadrado de otro color en la base: su suelo se mezcla con el terreno vecino en todas las transiciones
-- La cantidad de fabricación vuelve a 1 después de fabricar, en fabricación normal y en la mesa
-- Los iconos de la bandera de base se ocultan de inmediato al moverse
-- El texto DESMONTAR de los muros subió arriba y ya no lo tapa la barrita de estado, igual que REPARAR y PINTAR
-- Al abrir mesa, horno, caja y cofre primero suena el sonido y luego se abre la ventana: martillo en la mesa, puerta en el horno y la animación en caja y cofre
-- Horno un poquito más angosto, la hierba alta ya no tapa horno, mesa, caja ni cofre, y el personaje ya no traspasa el horno
-- Ventana del horno sin el fondo grandote cremita: solo el interior sobre el juego
-- Fundir ahora pide carbón por barra: cobre 4, hierro y plata 5, acero y oro 6, cristal y obsidiana 7; sin carbón suficiente no pasa la mena y avisa, y el carbón se consume al completar cada barra

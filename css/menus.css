@@ -282,32 +282,35 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #survSaveTabs button[hidden]{display:none}
 
 /* Horno de piedra: ventana de fundir minerales (2026-12-13) */
-/* Sin ventana grandota cremita (Stiven 2026-12-14): solo el interior
-   del horno flotando sobre el juego, sin fondo ni marco ancho. */
-#furnaceWin.ov{background:transparent}
-.furnace-panel{width:calc(42 * var(--u));background:transparent;border:none;box-shadow:none;padding-top:calc(3.2 * var(--u))}
-#furnaceWin .furnace-h{color:var(--cream);background:rgba(58,36,16,.82);border:calc(.18 * var(--u)) solid var(--gold-dark);padding:calc(.35 * var(--u)) calc(.8 * var(--u));width:max-content;margin-left:auto;margin-right:auto}
-#furnaceWin .furnace-arrow{color:var(--cream);text-shadow:2px 2px 0 #241105}
-#furnaceWin #furnaceInfo{color:var(--cream);text-shadow:1px 1px 0 #241105,0 0 6px rgba(26,13,5,.8);font-weight:700}
-#furnaceWin .furnace-hint{color:var(--cream);text-shadow:1px 1px 0 #241105,0 0 6px rgba(26,13,5,.8)}
-#furnaceWin .furnace-empty{color:var(--cream);text-shadow:1px 1px 0 #241105}
-.furnace-body{display:flex;gap:calc(1.6 * var(--u))}
-.furnace-left{flex:1}.furnace-right{flex:1.4;text-align:center}
-.furnace-h{font-family:var(--font-pixel);font-size:calc(1.1 * var(--u));color:var(--brown-700);margin-bottom:calc(.8 * var(--u));text-align:center}
-#furnaceOres{display:flex;flex-wrap:wrap;gap:calc(.7 * var(--u));justify-content:center}
-.furnace-slot{position:relative;width:calc(7.5 * var(--u));height:calc(5.2 * var(--u));background:var(--brown-700);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* Ventana del horno CUADRADA y ajustada a su contenido (Stiven
+   2026-12-14): interior en columna dentro de un panel pergamino con
+   borde, sin la ventana grandota ancha de fondo y sin elementos
+   flotando sobre el juego. El ancho manda el texto/contenido. */
+#furnaceWin.ov{inset:0;z-index:60;display:flex;background:transparent}
+#furnaceWin[hidden]{display:none}
+.furnace-panel{box-sizing:border-box;width:min(calc(37 * var(--u)),94vw);max-height:none;overflow:visible;background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:calc(.35 * var(--u)) solid var(--gold-dark);box-shadow:inset 0 0 0 calc(.2 * var(--u)) var(--parchment-light),calc(.5 * var(--u)) calc(.5 * var(--u)) 0 rgba(26,13,5,.55);padding:calc(3.2 * var(--u)) calc(1.4 * var(--u)) calc(1.2 * var(--u))}
+.furnace-body{display:flex;flex-direction:column;gap:calc(.9 * var(--u))}
+.furnace-left,.furnace-right{width:100%;text-align:center}
+#furnaceWin .furnace-h{color:var(--brown-700)}
+#furnaceWin .furnace-arrow{color:var(--brown-700)}
+#furnaceWin #furnaceInfo{color:var(--brown-900);font-weight:700}
+#furnaceWin .furnace-hint{color:var(--brown-700)}
+#furnaceWin .furnace-empty{color:var(--brown-700)}
+.furnace-h{font-family:var(--font-pixel);font-size:calc(1.1 * var(--u));color:var(--brown-700);margin-bottom:calc(.5 * var(--u));text-align:center}
+#furnaceOres{display:flex;flex-wrap:nowrap;gap:calc(.5 * var(--u));justify-content:center}
+.furnace-slot{position:relative;width:calc(4.45 * var(--u));height:calc(3.1 * var(--u));background:var(--brown-700);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .furnace-slot canvas{width:100%;height:100%}
 .furnace-slot span{position:absolute;right:calc(.3 * var(--u));bottom:calc(.1 * var(--u));font-family:var(--font-pixel);font-size:calc(1 * var(--u));color:var(--cream);text-shadow:1px 1px 0 #241105}
-.furnace-slot.big{width:calc(9 * var(--u));height:calc(6.2 * var(--u))}
+.furnace-slot.big{width:calc(7.5 * var(--u));height:calc(4.8 * var(--u))}
 .furnace-slots{display:flex;align-items:center;justify-content:center;gap:calc(1 * var(--u))}
 .furnace-arrow{font-size:calc(2.2 * var(--u));color:var(--brown-700)}
-#furnaceBar{height:calc(1.1 * var(--u));background:rgba(26,13,5,.55);border:calc(.18 * var(--u)) solid var(--brown-700);margin:calc(1 * var(--u)) 0 calc(.6 * var(--u))}
+#furnaceBar{height:calc(1.1 * var(--u));background:rgba(26,13,5,.55);border:calc(.18 * var(--u)) solid var(--brown-700);margin:calc(.7 * var(--u)) 0 calc(.4 * var(--u))}
 #furnaceBarFill{height:100%;width:0;background:#57c84a;transition:width .15s linear}
-#furnaceInfo{font-size:calc(1.15 * var(--u));color:var(--brown-900);min-height:calc(1.6 * var(--u))}
-#furnaceCancel{margin-top:calc(.6 * var(--u))}
-.furnace-hint{font-size:calc(1 * var(--u));color:var(--brown-700);margin-top:calc(.8 * var(--u))}
+#furnaceInfo{font-size:calc(1.05 * var(--u));color:var(--brown-900)}
+#furnaceSmelt,#furnaceCancel{min-width:0;padding:calc(.8 * var(--u)) calc(1.2 * var(--u));font-size:var(--fs-12);margin-top:calc(.6 * var(--u))}
+.furnace-hint{font-size:calc(.95 * var(--u));color:var(--brown-700);margin-top:calc(.5 * var(--u))}
 .furnace-empty{font-size:calc(1.1 * var(--u));color:var(--brown-700)}
-#furnaceTip{position:absolute;left:50%;bottom:calc(-3.4 * var(--u));transform:translateX(-50%);white-space:nowrap;background:#efe0bd;color:#4a2f14;border:calc(.2 * var(--u)) solid #8a5f30;padding:calc(.5 * var(--u)) calc(1 * var(--u));font-size:calc(1.1 * var(--u))}
+#furnaceTip{position:absolute;left:50%;bottom:calc(.4 * var(--u));z-index:5;transform:translateX(-50%);white-space:nowrap;background:#efe0bd;color:#4a2f14;border:calc(.2 * var(--u)) solid #8a5f30;padding:calc(.5 * var(--u)) calc(1 * var(--u));font-size:calc(1.1 * var(--u))}
 #furnaceClose{position:absolute;top:calc(-1.4 * var(--u));right:calc(-1.4 * var(--u));width:calc(3 * var(--u));height:calc(3 * var(--u));border-radius:50%;background:var(--brown-900);color:var(--cream);border:calc(.22 * var(--u)) solid var(--gold-dark);cursor:pointer;z-index:3}
 
 /* Caja/cofre colocables (2026-12-13): ventana pergamino del sistema,

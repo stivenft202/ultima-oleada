@@ -5,7 +5,7 @@
    guarda accesos rápidos: las ranuras 1 y 2 son las manos (solo armas y
    herramientas como la linterna) y las 3-6 son accesos a consumibles.
    El puño ya no vive en la barra: sin arma equipada se golpea igual. */
-const HB_N=6,INV_N=30;
+const HB_N=8,INV_N=30; /* barra rápida de 8 ranuras (Stiven 2026-12-14): 1-2 manos, 3-8 accesos; la ruedita recorre las 8 aunque estén vacías */
 let hotbar=Array(HB_N).fill(null),inv=Array(INV_N).fill(null),sel=1,activeHand=1;
 let eqArmor=false,eqBoots=false,invTab='inventario',charSub='equipo',charCtxKey=null;
 const HBW=['pistol','esc','smg','rif','fist','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta']; /* ids de armas por índice (wi) */

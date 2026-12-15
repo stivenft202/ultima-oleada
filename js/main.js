@@ -262,19 +262,9 @@ function helpIconTarget(){
    if(dist<52)cand(d.x,d.y-18,dist);
   }
   const cheb=(tx,ty)=>Math.max(Math.abs(tx-ptx),Math.abs(ty-pty));
-  if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const w of placedWorkbenches)
-   if(mesaTiles(w.tx,w.ty).some(([x,y])=>cheb(x,y)<=1))cand((w.tx+1)*T,w.ty*T-4,Math.hypot((w.tx+1)*T-P.x,w.ty*T+16-P.y));
-  if(typeof placedFurnaces!=='undefined'&&!inCave)for(const f of placedFurnaces)
-   if(mesaTiles(f.tx,f.ty).some(([x,y])=>cheb(x,y)<=1))cand((f.tx+1)*T,f.ty*T-8,Math.hypot((f.tx+1)*T-P.x,f.ty*T+16-P.y));
-  if(typeof placedStorage!=='undefined'&&!inCave)for(const s of placedStorage)
-   if(cheb(s.tx,s.ty)<=1)cand(s.tx*T+16,s.ty*T-6,Math.hypot(s.tx*T+16-P.x,s.ty*T+16-P.y));
-  if(typeof placedLavabos!=='undefined'&&!inCave)for(const l of placedLavabos)
-   if(cheb(l.tx,l.ty)<=1)cand(l.tx*T+16,l.ty*T-2,Math.hypot(l.tx*T+16-P.x,l.ty*T+16-P.y));
-  if(typeof placedBeds!=='undefined'&&!inCave)for(const b of placedBeds){
-   const tiles=bedTiles(b.tx,b.ty,b.rot);
-   if(tiles.some(([x,y])=>cheb(x,y)<=1)){
-    const cx=tiles.reduce((a,t)=>a+t[0],0)/tiles.length*T+16,cy=Math.min(...tiles.map(t=>t[1]))*T;
-    cand(cx,cy-4,Math.hypot(cx-P.x,cy+16-P.y))}}
+   /* Objetos colocados: mismo árbitro que la E (enfrente/más cercano),
+      para que el icono señale justo el que se va a abrir. */
+   if(typeof placedInteractTarget==='function'){const _pt=placedInteractTarget();if(_pt)cand(_pt.x,_pt.y,_pt.score)}
   if(typeof logPiles!=='undefined'&&!inCave)for(const lp of logPiles){
    const d=Math.hypot(P.x-lp.x,P.y-lp.y);if(d<44)cand(lp.x,lp.y-6,d)}
   if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
