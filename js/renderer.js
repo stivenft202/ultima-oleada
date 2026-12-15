@@ -1698,31 +1698,42 @@ function drawAmbience(cx,cy,dl){
    anillo hasta 4 por cuadro (el resto, en los cuadros siguientes). */
 let _chunkGenBudget=0;
 function drawMapChunks(cx,cy){
- _chunkGenBudget=2;
  const x0=Math.floor(cx/CHPX),x1=Math.floor((cx+VW-1)/CHPX);
  const y0=Math.floor(cy/CHPX),y1=Math.floor((cy+VH-1)/CHPX);
  const CW=Math.ceil(MW/CH),CHh=Math.ceil(MH/CH);
- for(let cyy=y0-1;cyy<=y1+1;cyy++)for(let cxx=x0-1;cxx<=x1+1;cxx++){
+ /* Visibles: se dibujan ya (si falta uno, se pinta; la precarga de
+    abajo hace que en movimiento normal nunca falte). */
+ for(let cyy=y0;cyy<=y1;cyy++)for(let cxx=x0;cxx<=x1;cxx++){
   if(cxx<0||cyy<0||cxx>=CW||cyy>=CHh)continue;
-  const vis=cxx>=x0&&cxx<=x1&&cyy>=y0&&cyy<=y1;
-  let e;
-  if(vis)e=getChunk(cxx,cyy);
-  else{
-   e=chunkCache.get(cxx+','+cyy);
-   if(!e){
-    if(_chunkGenBudget<=0)continue;
-    _chunkGenBudget--;
-    e=getChunk(cxx,cyy);
-   }
-  }
-  if(vis)X.drawImage(e.cv,cxx*CHPX-cx,cyy*CHPX-cy);
+  const e=getChunk(cxx,cyy);
+  X.drawImage(e.cv,cxx*CHPX-cx,cyy*CHPX-cy);
  }
- /* Corona extra en la dirección de movimiento: adelanta los trozos que
-    se verán enseguida al correr o hacer dash, con el mismo presupuesto. */
- if(_chunkGenBudget>0&&P&&(P.mvx||P.mvy)){
-  const sx=P.mvx>0?x1+2:P.mvx<0?x0-2:-1,sy=P.mvy>0?y1+2:P.mvy<0?y0-2:-1;
-  for(let cyy=y0-1;cyy<=y1+1&&_chunkGenBudget>0;cyy++)if(sx>=0&&sx<CW&&cyy>=0&&cyy<CHh&&!chunkCache.get(sx+','+cyy)){_chunkGenBudget--;getChunk(sx,cyy)}
-  for(let cxx=x0-1;cxx<=x1+1&&_chunkGenBudget>0;cxx++)if(sy>=0&&sy<CHh&&cxx>=0&&cxx<CW&&!chunkCache.get(cxx+','+sy)){_chunkGenBudget--;getChunk(cxx,sy)}
+ /* Precarga (2026-12-15, FPS supervelocidad DIOS): antes el anillo se
+    generaba en orden de filas con presupuesto fijo de 2 por frame, así
+    que gastaba el presupuesto detrás/arriba y el trozo que entraba en
+    pantalla nacía dentro del frame (tirón continuo a FAST/ULTRA/
+    EXTREME). Ahora manda la dirección de movimiento: primero dos
+    columnas/filas por delante, luego el anillo cercano, con
+    presupuesto por TIEMPO (no generar de más en un frame) y tope de
+    trozos. Mismo arte exacto: solo cambia cuándo se pinta cada trozo. */
+ const mvx=P?(P.mvx||0):0,mvy=P?(P.mvy||0):0;
+ const cand=[];
+ for(let cyy=y0-2;cyy<=y1+2;cyy++)for(let cxx=x0-2;cxx<=x1+2;cxx++){
+  if(cxx<0||cyy<0||cxx>=CW||cyy>=CHh)continue;
+  if(cxx>=x0&&cxx<=x1&&cyy>=y0&&cyy<=y1)continue;
+  if(chunkCache.get(cxx+','+cyy))continue;
+  const dx=cxx<x0?x0-cxx:cxx>x1?cxx-x1:0;
+  const dy=cyy<y0?y0-cyy:cyy>y1?cyy-y1:0;
+  const ahead=(mvx>0&&cxx>x1?2:mvx<0&&cxx<x0?2:0)+(mvy>0&&cyy>y1?2:mvy<0&&cyy<y0?2:0);
+  cand.push([ahead,Math.max(dx,dy),cxx,cyy]);
+ }
+ cand.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ _chunkGenBudget=6;
+ const t0=performance.now();
+ for(const c of cand){
+  if(_chunkGenBudget<=0)break;
+  if(_chunkGenBudget<6&&performance.now()-t0>3)break; /* al menos uno por frame */
+  _chunkGenBudget--;getChunk(c[2],c[3]);
  }
 }
 /* Sangre persistente (antes el lienzo stC): una lista de manchas; solo se
