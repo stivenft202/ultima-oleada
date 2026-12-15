@@ -1,3 +1,8 @@
+2026-12-15 13:44:46
+- Mapa grande: lo que sobra a los lados ya no se ve negro sino del color del mar, y la isla se estira en horizontal para verse como rectángulo tipo 16:9, sin abusar
+- Mapa grande: el acercamiento con la ruedita llega solo al 50% de lo de antes, y siempre se abre con el zoom lo más alejado aunque antes lo hubieras acercado
+- Mapa grande: arrastrar por el label MAPA o por la ventana ya no muestra el selector rectangular azul de Windows
+
 2026-12-15 11:26:24
 - Mapa grande: fuera el texto «Terreno completo...», título MAPA centrado arriba y la ayuda de controles en un cuadrado mediano abajo a la derecha del mapa
 
@@ -5,8 +10,3 @@
 - Mapa grande con la tecla M (reasignable; el silencio pasa a la N) y botón MAPA: ventana grande con un margen pequeño a los lados y arriba para ver un poquito del juego detrás, terreno completo con el color exacto del minimapa y construcciones nuevas visibles con su color (muros, puertas, baldosas, mesa, horno, caja, cofre, bandera, fogata, cama y lavabo)
 - Al abrir el mapa el juego se pausa de verdad (zombis, reloj y hambre congelados) y la flechita del jugador apunta hacia donde mira su cabeza; ruedita para acercar, arrastrar para mover, M/ESC/X para cerrar
 - Sonido real de desplegar un mapa de papel al abrirlo ("Unfold a map" de Breviceps, Freesound 447931, CC0, 1,422 s)
-
-2026-12-14 19:13:30
-- Ventana del horno: fuera el texto largo; mini inventario pegado a la derecha con los minerales y el carbón que tengas, ya no arriba de las ranuras de fundición
-- El requisito de cada mineral solo sale al ponerlo en el horno, debajo de las ranuras en letra pequeña, con el icono del carbón, cuánto tienes y cuánto falta
-- El botón «Fundir» solo se activa cuando cuentas con todo lo requerido (menas y carbón)

@@ -2703,8 +2703,14 @@ function drawMinimap(){
    Abrir el mapa PAUSA el juego de verdad (main.js no llama upd ni
    pad): zombis, reloj y hambre quedan congelados. La flechita del
    jugador apunta hacia donde mira su cabeza (aim), no hacia donde
-   caminó. Ruedita acerca, arrastrar mueve, M/ESC/X cierran. */
-let bigMapOpen=false,bigMapZoom=2.5,bigMapCX=0,bigMapCY=0,bigMapView=null;
+   caminó. Ruedita acerca, arrastrar mueve, M/ESC/X cierran.
+   Correcciones 2026-12-15 (Stiven): lo que sobra a los lados es mar
+   (mismo color del agua del minimapa, no negro), la isla se estira
+   en horizontal x1,5 para leerse como rectángulo 16:9 sin abusar,
+   el acercamiento máximo es la mitad del de antes (zoom 7, no 14)
+   y SIEMPRE se abre con el zoom lo más alejado (zoom 1, isla entera),
+   aunque antes se hubiera acercado. */
+let bigMapOpen=false,bigMapZoom=1,bigMapCX=0,bigMapCY=0,bigMapView=null;
 let _bigMapBase=null,_bigMapDrag=null;
 function bigMapBuildBase(){
  const surf=((inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))&&surfaceState)
@@ -2726,20 +2732,21 @@ function drawBigMap(){
  const W=Math.max(320,Math.round(cv.clientWidth*dpr)),H=Math.max(240,Math.round(cv.clientHeight*dpr));
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
- g.fillStyle='#241a12';g.fillRect(0,0,W,H);
+ /* Lo que sobra es mar: mismo color exacto del agua del minimapa. */
+ g.fillStyle='#35618e';g.fillRect(0,0,W,H);
  const base=_bigMapBase||bigMapBuildBase();
- const fit=Math.min(W/base.width,H/base.height)*.99;
- const scale=fit*bigMapZoom;
+ bigMapZoom=Math.max(1,Math.min(7,bigMapZoom)); /* acercamiento máx: mitad del anterior */
+ const fitY=H/base.height*.99;
+ const stretch=Math.min(1.5,(W/base.width)/fitY); /* rectángulo tipo 16:9, sin abusar */
+ const scaleY=fitY*bigMapZoom,scaleX=scaleY*stretch,scale=scaleY;
  bigMapCX=Math.max(-30,Math.min(base.width+30,bigMapCX));
  bigMapCY=Math.max(-30,Math.min(base.height+30,bigMapCY));
- const dx=W/2-(bigMapCX+.5)*scale,dy=H/2-(bigMapCY+.5)*scale;
- bigMapView={scale:scale,dx:dx,dy:dy,W:W,H:H};
- g.drawImage(base,dx,dy,base.width*scale,base.height*scale);
- g.strokeStyle='#b8862b';g.lineWidth=Math.max(2,dpr*1.5);
- g.strokeRect(dx,dy,base.width*scale,base.height*scale);
- const X=tx=>dx+tx*scale,Y=ty=>dy+ty*scale;
+ const dx=W/2-(bigMapCX+.5)*scaleX,dy=H/2-(bigMapCY+.5)*scaleY;
+ bigMapView={scale:scale,scaleX:scaleX,scaleY:scaleY,stretch:stretch,dx:dx,dy:dy,W:W,H:H};
+ g.drawImage(base,dx,dy,base.width*scaleX,base.height*scaleY);
+ const X=tx=>dx+tx*scaleX,Y=ty=>dy+ty*scaleY;
  const mark=(tx,ty,w,h,col,inner)=>{
-  const mw=Math.max(w*scale,6*dpr),mh=Math.max(h*scale,6*dpr);
+  const mw=Math.max(w*scaleX,6*dpr),mh=Math.max(h*scaleY,6*dpr);
   const cx=X(tx+w/2),cy=Y(ty+h/2);
   if(cx<-20||cy<-20||cx>W+20||cy>H+20)return;
   g.fillStyle='#2a1a0c';g.fillRect(cx-mw/2-1,cy-mh/2-1,mw+2,mh+2);
@@ -2786,7 +2793,7 @@ function drawBigMap(){
  if(!inCave&&typeof Z!=='undefined'){g.fillStyle='#e02b20';
   for(const z of Z){const cx=X(z.x/T),cy=Y(z.y/T);
    if(cx<-10||cy<-10||cx>W+10||cy>H+10)continue;
-   g.beginPath();g.arc(cx,cy,Math.max(2.5*dpr,scale*.45),0,7);g.fill()}}
+   g.beginPath();g.arc(cx,cy,Math.max(2.5*dpr,scaleY*.45),0,7);g.fill()}}
  /* Banderita roja de referencia, solo si ya se pasó por esa zona. */
  if(mmRef&&!inCave&&mmRef.seen){
   const sx=X(mmRef.tx+.5),sy=Y(mmRef.ty+.5),u=dpr;
@@ -2808,8 +2815,9 @@ function openBigMap(){
  if(typeof hideGameTooltips==='function')hideGameTooltips();
  ['mmRefQuit','mmBaseTip'].forEach(id=>{const el=$(id);if(el)el.style.display='none'});
  bigMapOpen=true;
- bigMapCX=Math.floor(P.x/T);bigMapCY=Math.floor(P.y/T);bigMapZoom=6;
+ bigMapZoom=1; /* siempre lo más alejado al abrir, aunque antes se acercara */
  bigMapBuildBase(); /* terreno y construcciones de ahora mismo */
+ bigMapCX=_bigMapBase.width/2-.5;bigMapCY=_bigMapBase.height/2-.5;
  const el=$('bigMap');if(el)el.hidden=false;
  if(typeof playAU==='function')playAU('mapaAbrir',.9); /* pergamino real */
  drawBigMap();return true}
@@ -2823,29 +2831,35 @@ function toggleBigMap(){return bigMapOpen?closeBigMap():openBigMap()}
  if(btn){btn.addEventListener('mousedown',e=>e.stopPropagation());
   btn.onclick=e=>{e.stopPropagation();toggleBigMap()}}
  if(close)close.onclick=e=>{e.stopPropagation();closeBigMap()};
- if(ov)ov.addEventListener('mousedown',e=>{e.stopPropagation();
-  if(e.target===ov)closeBigMap()}); /* clic en el margen cierra */
+ if(ov){ov.addEventListener('mousedown',e=>{e.stopPropagation();
+   /* Sin selector azul de Windows al arrastrar por el label o la ventana:
+      nada de selección de texto en todo el mapa (2026-12-15). */
+   if(e.target!==close)e.preventDefault();
+   if(e.target===ov)closeBigMap()}); /* clic en el margen cierra */
+  ov.addEventListener('selectstart',e=>e.preventDefault());
+  ov.addEventListener('dragstart',e=>e.preventDefault());}
  if(cv){
   cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();
    if(!bigMapOpen||!bigMapView)return;
    const r=cv.getBoundingClientRect(),dpr=cv.width/r.width;
    const mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr;
-   const tx=(mx-bigMapView.dx)/bigMapView.scale-.5;
-   const ty=(my-bigMapView.dy)/bigMapView.scale-.5;
-   bigMapZoom=Math.max(1,Math.min(14,bigMapZoom*Math.exp(-e.deltaY*.0016)));
-   const fit=Math.min(bigMapView.W/(_bigMapBase?_bigMapBase.width:600),
-                      bigMapView.H/(_bigMapBase?_bigMapBase.height:600))*.99;
-   const ns=fit*bigMapZoom;
-   bigMapCX=tx-(mx-bigMapView.W/2)/ns;
-   bigMapCY=ty-(my-bigMapView.H/2)/ns;
+   const tx=(mx-bigMapView.dx)/bigMapView.scaleX-.5;
+   const ty=(my-bigMapView.dy)/bigMapView.scaleY-.5;
+   bigMapZoom=Math.max(1,Math.min(7,bigMapZoom*Math.exp(-e.deltaY*.0016)));
+   const bw=_bigMapBase?_bigMapBase.width:600,bh=_bigMapBase?_bigMapBase.height:600;
+   const fitY=bigMapView.H/bh*.99;
+   const stretch=Math.min(1.5,(bigMapView.W/bw)/fitY);
+   const nsY=fitY*bigMapZoom,nsX=nsY*stretch;
+   bigMapCX=tx-(mx-bigMapView.W/2)/nsX;
+   bigMapCY=ty-(my-bigMapView.H/2)/nsY;
    drawBigMap()},{passive:false});
   cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
    _bigMapDrag={x:e.clientX,y:e.clientY,cx:bigMapCX,cy:bigMapCY};
    try{cv.setPointerCapture(e.pointerId)}catch(err){}});
   cv.addEventListener('pointermove',e=>{if(!_bigMapDrag||!bigMapView)return;
    const r=cv.getBoundingClientRect(),dpr=cv.width/r.width;
-   bigMapCX=_bigMapDrag.cx-(e.clientX-_bigMapDrag.x)*dpr/bigMapView.scale;
-   bigMapCY=_bigMapDrag.cy-(e.clientY-_bigMapDrag.y)*dpr/bigMapView.scale;
+   bigMapCX=_bigMapDrag.cx-(e.clientX-_bigMapDrag.x)*dpr/bigMapView.scaleX;
+   bigMapCY=_bigMapDrag.cy-(e.clientY-_bigMapDrag.y)*dpr/bigMapView.scaleY;
    drawBigMap()});
   const endDrag=()=>{_bigMapDrag=null};
   cv.addEventListener('pointerup',endDrag);
