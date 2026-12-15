@@ -1,3 +1,7 @@
+2026-12-15 17:47:22
+- Iconos nuevos para los 118 objetos: pixel art uniforme en inventario, barra rápida, tienda, fabricación y mesa de trabajo
+- Armas, municiones, comida, herramientas, materiales, muros, puertas y baldosas con el mismo estilo; categorías y engranaje igual que antes
+
 2026-12-15 17:28:35
 - FPS en supervelocidades DIOS (FAST/ULTRA/EXTREME): el terreno nuevo se pinta en trozos más pequeños y se precarga hacia donde corres, sin tirones al entrar terreno en pantalla
 - Mismo arte y misma lógica: solo cambia cuándo y cómo de rápido se pinta cada trozo del mapa
@@ -5,9 +9,3 @@
 2026-12-15 17:01:31
 - Sin puentes en todo el mapa: el río y el arroyo quedan como agua continua y se rodean por sus extremos
 - Las partidas guardadas no se rompen: si estabas de pie sobre un puente viejo, al cargar apareces en la orilla caminable más cercana; las partidas viejas 600 siguen en 600
-
-2026-12-15 16:44:45
-- Mapa grande: el azul del mar de adentro y el de afuera ahora es un solo tono continuo, sin corte entre dos azules
-- Sin líneas rectas ni tiles sueltos en ninguna transición de bioma (verde-playa, verde-radiactiva, desierto, pantano, jungla, ruinas): bordes en curva irregular con pincel de campo continuo, espuma y orillas suaves, río ácido en degradado sin cuadrado
-- Minimapa y mapa grande coherentes con el terreno: lago azul, solo las pozas de pantano moradas, pantano café-oliva con musgo, ciudad y radiactiva con su color real
-- Sonido ambiental del mar realista: oleaje real en bucle que suena fuerte en la playa y se apaga suave tierra adentro; con lluvia baja para no taparla

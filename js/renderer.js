@@ -306,9 +306,14 @@ function radPuddleSheet(){
  _radPuddleSheet=cv;return cv;
 }
 function _radPoolPath(p,sx,sy,scale,t){
+ /* Contorno FIJO (2026-12-15, captura de Stiven: el charco encerrado
+    rotaba sobre su eje en todo momento, parecía vivo). La causa era
+    sumar t*.35 a la fase de ondulación: los lóbulos viajaban alrededor
+    y la silueta giraba sin parar. Ahora la forma es la misma siempre;
+    lo que se anima es solo burbujas, ondas y vetas interiores. */
  const N=56,pts=[];
  for(let i=0;i<N;i++){const ang=i/N*6.283185307;
-  let wob=1;for(const q of (p.w||[]))wob+=q[1]*Math.sin(q[0]*ang+q[2]+t*.35);
+  let wob=1;for(const q of (p.w||[]))wob+=q[1]*Math.sin(q[0]*ang+q[2]);
   const lx=Math.cos(ang)*p.rx*T*wob*scale,ly=Math.sin(ang)*p.ry*T*wob*scale;
   const ca=Math.cos(p.rot||0),sa=Math.sin(p.rot||0);
   pts.push([sx+lx*ca-ly*sa,sy+lx*sa+ly*ca])}
@@ -386,6 +391,32 @@ function drawRadPools(cx,cy){
    X.fillStyle='rgba(244,255,176,.92)';X.beginPath();X.arc(px,py,1.3,0,6.283);X.fill();
    if(k%3===0){X.fillStyle='rgba(214,224,74,.75)';
     X.beginPath();X.arc(px+7,py+4,1.6,0,6.283);X.fill()}
+  }
+  X.restore();
+  /* Borde 3 en el charco radiactivo: juncos/raíces amarillo-oliva
+     fijos alrededor del contorno (no rotan con la animación). */
+  X.save();X.lineCap='round';
+  for(let k=0;k<30;k++){
+   const h=hsU(seed%997,k,6640),h2=hsU(seed%991,k,6641);
+   if(h<.32)continue;
+   const ang=k/30*6.283185307+h2*.12;
+   let wob=1;for(const q of (p.w||[]))wob+=q[1]*Math.sin(q[0]*ang+q[2]);
+   const lx=Math.cos(ang)*p.rx*T*wob,ly=Math.sin(ang)*p.ry*T*wob;
+   const ca=Math.cos(p.rot||0),sa=Math.sin(p.rot||0);
+   const bx=sx+lx*ca-ly*sa,by=sy+lx*sa+ly*ca;
+   const nx=Math.cos(ang),ny=Math.sin(ang);
+   X.strokeStyle='rgba(96,72,34,.7)';X.lineWidth=1.2;
+   X.beginPath();X.moveTo(bx,by);
+   X.quadraticCurveTo(bx-nx*4,by-ny*4+1,bx-nx*8,by-ny*8+2);X.stroke();
+   const blades=3+((h2*3)|0);
+   for(let j=0;j<blades;j++){
+    const bh=hsU(seed%983,k*7+j,6642);
+    const lean=(bh-.5)*6,hh=6+bh*8;
+    X.strokeStyle=['#8a8a3a','#a8a04a','#6f7a34'][(k+j)%3];X.lineWidth=1.4;
+    X.beginPath();X.moveTo(bx+(j-1)*2,by);
+    X.quadraticCurveTo(bx+(j-1)*2+lean*.4,by-hh*.6,bx+(j-1)*2+lean,by-hh);
+    X.stroke();
+   }
   }
   X.restore();
   /* ondas Pixelbolt en 3 puntos */
