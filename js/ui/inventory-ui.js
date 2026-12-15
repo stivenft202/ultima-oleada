@@ -55,7 +55,7 @@ if(id==='flechas')return{n:'VIROTES DE BALLESTA',d:'Virotes para la ballesta · 
  if(id==='mechero')return{n:'MECHERO'+((typeof P!=='undefined'&&P&&P.mecheroOn)?' · ENCENDIDO':' · APAGADO'),d:'Encender fuentes o iluminar entorno.<br>Clic en su ranura en mano para encenderlo o apagarlo'};
  if(id==='llaveBunker')return{n:'LLAVE DE LA CERCA',d:'Abre la puerta de metal de la cerca norte del búnker · Se gasta al abrir'};
  if(id==='tarjetaAcceso')return{n:'TARJETA DE ACCESO',d:'Abre la armería del búnker'};
- if(id==='antiRads')return{n:'ANTI-RADS',d:'Reduce el nivel de radiación en un 80%'};
+ if(id==='antiRads')return{n:'ANTI-RADS',d:'Reduce el nivel de radiación en 80 puntos'};
  if(id==='granada')return{n:'GRANADA VERDE',d:'Equípala en una mano · Clic para apuntar con la parábola y clic en el suelo para tirarla · Explota a los 1,5 s · Aléjate: también te daña si estás pegado'};
  if(id==='balasPistola')return{n:'BALAS DE PISTOLA',d:'Munición para la pistola'};
  if(id==='cartuchosEscopeta')return{n:'CARTUCHOS DE ESCOPETA',d:'Munición para la escopeta'};
@@ -146,7 +146,7 @@ function useItem(id){
  if(id==='antiRads'){
   if(invCount(id)<=0)return;
   if((P.rad||0)<=1){sErr();toast('No tienes nivel de radiación');return}
-  P.rad=P.rad*0.2; /* reduce el 80% de la radiación actual */
+  P.rad=Math.max(0,P.rad-80); /* resta 80 puntos, no un porcentaje */
   if(P.rad<50)P.radMax=Math.min(P.radMax||0,49); /* bajo 50 deja de dañar y puede bajar sola */
   invRemove(id,1);P.useT=.5;P.useKind='med';toast('ANTI-RADS usado');sRel();return}
  if(FRUIT_EAT[id]){if(invCount(id)<=0)return;if(gameMode==='supervivencia'&&P.hp>=100&&(P.hunger===undefined?100:P.hunger)>=100){sErr();showSign('SALUD Y HAMBRE AL MÁXIMO',P.x,P.y-44,2600);return} /* solo bloquea con salud Y hambre al 100%: con hambre llena igual cura (2026-12-13) */const fe=FRUIT_EAT[id];if(gameMode==='oleadas')P.hp=Math.min(100,P.hp+fe[0]);else{P.hunger=Math.min(100,(P.hunger===undefined?100:P.hunger)+fe[0]);P.hp=Math.min(100,P.hp+fe[1])}invRemove(id,1);P.useT=.4;P.useKind='med';toast(hbItem(id).n+' comida');sRel();return}

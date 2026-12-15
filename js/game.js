@@ -218,12 +218,18 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('t
      100) mientras no baje de 50.
    - Si el tope fue <=49 baja sola muy despacio: curarse del todo en
      12 h de juego (fácil) / 18 h (normal) / 24 h (difícil). Si llegó
-     a >=50 nunca baja sola (anti-rads -80% o botiquín a cero). */
+     a >=50 nunca baja sola (anti-rads -80 puntos o botiquín a cero). */
 let _radStepT=0,_radSndT=0,_radCoughT=0,_radFxT=0,_radTouchFx=false;
 function radParticles(n){
- for(let i=0;i<n;i++){const a=Math.random()*6.283,d=8+Math.random()*26;
-  Pa.push({x:P.x+Math.cos(a)*d,y:P.y-6+Math.random()*16,vx:Math.cos(a)*14,vy:-22-Math.random()*26,
-   l:.9+Math.random()*1.1,c:i%2?'#e8d84a':'#a8d83a',s:2.6+Math.random()*2.2,k:'r'})}
+ const cap=typeof Pa!=='undefined'?420:0;
+ const want=Math.max(0,Math.min(n,cap-(typeof Pa!=='undefined'?Pa.length:0)));
+ const q=(typeof fxQ!=='undefined')?fxQ:1;
+ const total=Math.max(0,Math.round(want*Math.max(.45,q)));
+ for(let i=0;i<total;i++){const a=Math.random()*6.283,d=8+Math.random()*30;
+  Pa.push({x:P.x+Math.cos(a)*d,y:P.y-4+Math.random()*18,
+   vx:Math.cos(a)*13-Math.sin(a)*9,vy:-20-Math.random()*28,
+   l:.95+Math.random()*1.25,c:i%3===0?'#f4ffb0':i%2?'#e8d84a':'#a8d83a',
+   s:2.4+Math.random()*2.6,k:'r',ph:Math.random()*6.283})}
 }
 function radTick(dt){
  if(!P||gameMode!=='supervivencia')return;
@@ -482,7 +488,7 @@ const solP=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(typeof bedAt==
 /* Agua visual por píxel: el borde suave de lagos, pozas y río puede entrar
    en una baldosa de tierra; para el jugador manda lo que se ve, no solo el
    tile. Los puentes (38) y las baldosas colocadas (94-97) sí se pisan. */
-const waterPx=(x,y)=>{if(typeof inTestZone!=='undefined'&&inTestZone)return false;const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===38||(t>=94&&t<=97))return false;if(t===19||t===37||t===39||t===40||t===43||t===100)return true;if(inCave)return typeof caveRiverAt==='function'&&caveRiverAt(x,y);if(typeof LAKE!=='undefined'&&typeof lakeR==='function'){const dx=x-LAKE.cx*T,dy=y-LAKE.cy*T;if(Math.hypot(dx,dy)<lakeR(Math.atan2(dy,dx)))return true}if(typeof swampPools!=='undefined'&&typeof poolWob==='function'){for(const p of swampPools){const dx=(x/T-p.cx)/p.r,dy=(y/T-p.cy)/p.r;if(Math.abs(dx)<1.6&&Math.abs(dy)<1.6&&Math.hypot(dx,dy)<poolWob(p,Math.atan2(dy,dx)))return true}}if(typeof riverTop==='function'&&typeof riverBot==='function'&&x>=24*T&&x<=234*T&&y>riverTop(x)&&y<riverBot(x))return true;if(typeof streamRows!=='undefined'&&streamRows.length){const j=Math.floor(y/T)-streamRows[0][0];for(let jj=j-1;jj<=j+1;jj++){if(jj<0||jj>=streamRows.length)continue;const r=streamRows[jj];if(x>=r[1]*T-23&&x<(r[2]+1)*T+23)return true}}if(typeof islandR==='function'){const dx=x-islandCX,dy=y-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx)))return true}return false};
+const waterPx=(x,y)=>{if(typeof inTestZone!=='undefined'&&inTestZone)return false;const tx=Math.floor(x/T),ty=Math.floor(y/T);const t=M[ty]&&M[ty][tx];if(t===38||(t>=94&&t<=97))return false;if(t===19||t===37||t===39||t===40||t===43||t===100)return true;if(inCave)return typeof caveRiverAt==='function'&&caveRiverAt(x,y);if(typeof LAKE!=='undefined'&&typeof lakeR==='function'){const dx=x-LAKE.cx*T,dy=y-LAKE.cy*T;if(Math.hypot(dx,dy)<lakeR(Math.atan2(dy,dx)))return true}if(typeof swampPools!=='undefined'&&typeof poolWob==='function'){for(const p of swampPools){const dx=(x/T-p.cx)/p.r,dy=(y/T-p.cy)/p.r;if(Math.abs(dx)<1.6&&Math.abs(dy)<1.6&&Math.hypot(dx,dy)<poolWob(p,Math.atan2(dy,dx)))return true}}if(typeof riverTop==='function'&&typeof riverBot==='function'&&x>=24*MAPK*T&&x<=234*MAPK*T&&y>riverTop(x)&&y<riverBot(x))return true;if(typeof streamRows!=='undefined'&&streamRows.length){const j=Math.floor(y/T)-streamRows[0][0];for(let jj=j-1;jj<=j+1;jj++){if(jj<0||jj>=streamRows.length)continue;const r=streamRows[jj];if(x>=r[1]*T-23&&x<(r[2]+1)*T+23)return true}}if(typeof MAPN!=='undefined'&&MAPN>600&&typeof coastFieldAtPx==='function'&&coastField)return coastFieldAtPx(x,y)<=0;if(typeof islandR==='function'){const dx=x-islandCX,dy=y-islandCY;if(Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx)))return true}return false};
 /* Los pies del sprite llegan hasta y+22: si un pie tocaría agua, no avanza. */
 const blkP=(x,y)=>solP(x-6,y-5)||solP(x+6,y-5)||solP(x-6,y+2)||solP(x+6,y+2)||waterPx(x-6,y+16)||waterPx(x+6,y+16)||waterPx(x-6,y+21)||waterPx(x,y+21)||waterPx(x+6,y+21);
 const mv=(e,dx,dy)=>{const b=(e===P&&godMode&&godNoclip)?(e.x+dx<0||e.y+dy<0||e.x+dx>=MW*T||e.y+dy>=MH*T):(e===P?blkP(e.x+dx,e.y+dy):blk(e.x+dx,e.y+dy));if(!b){e.x+=dx;e.y+=dy;return 1}return 0};
