@@ -1969,19 +1969,31 @@ function drawSeaFoam(cx,cy){
   if(tr===trains[0])_seaFoamStats.reach=Math.round(baseReach*10)/10;
   const ptAt=(v,extra)=>{const wob=Math.sin(v.i*.55-t*1.7)*2.6+Math.sin(v.i*.17+t*.9)*2;
    const r=baseReach+wob+extra;return[v.sx+v.nx*r,v.sy+v.ny*r]};
+  /* Curvas suaves por puntos medios (2026-12-15): unir los puntos de
+     costa con lineTo dejaba esquinas angulares en la espuma; ahora
+     banda mojada, encaje y frente van con cuadráticas, sin rectos
+     ni esquinas, siguiendo la curva real de la costa. */
+  const strokeSmooth=(pts)=>{
+   if(pts.length<2)return;
+   X.beginPath();
+   X.moveTo((pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2);
+   for(let k=1;k<pts.length-1;k++)
+    X.quadraticCurveTo(pts[k][0],pts[k][1],(pts[k][0]+pts[k+1][0])/2,(pts[k][1]+pts[k+1][1])/2);
+   X.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+   X.stroke()};
+  const runs=(extra)=>{
+   const out=[];let cur=[],lastI=-99;
+   for(const v of vis){
+    if(cur.length&&v.i-lastI>3){out.push(cur);cur=[]}
+    cur.push(ptAt(v,extra));lastI=v.i}
+   if(cur.length)out.push(cur);return out};
   /* arena mojada tras el frente: banda ancha translúcida */
   X.strokeStyle='rgba(96,110,96,'+tr.wet+')';X.lineWidth=15;X.setLineDash([]);
-  X.beginPath();let started=false,lastI=-99;
-  for(const v of vis){const q=ptAt(v,-7);
-   if(!started||v.i-lastI>3){X.moveTo(q[0],q[1]);started=true}else X.lineTo(q[0],q[1]);lastI=v.i}
-  X.stroke();
+  for(const r of runs(-7))strokeSmooth(r);
   /* encaje que queda al retirarse: línea punteada detrás del frente */
   X.strokeStyle='rgba(235,248,252,.42)';X.lineWidth=3;X.setLineDash([7,6,3,9]);
   X.lineDashOffset=-t*14;
-  X.beginPath();started=false;lastI=-99;
-  for(const v of vis){const q=ptAt(v,-6);
-   if(!started||v.i-lastI>3){X.moveTo(q[0],q[1]);started=true}else X.lineTo(q[0],q[1]);lastI=v.i}
-  X.stroke();
+  for(const r of runs(-6))strokeSmooth(r);
   /* frente de espuma por tramos: alfa que viaja a lo largo de la costa */
   X.setLineDash([26,7,9,13]);X.lineDashOffset=-t*22;
   const CH=5;
@@ -1992,9 +2004,8 @@ function drawSeaFoam(cx,cy){
    const travel=.55+.45*Math.sin(mid.i*.32-t*2.4);
    X.strokeStyle='rgba(244,251,253,'+(tr.front*travel).toFixed(3)+')';
    X.lineWidth=3.4;
-   X.beginPath();
-   seg.forEach((v,k)=>{const q=ptAt(v,0);if(k===0)X.moveTo(q[0],q[1]);else X.lineTo(q[0],q[1])});
-   X.stroke();_seaFoamStats.chunks++;
+   strokeSmooth(seg.map(v=>ptAt(v,0)));
+   _seaFoamStats.chunks++;
   }
  }
  X.setLineDash([]);
@@ -2042,7 +2053,10 @@ function drawWaterShimmer(cx,cy){
  for(let ty=ty0;ty<=ty1&&n<520;ty++)for(let tx=tx0;tx<=tx1&&n<520;tx++){
   const tt=M[ty][tx];if(!isWater(tt))continue;
   const river=tt===37||tt===39;
-  const acid=BM&&BM[ty*MW+tx]===7;
+  /* Ácido por influencia continua (2026-12-15): el brillo/circulitos
+     ya no se cortan en el borde del tile BM7. */
+  const acidInf=(typeof radInfAt==='function')?radInfAt(tx,ty):0;
+  const acid=acidInf>.16;
   const col=acid?'240,255,170':(tt===40||tt===100)?'216,180,255':'198,232,252';
   /* vetas de corriente / ondulación: 3 por tile, se desplazan y
      respiran; en el río corren más rápido y más largas */
@@ -2100,7 +2114,7 @@ function drawWaterShimmer(cx,cy){
    for(let s2=0;s2<4;s2++){
     const ph3=(t*.55+hsU(tx*3+s2,ty*3+d,1020+d*7+s2))%1;
     const a3=.5*Math.sin(ph3*Math.PI);if(a3<.06)continue;
-    const off=2+ph3*5; /* la espuma entra y sale */
+    const off=2+ph3*5+(vnoise((tx*T+s2*7)/20,(ty*T+d*9)/20,1080)-.5)*7; /* entra y sale ondulada, sin fila recta */
     let px,py;
     if(d===0){px=tx*T+4+s2*7+hsU(tx,ty,1030+s2)*3-cx;py=ty*T+off-cy}
     else if(d===1){px=tx*T+4+s2*7+hsU(tx,ty,1030+s2)*3-cx;py=ty*T+T-off-2-cy}
@@ -2697,8 +2711,14 @@ function mmMarkExplored(px,py){if(inCave||(typeof inBunker!=='undefined'&&inBunk
 function mmIsExplored(tx,ty,px,py){return Math.hypot(tx-px,ty-py)<=15||mmExplored.has(Math.floor(tx/5)+','+Math.floor(ty/5))}
 const MM_RADII=[18,36,72];
 function mmTileColor(tx,ty){
+ /* Fuera del mapa es mar (antes el índice BM se salía y podía salir
+    hierba en la esquina del minimapa). */
+ if(tx<0||ty<0||tx>=MW||ty>=MH)return'#20598e';
  const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;
  const bm=BM?BM[ty*MW+tx]:0;
+ const _rgbOf=c=>c[0]==='#'?[(parseInt(c.slice(1),16)>>16)&255,(parseInt(c.slice(1),16)>>8)&255,parseInt(c.slice(1),16)&255]:c.match(/\d+/g).map(Number);
+ const _mix=(a,b,f)=>{const A=_rgbOf(a),B=_rgbOf(b);
+  return 'rgb('+Math.round(A[0]+(B[0]-A[0])*f)+','+Math.round(A[1]+(B[1]-A[1])*f)+','+Math.round(A[2]+(B[2]-A[2])*f)+')'};
  if(typeof inBunker!=='undefined'&&inBunker){return({111:'#8a8f88',112:'#2c2f33',113:'#ffcf3f',114:'#d9c9a0',115:'#c89858',116:'#5a6a4a',117:'#ffd75e',118:'#7ae08a',119:'#ff8c1a',120:'#efe0bd',125:'#ffe98a',126:'#d9b13b'})[t]||'#2c2f33'}
  if(inCave){if(t===99)return'#d9a441';if(t===82)return'#6b5a43';return'#241a12'}
  if(t===109)return'#565b61';if(t===110)return'#efe0bd';if(t===122)return'#8a8174';if(t===121)return'#9aa0a8';if(t===123)return'#ffd166';if(t===124)return'#7ae08a';
@@ -2711,9 +2731,15 @@ function mmTileColor(tx,ty){
   }
   return'#20598e';
  }
- if(t===37||t===39||t===43)return bm===7?'#8fd94f':(t===39?'#54b8e8':'#2f7fc4');
- if(t===40)return bm===7?'#8fd94f':'#7a4fa3';
- if(t===100)return bm===7?'#8fd94f':'#2e8a5a';
+ /* Aguas con su color REAL del terreno (Stiven 2026-12-15): lago y
+    arroyo azules como se ven jugando, río azul, cascada celeste y
+    SOLO las pozas del pantano moradas; el manglar vive en esa agua
+    morada, así que su tile también es morado en minimapa/mapa. */
+ if(t===37)return bm===7?'#7fc94e':'#2f7fc4';
+ if(t===39)return bm===7?'#a8e85e':'#54b8e8';
+ if(t===43)return bm===7?'#7fc94e':'#2a6fb4';
+ if(t===40||t===100)return bm===7?'#7fc94e':'#7a4fa3';
+ if(t===38)return'#8a5f30'; /* puente de madera, como en el terreno */
  if(t===98||t===99)return'#d9a441';
  if(t===90||t===92){const _m=(typeof wallMatAt==='function')?wallMatAt(tx,ty):'madera';
    return t===92?({madera:'#d8a868',piedra:'#c8c0b0',ladrillo:'#f09a6a',hierro:'#8a8a96'}[_m]||'#d8a868')
@@ -2730,12 +2756,21 @@ function mmTileColor(tx,ty){
   return bm===3?'#145c34':bm===4?'#1e5c38':bm===5?'#2e6b4a':bm===1?'#6b7a3a':'#2e7a3c';
  if(t===129)return'#b8e83e';if(t===127)return'#a8904a';if(t===128)return'#85683c';
  if(t===130)return'#8a7f72';if(t===131)return'#655c50';
- if(bm===7)return'#b0a03e';
- if(bm===6)return'#9a6f42';
- if(t===20)return'#ecd29a';
- if(t===32)return'#e0bd72';
- if(t===1||t===13||t===58||t===59||t===60)return'#b08d5e';
- if(t===41||bm===5)return'#7a5a3a';
+ if(t===20)return'#e2c078'; /* arena de playa del terreno */
+ if(t===32)return typeof drySoilColAt==='function'?drySoilColAt(tx*T+16,ty*T+16,'sand'):'#e0bd72';
+ if(t===1||t===13||t===58||t===59||t===60)return'#6b5a42'; /* sendero/tierra reales */
+ /* Ciudad con su color real (antes caía a hierba de pradera). */
+ if(t===11||t===14||t===15||t===56||t===57||t===61||t===62||t===63)return'#3a3a3e';
+ if(t===44||t===34||t===35||t===36||t===45||t===46||t===47||t===51||t===52||t===53||t===54||t===55||t===60||t===64||t===65)return'#8a8a82';
+ if(t===48)return'#9a8f7a';if(t===49)return'#a89a80';if(t===50)return'#7a7a72';
+ if(t===12||t===16)return'#7a7264';
+ /* Pantano: café-oliva real del terreno mezclado con musgo verde
+    para que se lea pantano y no café seco; pozas moradas arriba. */
+ if(t===41||bm===5)return typeof drySoilColAt==='function'?_mix('#3f5a34',drySoilColAt(tx*T+16,ty*T+16,'swamp'),.62):'#4e4633';
+ /* Radiactiva y ruinas con el suelo seco continuo real del terreno,
+    no un color plano inventado. */
+ if(bm===7)return typeof drySoilColAt==='function'?drySoilColAt(tx*T+16,ty*T+16,'rad'):'#8a7648';
+ if(bm===6)return typeof drySoilColAt==='function'?drySoilColAt(tx*T+16,ty*T+16,'dirt'):'#6b5a42';
  const h=hs(tx,ty,777);
  if(bm===3)return h<.33?'#27a35c':h<.66?'#1f9250':'#32b468';
  if(bm===4)return h<.33?'#2f6b46':h<.66?'#285c3c':'#387a50';
@@ -2914,6 +2949,11 @@ function drawMinimap(){
    color de la primera) y Cuevas (cuadrado amarillo). */
 let bigMapOpen=false,bigMapZoom=1,bigMapCX=0,bigMapCY=0,bigMapView=null;
 let _bigMapBase=null,_bigMapDrag=null;
+/* Mar del mapa grande en UN solo tono continuo (Stiven 2026-12-15):
+   el azul de dentro y el de fuera (lo que sobra a los lados) son el
+   mismo, sin corte rectangular visible. El minimapa conserva su
+   degradado por profundidad; en el mapa grande manda la continuidad. */
+const BIGMAP_SEA='#174a7c';
 function bigMapBuildBase(){
  const surf=((inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))&&surfaceState)
   ?{M:surfaceState.M,MW:surfaceState.MW,MH:surfaceState.MH,BM:surfaceState.BM}
@@ -2924,7 +2964,7 @@ function bigMapBuildBase(){
  const _M=M,_MW=MW,_MH=MH,_BM=BM,_cave=inCave,_bunk=(typeof inBunker!=='undefined')?inBunker:false;
  try{M=surf.M;MW=surf.MW;MH=surf.MH;BM=surf.BM;inCave=false;if(typeof inBunker!=='undefined')inBunker=false;
   for(let ty=0;ty<surf.MH;ty++)for(let tx=0;tx<surf.MW;tx++){
-   g.fillStyle=mmTileColor(tx,ty);
+   g.fillStyle=surf.M[ty][tx]===19?BIGMAP_SEA:mmTileColor(tx,ty);
    g.fillRect(tx,ty,1,1)}
  }finally{M=_M;MW=_MW;MH=_MH;BM=_BM;inCave=_cave;if(typeof inBunker!=='undefined')inBunker=_bunk}
  _bigMapBase=cv;return cv}
@@ -2946,10 +2986,9 @@ function drawBigMap(){
  const W=Math.max(320,Math.round(cv.clientWidth*dpr)),H=Math.max(240,Math.round(cv.clientHeight*dpr));
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
- /* Lo que sobra es mar con degradado azul oscuro, como el terreno. */
- {const sg=g.createLinearGradient(0,0,W*.35,H);
-  sg.addColorStop(0,'#0f3560');sg.addColorStop(.55,'#174a7c');sg.addColorStop(1,'#1d5a8f');
-  g.fillStyle=sg;g.fillRect(0,0,W,H)}
+ /* Lo que sobra es el MISMO azul del mar de dentro: un solo tono
+    continuo, sin corte (antes degradado distinto = dos azules). */
+ g.fillStyle=BIGMAP_SEA;g.fillRect(0,0,W,H);
  const base=_bigMapBase||bigMapBuildBase();
  bigMapZoom=Math.max(1,Math.min(7,bigMapZoom)); /* acercamiento máx: mitad del anterior */
  const fitY=H/base.height*.99;

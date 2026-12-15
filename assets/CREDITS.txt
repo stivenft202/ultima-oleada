@@ -38,6 +38,16 @@ Ashe Kirk / Owlish Media). Loop real de 42 s con crossfade
 (assets/audio/ambient/grillos_noche.ogg), preparado desde la vista
 previa HQ de Freesound.
 
+Mar / playa: "Ambiance_Ocean_Ribeira_Grande_Loop_Stereo_02" de
+Nox_Sound (Freesound 829629),
+https://freesound.org/people/Nox_Sound/sounds/829629/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-15.
+Oleaje costero real grabado en Ribeira Grande, São Miguel (Sony PCM
+D100), sin gaviotas ni voces, pensado como loop. Loop de 57 s con
+crossfade de 3 s (assets/audio/ambient/mar_playa.ogg), preparado
+desde la vista previa HQ de Freesound. El crédito no es obligatorio;
+se registra igual.
+
 Meteorito (2026-12-12):
 - Entrada: "meteor flyby" de humanoide9000 (Freesound 329029),
   https://freesound.org/people/humanoide9000/sounds/329029/

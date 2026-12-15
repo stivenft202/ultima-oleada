@@ -60,7 +60,7 @@ function sandW(a){let w=115;for(const q of sandWaves)w+=q[1]*Math.sin(q[0]*a+q[2
    suelo de los tiles junto a la playa. */
 function smoothClosedPath(c,pts){const n=pts.length;if(n<3)return;const mx=(pts[n-1][0]+pts[0][0])/2,my=(pts[n-1][1]+pts[0][1])/2;c.moveTo(mx,my);for(let i=0;i<n;i++){const q=pts[i],r=pts[(i+1)%n];c.quadraticCurveTo(q[0],q[1],(q[0]+r[0])/2,(q[1]+r[1])/2)}c.closePath()}
 function contourPath(c,pts){c.beginPath();smoothClosedPath(c,pts)}
-function sandPath(c,frac){if(MAPN>600&&sandContours){const pts=sandContours[frac]||sandContours[1];if(pts){contourPath(c,pts);return}}const N=144,pts=[];for(let i=0;i<N;i++){const a=i/N*6.283185307,r=islandR(a)-sandW(a)*frac;pts.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}contourPath(c,pts)}
+function sandPath(c,frac,raw){if(MAPN>600&&sandContours){const pts=sandContours[frac]||sandContours[1];if(pts){if(raw)smoothClosedPath(c,pts);else contourPath(c,pts);return}}const N=144,pts=[];for(let i=0;i<N;i++){const a=i/N*6.283185307,r=islandR(a)-sandW(a)*frac;pts.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}if(raw)smoothClosedPath(c,pts);else contourPath(c,pts)}
 let islandCX=1344,islandCY=1024,coastRx=1152,coastRy=832,coastW=[[2,.05,0],[3,.04,2],[5,.03,4]],coastPts=[];
 /* ---------- MOLDE FORMA 4 + MAPA 850 (2026-12-15) ----------
    Partidas nuevas: isla 850x850 con la silueta de la forma 4 elegida
@@ -111,16 +111,16 @@ function coastNearView(cx,cy){
  return Math.abs(nc-1)<hr+0.2;
 }
 function islandR(a){if(MAPN>600)return forma4Radius(a);const c=Math.cos(a),s=Math.sin(a);let r=1/Math.sqrt((c*c)/(coastRx*coastRx)+(s*s)/(coastRy*coastRy));for(const w of coastW)r*=1+w[1]*Math.sin(w[0]*a+w[2]);return r}
-function coastPath(c,off){if(MAPN>600&&coastContours){const pts=coastContours[off]||coastContours[0];
-  if(pts){if(coastContours[off]){contourPath(c,pts);return}
+function coastPath(c,off,raw){if(MAPN>600&&coastContours){const pts=coastContours[off]||coastContours[0];
+  if(pts){if(coastContours[off]){if(raw)smoothClosedPath(c,pts);else contourPath(c,pts);return}
    const base=coastContours[0],out=[];
    for(let i=0;i<base.length;i++){const q=base[i],pv=base[(i+base.length-1)%base.length],nv=base[(i+1)%base.length];
     let tx=nv[0]-pv[0],ty=nv[1]-pv[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
     let nx=-ty,ny=tx;const cf=coastFieldAtPx(q[0]+nx*24,q[1]+ny*24);
     if(cf>0){nx=-nx;ny=-ny} /* la normal debe apuntar al mar (campo negativo) */
     out.push([q[0]+nx*off,q[1]+ny*off])}
-   contourPath(c,out);return}}
- const N=144,pts=[];for(let i=0;i<N;i++){const a=i/N*6.283185307,r=islandR(a)+off;pts.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}contourPath(c,pts)}
+   if(raw)smoothClosedPath(c,out);else contourPath(c,out);return}}
+ const N=144,pts=[];for(let i=0;i<N;i++){const a=i/N*6.283185307,r=islandR(a)+off;pts.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}if(raw)smoothClosedPath(c,pts);else contourPath(c,pts)}
 let CRATES=[],METAL_CRATES=[],CARDBOARD_CRATES=[],MILITARY_CRATES=[];
 const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,94,95,96,97,108,127,128,129];
 /* --- TILES NUEVOS DE LA CIUDAD (v2026-11-23e) --- */
@@ -150,6 +150,26 @@ function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
  const a=hsU(xi,yi,s),b=hsU(xi+1,yi,s),c=hsU(xi,yi+1,s),d=hsU(xi+1,yi+1,s);
  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+/* PINCEL/BORRADOR por campo continuo (2026-12-15, orden de Stiven:
+   ninguna transición de bioma con líneas rectas, esquinas ni parches
+   rectangulares sueltos). En plastilina: en vez de pintar cada tile
+   como un cuadrado y tapar el borde con una franja, el script pasa un
+   pincel que en cada celdita de 4 px pregunta "¿a qué distancia estoy
+   del borde real?" y ondula esa distancia con ruido del mundo en tres
+   escalas (lóbulos grandes, medianos y mota fina). El color y el alfa
+   salen de esa distancia ondulada con smoothstep: el borde aparente
+   entra y sale en lenguas orgánicas deterministas por semilla, sin
+   seguir filas ni columnas de tiles. Queda horneado en el chunk:
+   coste cero por frame y sin tocar lógica ni colisiones. */
+const _brushSmooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function coastBrushWarp(px,py){
+ return (vnoise(px/96,py/96,6101)-.5)*96
+       +(vnoise(px/42,py/42,6103)-.5)*54
+       +(vnoise(px/15,py/15,6102)-.5)*20}
+function brushWarp(px,py,seed){
+ return (vnoise(px/74,py/74,seed)-.5)*64
+       +(vnoise(px/27,py/27,seed+1)-.5)*36
+       +(vnoise(px/11,py/11,seed+2)-.5)*14}
 /* Fase 2 (2026-11-30): perfil de mundo por semilla + personaje + bioma
    inicial. Solo cambia microdetalles (densidad vegetal, patrón de
    paleta, huellas, vida ambiental y clima probable); la distribución
@@ -194,7 +214,28 @@ function tallPatch(tx,ty){const b=vnoise(tx/5,ty/5,910)*.65+vnoise(tx/2.3,ty/2.3
 function _lerpHex(a,b,f){const na=parseInt(a.slice(1),16),nb=parseInt(b.slice(1),16);
  const r=((na>>16)&255)+(((nb>>16)&255)-((na>>16)&255))*f,g=((na>>8)&255)+(((nb>>8)&255)-((na>>8)&255))*f,bl=(na&255)+((nb&255)-(na&255))*f;
  return 'rgb('+((r+.5)|0)+','+((g+.5)|0)+','+((bl+.5)|0)+')'}
-function grassBaseCol(tx,ty){const bm=BM?BM[ty*MW+tx]:0;
+/* Hierba continua por coordenada del mundo (2026-12-15): el tono se
+   muestrea en px, no por tile; pintar el tile entero de un tono con
+   hash por baldosa dejaba cuadrados visibles dentro del mismo bioma
+   y bordes rectos contra la arena/radiactiva. */
+function grassColAtPx(px,py){
+ const tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
+ const bm=BM?BM[ty*MW+tx]:0;
+ const pal=bm===3?['#1f4426','#27522c','#2f6032','#386c36']:bm===4?['#263d2a','#2e4a30','#375636','#40603a']:['#3f5a2c','#4a6632','#557238','#607d3c'];
+ const ps=201+(worldProfile?worldProfile.paletteShift*17:0);
+ const v=Math.max(0,Math.min(.999,vnoise(px/(5.5*T),py/(5.5*T),ps)*.92+vnoise(px/41,py/41,ps+5)*.08))*3;
+ const i=Math.min(2,v|0);let col=_lerpHex(pal[i],pal[i+1],v-i);
+ if(bm!==7&&typeof radInfAt==='function'){const ri=radInfAt(px/T,py/T);
+  if(ri>.04){const m=col.match(/\d+/g),f=Math.min(.58,ri*.85),dry=[106,106,58];
+   col='rgb('+Math.round(+m[0]+(dry[0]-m[0])*f)+','+Math.round(+m[1]+(dry[1]-m[1])*f)+','+Math.round(+m[2]+(dry[2]-m[2])*f)+')'}}
+ return col}
+function paintGrassBase(tx,ty){
+ const x=tx*T,y=ty*T;
+ for(let cy=0;cy<T;cy+=4)for(let cx=0;cx<T;cx+=4){
+  mc.fillStyle=grassColAtPx(x+cx+2,y+cy+2);
+  mc.fillRect(x+cx,y+cy,4,4)}}
+function grassBaseCol(tx,ty){return grassColAtPx(tx*T+16,ty*T+16)}
+function _grassBaseColTile(tx,ty){const bm=BM?BM[ty*MW+tx]:0;
  /* Biomas distinguibles: pradera viva, jungla esmeralda, bosque pino. */
  const pal=bm===3?['#1f4426','#27522c','#2f6032','#386c36']:bm===4?['#263d2a','#2e4a30','#375636','#40603a']:['#3f5a2c','#4a6632','#557238','#607d3c'];
  const ps=201+(worldProfile?worldProfile.paletteShift*17:0);
@@ -302,11 +343,18 @@ function streamPoly(c,off){
     for(let k=-2;k<=2;k++){const j=Math.max(0,Math.min(a.length-1,i+k));sum+=a[j];cnt++}
     b[i]=sum/cnt}a=b}return a};
  lx=smooth(lx);rx=smooth(rx);
- const y0=streamRows[0][0]*T-m,y1=(streamRows[n-1][0]+1)*T+m,pts=[[lx[0],y0]];
- for(let i=0;i<n;i++)pts.push([lx[i],(streamRows[i][0]+.5)*T]);
- pts.push([lx[n-1],y1],[rx[n-1],y1]);
- for(let i=n-1;i>=0;i--)pts.push([rx[i],(streamRows[i][0]+.5)*T]);
- pts.push([rx[0],y0]);
+ const y0=streamRows[0][0]*T-m,y1=(streamRows[n-1][0]+1)*T+m;
+ /* Orillas onduladas (2026-12-15): sin esto el arroyo vertical dejaba
+    dos bandas rectas paralelas; cada orilla se desplaza con ruido
+    suave distinto, dentro del margen, y la misma forma manda en
+    agua, anillo y recorte de tiles. */
+ const wl=i=>(vnoise(i/6.5,3,3350)-.5)*20+(vnoise(i/2.7,7,3351)-.5)*8;
+ const wr=i=>(vnoise(i/6.5,11,3352)-.5)*20+(vnoise(i/2.7,13,3353)-.5)*8;
+ const pts=[[lx[0]+wl(0),y0]];
+ for(let i=0;i<n;i++)pts.push([lx[i]+wl(i),(streamRows[i][0]+.5)*T]);
+ pts.push([lx[n-1]+wl(n-1),y1],[rx[n-1]+wr(n-1),y1]);
+ for(let i=n-1;i>=0;i--)pts.push([rx[i]+wr(i),(streamRows[i][0]+.5)*T]);
+ pts.push([rx[0]+wr(0),y0]);
  smoothClosedPath(c,pts);
 }
 /* ¿La baldosa (tx,ty) está pegada a la orilla del lago / del arroyo /
@@ -636,11 +684,13 @@ function genRuins(extraCx,extraCy){
      piedritas pequeñas y pocas, no manchitas grises por todas partes */
    BM[y*MW+x]=6;
    M[y][x]=h<.42?13:h<.50?16:h<.72?12:13;
-  }else if(inf>.16){ /* transición */
-   if(h<inf*.9){BM[y*MW+x]=6;M[y][x]=h<.78?13:16}
+  }else if(inf>.16){ /* transición en manchas agrupadas (ruido suave):
+     nada de tiles de tierra sueltos al azar sobre la pradera */
+   if(h<inf*.9&&vnoise(x/5,y/5,915)>.38){BM[y*MW+x]=6;M[y][x]=h<.78?13:16}
    else if(t===21||t===22||t===23||t===30||t===31){/* en la transición no quedan árboles verdes: seco o suelo de ruinas */if(h>.45){BM[y*MW+x]=6;M[y][x]=107}else{BM[y*MW+x]=6;M[y][x]=h<.8?13:16}}
-  }else{ /* borde muy ralo sobre la pradera: tierra, casi nunca escombro */
-   if(h<inf*.55)M[y][x]=h<.85?13:16;
+  }else{ /* borde muy ralo sobre la pradera: solo donde la mancha de
+     ruido ya viene agrupada, nunca un tile suelto (2026-12-15) */
+   if(h<inf*.55&&vnoise(x/5,y/5,915)>.55)M[y][x]=h<.85?13:16;
   }
  }
  /* Decoración horneada: fragmentos de pared (25), columnas (26),
@@ -973,6 +1023,50 @@ function genRadZone(){
  if(typeof butterflies!=='undefined')butterflies=butterflies.filter(q=>BM[Math.floor(q.y/T)*MW+Math.floor(q.x/T)]!==7);
  if(typeof fireflies!=='undefined')fireflies=fireflies.filter(q=>BM[Math.floor(q.y/T)*MW+Math.floor(q.x/T)]!==7);
 }
+/* Limpieza SIN TILES SUELTOS de otro bioma (2026-12-15, orden de
+   Stiven): las fases de generación (ciudad, ruinas, radiactiva,
+   búnker, mini-zonas de minas, conectividad) podían dejar un tile de
+   tierra seca/tierra/arena/pantano o un BM de jungla/bosque solo en
+   medio de la hierba, que se leía como cuadrado suelto. Método, no
+   parche: al final de TODA la generación, todo suelo natural sin
+   ningún vecino de su familia en el 3x3 vuelve al suelo que manda
+   alrededor, y todo BM sin mayoría vecina vuelve a pradera. Se llama
+   al cerrar buildMap y tras placeMiniMineZones. No toca objetos,
+   agua, senderos agrupados ni construcciones. */
+function cleanLooseGround(){
+ if(!M||!BM)return;
+ for(let pass=0;pass<3;pass++){
+  let changed=0;
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+   const t=M[y][x];
+   if(t===127||t===128||t===13||t===32||t===41){
+    /* Familia del propio tile, no groundSoil: un 32 fuera del BM
+       desierto daba 'grass' en groundSoil y la limpieza lo dejaba
+       pasar como si estuviera en casa. */
+    const fam=(t===127||t===128)?'rad':t===32?'sand':t===41?'swamp':'dirt';
+    let same=0;const tally={};
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+     if(!i&&!j)continue;const nt=M[y+j][x+i];
+     if(nt===19||nt===37||nt===38||nt===39||nt===40||nt===43||nt===100)continue;
+     const nf=groundSoil(x+i,y+j);tally[nf]=(tally[nf]||0)+1;
+     const ntf=(nt===127||nt===128)?'rad':nt===32?'sand':nt===41?'swamp':nt===13?'dirt':null;
+     if(nf===fam||ntf===fam)same++}
+    if(!same){
+     let best='grass',bv=-1;
+     for(const k in tally)if(tally[k]>bv){bv=tally[k];best=k}
+     M[y][x]=best==='sand'?32:best==='swamp'?41:best==='rad'?128:best==='dirt'?13:0;
+     if(best==='grass')BM[y*MW+x]=0;
+     changed++}
+   }
+   if(M[y][x]===0&&BM[y*MW+x]){
+    const b=BM[y*MW+x];let cnt=0;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
+    if(cnt<=2){BM[y*MW+x]=0;changed++}
+   }
+  }
+  if(!changed)break;
+ }
+}
 function buildMap(seed,size){
  mapSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;pilotLadder=null;pilotLadder2=null;bunker=null;inBunker=false;bunkerState=bunkerFreshState();pilotSpawn=null;caveEntrance=null;caveEntrance2=null;caveLadderBase=null;caveLadderBase2=null;caveStart=null;caveStart2=null;caveZombieSpots=[];CAVES=[];caveCache={};curCave=null;curCaveRiver=null;caveState={};
  rs=mapSeed;MAPN=size||850;MW=MAPN;MH=MAPN;MAPK=MAPN/600;_f4R=null;landDist=null;coastField=null;coastSandField=null;coastContours=null;sandContours=null;radPools=[];radCenter=null;setupBiomes();worldProfile=makeWorldProfile();
@@ -1152,11 +1246,17 @@ function buildMap(seed,size){
     Centros elegidos para ~60 s caminando entre centros adyacentes. */
  BM=new Uint8Array(MW*MH); /* BIOMES, LAKE y biomeAt son de nivel superior (v2026-11-23e): los usa findBiomeSpawn. */
  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(M[y][x]===0)BM[y*MW+x]=biomeAt(x,y);
- /* Suavizado de bordes (2026-11-30): una baldosa de desierto/pantano
-    sin mayoría de vecinas de su bioma vuelve a pradera, para que no
-    queden puntas ni motas de arena sueltas en la hierba. */
- {const BMs=new Uint8Array(BM);
-  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(b!==1&&b!==5)continue;
+ /* Suavizado de bordes (2026-11-30; ampliado 2026-12-15 a TODOS los
+    biomas por orden de Stiven: ningún tile suelto de otro bioma).
+    Una baldosa sin mayoría de vecinas de su bioma vuelve a pradera:
+    ni mota de arena, ni cuadrado verde oscuro de jungla/bosque, ni
+    tierra seca radiactiva suelta en medio de la hierba. Dos pasadas
+    para que también caigan las parejitas y las puntas en L. Solo
+    manda en el suelo pintado y en el minimapa; la influencia
+    continua (biomeInf/radInfAt) sigue tiñendo la transición. */
+ for(let pass=0;pass<2;pass++){
+  const BMs=new Uint8Array(BM);
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(!b)continue;
    let cnt=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
    if(cnt<5)BMs[y*MW+x]=0}
   BM=BMs}
@@ -2400,6 +2500,7 @@ function buildMap(seed,size){
   const f=coastField[y*MW+x];
   M[y][x]=f<=0?19:(f<=coastSandField[y*MW+x]?20:0);
  }
+ cleanLooseGround(); /* tras ruinas/radiactiva/búnker: ningún tile suelto */
  chunkCache.clear();
 }
 const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof meteorSolidAt==='function'&&meteorSolidAt(x,y))return true; /* roca del meteorito: nadie la pisa, se rodea */const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===127||t===128||t===129||t===111||t===114||t===118||t===119||t===122||t===124)return false;return t>=2};
@@ -2542,13 +2643,17 @@ function paintSeaAndIsland(x0,y0,x1,y1){
     toda la isla; chunk de mar abierto no pinta bandas de playa. */
  let _interior=false,_seaOnly=false;
  if(MAPN>600&&coastField){
+  /* Muestreo DENSO (9x9): con 3x3 una bahía estrecha podía colarse
+     entre muestras y el chunk se declaraba interior/mar abierto,
+     dejando un corte rectangular en L contra el chunk vecino
+     (captura de Stiven 2026-12-15). */
   let mn=1e9,mx=-1e9,mxSand=0;
-  for(let j=0;j<=2;j++)for(let i=0;i<=2;i++){
-   const px=x0+(x1-x0)*i/2,py=y0+(y1-y0)*j/2;
+  for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
+   const px=x0+(x1-x0)*i/8,py=y0+(y1-y0)*j/8;
    const f=coastFieldAtPx(px,py);mn=Math.min(mn,f);mx=Math.max(mx,f);
    mxSand=Math.max(mxSand,coastSandAtPx(px,py));
   }
-  _interior=mn>mxSand+2;_seaOnly=mx<-3;
+  _interior=mn>mxSand+2.6;_seaOnly=mx<-4.8; /* la banda somera llega a 70 px de la costa: un chunk a -3,6 tiles se declaraba mar abierto y la banda se cortaba recta en su borde */
  }
  if(_interior){
   mc.fillStyle='#425c30';mc.fillRect(x0,y0,x1-x0,y1-y0);
@@ -2566,7 +2671,7 @@ function paintSeaAndIsland(x0,y0,x1,y1){
  for(let i=0;i<seaBlobs.length;i++){const b=seaBlobs[i];
   if(b.x+b.r<x0||b.x-b.r>x1||b.y+b.r<y0||b.y-b.r>y1)continue;
   const g=mc.createRadialGradient(b.x,b.y,10,b.x,b.y,b.r);
-  g.addColorStop(0,b.alt?'rgba(42,90,138,0.35)':'rgba(16,54,94,0.35)');g.addColorStop(1,'rgba(30,74,122,0)');
+  g.addColorStop(0,b.alt?'rgba(42,90,138,0.22)':'rgba(16,54,94,0.22)');g.addColorStop(1,'rgba(30,74,122,0)');
   mc.fillStyle=g;mc.beginPath();mc.arc(b.x,b.y,b.r,0,6.29);mc.fill()}
  /* Olas suaves en el mar abierto: arcos claros que se repiten. */
  mc.strokeStyle='rgba(140,190,230,0.10)';mc.lineWidth=2;
@@ -2574,11 +2679,15 @@ function paintSeaAndIsland(x0,y0,x1,y1){
   if(w.x+w.r<x0||w.x-w.r>x1||w.y+w.r<y0||w.y-w.r>y1)continue;
   mc.beginPath();mc.arc(w.x,w.y,w.r,3.4,6.0);mc.stroke()}
  if(_seaOnly)return;
- /* Agua poco profunda junto a la costa (anillo claro en dos tonos). */
- coastPath(mc,70);mc.fillStyle='rgba(32,89,142,0.30)';mc.fill();
- coastPath(mc,38);mc.fillStyle='rgba(42,106,154,0.34)';mc.fill();
- coastPath(mc,16);mc.fillStyle='rgba(63,138,181,0.38)';mc.fill();
- coastPath(mc,8);mc.fillStyle='rgba(96,164,198,0.42)';mc.fill();
+ /* Agua poco profunda junto a la costa: pasos translúcidos finos,
+    sin contornos paralelos que se lean como líneas (2026-12-15). */
+ coastPath(mc,70);mc.fillStyle='rgba(32,89,142,0.06)';mc.fill();
+ coastPath(mc,52);mc.fillStyle='rgba(38,98,148,0.06)';mc.fill();
+ coastPath(mc,38);mc.fillStyle='rgba(42,106,154,0.07)';mc.fill();
+ coastPath(mc,26);mc.fillStyle='rgba(52,122,168,0.07)';mc.fill();
+ coastPath(mc,16);mc.fillStyle='rgba(63,138,181,0.08)';mc.fill();
+ coastPath(mc,10);mc.fillStyle='rgba(80,152,190,0.08)';mc.fill();
+ coastPath(mc,5);mc.fillStyle='rgba(104,172,204,0.09)';mc.fill();
  /* Playa de arena ancha en bandas suaves: húmeda oscura junto al
     agua, seca clara en el centro y transición hacia la hierba en el
     borde interior irregular (sandPath con el ancho variable). */
@@ -2589,15 +2698,15 @@ function paintSeaAndIsland(x0,y0,x1,y1){
     cambia poco a poco de la arena húmeda junto al agua a la arena
     más oscura pegada a la hierba, sin ningún borde marcado. */
  coastPath(mc,0);mc.fillStyle='#a8875a';mc.fill();
- coastPath(mc,-5);mc.fillStyle='rgba(185,154,98,.55)';mc.fill();
- coastPath(mc,-11);mc.fillStyle='rgba(205,176,122,.55)';mc.fill();
- coastPath(mc,-18);mc.fillStyle='rgba(216,192,138,.55)';mc.fill();
- sandPath(mc,0.30);mc.fillStyle='rgba(220,192,136,.50)';mc.fill();
- sandPath(mc,0.45);mc.fillStyle='rgba(216,184,120,.45)';mc.fill();
- sandPath(mc,0.60);mc.fillStyle='rgba(210,178,116,.45)';mc.fill();
- sandPath(mc,0.74);mc.fillStyle='rgba(200,168,108,.45)';mc.fill();
- sandPath(mc,0.86);mc.fillStyle='rgba(188,156,100,.45)';mc.fill();
- sandPath(mc,0.94);mc.fillStyle='rgba(172,140,92,.40)';mc.fill();
+ coastPath(mc,-5);mc.fillStyle='rgba(185,154,98,.40)';mc.fill();
+ coastPath(mc,-11);mc.fillStyle='rgba(205,176,122,.40)';mc.fill();
+ coastPath(mc,-18);mc.fillStyle='rgba(216,192,138,.38)';mc.fill();
+ sandPath(mc,0.30);mc.fillStyle='rgba(220,192,136,.18)';mc.fill();
+ sandPath(mc,0.45);mc.fillStyle='rgba(216,184,120,.17)';mc.fill();
+ sandPath(mc,0.60);mc.fillStyle='rgba(210,178,116,.17)';mc.fill();
+ sandPath(mc,0.74);mc.fillStyle='rgba(200,168,108,.17)';mc.fill();
+ sandPath(mc,0.86);mc.fillStyle='rgba(188,156,100,.17)';mc.fill();
+ sandPath(mc,0.94);mc.fillStyle='rgba(172,140,92,.16)';mc.fill();
  /* Motas de arena dentro de la banda de playa (puntos suaves, no tiles).
     El control usa la caja del rectángulo (2x2), no solo el centro: una
     mota a caballo del borde del trozo debe pintarse en los dos. */
@@ -2630,9 +2739,9 @@ function paintSeaAndIsland(x0,y0,x1,y1){
  mc.restore();
  /* Espuma punteada en la costa (la animada se dibuja en render). */
  mc.save();mc.setLineDash([8,5,3,7]);
- coastPath(mc,1);mc.strokeStyle='rgba(230,245,252,0.35)';mc.lineWidth=2.5;mc.stroke();
+ coastPath(mc,1);mc.strokeStyle='rgba(230,245,252,0.22)';mc.lineWidth=2.5;mc.stroke();
  mc.setLineDash([3,10,5,12]);
- coastPath(mc,6);mc.strokeStyle='rgba(220,240,250,0.22)';mc.lineWidth=1.6;mc.stroke();
+ coastPath(mc,6);mc.strokeStyle='rgba(220,240,250,0.14)';mc.lineWidth=1.6;mc.stroke();
  mc.restore();
 }
 /* Transición playa<->césped (2026-12-13, captura de Stiven con la
@@ -2663,35 +2772,57 @@ function paintCoastEcotone(x0,y0,x1,y1){
   if(MAPN>600&&coastField)return (coastSandAtPx(px,py)-coastFieldAtPx(px,py))*T;
   const dx=px-islandCX,dy=py-islandCY,a=Math.atan2(dy,dx);
   return Math.hypot(dx,dy)-(islandR(a)-sandW(a))};
+ /* Muestreo denso para decidir si el chunk toca la transición:
+    con 5x5 el borde podía pasar por una esquina sin ser visto y
+    quedaba el corte recto del chunk (2026-12-15). */
  let dMin=1e9,dMax=-1e9;
- for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){
-  const px=x0+(x1-x0)*i/4,py=y0+(y1-y0)*j/4;
+ for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
+  const px=x0+(x1-x0)*i/8,py=y0+(y1-y0)*j/8;
   const d=_edgeD(px,py);
   if(d<dMin)dMin=d;if(d>dMax)dMax=d;
  }
- if(dMin>95||dMax<-95)return; /* chunk lejos de la costa: nada que hacer */
- const G=[66,92,48],O=[128,128,72],S=[222,196,138];
+ if(dMin>175||dMax<-175)return; /* chunk lejos de la costa: nada que hacer */
+ const O=[128,128,72];
  for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
   const px=cx+2,py=cy+2;
   const d=_edgeD(px,py); /* + arena, - hierba */
-  if(d<-80||d>80)continue;
-  const warp=(vnoise(px/42,py/42,6101)-.5)*46+(vnoise(px/14,py/14,6102)-.5)*16;
-  const dw=d+warp;
-  if(dw<-54||dw>54)continue;
-  let t=Math.max(0,Math.min(1,(dw+23)/46));t=t*t*(3-2*t);
+  if(d<-175||d>175)continue;
+  /* Pincel: la distancia real al borde se ondula en tres escalas;
+     el borde aparente entra y sale en lóbulos de ~50-140 px. */
+  const dw=d+coastBrushWarp(px,py);
+  if(dw<-82||dw>98)continue;
+  /* Colores REALES del punto: el suelo interior de SU bioma (si la
+     costa da a desierto/pantano/radiactiva/ruinas, el interior no es
+     hierba: pintar hierba ahí dejaba un rectángulo verde plano sobre
+     la arena del desierto, captura 2026-12-15) y arena seca del
+     campo continuo, con oliva seca en el medio. */
+  const _tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),_ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
+  const _bm=BM?BM[_ty*MW+_tx]:0,_tt=M[_ty][_tx];
+  const G=(_bm===1||_tt===32)?_colRGB(drySoilColAt(px,py,'sand'))
+   :(_bm===5||_tt===41)?_colRGB(drySoilColAt(px,py,'swamp'))
+   :(_bm===7||_tt===127||_tt===128)?_colRGB(drySoilColAt(px,py,'rad'))
+   :(_bm===6||_tt===13)?_colRGB(drySoilColAt(px,py,'dirt'))
+   :_colRGB(grassColAtPx(px,py));
+  const S=_colRGB(drySoilColAt(px,py,'sand'));
+  let t=_brushSmooth((dw+34)/68);
   const c1=t<.5?G:O,c2=t<.5?O:S,f=t<.5?t*2:(t-.5)*2;
   const r=Math.round(c1[0]+(c2[0]-c1[0])*f),g=Math.round(c1[1]+(c2[1]-c1[1])*f),b=Math.round(c1[2]+(c2[2]-c1[2])*f);
-  const alpha=0.82*(1-Math.abs(dw)/58);
+  /* Alfa casi pleno en el centro (borra el cuadrado del tile que
+     quede debajo) y apagado suave lejos del borde. */
+  /* Alfa asimétrica: plena hacia la arena (borra cuadrados) y
+     apagado rápido tierra adentro, para no tapar el detalle de la
+     hierba con una mancha plana de borde paralelo a la costa. */
+  const alpha=0.97*_brushSmooth(1-Math.abs(dw)/(dw<0?88:104));
   mc.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')';
   mc.fillRect(cx,cy,4,4);
   /* dither: motas del lado contrario, más densas cerca del borde */
   const h=hsU(cx/4,cy/4,6230);
-  if(h<0.22*(1-Math.abs(dw)/46)){
+  if(h<0.26*(1-Math.abs(dw)/70)){
    mc.fillStyle=dw<0?'rgba(224,200,148,0.55)':'rgba(74,96,52,0.55)';
    mc.fillRect(cx+(h*13|0)%3,cy+(h*29|0)%3,2,2);
   }
   /* briznas secas sueltas en el lado de la arena */
-  if(dw>2&&dw<42&&hsU(cx/4,cy/4,6240)>.94){
+  if(dw>2&&dw<58&&hsU(cx/4,cy/4,6240)>.93){
    mc.strokeStyle='rgba(180,172,114,0.85)';mc.lineWidth=1.3;mc.beginPath();
    mc.moveTo(px-2,py+2);mc.quadraticCurveTo(px-3,py-3,px-4,py-6);
    mc.moveTo(px,py+2);mc.quadraticCurveTo(px,py-4,px+1,py-8);
@@ -2713,7 +2844,18 @@ const LAKE_SAND_W=12,STREAM_SAND_W=12,POOL_MUD_W=10;
    deterministas recortadas a la banda y espuma punteada en el borde.
    Todo horneado en el chunk: coste cero por frame. */
 function shoreBands(pathFn,bands,waterCol,foamCol,bbox,seed){
- for(const b of bands){mc.beginPath();pathFn(b[0]);mc.fillStyle=b[1];mc.fill()}
+ /* Bandas de orilla SIN contornos paralelos (2026-12-15): entre cada
+    par de bandas se intercalan pasos interpolados translúcidos, así
+    el tono cambia poco a poco y ninguna línea sigue la orilla. */
+ const _hex=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+ for(let bi=0;bi<bands.length;bi++){
+  const b=bands[bi],nb=bands[bi+1];
+  mc.beginPath();pathFn(b[0]);mc.fillStyle=b[1];mc.fill();
+  if(nb){const c1=_hex(b[1]),c2=_hex(nb[1]);
+   for(let s2=1;s2<=3;s2++){const f=s2/4;
+    mc.beginPath();pathFn(b[0]+(nb[0]-b[0])*f);
+    mc.fillStyle='rgba('+Math.round(c1[0]+(c2[0]-c1[0])*f)+','+Math.round(c1[1]+(c2[1]-c1[1])*f)+','+Math.round(c1[2]+(c2[2]-c1[2])*f)+',0.55)';
+    mc.fill()}}}
  /* motas/piedritas solo dentro de la banda exterior */
  mc.save();mc.beginPath();pathFn(bands[0][0]);mc.clip();
  const gx0=Math.floor(bbox[0]/7),gy0=Math.floor(bbox[1]/7),gx1=Math.ceil(bbox[2]/7),gy1=Math.ceil(bbox[3]/7);
@@ -2765,6 +2907,13 @@ function paintAcidWater(x0,y0,x1,y1){
  const b=BIOMES.find(q=>q.id===7);if(!b)return;
  const cxp=b.cx*T,cyp=b.cy*T,Rp=b.r*T;
  if(cxp+Rp<x0||cxp-Rp>x1||cyp+Rp<y0||cyp-Rp>y1)return;
+ /* Mismo campo continuo que _acidCells (2026-12-15): antes un velo
+    radial casi opaco tapaba los huecos de la forma del agua con un
+    verde distinto al de los tiles vecinos y el corte salía
+    rectangular por columnas de tile. Ahora el ácido de los huecos
+    sale de radInfAt en celdas de 4 px, igual que en los tiles, y
+    solo se pinta donde el tile NO es agua/puente (esos ya llevan su
+    mezcla y los tablones no se tiñen). */
  mc.save();
  mc.beginPath();
  lakePath(mc,0);
@@ -2772,13 +2921,17 @@ function paintAcidWater(x0,y0,x1,y1){
  for(const p of swampPools)poolPath(mc,p,0);
  riverPoly(mc,0);
  mc.clip();
- const g=mc.createRadialGradient(cxp,cyp,Rp*.1,cxp,cyp,Rp);
- g.addColorStop(0,'rgba(112,192,70,0.96)');
- g.addColorStop(.55,'rgba(100,180,64,0.95)');
- g.addColorStop(.8,'rgba(92,170,66,0.86)');
- g.addColorStop(.95,'rgba(104,186,92,0.45)');
- g.addColorStop(1,'rgba(104,186,92,0)');
- mc.fillStyle=g;mc.fillRect(Math.max(x0,cxp-Rp),Math.max(y0,cyp-Rp),Math.min(x1,cxp+Rp)-Math.max(x0,cxp-Rp),Math.min(y1,cyp+Rp)-Math.max(y0,cyp-Rp));
+ for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
+  const px=cx+2,py=cy+2;
+  const tx=Math.floor(px/T),ty=Math.floor(py/T);
+  const t=M[ty]&&M[ty][tx];
+  if(t===37||t===38||t===39||t===40||t===43||t===100)continue;
+  const inf=radInfAt(px/T,py/T);
+  const f=_brushSmooth((inf-.03)/.30);
+  if(f<.02)continue;
+  mc.fillStyle='rgba(112,192,70,'+(0.96*f).toFixed(3)+')';
+  mc.fillRect(cx,cy,4,4);
+ }
  for(let gy=Math.floor(y0/54);gy<=Math.floor(y1/54);gy++)
   for(let gx=Math.floor(x0/54);gx<=Math.floor(x1/54);gx++){
    const h=hs(gx,gy,6500);if(h<.35)continue;
@@ -2998,26 +3151,40 @@ function paintGroundBlend(tx,ty){
       curva, con lenguas irregulares de arena y hierba. */
    return _colRGB(own.col);
   };
-  let border=false;
-  for(let j=-2;j<=2&&!border;j++)for(let i=-2;i<=2;i++){
+  let borderDist=99;
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
    if(!i&&!j)continue;
    const ff=_groundFam(tx+i,ty+j);
-   if(ff&&_isNaturalFam(ff.key)&&ff.key!==own.key)border=true;
+   if(ff&&_isNaturalFam(ff.key)&&ff.key!==own.key)
+    borderDist=Math.min(borderDist,Math.max(Math.abs(i),Math.abs(j)));
    /* vecino de banda de costa: no es borde para este campo (ver arriba) */
   }
-  if(!border)return;
+  if(borderDist>5)return;
+  /* El alfa se apaga al alejarse del borde: si el campo mezclado se
+     cortara de golpe en el tile a 3 de distancia, ese corte sería
+     otra línea recta de tile. */
+  const blendAlpha=borderDist<=1?0.98:borderDist===2?0.85:borderDist===3?0.60:borderDist===4?0.35:0.15;
+  /* Caché local de colores de familia: el pincel fuerte muestrea
+     muchos centros vecinos y no debe encarecer el chunk. */
+  const _famCache={};
+  const famColCached=(ax,ay)=>{const k=ax+','+ay;
+   if(!_famCache[k])_famCache[k]=famColAt(ax,ay);return _famCache[k]};
   for(let cy2=0;cy2<T;cy2+=4)for(let cx2=0;cx2<T;cx2+=4){
    const px=x+cx2+2,py=y+cy2+2;
-   const sx=px+(vnoise(px/30,py/30,4811)-.5)*30;
-   const sy=py+(vnoise(px/30,py/30,4812)-.5)*30;
+   /* Pincel en tres escalas (2026-12-15): el punto de muestreo se
+      desplaza hasta ~±47 px en lóbulos orgánicos, así ni el borde
+      alineado por fila/columna ni un tile suelto conservan su
+      cuadrado: el color que manda es el del campo continuo. */
+   const sx=px+brushWarp(px,py,4811);
+   const sy=py+brushWarp(px,py,4821);
    const gx=sx/T-.5,gy=sy/T-.5;
    const x0=Math.floor(gx),y0=Math.floor(gy);
    let fx=gx-x0,fy=gy-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
-   const c00=famColAt(x0,y0),c10=famColAt(x0+1,y0),c01=famColAt(x0,y0+1),c11=famColAt(x0+1,y0+1);
+   const c00=famColCached(x0,y0),c10=famColCached(x0+1,y0),c01=famColCached(x0,y0+1),c11=famColCached(x0+1,y0+1);
    const r=Math.round((c00[0]*(1-fx)+c10[0]*fx)*(1-fy)+(c01[0]*(1-fx)+c11[0]*fx)*fy);
    const g=Math.round((c00[1]*(1-fx)+c10[1]*fx)*(1-fy)+(c01[1]*(1-fx)+c11[1]*fx)*fy);
    const b=Math.round((c00[2]*(1-fx)+c10[2]*fx)*(1-fy)+(c01[2]*(1-fx)+c11[2]*fx)*fy);
-   mc.fillStyle='rgba('+r+','+g+','+b+',0.93)';
+   mc.fillStyle='rgba('+r+','+g+','+b+','+blendAlpha+')';
    mc.fillRect(x+cx2,y+cy2,4,4);
    /* motita de textura sobre la mezcla, determinista por celda */
    const mh=hs(Math.floor(px/4),Math.floor(py/4),4820);
@@ -3187,6 +3354,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   mc.beginPath();mc.ellipse(x+16,y+16,13,8,hs(tx,ty,6220),0,6.29);mc.fill();
   return}
  if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
+ else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
  else R2(mc,x,y,T,T,g?'#6b5a42':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
  if(!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
   for(let k=0;k<3;k++){mc.fillStyle=k%2?'rgba(74,90,56,0.22)':'rgba(43,58,32,0.22)';mc.beginPath();mc.ellipse(x+4+(hs(tx,ty,k+90)*24|0),y+4+(hs(tx,ty,k+95)*24|0),5.5,3.2,hs(tx,ty,k+97)*2,0,6.283);mc.fill()} /* manchas suaves, no rectángulos */
@@ -3322,12 +3490,41 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   for(let k=0;k<7;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#c0a068':'#e8d098');
   if(hs(tx,ty,47)>.6)R2(mc,x+6+(hs(tx,ty,48)*20|0),y+6+(hs(tx,ty,49)*20|0),3,2,'#a89060');
   for(let k=0;k<2;k++)R2(mc,x+2+(hs(tx,ty,k+990)*16|0),y+6+(hs(tx,ty,k+992)*20|0),8,1,'rgba(240,220,170,0.45)')/* Fase 1: rizos de viento en la arena */}
- if(t===37){/* río: agua azul viva (ácida verde si cruza la Zona radiactiva) */
-  R2(mc,x,y,T,T,(BM&&BM[ty*MW+tx]===7)?'#7fc94e':'#2f7fc4');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
+ /* Agua ácida por INFLUENCIA CONTINUA, no por tile BM (2026-12-15):
+    antes el tile de río/lago/poza dentro de BM7 se pintaba verde
+    ácido entero y el de al lado azul: cuadrado ácido con borde recto
+    en medio del agua. Ahora el color se mezcla según radInfAt en
+    celdas de 4 px: el ácido entra en degradado curvo, igual que el
+    velo radial de paintAcidWater, y ningún tile manda solo. */
+ const _acidMix=(baseHex,acidHex)=>{
+  if(MAPN<=600)return baseHex;
+  const inf=radInfAt(tx,ty);if(inf<.03)return baseHex;
+  const f=_brushSmooth((inf-.03)/.30);
+  if(f>=.99)return acidHex;
+  return _lerpHex(baseHex,acidHex,f)};
+ const _acidCells=(baseHex,acidHex)=>{
+  /* Profundidad continua en celdas de 4 px (2026-12-15): el tile de
+     agua plano tapaba las manchas de profundidad de shoreBands y
+     quedaban parches claros rectangulares donde el tile no llegaba.
+     Ahora el propio tile lleva el campo de profundidad ondulado y
+     la mezcla ácida sale del mismo campo continuo. */
+  const cb=_colRGB(baseHex),ca=_colRGB(acidHex);
+  for(let cy3=0;cy3<T;cy3+=4)for(let cx3=0;cx3<T;cx3+=4){
+   const px=x+cx3+2,py=y+cy3+2;
+   const shade=(vnoise(px/84,py/84,3400)-.5)*34+(vnoise(px/29,py/29,3401)-.5)*14;
+   const inf=MAPN>600?radInfAt(px/T,py/T):0;
+   const f=_brushSmooth((inf-.03)/.30);
+   const r=Math.round(cb[0]+shade*.7+(ca[0]-cb[0])*f);
+   const g=Math.round(cb[1]+shade*.9+(ca[1]-cb[1])*f);
+   const b=Math.round(cb[2]+shade*.55+(ca[2]-cb[2])*f);
+   mc.fillStyle='rgb('+Math.max(0,Math.min(255,r))+','+Math.max(0,Math.min(255,g))+','+Math.max(0,Math.min(255,b))+')';
+   mc.fillRect(x+cx3,y+cy3,4,4)}};
+ if(t===37){/* río: agua azul viva que se vuelve ácida en degradado */
+  _acidCells('#2f7fc4','#7fc94e');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
  if(t===39){/* cascada: base de agua del río */
-  R2(mc,x,y,T,T,(BM&&BM[ty*MW+tx]===7)?'#a8e85e':'#54b8e8');for(let k=0;k<3;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
- if(t===40||t===100){/* agua de pantano morada (ácida si quedara en BM7) */
-  R2(mc,x,y,T,T,(BM&&BM[ty*MW+tx]===7)?'#7fc94e':'#7a4fa3');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),4,3,k%2?'rgba(140,100,180,0.5)':'rgba(80,50,110,0.5)');
+  _acidCells('#54b8e8','#a8e85e');for(let k=0;k<3;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,'rgba(120,180,220,0.5)')}
+ if(t===40||t===100){/* agua de pantano morada (ácida en degradado si cruza BM7) */
+  _acidCells('#7a4fa3','#7fc94e');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),4,3,k%2?'rgba(140,100,180,0.5)':'rgba(80,50,110,0.5)');
   if(hs(tx,ty,47)>.5)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0a0e0')}
  if(t===41||(soil==='swamp'&&t!==40&&t!==100&&t!==1)){ /* el sendero (1) tampoco se tapa con suelo de pantano *//* suelo de pantano: verde oscuro con morado, hongos y raíces.
    También es el suelo del árbol de pantano (42). */
@@ -3346,13 +3543,13 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   if(hs(tx,ty,57)>.75)R2(mc,x+6+(hs(tx,ty,58)*20|0),y+6+(hs(tx,ty,59)*20|0),2,3,'#4a6a3a');
   if(hs(tx,ty,60)>.8)R2(mc,x+8+(hs(tx,ty,61)*16|0),y+8+(hs(tx,ty,62)*16|0),3,2,'rgba(60,50,40,0.4)')
   if(hs(tx,ty,118)>.78){R2(mc,x+6+(hs(tx,ty,119)*20|0),y+6+(hs(tx,ty,120)*20|0),2,2,'#c8d8e8');R2(mc,x+10+(hs(tx,ty,121)*16|0),y+12+(hs(tx,ty,122)*12|0),2,1,'#d8e8f8')}}
- if(t===43){/* lago y arroyo: azul vivo; ácido verde en la Zona radiactiva */
-  R2(mc,x,y,T,T,(BM&&BM[ty*MW+tx]===7)?'#7fc94e':'#2a6fb4');for(let k=0;k<3;k++)R2(mc,x+6+(hs(tx,ty,k+50)*20|0),y+6+(hs(tx,ty,k+60)*20|0),3,2,'rgba(140,200,240,0.5)');
+ if(t===43){/* lago y arroyo: azul vivo; ácido en degradado continuo */
+  _acidCells('#2a6fb4','#7fc94e');for(let k=0;k<3;k++)R2(mc,x+6+(hs(tx,ty,k+50)*20|0),y+6+(hs(tx,ty,k+60)*20|0),3,2,'rgba(140,200,240,0.5)');
   if(hs(tx,ty,47)>.7)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0e0f0')}
  if(t===38){/* puente: agua del río/arroyo debajo + tablones de madera.
    Si el agua vecina corre este-oeste, el puente cruza norte-sur. */
   const overLake=(M[ty][tx-1]===43||M[ty][tx+1]===43||(M[ty-1]&&M[ty-1][tx]===43)||(M[ty+1]&&M[ty+1][tx]===43));
-  R2(mc,x,y,T,T,(BM&&BM[ty*MW+tx]===7)?'#7fc94e':overLake?'#2a6fb4':'#2f7fc4');
+  R2(mc,x,y,T,T,_acidMix(overLake?'#2a6fb4':'#2f7fc4','#7fc94e'));
   const hor=(M[ty][tx-1]===37||M[ty][tx-1]===43||M[ty][tx+1]===37||M[ty][tx+1]===43);
   if(hor){for(let k=0;k<4;k++)R2(mc,x+4+k*7,y+4,5,24,'#7a5a2a');
    R2(mc,x+4,y+4,28,2,'#5a4020');R2(mc,x+4,y+26,28,2,'#5a4020')}
@@ -4063,17 +4260,29 @@ function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(inCave){if(t===43){M[ty][tx]=82;paintGround(tx,ty);M[ty][tx]=43}else paintGround(tx,ty);paintObject(tx,ty);return}
  if(t===90||t===91||t===92||t===93){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,(typeof inTestZone!=='undefined'&&inTestZone)?'#7a7a7e':soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2||wr===4;if(t===90&&prof){const isP=(a,b)=>M[b]&&M[b][a]===90&&[1,2,4].includes(wallRot[a+','+b]);R2(mc,x,y,32,32,'#80572c');const B=5;if(!isP(tx,ty-1))R2(mc,x,y,32,B,'#9b6b35');if(!isP(tx,ty+1))R2(mc,x,y+32-B,32,B,'#9b6b35');if(!isP(tx-1,ty))R2(mc,x,y,B,32,'#9b6b35');if(!isP(tx+1,ty))R2(mc,x+32-B,y,B,32,'#9b6b35')}else if(t===90){R2(mc,x,y,32,12,'#80572c');R2(mc,x,y,32,4,'#9b6b35');R2(mc,x,y+10,32,2,'#9b6b35');R2(mc,x,y+12,32,20,'#6b4423');R2(mc,x+4,y+14,5,16,'#a8763a');R2(mc,x+11,y+14,5,16,'#8a5f30');R2(mc,x+18,y+14,5,16,'#a8763a');R2(mc,x+25,y+14,4,16,'#8a5f30');R2(mc,x,y+20,32,3,'#4a2f14');R2(mc,x,y+29,32,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(!lfF)R2(mc,x,y,4,12,'#9b6b35');if(!rtF)R2(mc,x+28,y,4,12,'#9b6b35');if(typeof bloodStains!=='undefined'&&bloodStains.wall[tx+','+ty])for(const p of stainSplatter(tx,ty))R2(mc,x+p[0],y+10+p[1],p[2],p[3],'#7a0e1c')}else if(t===91){R2(mc,x+2,y+24,28,4,'#6b4423');R2(mc,x+4,y+20,20,4,'#8a5f30');R2(mc,x+7,y+16,13,4,'#a8763a');R2(mc,x+3,y+27,6,3,'#4a2f14');R2(mc,x+23,y+27,6,3,'#4a2f14')}return}
  if(t===19||t===20){
-  /* Ensenadas estrechas: si el contorno principal las tapa con hierba,
-     el tile manda (arena/mar coherentes con el minimapa). */
+  /* Sin rectángulos ni cortes en L (2026-12-15, causa raíz): antes el
+     tile 20 se rellenaba recortado a la INTERSECCIÓN de sandPath(1)
+     (que encierra la hierba interior) con la costa: eso pintaba arena
+     cuadrada tierra adentro. Y el 19 rellenaba su cuadrado dentro de
+     la costa: cuña azul rectangular. Ahora:
+     - arena: solo dentro de la BANDA real entre costa y borde
+       interior (clip evenodd = anillo), nunca sobre la hierba;
+     - mar de ensenada: pincel por campo firmado en celdas de 4 px,
+       alfa según la distancia ondulada a la costa, sin cuadrado. */
   if(MAPN>600&&coastContours){
    if(t===20&&sandContours&&sandContours[1]){
-    mc.save();sandPath(mc,1);mc.clip();coastPath(mc,2);mc.clip();
+    mc.save();mc.beginPath();coastPath(mc,2,true);sandPath(mc,1,true);mc.clip('evenodd');
     R2(mc,tx*T-6,ty*T-6,T+12,T+12,'#e2c078');
     for(let k=0;k<5;k++)R2(mc,tx*T+(hsU(tx,ty,k+6400)*28|0),ty*T+(hsU(tx,ty,k+6410)*28|0),2,2,k%2?'#c8a870':'#f0dca8');
     mc.restore();
-   }else if(t===19){
-    mc.save();coastPath(mc,0);mc.clip();
-    R2(mc,tx*T,ty*T,T,T,'#20598e');mc.restore();
+   }else if(t===19&&coastField&&coastField[ty*MW+tx]>-1.2){
+    for(let cy4=0;cy4<T;cy4+=4)for(let cx4=0;cx4<T;cx4+=4){
+     const px=tx*T+cx4+2,py=ty*T+cy4+2;
+     const f=coastFieldAtPx(px,py)*T; /* + tierra, - mar */
+     const a=_brushSmooth((-f+brushWarp(px,py,6431)*.45+16)/34);
+     if(a<.03)continue;
+     mc.fillStyle='rgba(32,89,142,'+(0.96*a).toFixed(3)+')';
+     mc.fillRect(tx*T+cx4,ty*T+cy4,4,4)}
    }
   }
   return}
@@ -4134,8 +4343,20 @@ function paintTileDraw(tx,ty){const t=M[ty][tx];
   /* Recorte al contorno real del campo: suelo no arenoso a la forma
      interior de arena; suelo arenoso a la costa. Sin cuadrados. */
   mc.save();
-  if(MAPN>600&&groundSoil(tx,ty)==='sand')coastPath(mc,2);else sandPath(mc,1);
-  mc.clip();paintGround(tx,ty);mc.restore();
+  if(MAPN>600&&groundSoil(tx,ty)==='sand'&&coastField[ty*MW+tx]<=coastSandField[ty*MW+tx]+0.1){
+   /* Suelo arenoso DENTRO de la banda de playa: solo en el anillo
+      evenodd entre costa y borde interior; el cuadrado entero de
+      arena sobre la hierba era el parche rectangular (2026-12-15).
+      Ojo: si el tile arenoso ya está tierra adentro (desierto tras
+      la banda), NO se recorta: recortarlo dejaba sin pintar su parte
+      interior y se veía el verde plano #425c30 de fondo como un
+      rectángulo oscuro sobre la arena (captura desierto 2026-12-15). */
+   mc.beginPath();coastPath(mc,2,true);sandPath(mc,1,true);mc.clip('evenodd');
+   paintGround(tx,ty);
+  }else if(MAPN>600&&groundSoil(tx,ty)==='sand'){
+   paintGround(tx,ty); /* desierto interior: tile entero, sin recorte */
+  }else{sandPath(mc,1);mc.clip();paintGround(tx,ty)}
+  mc.restore();
   /* Faro y naufragio: el objeto se dibuja SIN recorte de costa, porque
      la torre (68 px) y el mástil sobresalen del tile y el recorte los
      cortaría; el suelo ya quedó recortado a la forma de la isla. */
@@ -5189,4 +5410,6 @@ function placeMiniMineZones(){
   if(n.kind==='arena')return t===20||t===32;
   if(n.kind==='arcilla')return t===0||t===41;
   return true});
+ cleanLooseGround(); /* el borde del parche de tierra sin singletons */
+ chunkCache.clear();
 }

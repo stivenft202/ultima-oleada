@@ -162,6 +162,57 @@ function cricketsTick(){
 }
 let _cricketsUntil=0;
 function cricketsState(){return{playing:!!(_cricketsEl&&!_cricketsEl.paused),volume:+_cricketsVol.toFixed(3),state:_cricketsState,conditions:cricketsConditionsOk(),src:(_cricketsEl?_cricketsEl.src:CRICKETS_AMB).slice(0,40)}}
+/* ---------- MAR / PLAYA (orden de Stiven 2026-12-15) ----------
+   Grabación real "Ambiance_Ocean_Ribeira_Grande_Loop_Stereo_02" de
+   Nox_Sound (Freesound 829629, CC0; ver CREDITS.txt): oleaje costero
+   limpio, sin gaviotas ni voces, pensado como loop de 60 s; aquí va
+   en OGG de 57 s con crossfade de 3 s para que el empalme no se oiga.
+   Volumen por distancia a la costa (campo firmado coastField, en
+   tiles): pleno en la orilla/playa, se apaga suave hasta ~14 tiles
+   tierra adentro. Convive con lluvia (baja al 35% para no taparla)
+   y de noche suena un poco más bajo (75%). Nunca en menú/intro,
+   cueva, búnker, zona de pruebas ni durmiendo. Volumen = ambiente. */
+const SEA_AMB='assets/audio/ambient/mar_playa.ogg';
+let _seaEl=null,_seaVol=0,_seaLastT=0,_seaDist=null;
+function seaTick(){
+ try{
+  const now=performance.now()/1000;
+  const dt=_seaLastT?Math.min(.25,now-_seaLastT):0;
+  _seaLastT=now;
+  let want=0;_seaDist=null;
+  const ok=typeof st!=='undefined'&&st==='play'&&P&&!P.dead&&!P.dying
+   &&!(typeof inCave!=='undefined'&&inCave)
+   &&!(typeof inBunker!=='undefined'&&inBunker)
+   &&!(typeof inTestZone!=='undefined'&&inTestZone)
+   &&!(typeof sleepMute!=='undefined'&&sleepMute)
+   &&!mute&&volAmb>0;
+  if(ok){
+   let f=null;
+   if(typeof coastField!=='undefined'&&coastField&&typeof coastFieldAtPx==='function')
+    f=coastFieldAtPx(P.x,P.y); /* tiles: <=0 mar, crece tierra adentro */
+   else{
+    const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);
+    const t=M[ty]&&M[ty][tx];
+    f=(t===19||t===20)?0:99;
+   }
+   _seaDist=f;
+   const u=Math.max(0,Math.min(1,(14-f)/13)); /* 1 en orilla, 0 a 14 tiles */
+   let k=u*u*(3-2*u);
+   if(typeof weather!=='undefined'&&(weather==='rain'||weather==='snow'))k*=.35;
+   if(gameMin>=19*60||gameMin<5*60)k*=.75;
+   want=.50*volAmb*k;
+  }
+  const step=dt/1.6; /* fundido suave al acercarse/alejarse, sin cortes */
+  _seaVol+=Math.max(-step,Math.min(step,want-_seaVol));
+  if(_seaVol<.001)_seaVol=0;
+  if(_seaVol>0){
+   if(!_seaEl){_seaEl=new Audio(SEA_AMB);_seaEl.loop=true;_seaEl.preload='auto'}
+   _seaEl.volume=Math.min(1,_seaVol);
+   if(_seaEl.paused){const p=_seaEl.play();if(p&&p.catch)p.catch(()=>{})}
+  }else if(_seaEl&&!_seaEl.paused)_seaEl.pause();
+ }catch(e){}
+}
+function seaState(){return{playing:!!(_seaEl&&!_seaEl.paused),volume:+_seaVol.toFixed(3),distTiles:_seaDist===null?null:+_seaDist.toFixed(2),loop:!!(_seaEl&&_seaEl.loop),dur:_seaEl&&isFinite(_seaEl.duration)?+_seaEl.duration.toFixed(1):null}}
 let menuMusic=null;
 function setMenuMusic(){try{if(menuMusic&&!menuMusic.paused)menuMusic.pause()}catch(e){}}
 /* Insignia GOD MODE: en la tienda va sobre el hueco octagonal de la imagen;

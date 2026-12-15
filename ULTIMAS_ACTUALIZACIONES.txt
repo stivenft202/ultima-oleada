@@ -1,3 +1,9 @@
+2026-12-15 16:44:45
+- Mapa grande: el azul del mar de adentro y el de afuera ahora es un solo tono continuo, sin corte entre dos azules
+- Sin líneas rectas ni tiles sueltos en ninguna transición de bioma (verde-playa, verde-radiactiva, desierto, pantano, jungla, ruinas): bordes en curva irregular con pincel de campo continuo, espuma y orillas suaves, río ácido en degradado sin cuadrado
+- Minimapa y mapa grande coherentes con el terreno: lago azul, solo las pozas de pantano moradas, pantano café-oliva con musgo, ciudad y radiactiva con su color real
+- Sonido ambiental del mar realista: oleaje real en bucle que suena fuerte en la playa y se apaga suave tierra adentro; con lluvia baja para no taparla
+
 2026-12-15 16:01:36
 - Terreno seco suavizado como la hierba: Zona radiactiva, desierto, pantano, tierra y ruinas ya no se pintan en cuadrados sólidos por tile; el color es un campo continuo que cruza los tiles
 - Transiciones entre biomas secos e hierba con mezcla más ancha y ondulada, incluida la arena interior de ríos y arroyos, sin rectángulos marcados
@@ -8,8 +14,3 @@
 - Charcos radiactivos nuevos: charquitos de 1 tile y charcos grandes enteros redondos animados Pixelbolt, pisables; el agua de la Zona radiactiva es verde clara ácida con motitas y circulitos amarillo verdosos
 - Biomas distinguibles con hierbitas en la transición a radiación, sin palmeras fuera de jungla/playa; minimapa y mapa grande vivos con mar azul oscuro en degradado
 - Barra de radiación con texto en mayúsculas NIVEL DE RADIACIÓN: XX / 100 % al pasar el mouse; anti-rads cura 80 puntos, no 80 %
-
-2026-12-15 15:02:27
-- Mapa nuevo 850x850 con la forma 4 elegida: la silueta se conserva en cada semilla y la costa se despeina un poco; biomas redistribuidos sin zonas vacías, +6 cuevas y +2 zonas de ruinas. Las partidas viejas siguen en su isla 600
-- Nueva Zona radiactiva entre pradera y pantano: grava, tierra seca, charquitos radiactivos con neblina amarillenta, árboles secos, rocas y paredes destruidas, y botín escaso pero bueno
-- Radiación en supervivencia: barra amarilla bajo el hambre, sube al pisar charquitos, tos según el personaje, desde 50 baja la salud y no se cura sola; anti-rads nuevo y el botiquín la deja en cero
