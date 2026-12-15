@@ -1,3 +1,7 @@
+2026-12-15 18:09:52
+- Bordes de ríos, arroyo, lago, pozas y agua radiactiva con la alternativa 3: hierba, juncos, raíces y mini plantas invadiendo el borde, con tierra oscura discontinua y sin banda cremita
+- Río/lago radiactivo sin triángulos azules de agua normal ni cascada tipo reja; el charco radiactivo grande ya no rota sobre su eje y el mar quedó sin tiles ni líneas cuadradas entre azul clarito y oscuro
+
 2026-12-15 17:47:22
 - Iconos nuevos para los 118 objetos: pixel art uniforme en inventario, barra rápida, tienda, fabricación y mesa de trabajo
 - Armas, municiones, comida, herramientas, materiales, muros, puertas y baldosas con el mismo estilo; categorías y engranaje igual que antes
@@ -5,7 +9,3 @@
 2026-12-15 17:28:35
 - FPS en supervelocidades DIOS (FAST/ULTRA/EXTREME): el terreno nuevo se pinta en trozos más pequeños y se precarga hacia donde corres, sin tirones al entrar terreno en pantalla
 - Mismo arte y misma lógica: solo cambia cuándo y cómo de rápido se pinta cada trozo del mapa
-
-2026-12-15 17:01:31
-- Sin puentes en todo el mapa: el río y el arroyo quedan como agua continua y se rodean por sus extremos
-- Las partidas guardadas no se rompen: si estabas de pie sobre un puente viejo, al cargar apareces en la orilla caminable más cercana; las partidas viejas 600 siguen en 600

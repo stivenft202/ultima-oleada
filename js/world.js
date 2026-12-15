@@ -2700,12 +2700,9 @@ function paintSeaAndIsland(x0,y0,x1,y1){
     trozo y cada chunk salía de un tono; con base sólida y manchas
     tenues el mar es una sola masa continua entre trozos. */
  mc.fillStyle='#123f6e';mc.fillRect(x0,y0,x1-x0,y1-y0)
- /* Variacion suave del mar: manchas grandes y tenues (no rejilla). */
- for(let i=0;i<seaBlobs.length;i++){const b=seaBlobs[i];
-  if(b.x+b.r<x0||b.x-b.r>x1||b.y+b.r<y0||b.y-b.r>y1)continue;
-  const g=mc.createRadialGradient(b.x,b.y,10,b.x,b.y,b.r);
-  g.addColorStop(0,b.alt?'rgba(42,90,138,0.10)':'rgba(16,54,94,0.10)');g.addColorStop(1,'rgba(30,74,122,0)');
-  mc.fillStyle=g;mc.beginPath();mc.arc(b.x,b.y,b.r,0,6.29);mc.fill()}
+ /* Sin manchas del mar (2026-12-15): los degradados radiales dejaban
+    siluetas oscuras con borde escalonado; el mar queda liso y el
+    agua somera de la costa da el único degradado, continuo. */
  /* Olas suaves en el mar abierto: arcos claros que se repiten. */
  mc.strokeStyle='rgba(140,190,230,0.10)';mc.lineWidth=2;
  for(let i=0;i<seaWaves.length;i++){const w=seaWaves[i];
@@ -2724,9 +2721,9 @@ function paintSeaAndIsland(x0,y0,x1,y1){
  if(MAPN>600&&coastField){
   for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
    const px=cx+2,py=cy+2;
-   const f=coastFieldAtPx(px,py)*T+brushWarp(px,py,6431)*.35; /* + tierra, - mar */
-   if(f>6||f<-92)continue;
-   const a=.36*_brushSmooth((-f+84)/84)*_brushSmooth((6-f)/12);
+   const f=coastFieldAtPx(px,py)*T+brushWarp(px,py,6431)*.12; /* + tierra, - mar */
+   if(f>6||f<-190)continue;
+   const a=.13*_brushSmooth((-f+180)/180)*_brushSmooth((6-f)/12);
    if(a<.015)continue;
    mc.fillStyle='rgba(104,172,204,'+a.toFixed(3)+')';
    mc.fillRect(cx,cy,4,4);
@@ -2785,12 +2782,9 @@ function paintSeaAndIsland(x0,y0,x1,y1){
   g.addColorStop(0,b.alt?'rgba(74,90,56,0.25)':'rgba(43,58,32,0.25)');g.addColorStop(1,'rgba(59,74,46,0)');
   mc.fillStyle=g;mc.beginPath();mc.arc(b.x,b.y,b.r,0,6.29);mc.fill()}
  mc.restore();
- /* Espuma punteada en la costa (la animada se dibuja en render). */
- mc.save();mc.setLineDash([8,5,3,7]);
- coastPath(mc,1);mc.strokeStyle='rgba(230,245,252,0.22)';mc.lineWidth=2.5;mc.stroke();
- mc.setLineDash([3,10,5,12]);
- coastPath(mc,6);mc.strokeStyle='rgba(220,240,250,0.14)';mc.lineWidth=1.6;mc.stroke();
- mc.restore();
+ /* Sin espuma punteada estática (2026-12-15): las líneas paralelas
+    a la costa se leían como rayas en el mar; queda solo la espuma
+    animada del renderer. */
 }
 /* Transición playa<->césped (2026-12-13, captura de Stiven con la
    franja recta marcada en rojo). Método: ECOTONO sobre la curva real
@@ -2846,6 +2840,7 @@ function paintCoastEcotone(x0,y0,x1,y1){
      campo continuo, con oliva seca en el medio. */
   const _tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),_ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
   const _bm=BM?BM[_ty*MW+_tx]:0,_tt=M[_ty][_tx];
+  if(_tt===37||_tt===39||_tt===40||_tt===43||_tt===100)continue; /* el ecotono no tapa ríos/lagos */
   const G=(_bm===1||_tt===32)?drySoilRGBAt(px,py,'sand')
    :(_bm===5||_tt===41)?drySoilRGBAt(px,py,'swamp')
    :(_bm===7||_tt===127||_tt===128)?drySoilRGBAt(px,py,'rad')
@@ -3032,7 +3027,7 @@ function shoreBands(pathFn,bands,waterCol,foamCol,bbox,seed,pts){
     a la forma, horneadas en el chunk. */
  mc.save();mc.beginPath();pathFn(0);mc.clip();
  {const bx0=bbox[0],by0=bbox[1],bx1=bbox[2],by1=bbox[3];
-  for(let gy=Math.floor(by0/46);gy<=Math.floor(by1/46);gy++)for(let gx=Math.floor(bx0/46);gx<=Math.floor(bx1/46);gx++){
+  for(let gy=Math.floor((by0-90)/46);gy<=Math.floor((by1+90)/46);gy++)for(let gx=Math.floor((bx0-90)/46);gx<=Math.floor((bx1+90)/46);gx++){
    const h=hs(gx,gy,seed+900);if(h<.18)continue;
    const px=gx*46+hs(gx,gy,seed+901)*40,py=gy*46+hs(gx,gy,seed+902)*40;
    const rad=26+hs(gx,gy,seed+903)*44;
@@ -3041,7 +3036,7 @@ function shoreBands(pathFn,bands,waterCol,foamCol,bbox,seed,pts){
    else{g.addColorStop(0,'rgba(150,205,240,0.20)');g.addColorStop(1,'rgba(150,205,240,0)')}
    mc.fillStyle=g;mc.beginPath();mc.ellipse(px,py,rad,rad*.55,hs(gx,gy,seed+904)*.8-.4,0,6.283);mc.fill();
   }
-  for(let gy=Math.floor(by0/26);gy<=Math.floor(by1/26);gy++)for(let gx=Math.floor(bx0/26);gx<=Math.floor(bx1/26);gx++){
+  for(let gy=Math.floor((by0-34)/26);gy<=Math.floor((by1+34)/26);gy++)for(let gx=Math.floor((bx0-34)/26);gx<=Math.floor((bx1+34)/26);gx++){
    const h=hs(gx,gy,seed+910);if(h<.5)continue;
    const px=gx*26+hs(gx,gy,seed+911)*18,py=gy*26+hs(gx,gy,seed+912)*20;
    mc.fillStyle='rgba(190,228,250,'+(0.10+h*.12).toFixed(3)+')';
@@ -3086,6 +3081,25 @@ function paintAcidWater(x0,y0,x1,y1){
     37/39/40/43 y la porción de forma sobre esos tiles quedaba azul
     con corte recto de tile/chunk; ahora el mismo campo continuo
     manda en toda la masa y ningún triángulo azul sobrevive. */
+ /* Cada forma se recorta y se tiñe POR SEPARADO (2026-12-15): con
+    un solo clip de lago+arroyo+pozas+río, el solape lago/arroyo en
+    la desembocadura cancelaba el relleno (winding contrario) y
+    quedaba un rectángulo azul de agua normal en pleno ácido. */
+ const _shapes=[c=>lakePath(c,0),c=>riverPoly(c,0)];
+ if(streamRows.length)_shapes.push(c=>streamPoly(c,0));
+ for(const p of swampPools)_shapes.push(c=>poolPath(c,p,0));
+ for(const _shape of _shapes){
+  mc.save();mc.beginPath();_shape(mc);mc.clip();
+  for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
+   const px=cx+2,py=cy+2;
+   const inf=radInfAt(px/T,py/T);
+   const f=_brushSmooth((inf-.015)/.22);
+   if(f<.02)continue;
+   mc.fillStyle='rgba(112,192,70,'+(0.96*f).toFixed(3)+')';
+   mc.fillRect(cx,cy,4,4);
+  }
+  mc.restore();
+ }
  mc.save();
  mc.beginPath();
  lakePath(mc,0);
@@ -3093,14 +3107,6 @@ function paintAcidWater(x0,y0,x1,y1){
  for(const p of swampPools)poolPath(mc,p,0);
  riverPoly(mc,0);
  mc.clip();
- for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
-  const px=cx+2,py=cy+2;
-  const inf=radInfAt(px/T,py/T);
-  const f=_brushSmooth((inf-.015)/.22);
-  if(f<.02)continue;
-  mc.fillStyle='rgba(112,192,70,'+(0.96*f).toFixed(3)+')';
-  mc.fillRect(cx,cy,4,4);
- }
  for(let gy=Math.floor(y0/54);gy<=Math.floor(y1/54);gy++)
   for(let gx=Math.floor(x0/54);gx<=Math.floor(x1/54);gx++){
    const h=hs(gx,gy,6500);if(h<.35)continue;
@@ -3526,6 +3532,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  /* Los tiles de agua y el puente NO se recortan a la hierba: el río
     llega al mar y el puente cruza el agua. */
  const wat=(t===37||t===38||t===39||t===40||t===43||t===100);
+ const pureWater=(t===37||t===39||t===40||t===43||t===100); /* agua sin puente: ni suelo ni hierba debajo, manda la forma suave */
  if(MAPN>600&&coastField&&!wat&&coastField[ty*MW+tx]<=-0.6)return;
  if(MAPN<=600&&!inTestZone&&!wat&&Math.hypot(dx,dy)>=islandR(Math.atan2(dy,dx))-sandW(Math.atan2(dy,dx)))return;
  /* Suelo del tile: cada objeto se asienta sobre el suelo DE SU BIOMA
@@ -3542,10 +3549,11 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   mc.fillStyle='rgba(150,170,64,.12)';
   mc.beginPath();mc.ellipse(x+16,y+16,13,8,hs(tx,ty,6220),0,6.29);mc.fill();
   return}
- if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
+ if(pureWater){/* nada: el agua ya está pintada como forma continua */}
+ else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
  else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
  else R2(mc,x,y,T,T,g?'#6b5a42':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
- if(!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
+ if(!pureWater&&!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
   for(let k=0;k<3;k++){mc.fillStyle=k%2?'rgba(74,90,56,0.22)':'rgba(43,58,32,0.22)';mc.beginPath();mc.ellipse(x+4+(hs(tx,ty,k+90)*24|0),y+4+(hs(tx,ty,k+95)*24|0),5.5,3.2,hs(tx,ty,k+97)*2,0,6.283);mc.fill()} /* manchas suaves, no rectángulos */
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
   for(let k=0;k<5;k++){const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+4+(hs(tx,ty,k+120)*26|0);R2(mc,bx,by,1,3,k%2?'#5a7038':'#2f3d25')}
@@ -3575,10 +3583,10 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   const ps2=worldProfile?worldProfile.salt:1000;
   if(hs(tx,ty,ps2)>.945){const hx=x+8+(hs(tx,ty,ps2+1)*14|0),hy=y+8+(hs(tx,ty,ps2+2)*14|0);R2(mc,hx,hy,3,2,'rgba(60,46,30,0.4)');R2(mc,hx+5,hy+4,3,2,'rgba(60,46,30,0.35)')}
   if(hs(tx,ty,ps2+3)>.93)R2(mc,x+5+(hs(tx,ty,ps2+4)*20|0),y+5+(hs(tx,ty,ps2+5)*20|0),5,1,'rgba(90,66,40,0.5)')}
- else if(!_plainGround&&BM&&BM[ty*MW+tx]===6){/* ruinas: grava fina y grietas, sin rodadas ni manchitas */
+ else if(!pureWater&&!_plainGround&&BM&&BM[ty*MW+tx]===6){/* ruinas: grava fina y grietas, sin rodadas ni manchitas */
   for(let k=0;k<6;k++)R2(mc,x+(hs(tx,ty,k+620)*29|0),y+(hs(tx,ty,k+630)*29|0),2,2,k%3?'#7a6850':'#8a8174');
   if(hs(tx,ty,640)>.55){const gx=x+4+(hs(tx,ty,641)*18|0),gy=y+5+(hs(tx,ty,642)*18|0);R2(mc,gx,gy,7,1,'rgba(40,32,22,.55)');R2(mc,gx+5,gy+1,1,4,'rgba(40,32,22,.45)')}}
- else if(!_plainGround&&(g||soil==='dirt')){/* sendero de tierra (la Zona radiactiva tiene su propio detalle, sin rodadas): rodadas, piedritas y borde más oscuro */
+ else if(!pureWater&&!_plainGround&&(g||soil==='dirt')){/* sendero de tierra (la Zona radiactiva tiene su propio detalle, sin rodadas): rodadas, piedritas y borde más oscuro */
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#5a4a36':'#7a6850');
   /* rodadas EN LA DIRECCIÓN del sendero (antes siempre verticales:
      en un tramo horizontal salían rayas cruzadas con textura rara) */
@@ -3709,11 +3717,11 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
    mc.fillStyle='rgb('+Math.max(0,Math.min(255,r))+','+Math.max(0,Math.min(255,g))+','+Math.max(0,Math.min(255,b))+')';
    mc.fillRect(x+cx3,y+cy3,4,4)}};
  if(t===37){/* río: agua azul viva que se vuelve ácida en degradado */
-  _acidCells('#2f7fc4','#7fc94e');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(120,180,220,0.5)')}
+  /* sin relleno por tile: la forma del río y el ácido continuo mandan (sin rectángulos ni triángulos azules) */for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(120,180,220,0.5)')}
  if(t===39){/* cascada: base de agua del río */
-  _acidCells('#54b8e8','#a8e85e');for(let k=0;k<3;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(120,180,220,0.5)')}
+  /* cascada sin cuadrado azul de base: solo chorros sobre el agua */for(let k=0;k<3;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(120,180,220,0.5)')}
  if(t===40||t===100){/* agua de pantano morada (ácida en degradado si cruza BM7) */
-  _acidCells('#7a4fa3','#7fc94e');for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),4,3,k%2?'rgba(140,100,180,0.5)':'rgba(80,50,110,0.5)');
+  for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),4,3,k%2?'rgba(140,100,180,0.5)':'rgba(80,50,110,0.5)');
   if(hs(tx,ty,47)>.5)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0a0e0')}
  if(t===41||(soil==='swamp'&&t!==40&&t!==100&&t!==1)){ /* el sendero (1) tampoco se tapa con suelo de pantano *//* suelo de pantano: verde oscuro con morado, hongos y raíces.
    También es el suelo del árbol de pantano (42). */
@@ -3733,7 +3741,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   if(hs(tx,ty,60)>.8)R2(mc,x+8+(hs(tx,ty,61)*16|0),y+8+(hs(tx,ty,62)*16|0),3,2,'rgba(60,50,40,0.4)')
   if(hs(tx,ty,118)>.78){R2(mc,x+6+(hs(tx,ty,119)*20|0),y+6+(hs(tx,ty,120)*20|0),2,2,'#c8d8e8');R2(mc,x+10+(hs(tx,ty,121)*16|0),y+12+(hs(tx,ty,122)*12|0),2,1,'#d8e8f8')}}
  if(t===43){/* lago y arroyo: azul vivo; ácido en degradado continuo */
-  _acidCells('#2a6fb4','#7fc94e');for(let k=0;k<3;k++)R2(mc,x+6+(hs(tx,ty,k+50)*20|0),y+6+(hs(tx,ty,k+60)*20|0),3,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(140,200,240,0.5)');
+  for(let k=0;k<3;k++)R2(mc,x+6+(hs(tx,ty,k+50)*20|0),y+6+(hs(tx,ty,k+60)*20|0),3,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(140,200,240,0.5)');
   if(hs(tx,ty,47)>.7)R2(mc,x+8+(hs(tx,ty,48)*16|0),y+8+(hs(tx,ty,49)*16|0),2,2,'#c0e0f0')}
  if(t===38){/* puente: agua del río/arroyo debajo + tablones de madera.
    Si el agua vecina corre este-oeste, el puente cruza norte-sur. */
@@ -3778,7 +3786,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   /* briznas secas horneadas: hierba quemada, no verde sano */
   for(let k=0;k<3;k++){if(hsU(tx,ty,6295+k)>.55){const bx=x+4+(hsU(tx,ty,6298+k)*24|0),by=y+8+(hsU(tx,ty,6301+k)*20|0);
    R2(mc,bx,by-4,1,4,k%2?'#b8a85e':'#8a8a4a');R2(mc,bx+2,by-3,1,3,'#a89858')}}}
- paintGroundBlend(tx,ty); /* franja dentada + manchas, horneado en el chunk */
+ if(!pureWater)paintGroundBlend(tx,ty); /* franja dentada + manchas; en agua pura taparía la forma continua */
  if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);
 }
 /* Pinta el objeto de un tile (árbol, edificio, caja, coche...). */
