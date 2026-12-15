@@ -1767,8 +1767,11 @@ function nearFurnace(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return 
 function tryFurnaceInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||furnaceWinOpen)return false;const f=chosen||nearFurnace();if(!f)return false;openFurnaceWin(f);return true}
 function furnaceTip(msg){const t=$('furnaceTip');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
 function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnaceCur)return;const f=furnaceCur;
- const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id in SMELT){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot';d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);d.onclick=()=>furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
-  if(!ores.children.length)ores.innerHTML='<div class="furnace-empty">Sin menas</div>'}
+ /* Mini inventario pegado a la derecha (Stiven 2026-12-14): ahí salen
+    los minerales y el carbón que tenga, ya no arriba de la fundición. */
+ const ores=$('furnaceOres');if(ores){ores.innerHTML='';for(const id of[...Object.keys(SMELT),'carbon']){const n=invCount(id);if(n<=0)continue;const d=document.createElement('div');d.className='furnace-slot'+(id==='carbon'?' coal':'');d.dataset.item=id;d.innerHTML='<canvas width="64" height="40"></canvas><span>x'+n+'</span>';drawShopIcon(d.querySelector('canvas'),id);if(id!=='carbon')d.onclick=()=>furnaceLoad(id);d.onmouseenter=()=>furnaceItemTipShow(id,invCount(id),d);d.onmouseleave=furnaceItemTipHide;ores.appendChild(d)}
+  if(!ores.children.length)ores.innerHTML='<div class="furnace-empty">Sin minerales</div>';
+  else while(ores.children.length<8){const e=document.createElement('div');e.className='furnace-slot empty';ores.appendChild(e)}}
  const setSlot=(elId,item)=>{const el=$(elId);if(!el)return;el.innerHTML=item?'<canvas width="64" height="40"></canvas><span>x'+item.n+'</span>':'<span class="furnace-empty">—</span>';if(item)drawShopIcon(el.querySelector('canvas'),item.id)};
  setSlot('furnaceIn',f.input);setSlot('furnaceOut',f.output);
  const _fi=$('furnaceIn'),_fo=$('furnaceOut');
@@ -1776,10 +1779,19 @@ function renderFurnace(){const win=$('furnaceWin');if(!win||win.hidden||!furnace
  if(_fo){_fo.onmouseenter=()=>{if(f.output)furnaceItemTipShow(f.output.id,f.output.n,_fo)};_fo.onmouseleave=furnaceItemTipHide}
  const sm=f.input?SMELT[f.input.id]:null;const pc=sm?Math.min(1,(f.prog||0)/sm.secs):0;
  const bar=$('furnaceBarFill');if(bar)bar.style.width=(pc*100)+'%';
- const info=$('furnaceInfo');if(info)info.textContent=sm?(hbItem(f.input.id).n+' x'+sm.need+' + Carbón x'+sm.coal+' (tienes '+invCount('carbon')+') → '+hbItem(sm.out).n+' · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'+(f.input.n<sm.need?' · faltan '+(sm.need-f.input.n)+' menas':'')+(invCount('carbon')<sm.coal?' · SIN CARBÓN SUFICIENTE':'')):'Pasa una mena y pulsa «Fundir mineral» · Carbón/barra: cobre 4 · hierro/plata 5 · acero/oro 6 · cristal/obsidiana 7 · Tienes '+invCount('carbon');
- const cb=$('furnaceCancel');if(cb)cb.disabled=!(f.input&&(f.prog>0||f.smelting));
+ /* El requisito solo sale con la mena ya puesta en el horno, debajo de
+    las ranuras y en letra pequeña, con el icono del carbón y cuánto
+    falta (Stiven 2026-12-14). Sin mena no hay texto largo. */
+ const req=$('furnaceReq');
+ if(req){if(sm){const have=invCount('carbon'),miss=Math.max(0,sm.coal-have),missOre=Math.max(0,sm.need-f.input.n);
+   req.hidden=false;
+   req.innerHTML='<span>Requiere '+hbItem(f.input.id).n+' x'+sm.need+' +</span><canvas width="64" height="40"></canvas><span>Carbón x'+sm.coal+' · tienes '+have+(miss?' · <b class="furnace-miss">faltan '+miss+'</b>':'')+(missOre?' · <b class="furnace-miss">faltan '+missOre+' menas</b>':'')+((f.output&&f.output.id!==sm.out)?' · <b class="furnace-miss">salida ocupada</b>':'')+'</span>';
+   drawShopIcon(req.querySelector('canvas'),'carbon');
+  }else{req.hidden=true;req.innerHTML=''}}
+ const info=$('furnaceInfo');if(info){const txt=(sm&&(f.smelting||f.prog>0))?('Fundiendo · '+Math.round(pc*100)+'% · faltan '+Math.max(0,sm.secs-(f.prog||0)).toFixed(1)+' s'):'';info.textContent=txt;info.hidden=!txt}
+ const cb=$('furnaceCancel');if(cb)cb.disabled=!f.input;
  const sb=$('furnaceSmelt');if(sb){const puede=!!(sm&&!f.smelting&&f.input.n>=sm.need&&invCount('carbon')>=sm.coal&&!(f.output&&f.output.id!==sm.out));
-  sb.disabled=!puede;sb.textContent=f.smelting?'Fundiendo…':'Fundir mineral'}}
+  sb.disabled=!puede;sb.textContent=f.smelting?'Fundiendo…':'Fundir'}}
 function furnaceLoad(id){const f=furnaceCur;if(!f)return;const sm=SMELT[id];
  if(f.output&&f.output.id!==sm.out){furnaceTip('Debes mover a tu inventario el mineral producido');return}
  if(f.input&&f.input.id!==id){furnaceTip('Ya hay otra mena en el horno');return}
@@ -1798,7 +1810,7 @@ function furnaceSmeltStart(){const f=furnaceCur;if(!f||!f.input)return;const sm=
 function furnaceTakeOut(){const f=furnaceCur;if(!f||!f.output)return;
  if(!invCanAdd(f.output.id)){furnaceTip('Inventario lleno');return}
  invAdd(f.output.id,f.output.n);itemFeed(f.output.id,f.output.n);f.output=null;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
-function furnaceCancel(){const f=furnaceCur;if(!f||!f.input||!(f.prog>0||f.smelting))return;
+function furnaceCancel(){const f=furnaceCur;if(!f||!f.input)return; /* cancelar devuelve la mena puesta aunque aún no funda (p. ej. si falta carbón) */
  invAdd(f.input.id,f.input.n);f.input=null;f.prog=0;f.smelting=false;sPickup();renderFurnace();if(typeof renderInventory==='function')renderInventory()}
 function openFurnaceWin(f){if(typeof hideGameTooltips==='function')hideGameTooltips();furnaceCur=f;furnaceWinOpen=true;_furnaceHpSeen=P?P.hp:null;const win=$('furnaceWin');if(win)win.hidden=true;
  /* Primero el sonido de la puerta del horno (1,000 s) y luego la

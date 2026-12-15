@@ -73,3 +73,19 @@ Licencia: Creative Commons 0 (CC0), verificada el 2026-12-13.
 Grabación real; recorte 0,17-1,17 s (1,000 s), fade-out de 0,08 s,
 desde la vista previa HQ de Freesound
 (assets/audio/sounds/cofre_abrir.ogg).
+
+Mesa de trabajo, abrir (2026-12-14):
+"nailing.wav" de Mihacappy (Freesound 850175),
+https://freesound.org/people/Mihacappy/sounds/850175/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-14.
+Grabación real de martillo clavando en madera; recorte 0,20-1,10 s
+(0,900 s, tres golpes), fade-out de 0,10 s, desde la vista previa
+HQ de Freesound (assets/audio/sounds/mesa_martillo.ogg).
+
+Horno de piedra, abrir (2026-12-14):
+"furnace_open.wav" de Mihacappy (Freesound 842382),
+https://freesound.org/people/Mihacappy/sounds/842382/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-14.
+Grabación real de puerta de horno chirriando al abrir; recorte
+0-1,00 s, fade-out de 0,10 s, desde la vista previa HQ de
+Freesound (assets/audio/sounds/horno_abrir.ogg).

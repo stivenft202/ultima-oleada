@@ -910,5 +910,13 @@
  "audio/sounds/cofre_abrir.ogg": {
   "bytes": 29504,
   "mime": "audio/ogg"
+ },
+ "audio/sounds/mesa_martillo.ogg": {
+  "bytes": 19829,
+  "mime": "audio/ogg"
+ },
+ "audio/sounds/horno_abrir.ogg": {
+  "bytes": 18399,
+  "mime": "audio/ogg"
  }
 }
