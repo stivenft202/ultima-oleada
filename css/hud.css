@@ -135,5 +135,6 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 .bigMapLegendArrow path{fill:#efe0bd;stroke:#4a2f14;stroke-width:1.2;stroke-linejoin:round}
 
 /* Barra de radiación: fondo negro, se llena de amarillo (2026-12-15) */
+#radRow::after{left:calc(2.8 * var(--u));top:calc(2.35 * var(--u));padding:calc(.18 * var(--u)) calc(.45 * var(--u));font-size:calc(.82 * var(--u));border-width:calc(.12 * var(--u))}
 .bar.rad-bar{background:#000}
 #radb{background:linear-gradient(180deg,#ffe98a,#e8c832 48%,#9a7a14);width:0%}
