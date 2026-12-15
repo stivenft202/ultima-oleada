@@ -1,3 +1,8 @@
+2026-12-15 11:17:50
+- Mapa grande con la tecla M (reasignable; el silencio pasa a la N) y botón MAPA: ventana grande con un margen pequeño a los lados y arriba para ver un poquito del juego detrás, terreno completo con el color exacto del minimapa y construcciones nuevas visibles con su color (muros, puertas, baldosas, mesa, horno, caja, cofre, bandera, fogata, cama y lavabo)
+- Al abrir el mapa el juego se pausa de verdad (zombis, reloj y hambre congelados) y la flechita del jugador apunta hacia donde mira su cabeza; ruedita para acercar, arrastrar para mover, M/ESC/X para cerrar
+- Sonido real de desplegar un mapa de papel al abrirlo ("Unfold a map" de Breviceps, Freesound 447931, CC0, 1,422 s)
+
 2026-12-14 19:13:30
 - Ventana del horno: fuera el texto largo; mini inventario pegado a la derecha con los minerales y el carbón que tengas, ya no arriba de las ranuras de fundición
 - El requisito de cada mineral solo sale al ponerlo en el horno, debajo de las ranuras en letra pequeña, con el icono del carbón, cuánto tienes y cuánto falta
@@ -7,6 +12,3 @@
 - Barra de acceso rápido de 8 ranuras: la ruedita recorre de la 1 a la 8 en un mismo sentido y al revés vuelve, aunque estén vacías; solo brilla la ranura elegida y las teclas 7 y 8 también eligen
 - La E abre el objeto de enfrente o el más cercano entre horno, mesa, caja, cofre y demás objetos colocados, sin confundir vecinos pegados
 - Ventana del horno cuadrada y ajustada a su contenido, con fondo pergamino y borde, sin la ventana grandota ancha ni elementos flotando
-
-2026-12-14 18:48:23
-- Muestra de espuma y olas en la playa: dos trenes de ola suben sobre la arena y se retiran en ciclos de 3,6 segundos siguiendo la curva de la costa, con burbujitas Pixelbolt que nacen y se apagan; reversible si no gusta

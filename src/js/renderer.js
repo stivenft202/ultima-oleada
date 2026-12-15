@@ -2543,6 +2543,7 @@ function mmTileColor(tx,ty){
 function drawMinimap(){
  const wrap=$('mmWrap');if(!wrap)return;
  const on=!!P&&(st==='play'||st==='inventory');
+ const _mb=$('mapBtn');if(_mb)_mb.hidden=!on;
  wrap.hidden=!on;wrap.classList.toggle('closed',mmUserHidden);
  const cz=$('camZoom');if(cz)cz.hidden=!on;
  const tg=$('mmToggle');if(tg)tg.dataset.tip=mmUserHidden?'Mostrar el minimapa':'Cerrar el minimapa';
@@ -2685,6 +2686,172 @@ function drawMinimap(){
    else baseTip.style.display='none'});
   mmCvEl.addEventListener('mouseleave',()=>{baseTip.style.display='none'});
  }
+}
+
+
+/* ===== MAPA GRANDE (tecla M, orden de Stiven 2026-12-15) =====
+   Ventana grande con un margen pequeño a los lados y arriba para ver
+   un poquito del juego detrás. El terreno se pinta con mmTileColor(),
+   el MISMO color exacto del minimapa, y se ve el terreno completo
+   (el minimapa tampoco tapa el terreno; solo la banderita de
+   referencia respeta lo explorado). Las
+   construcciones del jugador van encima con su color: muros, puertas
+   y baldosas ya salen en el terreno; mesa, horno, caja, cofre,
+   bandera, fogata, cama, lavabo, antorchas y meteoritos se marcan.
+   Abrir el mapa PAUSA el juego de verdad (main.js no llama upd ni
+   pad): zombis, reloj y hambre quedan congelados. La flechita del
+   jugador apunta hacia donde mira su cabeza (aim), no hacia donde
+   caminó. Ruedita acerca, arrastrar mueve, M/ESC/X cierran. */
+let bigMapOpen=false,bigMapZoom=2.5,bigMapCX=0,bigMapCY=0,bigMapView=null;
+let _bigMapBase=null,_bigMapDrag=null;
+function bigMapBuildBase(){
+ const surf=((inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))&&surfaceState)
+  ?{M:surfaceState.M,MW:surfaceState.MW,MH:surfaceState.MH,BM:surfaceState.BM}
+  :{M:M,MW:MW,MH:MH,BM:BM};
+ const cv=document.createElement('canvas');cv.width=surf.MW;cv.height=surf.MH;
+ const g=cv.getContext('2d');
+ const px=Math.floor(P.x/T),py=Math.floor(P.y/T);
+ const _M=M,_MW=MW,_MH=MH,_BM=BM,_cave=inCave,_bunk=(typeof inBunker!=='undefined')?inBunker:false;
+ try{M=surf.M;MW=surf.MW;MH=surf.MH;BM=surf.BM;inCave=false;if(typeof inBunker!=='undefined')inBunker=false;
+  for(let ty=0;ty<surf.MH;ty++)for(let tx=0;tx<surf.MW;tx++){
+   g.fillStyle=mmTileColor(tx,ty);
+   g.fillRect(tx,ty,1,1)}
+ }finally{M=_M;MW=_MW;MH=_MH;BM=_BM;inCave=_cave;if(typeof inBunker!=='undefined')inBunker=_bunk}
+ _bigMapBase=cv;return cv}
+function drawBigMap(){
+ const cv=$('bigMapCv');if(!cv||!bigMapOpen||!P)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ const W=Math.max(320,Math.round(cv.clientWidth*dpr)),H=Math.max(240,Math.round(cv.clientHeight*dpr));
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+ g.fillStyle='#241a12';g.fillRect(0,0,W,H);
+ const base=_bigMapBase||bigMapBuildBase();
+ const fit=Math.min(W/base.width,H/base.height)*.99;
+ const scale=fit*bigMapZoom;
+ bigMapCX=Math.max(-30,Math.min(base.width+30,bigMapCX));
+ bigMapCY=Math.max(-30,Math.min(base.height+30,bigMapCY));
+ const dx=W/2-(bigMapCX+.5)*scale,dy=H/2-(bigMapCY+.5)*scale;
+ bigMapView={scale:scale,dx:dx,dy:dy,W:W,H:H};
+ g.drawImage(base,dx,dy,base.width*scale,base.height*scale);
+ g.strokeStyle='#b8862b';g.lineWidth=Math.max(2,dpr*1.5);
+ g.strokeRect(dx,dy,base.width*scale,base.height*scale);
+ const X=tx=>dx+tx*scale,Y=ty=>dy+ty*scale;
+ const mark=(tx,ty,w,h,col,inner)=>{
+  const mw=Math.max(w*scale,6*dpr),mh=Math.max(h*scale,6*dpr);
+  const cx=X(tx+w/2),cy=Y(ty+h/2);
+  if(cx<-20||cy<-20||cx>W+20||cy>H+20)return;
+  g.fillStyle='#2a1a0c';g.fillRect(cx-mw/2-1,cy-mh/2-1,mw+2,mh+2);
+  g.fillStyle=col;g.fillRect(cx-mw/2,cy-mh/2,mw,mh);
+  if(inner){g.fillStyle=inner;const iw=Math.max(2*dpr,mw*.4),ih=Math.max(2*dpr,mh*.4);
+   g.fillRect(cx-iw/2,cy-ih/2,iw,ih)}};
+ /* Escaleras y búnker, como en el minimapa. */
+ if(typeof CAVES!=='undefined')for(const c of CAVES){
+  if(c.l1)mark(c.l1[0],c.l1[1],1,1,c.guaranteed?'#8aff5e':'#ffd75e');
+  if(c.l2)mark(c.l2[0],c.l2[1],1,1,'#ffd75e')}
+ if(typeof bunker!=='undefined'&&bunker)mark(bunker.x,bunker.y,11,7,'#565b61','#efe0bd');
+ /* Cajas fuertes moradas de ruinas (tile 104), como en el minimapa. */
+ const surfM=((inCave||(typeof inBunker!=='undefined'&&inBunker))&&surfaceState)?surfaceState.M:M;
+ for(let ty=0;ty<base.height;ty++){const row=surfM[ty];if(!row)continue;
+  for(let tx=0;tx<base.width;tx++)if(row[tx]===104)mark(tx,ty,1,1,'#c026ff')}
+ /* Construcciones colocadas por el jugador. */
+ const arr={placedWorkbenches:(typeof placedWorkbenches!=='undefined'?placedWorkbenches:[]),
+  placedFurnaces:(typeof placedFurnaces!=='undefined'?placedFurnaces:[]),
+  placedBeds:(typeof placedBeds!=='undefined'?placedBeds:[]),
+  placedLavabos:(typeof placedLavabos!=='undefined'?placedLavabos:[]),
+  placedStorage:(typeof placedStorage!=='undefined'?placedStorage:[]),
+  placedCampfires:(typeof placedCampfires!=='undefined'?placedCampfires:[]),
+  placedTorches:(typeof placedTorches!=='undefined'?placedTorches:[]),
+  placedMeteors:(typeof placedMeteors!=='undefined'?placedMeteors:[]),
+  placedFlags:(typeof placedFlags!=='undefined'?placedFlags:[])};
+ for(const o of arr.placedWorkbenches)mark(o.tx,o.ty,2,1,'#e8d8b0','#8a5f30');
+ for(const o of arr.placedFurnaces)mark(o.tx,o.ty,2,1,'#565b61','#ff8c1a');
+ for(const o of arr.placedBeds)mark(o.tx,o.ty,o.rot?1:2,o.rot?2:1,'#e8d8b0','#7aa85e');
+ for(const o of arr.placedLavabos)mark(o.tx,o.ty,1,1,'#e8d8b0','#7ab8c4');
+ for(const s of arr.placedStorage)
+  mark(s.tx,s.ty,1,1,(typeof STORAGE_COLORS!=='undefined'&&STORAGE_COLORS[s.color])?STORAGE_COLORS[s.color].light:'#e8d8b0',
+       s.kind==='cofre'?'#ffd166':null);
+ for(const cf of arr.placedCampfires)mark(cf.tx,cf.ty,1,1,'#ff8c1a','#ffd166');
+ for(const pt of arr.placedTorches)if(pt.cave===-1)mark(pt.tx,pt.ty,1,1,'#ffd166');
+ for(const mt of arr.placedMeteors)mark(mt.x/T-mt.d/2,mt.y/T-mt.d/2,mt.d,mt.d,'#6e563e','#ff9a3a');
+ /* Banderas; la de base con su cuadrado grande de su color. */
+ for(const f of arr.placedFlags){
+  const cols=(typeof FLAG_COLORS!=='undefined'&&FLAG_COLORS[f.color||0])||['#1e3a8a','#2e56c8'];
+  if(f.base){const cx=X(f.tx+.5),cy=Y(f.ty+.5),ss=Math.max(16*dpr,2.4*scale);
+   g.fillStyle='#efe0bd';g.fillRect(cx-ss/2-2,cy-ss/2-2,ss+4,ss+4);
+   g.fillStyle=cols[0];g.fillRect(cx-ss/2,cy-ss/2,ss,ss)}
+  else mark(f.tx,f.ty,1,1,cols[0])}
+ /* Enemigos congelados por la pausa, puntos rojos como el minimapa. */
+ if(!inCave&&typeof Z!=='undefined'){g.fillStyle='#e02b20';
+  for(const z of Z){const cx=X(z.x/T),cy=Y(z.y/T);
+   if(cx<-10||cy<-10||cx>W+10||cy>H+10)continue;
+   g.beginPath();g.arc(cx,cy,Math.max(2.5*dpr,scale*.45),0,7);g.fill()}}
+ /* Banderita roja de referencia, solo si ya se pasó por esa zona. */
+ if(mmRef&&!inCave&&mmRef.seen){
+  const sx=X(mmRef.tx+.5),sy=Y(mmRef.ty+.5),u=dpr;
+  g.fillStyle='#2a1a0c';g.fillRect(sx-2*u,sy-14*u,4*u,22*u);
+  g.fillStyle='#efe0bd';g.fillRect(sx-1*u,sy-13*u,2*u,20*u);
+  g.fillStyle='#d81e2a';g.beginPath();g.moveTo(sx+u,sy-13*u);
+  g.lineTo(sx+13*u,sy-8*u);g.lineTo(sx+u,sy-3*u);g.closePath();g.fill()}
+ /* Flechita del jugador apuntando a donde mira su cabeza (aim). */
+ const px=X(P.x/T),py=Y(P.y/T),u=dpr;
+ g.save();g.translate(px,py);g.rotate(typeof aim==='number'?aim:0);
+ g.beginPath();g.moveTo(13*u,0);g.lineTo(-8*u,-7.5*u);g.lineTo(-4*u,0);
+ g.lineTo(-8*u,7.5*u);g.closePath();
+ g.fillStyle='#fff3d0';g.fill();g.strokeStyle='#4a2f14';g.lineWidth=1.6*u;g.stroke();
+ g.restore();
+}
+function openBigMap(){
+ if(bigMapOpen||!P||st!=='play')return false;
+ if(typeof anyOverlayOpen==='function'&&anyOverlayOpen())return false;
+ if(typeof hideGameTooltips==='function')hideGameTooltips();
+ ['mmRefQuit','mmBaseTip'].forEach(id=>{const el=$(id);if(el)el.style.display='none'});
+ bigMapOpen=true;
+ bigMapCX=Math.floor(P.x/T);bigMapCY=Math.floor(P.y/T);bigMapZoom=6;
+ bigMapBuildBase(); /* terreno y construcciones de ahora mismo */
+ const el=$('bigMap');if(el)el.hidden=false;
+ if(typeof playAU==='function')playAU('mapaAbrir',.9); /* pergamino real */
+ drawBigMap();return true}
+function closeBigMap(){
+ if(!bigMapOpen)return false;
+ bigMapOpen=false;_bigMapDrag=null;
+ const el=$('bigMap');if(el)el.hidden=true;
+ const w=$('wrap');if(w)w.focus();return true}
+function toggleBigMap(){return bigMapOpen?closeBigMap():openBigMap()}
+{const cv=$('bigMapCv'),btn=$('mapBtn'),close=$('bigMapClose'),ov=$('bigMap');
+ if(btn){btn.addEventListener('mousedown',e=>e.stopPropagation());
+  btn.onclick=e=>{e.stopPropagation();toggleBigMap()}}
+ if(close)close.onclick=e=>{e.stopPropagation();closeBigMap()};
+ if(ov)ov.addEventListener('mousedown',e=>{e.stopPropagation();
+  if(e.target===ov)closeBigMap()}); /* clic en el margen cierra */
+ if(cv){
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();
+   if(!bigMapOpen||!bigMapView)return;
+   const r=cv.getBoundingClientRect(),dpr=cv.width/r.width;
+   const mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr;
+   const tx=(mx-bigMapView.dx)/bigMapView.scale-.5;
+   const ty=(my-bigMapView.dy)/bigMapView.scale-.5;
+   bigMapZoom=Math.max(1,Math.min(14,bigMapZoom*Math.exp(-e.deltaY*.0016)));
+   const fit=Math.min(bigMapView.W/(_bigMapBase?_bigMapBase.width:600),
+                      bigMapView.H/(_bigMapBase?_bigMapBase.height:600))*.99;
+   const ns=fit*bigMapZoom;
+   bigMapCX=tx-(mx-bigMapView.W/2)/ns;
+   bigMapCY=ty-(my-bigMapView.H/2)/ns;
+   drawBigMap()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+   _bigMapDrag={x:e.clientX,y:e.clientY,cx:bigMapCX,cy:bigMapCY};
+   try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+  cv.addEventListener('pointermove',e=>{if(!_bigMapDrag||!bigMapView)return;
+   const r=cv.getBoundingClientRect(),dpr=cv.width/r.width;
+   bigMapCX=_bigMapDrag.cx-(e.clientX-_bigMapDrag.x)*dpr/bigMapView.scale;
+   bigMapCY=_bigMapDrag.cy-(e.clientY-_bigMapDrag.y)*dpr/bigMapView.scale;
+   drawBigMap()});
+  const endDrag=()=>{_bigMapDrag=null};
+  cv.addEventListener('pointerup',endDrag);
+  cv.addEventListener('pointercancel',endDrag);
+  cv.addEventListener('dblclick',e=>{e.preventDefault();
+   if(P){bigMapCX=Math.floor(P.x/T);bigMapCY=Math.floor(P.y/T);drawBigMap()}});
+ }
+ addEventListener('resize',()=>{if(bigMapOpen)drawBigMap()});
 }
 
 /* ===== PILOTO PERSONAJE (rama piloto-personaje-3-alternativas) =====

@@ -17,6 +17,8 @@ hornoFundicion:'assets/audio/sounds/horno_fundicion.ogg',
 cajaAbrir:'assets/audio/sounds/caja_abrir.ogg',cofreAbrir:'assets/audio/sounds/cofre_abrir.ogg',
 /* Mesa/horno al abrir (2026-12-14): martillo en madera "nailing.wav" y puerta de horno "furnace_open.wav", ambos de Mihacappy, CC0, recortes de 0,900 s y 1,000 s (ver CREDITS.txt). */
 mesaMartillo:'assets/audio/sounds/mesa_martillo.ogg',hornoAbrir:'assets/audio/sounds/horno_abrir.ogg',
+/* Mapa grande (2026-12-15): "Unfold a map" de Breviceps (Freesound 447931, CC0), grabación real de desplegar un mapa de papel, 1,422 s (ver CREDITS.txt). */
+mapaAbrir:'assets/audio/sounds/mapa_abrir.ogg',
 /* Meteorito (2026-12-12): entrada "meteor flyby" de humanoide9000
    (Freesound 329029, CC0, recorte 4,6-6,8 s); impacto derivado de
    "Large explosion" de SamsterBirdies (Freesound 592000, CC0). */

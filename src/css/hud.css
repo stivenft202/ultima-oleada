@@ -39,7 +39,7 @@
 /* Supervelocidad del MODO DIOS: mismo estilo que el badge GOD MODE,
    justo encima de él, en la esquina inferior derecha. */
 #speedMode{position:absolute;bottom:calc(5.2 * var(--u));right:calc(1.5 * var(--u));font-size:var(--fs-16);color:var(--gold);background:color-mix(in srgb,var(--brown-900) 80%,transparent);border:calc(.2 * var(--u)) solid var(--gold);padding:calc(.5 * var(--u)) calc(.8 * var(--u));z-index:15;text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900);box-shadow:0 calc(.3 * var(--u)) color-mix(in srgb,var(--brown-900) 67%,transparent),inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 13%,transparent)}/* TAB oculta TODA la interfaz (2026-12-12): también minimapa con su zoom, botones + y - de cámara, icono de construcción y engranaje */
-.ui-hidden .hud,.ui-hidden .tr,.ui-hidden #hotbar,.ui-hidden #godMode,.ui-hidden #speedMode,.ui-hidden #mmWrap,.ui-hidden #camZoom,.ui-hidden #constructBtn,.ui-hidden #constructFrame,.ui-hidden #constructTxt,.ui-hidden #gearBtn,.ui-hidden #godBar,.ui-hidden #toast,.ui-hidden #sign,.ui-hidden #helpIcon,.ui-hidden #hbTip{display:none!important}
+.ui-hidden .hud,.ui-hidden .tr,.ui-hidden #hotbar,.ui-hidden #godMode,.ui-hidden #speedMode,.ui-hidden #mmWrap,.ui-hidden #mapBtn,.ui-hidden #camZoom,.ui-hidden #constructBtn,.ui-hidden #constructFrame,.ui-hidden #constructTxt,.ui-hidden #gearBtn,.ui-hidden #godBar,.ui-hidden #toast,.ui-hidden #sign,.ui-hidden #helpIcon,.ui-hidden #hbTip{display:none!important}
 /* Cartel crema estándar, pequeño y de un solo renglón (orden 2026-12-12:
    el aviso de inventario lleno salía enorme). Solo los textos muy largos
    (.sign-long) pueden partirse en dos renglones, también pequeños. */
@@ -109,3 +109,24 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 #helpIconKey{display:flex;align-items:center;justify-content:center;min-width:calc(2.6 * var(--u));height:calc(2.6 * var(--u));padding:0 calc(.5 * var(--u));background:#111;border:calc(.22 * var(--u)) solid var(--cream);border-bottom-width:calc(.45 * var(--u));border-radius:calc(.45 * var(--u));color:var(--cream);font-family:var(--font-pixel);font-size:calc(1.35 * var(--u));line-height:1;text-shadow:none;box-shadow:0 calc(.35 * var(--u)) calc(.7 * var(--u)) rgba(0,0,0,.55);animation:helpIconFloat 1.6s ease-in-out infinite}
 #helpIconKey canvas{width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));background:transparent}
 @keyframes helpIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(calc(-.45 * var(--u))) scale(1.05)}}
+
+/* Mapa grande (M, 2026-12-15): ventana grande con un margen pequeño a
+   los lados y arriba para seguir viendo un poquito del juego detrás;
+   no tapa la pantalla completa. Pergamino del sistema de diseño. */
+#mapBtn{position:absolute;left:calc(19.5 * var(--u));bottom:calc(1.5 * var(--u));z-index:41;pointer-events:auto;cursor:pointer;background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.2 * var(--u)) solid var(--gold-dark);box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45);font-family:var(--font-pixel);font-size:var(--fs-12);padding:calc(.9 * var(--u)) calc(1.1 * var(--u));line-height:1;text-shadow:none}
+#mapBtn:hover{filter:brightness(1.06)}
+#mapBtn:active{transform:translateY(1px)}
+#mapBtn[hidden]{display:none}
+#bigMap{position:absolute;inset:0;z-index:55;pointer-events:auto;background:rgba(26,13,5,.16)}
+#bigMap[hidden]{display:none}
+#bigMapPanel{position:absolute;left:3%;right:3%;top:3.5%;bottom:3%;display:flex;flex-direction:column;gap:calc(.7 * var(--u));padding:calc(1 * var(--u));box-sizing:border-box;background:radial-gradient(circle at 18% 12%,var(--parchment-light) 0,transparent 42%),linear-gradient(180deg,var(--cream),var(--parchment) 55%,var(--skin));border:calc(.32 * var(--u)) solid var(--brown-500);box-shadow:0 calc(.5 * var(--u)) calc(1.4 * var(--u)) rgba(0,0,0,.55),inset 0 0 0 calc(.16 * var(--u)) var(--gold-dark);color:var(--ink);text-shadow:none}
+#bigMapHead{position:relative;display:flex;align-items:center;gap:calc(1.2 * var(--u));min-height:calc(3.2 * var(--u))}
+#bigMapTitle{font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);background:linear-gradient(180deg,var(--brown-500),var(--brown-700));border:calc(.18 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(1.4 * var(--u));line-height:1}
+#bigMapHint{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);color:var(--brown-700)}
+#bigMapClose{position:absolute;top:calc(-2.1 * var(--u));right:calc(-2.1 * var(--u));width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));border-radius:50%;background:var(--brown-900);color:var(--cream);border:calc(.2 * var(--u)) solid var(--gold-dark);font-size:calc(2 * var(--u));font-weight:900;line-height:1;cursor:pointer;z-index:2}
+#bigMapClose:hover{filter:brightness(1.35)}
+#bigMapCv{flex:1;width:100%;min-height:0;display:block;background:#1c130b;border:calc(.22 * var(--u)) solid var(--brown-500);box-shadow:inset 0 0 0 calc(.14 * var(--u)) var(--gold-dark);image-rendering:pixelated;cursor:grab;touch-action:none}
+#bigMapCv:active{cursor:grabbing}
+#bigMapLegend{display:flex;flex-wrap:wrap;align-items:center;gap:calc(.6 * var(--u)) calc(1.6 * var(--u));font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);color:var(--brown-700);line-height:1.25}
+#bigMapLegend i{display:inline-block;width:calc(1.2 * var(--u));height:calc(1.2 * var(--u));margin-right:calc(.5 * var(--u));border:calc(.14 * var(--u)) solid var(--brown-500);vertical-align:-calc(.15 * var(--u))}
+#bigMapNote{margin-left:auto;font-weight:500}

@@ -918,5 +918,9 @@
  "audio/sounds/horno_abrir.ogg": {
   "bytes": 18399,
   "mime": "audio/ogg"
+ },
+ "audio/sounds/mapa_abrir.ogg": {
+  "bytes": 17772,
+  "mime": "audio/ogg"
  }
 }

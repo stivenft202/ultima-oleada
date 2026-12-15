@@ -89,3 +89,11 @@ Licencia: Creative Commons 0 (CC0), verificada el 2026-12-14.
 Grabación real de puerta de horno chirriando al abrir; recorte
 0-1,00 s, fade-out de 0,10 s, desde la vista previa HQ de
 Freesound (assets/audio/sounds/horno_abrir.ogg).
+
+Mapa grande, abrir (2026-12-15):
+"Unfold a map" de Breviceps (Freesound 447931),
+https://freesound.org/people/Breviceps/sounds/447931/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-15.
+Grabación real de desplegar un mapa de papel; 1,422 s completos,
+volumen -3 dB y fade-out de 0,10 s, desde la vista previa de
+Freesound (assets/audio/sounds/mapa_abrir.ogg).
