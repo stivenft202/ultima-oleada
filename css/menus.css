@@ -245,8 +245,8 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #cine.bars-off .cine-top{transform:translateY(-100%)}
 #cine.bars-off .cine-bot{transform:translateY(100%)}
 #cineSkip{position:absolute;right:calc(2.2 * var(--u));bottom:calc(1.6 * var(--u));z-index:3;font-family:var(--font-pixel);font-size:calc(1.7 * var(--u));letter-spacing:calc(.12 * var(--u));color:var(--brown-900);background:linear-gradient(180deg,var(--cream),var(--parchment));border:calc(.28 * var(--u)) solid var(--gold-dark);border-radius:calc(.9 * var(--u));padding:calc(.9 * var(--u)) calc(2.6 * var(--u));cursor:pointer;opacity:0;box-shadow:0 calc(.4 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.5);animation:cineSkipPulse 1.5s ease-in-out infinite}
-#cineSkip.show{opacity:1;transition:opacity .5s ease}
-@keyframes cineSkipPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#cineSkip.show{opacity:1;transition:opacity .15s ease}
+@keyframes cineSkipPulse{0%,100%{box-shadow:0 calc(.4 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.5)}50%{box-shadow:0 calc(.4 * var(--u)) calc(1.8 * var(--u)) rgba(255,214,120,.75)}}
 /* Creador como ventana mediana sobre el terreno: se ve la playa alrededor */
 #charCreate.in-game{background:transparent;overflow:hidden;display:flex}
 #charCreate.in-game[hidden]{display:none}

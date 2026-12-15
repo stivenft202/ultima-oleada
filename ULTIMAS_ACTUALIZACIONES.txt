@@ -1,3 +1,8 @@
+2026-12-15 18:27:47
+- Botiquín: su descripción ahora dice «Cura toda la vida y quita la radiación» en inventario y tienda
+- Carga inicial más rápida: el menú ya no genera el mundo 850 antes de mostrarse, la barrita no se queda pegada al final
+- Intro de piratas: el botón OMITIR se ve y se puede pulsar desde el primer instante, sin esperar la música
+
 2026-12-15 18:09:52
 - Bordes de ríos, arroyo, lago, pozas y agua radiactiva con la alternativa 3: hierba, juncos, raíces y mini plantas invadiendo el borde, con tierra oscura discontinua y sin banda cremita
 - Río/lago radiactivo sin triángulos azules de agua normal ni cascada tipo reja; el charco radiactivo grande ya no rota sobre su eje y el mar quedó sin tiles ni líneas cuadradas entre azul clarito y oscuro
@@ -5,7 +10,3 @@
 2026-12-15 17:47:22
 - Iconos nuevos para los 118 objetos: pixel art uniforme en inventario, barra rápida, tienda, fabricación y mesa de trabajo
 - Armas, municiones, comida, herramientas, materiales, muros, puertas y baldosas con el mismo estilo; categorías y engranaje igual que antes
-
-2026-12-15 17:28:35
-- FPS en supervelocidades DIOS (FAST/ULTRA/EXTREME): el terreno nuevo se pinta en trozos más pequeños y se precarga hacia donde corres, sin tirones al entrar terreno en pantalla
-- Mismo arte y misma lógica: solo cambia cuándo y cómo de rápido se pinta cada trozo del mapa

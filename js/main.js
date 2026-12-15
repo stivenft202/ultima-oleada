@@ -95,7 +95,18 @@ window.__stress=function(n,sec){
 
 loadClockPref();setClockVisible(clockVisible);loadVolPrefs();setVol(vol);setVolMusic(volMusic);setVolAmb(volAmb);initDisplay();
 loadNewOpts();syncNewOptsUI();loadAccOpts();
-addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElementById('chestClose');if(cc)cc.onclick=()=>closeChestInv()}loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();if(window.__boot)window.__boot(94);newGame();st='menu';$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();if(window.__boot)window.__boot(100); /* menú principal listo: 100% real */
+addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElementById('chestClose');if(cc)cc.onclick=()=>closeChestInv()}loadKeys();rebuildKm();loadChar();renderCharSel();renderCtrlList();loadRec();renderRec();initAU();if(window.__boot)window.__boot(94);
+/* Arranque rápido (2026-12-15): el menú NO genera el mundo 850.
+   Antes newGame() aquí construía el mapa completo (~15 s medidos en
+   Chromium de prueba) solo como fondo, y al jugar se generaba otro:
+   la barrita se quedaba en 90-94% ese tiempo. El menú es opaco y el
+   loop no dibuja el mundo en 'menu', así que basta un estado mínimo;
+   el mundo real se genera al empezar la partida (newGame de verdad). */
+st='menu';Z=[];Bu=[];Pa=[];if(typeof Pk!=='undefined')Pk=[];if(typeof Sp!=='undefined')Sp=[];if(typeof Bo!=='undefined')Bo=[];if(typeof Dm!=='undefined')Dm=[];
+$('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();if(window.__boot)window.__boot(100); /* menú principal listo: 100% real */
+/* Precarga de la intro pirata en reposo: paneles y música listos
+   antes de EMPEZAR, sin frenar el arranque ni el menú. */
+setTimeout(()=>{try{preloadCineIntro()}catch(e){}},600);
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
 (function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
  const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}
@@ -116,8 +127,7 @@ addEventListener('contextmenu',e=>e.preventDefault());{const cc=document.getElem
    8 paneles con CROSSFADE suave entre todos (dos capas .cine-img que se
    alternan, 900 ms) y paneo/zoom suave DENTRO del letterbox
    (la imagen va completa entre las franjas, sin recorte: object-fit
-   contain y escala Ken Burns <=1), botón OMITIR visible desde los 2 s y
-   pulsable desde el inicio, música "The Buccaneer's Haul" de Shane
+   contain y escala Ken Burns <=1), botón OMITIR visible y pulsable desde el primer instante, música "The Buccaneer's Haul" de Shane
    Ivers (CC BY 4.0). La música y los paneles se PRECARGAN al abrir la
    pantalla de modo (preloadCineIntro desde JUGAR): antes el Audio se
    creaba en el mismo clic de EMPEZAR y, abriendo desde la carpeta de
@@ -173,11 +183,10 @@ function startCineIntro(seed){
  ac();preloadCineIntro();
  if(typeof window!=='undefined'){window.__cineActive=true;window.__cineLog={clickAt:performance.now()}}
  $('biome').hidden=true;$('menu').hidden=true;el.hidden=false;el.classList.remove('bars-off');
- fade.style.opacity='0';skip.classList.remove('show');cineLayer=0;[$('cineImg'),$('cineImgB')].forEach(im=>{if(im){im.style.transition='none';im.style.opacity='0';im.removeAttribute('src')}});
+ fade.style.opacity='0';skip.classList.add('show'); /* OMITIR visible y clicable desde el primer instante (2026-12-15) */cineLayer=0;[$('cineImg'),$('cineImgB')].forEach(im=>{if(im){im.style.transition='none';im.style.opacity='0';im.removeAttribute('src')}});
  skip.onmousedown=e=>{e.preventDefault();e.stopPropagation();endCineIntro(true)};skip.onclick=e=>{e.preventDefault();e.stopPropagation()};
  el.onmousedown=e=>{if(e.target!==skip){e.preventDefault();e.stopPropagation()}};
  el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()};
- cineTimers.push(setTimeout(()=>skip.classList.add('show'),2000));
  /* Esperar a que la música pueda sonar de corrido (o 1,5 s como
     máximo) y arrancar paneles y música en el mismo instante. */
  let started=false;
@@ -203,11 +212,11 @@ function startCineIntro(seed){
   cineTimers.push(setTimeout(()=>fadeCineAudio(2500),Math.max(0,t-2500)));
   cineTimers.push(setTimeout(()=>endCineIntro(false),t));
  };
- if(cineAudio&&cineAudio.readyState<4){
-  const onReady=()=>{cineAudio.removeEventListener('canplaythrough',onReady);begin()};
-  cineAudio.addEventListener('canplaythrough',onReady);
-  cineTimers.push(setTimeout(()=>{cineAudio.removeEventListener('canplaythrough',onReady);begin()},1500));
- }else begin();
+ /* Sin espera de audio (2026-12-15): los paneles arrancan ya y la
+    música entra en cuanto pueda (begin ya reintenta en canplay);
+    antes se esperaba canplaythrough hasta 1,5 s con pantalla negra
+    y el OMITIR invisible hasta los 2 s. */
+ begin();
 }
 function endCineIntro(skipped){
  if(typeof window!=='undefined'&&!window.__cineActive)return;
