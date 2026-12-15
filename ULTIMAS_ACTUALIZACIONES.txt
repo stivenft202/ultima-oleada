@@ -1,3 +1,8 @@
+2026-12-15 15:02:27
+- Mapa nuevo 850x850 con la forma 4 elegida: la silueta se conserva en cada semilla y la costa se despeina un poco; biomas redistribuidos sin zonas vacías, +6 cuevas y +2 zonas de ruinas. Las partidas viejas siguen en su isla 600
+- Nueva Zona radiactiva entre pradera y pantano: grava, tierra seca, charquitos radiactivos con neblina amarillenta, árboles secos, rocas y paredes destruidas, y botín escaso pero bueno
+- Radiación en supervivencia: barra amarilla bajo el hambre, sube al pisar charquitos, tos según el personaje, desde 50 baja la salud y no se cura sola; anti-rads nuevo y el botiquín la deja en cero
+
 2026-12-15 13:57:21
 - Mapa grande: leyenda inferior nueva, Tú con la misma flechita del minimapa, Tu base con el cuadrado de la bandera solo si hay bandera colocada (con varias, el color de la primera) y Cuevas con cuadrado amarillo
 - Horno de piedra: segunda ranura de carbón debajo de la mena; minerales y carbón salen en el mini inventario de la derecha y se pasan con clic a sus ranuras
@@ -7,6 +12,3 @@
 - Mapa grande: lo que sobra a los lados ya no se ve negro sino del color del mar, y la isla se estira en horizontal para verse como rectángulo tipo 16:9, sin abusar
 - Mapa grande: el acercamiento con la ruedita llega solo al 50% de lo de antes, y siempre se abre con el zoom lo más alejado aunque antes lo hubieras acercado
 - Mapa grande: arrastrar por el label MAPA o por la ventana ya no muestra el selector rectangular azul de Windows
-
-2026-12-15 11:26:24
-- Mapa grande: fuera el texto «Terreno completo...», título MAPA centrado arriba y la ayuda de controles en un cuadrado mediano abajo a la derecha del mapa

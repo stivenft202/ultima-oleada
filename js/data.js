@@ -311,6 +311,8 @@ function rollRuinContainer(kind){
   if(Math.random()<.5){const _e=weapons[(Math.random()*weapons.length)|0];if(_e[1])put(_e[1],ri(8,20))}
   if(Math.random()<.35)put('mechero',1);
   if(Math.random()<.3)put('dinamita',ri(1,2));
+  const _arP=(typeof DIFF!=='undefined'&&DIFF==='FACIL')?.16:(typeof DIFF!=='undefined'&&DIFF==='DIFICIL')?.07:.11;
+  if(Math.random()<_arP)put('antiRads',1);
  }else{ /* maletín: SIN armas (regla del Word: armas solo en cofres o cajas fuertes, 2026-12-11) */
   put('granada',ri(2,4));
   put('dinero',ri(10,50));
@@ -318,6 +320,8 @@ function rollRuinContainer(kind){
   if(Math.random()<.45)put('granada',ri(1,2));
   if(Math.random()<.3)put('mechero',1);
   if(Math.random()<.25)put('dinamita',1);
+  const _arP2=(typeof DIFF!=='undefined'&&DIFF==='FACIL')?.12:(typeof DIFF!=='undefined'&&DIFF==='DIFICIL')?.05:.08;
+  if(Math.random()<_arP2)put('antiRads',1);
  }
  /* barajar posiciones */
  for(let i=slots.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=slots[i];slots[i]=slots[j];slots[j]=t}
