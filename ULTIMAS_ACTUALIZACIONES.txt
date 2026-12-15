@@ -1,3 +1,7 @@
+2026-12-15 17:01:31
+- Sin puentes en todo el mapa: el río y el arroyo quedan como agua continua y se rodean por sus extremos
+- Las partidas guardadas no se rompen: si estabas de pie sobre un puente viejo, al cargar apareces en la orilla caminable más cercana; las partidas viejas 600 siguen en 600
+
 2026-12-15 16:44:45
 - Mapa grande: el azul del mar de adentro y el de afuera ahora es un solo tono continuo, sin corte entre dos azules
 - Sin líneas rectas ni tiles sueltos en ninguna transición de bioma (verde-playa, verde-radiactiva, desierto, pantano, jungla, ruinas): bordes en curva irregular con pincel de campo continuo, espuma y orillas suaves, río ácido en degradado sin cuadrado
@@ -8,9 +12,3 @@
 - Terreno seco suavizado como la hierba: Zona radiactiva, desierto, pantano, tierra y ruinas ya no se pintan en cuadrados sólidos por tile; el color es un campo continuo que cruza los tiles
 - Transiciones entre biomas secos e hierba con mezcla más ancha y ondulada, incluida la arena interior de ríos y arroyos, sin rectángulos marcados
 - Tooltip de la barra de radiación más pequeño, con el mismo texto NIVEL DE RADIACIÓN: XX / 100 %
-
-2026-12-15 15:51:21
-- Costa y ríos sin dientes de sierra: terreno, minimapa y mapa grande salen del mismo campo continuo; donde el minimapa dice agua o arena, el terreno se ve agua o arena
-- Charcos radiactivos nuevos: charquitos de 1 tile y charcos grandes enteros redondos animados Pixelbolt, pisables; el agua de la Zona radiactiva es verde clara ácida con motitas y circulitos amarillo verdosos
-- Biomas distinguibles con hierbitas en la transición a radiación, sin palmeras fuera de jungla/playa; minimapa y mapa grande vivos con mar azul oscuro en degradado
-- Barra de radiación con texto en mayúsculas NIVEL DE RADIACIÓN: XX / 100 % al pasar el mouse; anti-rads cura 80 puntos, no 80 %

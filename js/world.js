@@ -25,8 +25,9 @@
    somera de poza de pantano (suelo = agua morada 40, sólido).
    El 24 NO se usa (la Ronda 19
    lo prohíbe: ese tile fue eliminado) y el 8 tampoco se usa.
-   Los tiles 37/39/40/43 (agua) NO son caminables: solo se cruzan por los
-   puentes (38) o rodeándolos; el flood fill garantiza que nada quede
+   Los tiles 37/39/40/43 (agua) NO son caminables y ya no hay puentes
+   generados (38, solo compatibilidad dormida): el río y el arroyo se
+   rodean por sus extremos; el flood fill garantiza que nada quede
    aislado por el agua.
    OJO: el mar (19) y la arena (20) NO se pintan por tiles: el mar es UNA
    sola masa azul con forma suave (ver islandR/coastPath/paintSeaAndIsland)
@@ -1308,21 +1309,13 @@ function buildMap(seed,size){
  {const wfC=riverCenterY(riverStartX*T);let wfY=-1,wfD=1e9;
   for(let yy=1;yy<MH-1;yy++)if(M[yy][riverStartX]===37){const d=Math.abs(yy*T+16-wfC);if(d<wfD){wfD=d;wfY=yy}}
   if(wfY>0)M[wfY][riverStartX]=39}
- /* --- PUENTES (38, caminables) sobre el río y el arroyo --- */
- /* Cada puente cubre TODO el ancho del agua en su columna/fila (el río
-    varía de ancho con el relleno de huecos; un puente de 2 tiles fijos
-    dejaría agua a un lado y no se podría cruzar). */
- /* Solo los tramos continuos de agua se vuelven puente: convertir toda la
-    columna entre el primer y el último tile de agua dejaba tablones sobre
-    tierra firme (franja vertical de madera en el desierto). */
- const placeBridgeV=(x)=>{let y0=-1,y1=-1;for(let y=1;y<MH-1;y++)if(M[y][x]===37){if(y0<0)y0=y;y1=y}if(y0<0)return;for(let y=y0;y<=y1;y++)if(M[y][x]===37||(typeof waterPx==='function'&&waterPx(x*T+16,y*T+16)))M[y][x]=38};
- const placeBridgeH=(y)=>{let x0=-1,x1=-1;for(let x=1;x<MW-1;x++)if(M[y][x]===43){if(x0<0)x0=x;x1=x}if(x0<0)return;for(let x=x0;x<=x1;x++)if(M[y][x]===43||(typeof waterPx==='function'&&waterPx(x*T+16,y*T+16)))M[y][x]=38};
- placeBridgeV(Math.round(112*MAPK)); /* camino a jungla/desierto */
- placeBridgeV(Math.round(60*MAPK)); /* costa oeste */
- const b3y=Math.round(LAKE.cy-LAKE.ry-20*MAPK);let b3x=LAKE.cx;
- for(const p of streamPath)if(p[1]===b3y){b3x=p[0];break}
- placeBridgeH(b3y); /* camino este, sobre el arroyo */
- const b1y=riverY(Math.round(112*MAPK));
+ /* --- SIN PUENTES (orden de Stiven 2026-12-15) ---
+    El río y el arroyo quedan como agua continua en todo el mapa: ya no
+    se generan los tablones (38) que los cruzaban. Los cruces se rodean
+    por los extremos del río/arroyo; la conectividad de más abajo sigue
+    garantizando que no queden bolsas de tierra aisladas. El tile 38 se
+    conserva solo como compatibilidad dormida de dibujo/colisión, pero
+    ninguna generación nueva lo coloca. */
  /* --- CHARCAS DEL PANTANO (agua morada 40, manchas irregulares) --- */
  let pools=0,pg=0;
  while(pools<(MAPN>600?14:8)&&pg++<400){
