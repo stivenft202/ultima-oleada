@@ -138,3 +138,6 @@ body.tone-sat #mmCv,body.tone-sat #ccPortrait,body.tone-sat #ccFigure,body.tone-
 #radRow::after{left:calc(2.8 * var(--u));top:calc(2.35 * var(--u));padding:calc(.18 * var(--u)) calc(.45 * var(--u));font-size:calc(.82 * var(--u));border-width:calc(.12 * var(--u))}
 .bar.rad-bar{background:#000}
 #radb{background:linear-gradient(180deg,#ffe98a,#e8c832 48%,#9a7a14);width:0%}
+
+#bigMapCenter{position:absolute;left:0;top:50%;transform:translateY(-50%);font-family:var(--font-pixel);font-size:var(--fs-13,13px);color:var(--cream);background:linear-gradient(180deg,var(--brown-500),var(--brown-700));border:calc(.18 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(1.2 * var(--u));line-height:1;cursor:pointer;z-index:2}
+#bigMapCenter:hover{filter:brightness(1.3)}

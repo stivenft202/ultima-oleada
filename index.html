@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Última actualización: 2026-12-16 12:11:49 (America/Bogota) -->
+<!-- Última actualización: 2026-12-16 12:56:24 (America/Bogota) -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE LAST WAVE</title><link rel="icon" href="data:,">
@@ -27,15 +27,15 @@ window.__boot=function(p){p=Math.max(0,Math.min(100,Math.round(p)));if(p<window.
 window.__bootStep=function(i,total){window.__boot(i/total*90)};
 window.__boot(0);
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=20261216121149">
-<link rel="stylesheet" href="css/tokens.css?v=20261216121149">
-<link rel="stylesheet" href="css/layout.css?v=20261216121149">
-<link rel="stylesheet" href="css/hud.css?v=20261216121149">
-<link rel="stylesheet" href="css/inventory.css?v=20261216121149">
-<link rel="stylesheet" href="css/components.css?v=20261216121149">
-<link rel="stylesheet" href="css/menus.css?v=20261216121149">
-<link rel="stylesheet" href="css/shop.css?v=20261216121149">
-<link rel="stylesheet" href="css/design-system.css?v=20261216121149">
+<link rel="stylesheet" href="css/fonts.css?v=20261216125624">
+<link rel="stylesheet" href="css/tokens.css?v=20261216125624">
+<link rel="stylesheet" href="css/layout.css?v=20261216125624">
+<link rel="stylesheet" href="css/hud.css?v=20261216125624">
+<link rel="stylesheet" href="css/inventory.css?v=20261216125624">
+<link rel="stylesheet" href="css/components.css?v=20261216125624">
+<link rel="stylesheet" href="css/menus.css?v=20261216125624">
+<link rel="stylesheet" href="css/shop.css?v=20261216125624">
+<link rel="stylesheet" href="css/design-system.css?v=20261216125624">
 <div id="wrap" tabindex="0"><canvas id="c" width="640" height="360"></canvas>
 <div class="ui">
  <div class="hud"><div class="hud-bar-row" data-tip="SALUD"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div><span id="fpsTxt" hidden></span></div><div class="hud-bar-row" data-tip="RESISTENCIA"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" data-tip="HAMBRE" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div class="hud-bar-row" id="radRow" data-tip="NIVEL DE RADIACIÓN: 0 / 100 %" hidden><canvas id="radIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar rad-bar"><i id="radb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
@@ -48,7 +48,7 @@ window.__boot(0);
  <div id="hotbar" hidden></div><div id="hbTip" hidden></div><div id="hbGhost" hidden></div>
  <div id="mmWrap" hidden><div id="minimap"><canvas id="mmCv" width="144" height="144"></canvas><div id="mmZoom"><button id="mmIn" data-tip="Acercar el minimapa">+</button><button id="mmOut" data-tip="Alejar el minimapa">−</button></div></div><button id="mmToggle" data-tip="Cerrar el minimapa">✕</button></div>
  <button id="mapBtn" hidden data-tip="Abrir el mapa (M)">MAPA</button>
- <div id="bigMap" hidden><div id="bigMapPanel"><div id="bigMapHead"><span id="bigMapTitle">MAPA</span><button id="bigMapClose" aria-label="Cerrar el mapa">×</button></div><canvas id="bigMapCv" width="960" height="640"></canvas><span id="bigMapHint">Ruedita: acercar<br>Arrastra: mover<br>M / ESC: cerrar</span><div id="bigMapLegend"><span><svg class="bigMapLegendArrow" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7 0 L-5 -4.5 L-2.5 0 L-5 4.5 Z"></path></svg>Tú</span><span id="bigMapLegendBase" hidden><i id="bigMapLegendBaseIcon"></i>Tu base</span><span><i style="background:#ffd75e"></i>Cuevas</span></div></div></div>
+ <div id="bigMap" hidden><div id="bigMapPanel"><div id="bigMapHead"><span id="bigMapTitle">MAPA</span><button id="bigMapCenter" data-tip="Centrar la vista en tu personaje">CENTRAR</button><button id="bigMapClose" aria-label="Cerrar el mapa">×</button></div><canvas id="bigMapCv" width="960" height="640"></canvas><span id="bigMapHint">Ruedita: acercar<br>Arrastra: mover<br>CENTRAR: tu zona<br>M / ESC: cerrar</span><div id="bigMapLegend"><span><svg class="bigMapLegendArrow" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7 0 L-5 -4.5 L-2.5 0 L-5 4.5 Z"></path></svg>Tú</span><span id="bigMapLegendBase" hidden><i id="bigMapLegendBaseIcon"></i>Tu base</span><span><i style="background:#ffd75e"></i>Cuevas</span></div></div></div>
  <div id="camZoom" hidden><button id="camZoomIn" data-tip="Acercar cámara">+</button><button id="camZoomOut" data-tip="Alejar cámara">−</button></div>
  <div id="chestInv" hidden><div id="chestFullTip" hidden>INVENTARIO LLENO</div><div id="chestTip" hidden></div><div id="chestTitle">COFRE</div><button id="chestClose" aria-label="Cerrar">×</button><div id="chestGrid"></div><div id="chestHint">Clic: tomar todo el montón · Clic derecho: de a 1</div><button id="chestTakeAll">TOMAR TODO</button></div>
  <div id="safeLock" hidden><div id="safeTip" hidden>CLAVE INCORRECTA</div><div id="safeTitle">CAJA FUERTE</div><button id="safeClose" aria-label="Cerrar">×</button><div id="safeHint">Gira cada ruedita: clic en ▲▼, clic en el número o rueda del ratón</div><div id="safeWheels"></div><button id="safeOpen">ABRIR</button></div>
@@ -143,29 +143,29 @@ window.__boot(0);
  <div class="ov" id="timePanel" hidden><h1>CAMBIAR HORA</h1><div id="timeDisplay" hidden>07:00</div><div class="time-rollers"><div class="time-roller"><button class="time-arrow" id="timeHUp">▲</button><div class="time-box" id="timeHBox">07</div><button class="time-arrow" id="timeHDown">▼</button><span>HORAS</span></div><div class="time-colon">:</div><div class="time-roller"><button class="time-arrow" id="timeMUp">▲</button><div class="time-box" id="timeMBox">00</div><button class="time-arrow" id="timeMDown">▼</button><span>MINUTOS</span></div></div><div class="time-quick"><button class="time-q" id="timeQ7">07:00</button><button class="time-q" id="timeQ12">12:00</button><button class="time-q" id="timeQ18">18:00</button><button class="time-q" id="timeQ0">00:00</button></div><div class="time-actions"><button class="time-ok" id="timeOk">CONFIRMAR</button><button class="time-cancel" id="timeCancel">CANCELAR</button></div></div>
  <div class="ov" id="exit" hidden><h1>GRACIAS POR JUGAR</h1><small>Has salido del juego. Puedes cerrar esta pestaña.</small></div>
 </div></div>
-<script defer src="js/core.js?v=20261216121149" onload="window.__boot&&window.__boot(0)"></script>
-<script defer src="js/platform.js?v=20261216121149" onload="window.__boot&&window.__boot(0)"></script>
-<script defer src="js/sprites_pilot.js?v=20261216121149" onload="window.__boot&&window.__boot(5)"></script>
-<script defer src="js/world.js?v=20261216121149" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/audio.js?v=20261216121149" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/data.js?v=20261216121149" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/sfx.js?v=20261216121149" onload="window.__boot&&window.__boot(75)"></script>
-<script defer src="js/save.js?v=20261216121149" onload="window.__boot&&window.__boot(75)"></script>
-<script defer src="js/game.js?v=20261216121149" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/respawn.js?v=20261216121149" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/random_events.js?v=20261216121149" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/gore.js?v=20261216121149" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/entities.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/input.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/characters.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/clock.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/item-art.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/ui-components.js?v=20261216121149" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/shop-ui.js?v=20261216121149" onload="window.__boot&&window.__boot(83)"></script>
-<script defer src="js/ui/inventory-ui.js?v=20261216121149" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/ui/menu-ui.js?v=20261216121149" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/combat.js?v=20261216121149" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/update.js?v=20261216121149" onload="window.__boot&&window.__boot(85)"></script>
-<script defer src="js/renderer.js?v=20261216121149" onload="window.__boot&&window.__boot(89)"></script>
-<script defer src="js/design-system.js?v=20261216121149" onload="window.__boot&&window.__boot(90)"></script>
-<script defer src="js/main.js?v=20261216121149" onload="window.__boot&&window.__boot(90)"></script></body></html>
+<script defer src="js/core.js?v=20261216125624" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/platform.js?v=20261216125624" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/sprites_pilot.js?v=20261216125624" onload="window.__boot&&window.__boot(5)"></script>
+<script defer src="js/world.js?v=20261216125624" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/audio.js?v=20261216125624" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/data.js?v=20261216125624" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/sfx.js?v=20261216125624" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/save.js?v=20261216125624" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/game.js?v=20261216125624" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/respawn.js?v=20261216125624" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/random_events.js?v=20261216125624" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/gore.js?v=20261216125624" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/entities.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/input.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/characters.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/clock.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/item-art.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/ui-components.js?v=20261216125624" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/shop-ui.js?v=20261216125624" onload="window.__boot&&window.__boot(83)"></script>
+<script defer src="js/ui/inventory-ui.js?v=20261216125624" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/ui/menu-ui.js?v=20261216125624" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/combat.js?v=20261216125624" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/update.js?v=20261216125624" onload="window.__boot&&window.__boot(85)"></script>
+<script defer src="js/renderer.js?v=20261216125624" onload="window.__boot&&window.__boot(89)"></script>
+<script defer src="js/design-system.js?v=20261216125624" onload="window.__boot&&window.__boot(90)"></script>
+<script defer src="js/main.js?v=20261216125624" onload="window.__boot&&window.__boot(90)"></script></body></html>

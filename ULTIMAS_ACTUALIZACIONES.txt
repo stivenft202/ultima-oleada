@@ -1,11 +1,10 @@
+2026-12-16 12:54:34
+- Bordes de biomas sin líneas rectas ni tiles cuadrados en ningún mapa: el bioma seco llega directo a la playa sin franja verde, pozas moradas lejos de la arena, sin huecos de tierra dentro del agua y mezcla de suelos con pincel suave también junto a ríos y lagos
+- Mapa grande: botón CENTRAR que lleva la vista a la zona de tu personaje
+
 2026-12-16 12:11:42
 - Meteorito solo en supervivencia: en oleadas ya no cae (el motor de eventos ahora pregunta el modo; tampoco se puede forzar con DIOS 15 en oleadas); wiki actualizada
 
 2026-12-15 21:22:00
 - Radiación por dificultad corregida: Fácil sube +1,2/s, baja sola en 12 h y daña 0,22/s desde 50; Normal +1,6/s, 18 h y 0,36/s; Difícil +2,2/s, 24 h y 0,55/s
 - Anti-rads en ruinas según dificultad: caja fuerte 16/11/7% y maletín 12/8/5% en Fácil/Normal/Difícil; wiki actualizada con la tabla correcta
-
-2026-12-15 20:00:34
-- Río radiactivo sin borde verde oscuro grueso: orillas de ríos, arroyo, lago y pozas con suavizado muy semitransparente degradado del color del bioma, plantas sueltas y discretas
-- Carga más rápida y Omitir inmediato: el clic responde al instante con pantalla GENERANDO EL MUNDO y progreso, el mundo se genera después del clic y tarda cerca de la mitad; scripts en paralelo e imágenes pesadas tras el menú
-- Charcos radiactivos grandes y pequeños en pleno terreno, lejos de ríos y lagos; escaleras de cueva lejos de la playa y completas, sin verse semitransparentes

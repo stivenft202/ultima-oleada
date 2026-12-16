@@ -981,7 +981,7 @@ function genRadZone(){
     (mar/río/lago/arroyo/poza) a menos de 5 tiles del borde del
     charco; antes solo se miraba que el suelo fuera radiactivo y un
     charco grande podía nacer pegado al río. */
- const _waterT=t=>t===19||t===37||t===39||t===40||t===43||t===100;
+ const _waterT=t=>t===19||t===20||t===37||t===39||t===40||t===43||t===100; /* arena incluida: charcos lejos de la playa */
  const farFromWater=(cx2,cy2,rad,margin)=>{
   const R=Math.ceil(rad+margin);
   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
@@ -1089,6 +1089,19 @@ function genRadZone(){
    agua, senderos agrupados ni construcciones. */
 function cleanLooseGround(){
  if(!M||!BM)return;
+ /* Sin huecos de tierra dentro del agua (2026-12-16, b2): fases
+    posteriores al lago/arroyo/pozas/río podían dejar suelo natural
+    con el centro dentro de la forma suave; se rellena con el agua de
+    su cuerpo. Solo suelo natural, nunca objetos ni construcciones. */
+ if(!inCave)for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){
+  const t=M[y][x];if(![0,6,7,13,20,32,41,127,128].includes(t))continue;
+  if(lakeIn(x,y))M[y][x]=43;
+  else if(riverIn(x,y))M[y][x]=37;
+  else{let done=false;
+   for(const p of swampPools)if(poolIn(p,x,y)){M[y][x]=40;done=true;break}
+   if(!done&&streamRows.length)for(const r of streamRows)
+    if(r[0]===y&&x>=r[1]&&x<=r[2]){M[y][x]=43;break}}
+ }
  for(let pass=0;pass<3;pass++){
   let changed=0;
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
@@ -1113,6 +1126,11 @@ function cleanLooseGround(){
      changed++}
    }
    if(M[y][x]===0&&BM[y*MW+x]){
+    /* junto a arena/agua el BM manda hasta la orilla (b3) */
+    let coastEdge=false;
+    for(let j=-2;j<=2&&!coastEdge;j++)for(let i=-2;i<=2;i++){const nt=M[y+j]&&M[y+j][x+i];
+     if(nt===19||nt===20||nt===37||nt===40||nt===43){coastEdge=true;break}}
+    if(coastEdge)continue;
     const b=BM[y*MW+x];let cnt=0;
     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
     if(cnt<=2){BM[y*MW+x]=0;changed++}
@@ -1311,6 +1329,14 @@ function buildMap(seed,size){
  for(let pass=0;pass<2;pass++){
   const BMs=new Uint8Array(BM);
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(!b)continue;
+   /* Junto a arena/mar/agua NO se erosiona (2026-12-16, b3): erosionar
+      el borde costero dejaba una franja verde de pradera entre el
+      pantano/radiactiva y la playa, con escalera de tiles. El bioma
+      seco llega directo a la arena y el ecotono lo funde en curva. */
+   let coastEdge=false;
+   for(let j=-2;j<=2&&!coastEdge;j++)for(let i=-2;i<=2;i++){const nt=M[y+j]&&M[y+j][x+i];
+    if(nt===19||nt===20||nt===37||nt===40||nt===43){coastEdge=true;break}}
+   if(coastEdge)continue;
    let cnt=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
    if(cnt<5)BMs[y*MW+x]=0}
   BM=BMs}
@@ -1322,7 +1348,16 @@ function buildMap(seed,size){
  /* Suelo por bioma: desierto = arena de desierto, pantano = suelo de
     pantano; ciudad, jungla, bosque y pradera quedan en hierba (la ciudad
     pone su asfalto en la fase de calles). */
- for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;const b=BM[y*MW+x];if(b===1)M[y][x]=32;else if(b===5)M[y][x]=41;else if(b===7)M[y][x]=vnoise(x/6,y/6,6100)<.55?127:128}
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;let b=BM[y*MW+x];
+  /* Transición directa bioma seco -> playa (2026-12-16, b3): donde la
+     influencia continua de desierto/pantano/radiactiva manda cerca de
+     la arena, el suelo es el de ese bioma hasta la arena; ningún tile
+     verde intermedio. La influencia es campo continuo, no el tile. */
+  if(!b&&MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+7){
+   let bi=0,bv=.015;
+   for(const id of [1,5,7]){const v=biomeInf(x,y,id);if(v>bv){bv=v;bi=id}}
+   if(bi){b=bi;BM[y*MW+x]=bi}}
+  if(b===1)M[y][x]=32;else if(b===5)M[y][x]=41;else if(b===7)M[y][x]=vnoise(x/6,y/6,6100)<.55?127:128}
  /* --- LAGO (agua 43, forma suave por ángulo, v2026-11-24b) --- */
  /* El mismo lakeIn() que dibuja el borde (lakePath): la forma es una
     elipse irregular y asimétrica (senos por ángulo), no una elipse
@@ -1371,12 +1406,21 @@ function buildMap(seed,size){
     ninguna generación nueva lo coloca. */
  /* --- CHARCAS DEL PANTANO (agua morada 40, manchas irregulares) --- */
  let pools=0,pg=0;
- while(pools<(MAPN>600?14:8)&&pg++<400){
+ while(pools<(MAPN>600?14:8)&&pg++<2500){
   const px=Math.round((400+rnd()*160)*MAPK),py=Math.round((170+rnd()*160)*MAPK);
   if(px<2||py<2||px>=MW-2||py>=MH-2)continue;
   if(BM[py*MW+px]!==5||M[py][px]!==41)continue;
   if(MAPN>600&&radInfAt(px,py)>0)continue; /* pozas moradas fuera de la Zona radiactiva */
   const pr=2+(rnd()*3|0);
+  /* Pozas moradas LEJOS de la playa (2026-12-16, b5): ningún tile de
+     arena/mar a menos de 8 tiles del borde de la poza, en ningún
+     bioma. Antes la poza nacía sobre la banda de arena y el ecotono
+     la tapaba con escalera cuadrada. */
+  {let nearBeach=false;const rr=Math.ceil(pr*1.35)+8;
+   for(let j=py-rr;j<=py+rr&&!nearBeach;j++)for(let i=px-rr;i<=px+rr;i++){
+    const nt=M[j]&&M[j][i];
+    if((nt===19||nt===20)&&Math.hypot(i+.5-(px+.5),j+.5-(py+.5))<pr*1.35+8)nearBeach=true}
+   if(nearBeach)continue}
   /* Forma de la poza: senos por ángulo con fases de hs() (nunca rnd():
      el flujo de rnd() debe seguir intacto para la ciudad). La misma
      poolIn() genera las baldosas y dibuja el borde (poolPath). */
@@ -2865,9 +2909,18 @@ function paintCoastEcotone(x0,y0,x1,y1){
   const _tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),_ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
   const _bm=BM?BM[_ty*MW+_tx]:0,_tt=M[_ty][_tx];
   if(_tt===37||_tt===39||_tt===40||_tt===43||_tt===100)continue; /* el ecotono no tapa ríos/lagos */
-  const G=(_bm===1||_tt===32)?drySoilRGBAt(px,py,'sand')
-   :(_bm===5||_tt===41)?drySoilRGBAt(px,py,'swamp')
-   :(_bm===7||_tt===127||_tt===128)?drySoilRGBAt(px,py,'rad')
+  /* Ni por forma (2026-12-16, b5): una poza/lago sobre tiles de arena
+     quedaba tapada por el ecotono con escalera cuadrada. */
+  if(lakeIn(_tx,_ty)||riverIn(_tx,_ty))continue;
+  {let _inPool=false;for(const _p of swampPools)if(poolIn(_p,_tx,_ty)){_inPool=true;break}
+   if(_inPool)continue}
+  /* Interior por influencia continua (b3): si manda pantano/radiactiva/
+     desierto aunque el BM del tile sea pradera, el interior es ese
+     suelo seco, nunca hierba verde intermedia. */
+  const _inf7=radInfAt(px/T,py/T),_inf5=biomeInf(px/T,py/T,5),_inf1=biomeInf(px/T,py/T,1);
+  const G=(_bm===7||_tt===127||_tt===128||(_inf7>.015&&_inf7>=_inf5&&_inf7>=_inf1))?drySoilRGBAt(px,py,'rad')
+   :(_bm===5||_tt===41||(_inf5>.015&&_inf5>=_inf1))?drySoilRGBAt(px,py,'swamp')
+   :(_bm===1||_tt===32||_inf1>.015)?drySoilRGBAt(px,py,'sand')
    :(_bm===6||_tt===13)?drySoilRGBAt(px,py,'dirt')
    :grassRGBAtPx(px,py);
   const S=drySoilRGBAt(px,py,'sand');
@@ -2885,7 +2938,7 @@ function paintCoastEcotone(x0,y0,x1,y1){
   /* dither: motas del lado contrario, más densas cerca del borde */
   const h=hsU(cx/4,cy/4,6230);
   if(h<0.26*(1-Math.abs(dw)/70)){
-   mc.fillStyle=dw<0?'rgba(224,200,148,0.55)':'rgba(74,96,52,0.55)';
+   mc.fillStyle=dw<0?'rgba(224,200,148,0.55)':'rgba('+G[0]+','+G[1]+','+G[2]+',0.55)'; /* mota del bioma real, no verde fijo */
    mc.fillRect(cx+(h*13|0)%3,cy+(h*29|0)%3,2,2);
   }
   /* briznas secas sueltas en el lado de la arena */
@@ -2946,9 +2999,9 @@ function riverShorePts(){const pts=[],x0=22*MAPK*T,x1=234*MAPK*T,step=16;
 function shoreSoilRGB(px,py){
  const tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
  const bm=BM?BM[ty*MW+tx]:0,t=M[ty]?M[ty][tx]:0;
- if(bm===7||t===127||t===128)return drySoilRGBAt(px,py,'rad');
- if(bm===5||t===41)return drySoilRGBAt(px,py,'swamp');
- if(bm===1||t===20||t===32)return drySoilRGBAt(px,py,'sand');
+ if(bm===7||t===127||t===128||radInfAt(px/T,py/T)>.03)return drySoilRGBAt(px,py,'rad');
+ if(bm===5||t===41||biomeInf(px/T,py/T,5)>.03)return drySoilRGBAt(px,py,'swamp');
+ if(bm===1||t===20||t===32||biomeInf(px/T,py/T,1)>.03)return drySoilRGBAt(px,py,'sand');
  if(bm===6||t===13)return drySoilRGBAt(px,py,'dirt');
  return grassRGBAtPx(px,py);
 }
@@ -3143,13 +3196,8 @@ function paintAcidWater(x0,y0,x1,y1){
   }
   mc.restore();
  }
- mc.save();
- mc.beginPath();
- lakePath(mc,0);
- if(streamRows.length)streamPoly(mc,0);
- for(const p of swampPools)poolPath(mc,p,0);
- riverPoly(mc,0);
- mc.clip();
+ for(const _shape of _shapes){
+ mc.save();mc.beginPath();_shape(mc);mc.clip();
  for(let gy=Math.floor(y0/54);gy<=Math.floor(y1/54);gy++)
   for(let gx=Math.floor(x0/54);gx<=Math.floor(x1/54);gx++){
    const h=hs(gx,gy,6500);if(h<.35)continue;
@@ -3159,6 +3207,7 @@ function paintAcidWater(x0,y0,x1,y1){
    mc.beginPath();mc.ellipse(px,py,18+h*22,8+h*10,h*2,0,6.283);mc.fill();
   }
  mc.restore();
+ }
 }
 
 function paintWaterBodies(x0,y0,x1,y1){
@@ -3380,26 +3429,25 @@ function paintGroundBlend(tx,ty){
       curva, con lenguas irregulares de arena y hierba. */
    return _colRGB(own.col);
   };
-  /* Junto al agua NO mezcla de biomas (2026-12-15): el pincel
-     muestreaba la hierba del otro lado del arroyo y dejaba el borde
-     grueso verde oscuro que marcó Stiven. La orilla la funde solo
-     la pluma semitransparente shoreGradientAt. */
-  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
-   const t=M[ty+j]&&M[ty+j][tx+i];
-   if(t===37||t===39||t===40||t===43||t===100)return}
-  let borderDist=99;
+  /* Junto al agua SÍ mezcla tierra-tierra (2026-12-16, b1/b4): apagar
+     la mezcla a 2 tiles del agua dejaba los cuadrados y la escalera
+     diagonal en la orilla radiactiva/pantano. Lo que no debe pasar es
+     muestrear el otro lado del agua (borde verde oscuro de 2026-12-15):
+     eso lo impide el guarda de esquina cruzando agua, abajo. */
+  let borderDist=99;const _diffC=[];
   for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
    if(!i&&!j)continue;
    const fk=_groundFamKey(tx+i,ty+j);
-   if(fk&&_isNaturalFam(fk)&&fk!==own.key)
+   if(fk&&_isNaturalFam(fk)&&fk!==own.key){
     borderDist=Math.min(borderDist,Math.max(Math.abs(i),Math.abs(j)));
+    _diffC.push([(tx+i)*T+16,(ty+j)*T+16])}
    /* vecino de banda de costa: no es borde para este campo (ver arriba) */
   }
   if(borderDist>5)return;
-  /* El alfa se apaga al alejarse del borde: si el campo mezclado se
-     cortara de golpe en el tile a 3 de distancia, ese corte sería
-     otra línea recta de tile. */
-  const blendAlpha=borderDist<=1?0.98:borderDist===2?0.85:borderDist===3?0.60:borderDist===4?0.35:0.15;
+  /* Alfa CONTINUA por distancia en px a la familia vecina (2026-12-16,
+     b4): el alfa por escalones de tile (0,98/0,85/0,60...) pintaba
+     bandas paralelas rectas siguiendo el borde. Ahora se apaga suave
+     entre 70 y 175 px, sin escalón ni línea. */
   /* Caché local de colores de familia: el pincel fuerte muestrea
      muchos centros vecinos y no debe encarecer el chunk. */
   const _famCache={};
@@ -3420,11 +3468,24 @@ function paintGroundBlend(tx,ty){
    const gx=sx/T-.5,gy=sy/T-.5;
    const x0=Math.floor(gx),y0=Math.floor(gy);
    let fx=gx-x0,fy=gy-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
-   const c00=famColCached(x0,y0),c10=famColCached(x0+1,y0),c01=famColCached(x0,y0+1),c11=famColCached(x0+1,y0+1);
+   /* Guarda anti-cruce de agua: una esquina al otro lado de un tile
+      de agua no entra en la mezcla (vale el color propio); sin esto
+      el pincel traía la hierba del otro lado del arroyo/río. */
+   const _ownC=_colRGB(own.col);
+   const _corner=(ax,ay)=>{
+    const at=M[ay]&&M[ay][ax];
+    if(at===37||at===39||at===40||at===43||at===100)return _ownC;
+    const mx=Math.round((tx+ax)/2),my=Math.round((ty+ay)/2);
+    const mt=M[my]&&M[my][mx];
+    if((mx!==tx||my!==ty)&&(mt===37||mt===39||mt===40||mt===43||mt===100))return _ownC;
+    return famColCached(ax,ay)};
+   const c00=_corner(x0,y0),c10=_corner(x0+1,y0),c01=_corner(x0,y0+1),c11=_corner(x0+1,y0+1);
    const r=Math.round((c00[0]*(1-fx)+c10[0]*fx)*(1-fy)+(c01[0]*(1-fx)+c11[0]*fx)*fy);
    const g=Math.round((c00[1]*(1-fx)+c10[1]*fx)*(1-fy)+(c01[1]*(1-fx)+c11[1]*fx)*fy);
    const b=Math.round((c00[2]*(1-fx)+c10[2]*fx)*(1-fy)+(c01[2]*(1-fx)+c11[2]*fx)*fy);
-   style='rgba('+r+','+g+','+b+','+blendAlpha+')';
+   let _bd=1e9;for(const dc of _diffC){const dd=Math.hypot(px-dc[0],py-dc[1]);if(dd<_bd)_bd=dd}
+   const blendAlpha=0.98*_brushSmooth((175-_bd)/105);
+   style='rgba('+r+','+g+','+b+','+blendAlpha.toFixed(3)+')';
    mh=hs(Math.floor(px/4),Math.floor(py/4),4820);
    }
    if(style!==runStyle){
@@ -3604,14 +3665,20 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
     hierba oscura de la isla como borde grueso verde oscuro junto
     al río radiactivo. El suelo continuo del bioma queda debajo y
     solo se ve la pluma semitransparente de la orilla. */
-  mc.save();mc.beginPath();mc.rect(x-2,y-2,T+4,T+4);
-  try{lakePath(mc,0);riverPoly(mc,0);if(streamRows.length)streamPoly(mc,0);
-   for(const p of swampPools)poolPath(mc,p,0)}catch(e){}
-  mc.clip('evenodd'); /* solo fuera del agua: nunca tapa la masa */
+  mc.save();
+  /* Un clip por cuerpo (2026-12-16, b2): con un solo evenodd de
+     lago+arroyo+pozas+río, el solape en la desembocadura contaba
+     doble y la base de tierra se pintaba DENTRO del agua como
+     rectángulo marrón. Clips separados = fuera de TODOS los cuerpos. */
+  const _cut=(fn)=>{mc.beginPath();mc.rect(x-2,y-2,T+4,T+4);try{fn(mc)}catch(e){}mc.clip('evenodd')};
+  _cut(c=>lakePath(c,0));_cut(c=>riverPoly(c,0));
+  if(streamRows.length)_cut(c=>streamPoly(c,0));
+  for(const p of swampPools)_cut(c=>poolPath(c,p,0));
   if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
   else paintGrassBase(tx,ty);
   mc.restore()}
- else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
+  else if(soil==='sand'&&t!==32&&t!==33&&MAPN>600&&coastField&&coastField[ty*MW+tx]<=coastSandField[ty*MW+tx]+0.1){/* banda de costa: sin base cuadrada, mandan la forma suave y el ecotono (2026-12-16) */}
+  else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
  else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
  else R2(mc,x,y,T,T,g?'#6b5a42':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
  if(!pureWater&&!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */

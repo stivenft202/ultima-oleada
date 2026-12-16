@@ -3125,7 +3125,12 @@ function closeBigMap(){
  const el=$('bigMap');if(el)el.hidden=true;
  const w=$('wrap');if(w)w.focus();return true}
 function toggleBigMap(){return bigMapOpen?closeBigMap():openBigMap()}
-{const cv=$('bigMapCv'),btn=$('mapBtn'),close=$('bigMapClose'),ov=$('bigMap');
+function centerBigMapOnPlayer(){if(!bigMapOpen||!P)return false;
+ bigMapCX=Math.floor(P.x/T);bigMapCY=Math.floor(P.y/T);
+ if(bigMapZoom<3)bigMapZoom=3; /* vista de la zona del personaje, no la isla entera */
+ drawBigMap();return true}
+{const cv=$('bigMapCv'),btn=$('mapBtn'),close=$('bigMapClose'),ov=$('bigMap'),centerBtn=$('bigMapCenter');
+ if(centerBtn)centerBtn.addEventListener('click',e=>{e.stopPropagation();centerBigMapOnPlayer()});
  if(btn){btn.addEventListener('mousedown',e=>e.stopPropagation());
   btn.onclick=e=>{e.stopPropagation();toggleBigMap()}}
  if(close)close.onclick=e=>{e.stopPropagation();closeBigMap()};
@@ -3163,7 +3168,7 @@ function toggleBigMap(){return bigMapOpen?closeBigMap():openBigMap()}
   cv.addEventListener('pointerup',endDrag);
   cv.addEventListener('pointercancel',endDrag);
   cv.addEventListener('dblclick',e=>{e.preventDefault();
-   if(P){bigMapCX=Math.floor(P.x/T);bigMapCY=Math.floor(P.y/T);drawBigMap()}});
+   centerBigMapOnPlayer()});
  }
  addEventListener('resize',()=>{if(bigMapOpen)drawBigMap()});
 }
