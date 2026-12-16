@@ -34,6 +34,16 @@
    y la arena es una banda suave junto a la costa. La rejilla de tiles
    solo existe por dentro, para colisiones y para colocar objetos. */
 let M=[],mapSeed=7,spawnTX=42,spawnTY=32,landTiles=[];
+/* MAPA FIJO (orden de Stiven 2026-12-16): en partidas nuevas 850 el
+   terreno, la forma de la isla, los biomas, el lago/río/arroyo/pozas,
+   la ciudad, las cuevas, las ruinas, la zona radiactiva y el búnker
+   salen SIEMPRE de esta semilla canónica, en supervivencia y oleadas.
+   La semilla que escribe/genera el jugador (contentSeed = mapSeed)
+   solo mueve objetos, recursos, árboles, botín, minas de superficie,
+   vida ambiental, clima y demás contenido. Las partidas viejas 600
+   conservan su semilla completa para no moverle la base a nadie. */
+const FIXED_TERRAIN_SEED=20261215;
+let terrainSeed=FIXED_TERRAIN_SEED,contentSeed=7;
 let inCave=false,surfaceState=null,caveEntrance=null,caveFading=false;
 const PILOT_SEED=20261205;let gatherNodes=[],gatherTaken={},curMines=[],curGather=[],mineState={},chestState={},curChests=[],curChestMap={};
 let surfaceMines=[],miniMineZones=[]; /* minas de superficie y sus zonas (2026-12-11) */
@@ -201,8 +211,8 @@ let startBiomeKey='playa',worldProfile=null;
    determinista por semilla (misma semilla, mismo punto). */
 function randomSpawn(){
  for(let i=0;i<400;i++){
-  const x=20+Math.floor(hsU(mapSeed%100000+i*17,3+i,91)*(MW-40));
-  const y=20+Math.floor(hsU(mapSeed%100000+i*29,7+i,93)*(MH-40));
+  const x=20+Math.floor(hsU(contentSeed%100000+i*17,3+i,91)*(MW-40));
+  const y=20+Math.floor(hsU(contentSeed%100000+i*29,7+i,93)*(MH-40));
   const t=M[y]&&M[y][x];if(t===undefined||t===80||!WALK_T.includes(t))continue;
   let open=0;for(let j=y-2;j<=y+2;j++)for(let k=x-2;k<=x+2;k++){const tt=M[j]&&M[j][k];if(tt!==undefined&&WALK_T.includes(tt))open++}
   if(open>=14)return[x,y];
@@ -212,13 +222,13 @@ function randomSpawn(){
 function makeWorldProfile(){
  const ci=(typeof charIdx==='number')?charIdx:0;
  const bk=startBiomeKey==='jungla'?3:startBiomeKey==='bosque'?4:startBiomeKey==='aleatorio'?1:0;
- const ph=(s)=>hsU((mapSeed%100000)+ci*7919+bk*104729,ci*131+bk*17+(((mapSeed/1000)|0)%997),s);
+ const ph=(s)=>hsU((contentSeed%100000)+ci*7919+bk*104729,ci*131+bk*17+(((contentSeed/1000)|0)%997),s);
  const jit=(ph(9)-.5)*.06;
  const climate=bk===3?[.34+jit,.56-jit,.10]:bk===4?[.40+jit,.34,.26-jit]:[.62+jit,.28-jit,.10];
  const cs=climate[0]+climate[1]+climate[2];
  return{salt:1000+((ph(1)*900)|0),startBM:bk,
   tuftBias:(bk===3?-.05:bk===4?-.02:.02)+(ph(2)-.5)*.04,
-  paletteShift:(ph(3)*3)|0,
+  paletteShift:MAPN>600?1:(ph(3)*3)|0, /* 850: tono fijo; 600 viejo: como antes */
   extraFlowers:Math.round((bk===4?30:bk===3?10:20)+ph(4)*30+(ci===1?15:0)),
   extraBushes:Math.round((bk===3?40:bk===4?30:10)+ph(5)*30+(ci===3?15:0)),
   extraRocks:Math.round(5+ph(6)*10+(ci===2?8:0)),
@@ -378,18 +388,28 @@ function interiorSoilRGBAt(px,py){
    buscar una baldosa dentro de cada bioma con cualquier semilla.
    0 pradera, 1 desierto, 2 ciudad, 3 jungla, 4 bosque, 5 pantano. */
 let BIOMES=[{id:1,cx:150,cy:130,r:110},{id:4,cx:320,cy:110,r:120},{id:3,cx:130,cy:320,r:110},{id:4,cx:320,cy:320,r:115},{id:5,cx:480,cy:250,r:100}];
-let LAKE={cx:450,cy:400,rx:45,ry:30};
+let LAKE={cx:316,cy:336,rx:45,ry:30};
 /* Centros escalados al tamaño del mapa; en 850 la semilla los mueve un
    poco dentro de su región (±24 tiles) y añade la Zona radiactiva (7)
    en el centro-este, entre pradera y pantano. En 600 quedan exactos. */
 function setupBiomes(){
- const K=MAPK,jit=MAPN>600?24:0;
- const J=(n)=>jit?Math.round((hsU(mapSeed%100000,n,4242)-.5)*2*jit):0;
- BIOMES=[{id:1,cx:150*K+J(1),cy:130*K+J(2),r:(MAPN>600?94:110)*K},{id:4,cx:320*K+J(3),cy:110*K+J(4),r:120*K},
-  {id:3,cx:130*K+J(5),cy:320*K+J(6),r:110*K},{id:4,cx:320*K+J(7),cy:320*K+J(8),r:115*K},
-  {id:5,cx:480*K+J(9),cy:250*K+J(10),r:100*K}];
- if(MAPN>600)BIOMES.push({id:7,cx:432*K+J(11),cy:318*K+J(12),r:64*K});
- LAKE={cx:Math.round(450*K)+J(13),cy:Math.round(400*K)+J(14),rx:45*K,ry:30*K};
+ const K=MAPK;
+ /* Ubicaciones MANUALES exactas (2026-12-16): ningún centro se mueve
+    con la semilla. El lago va tierra adentro (316,336 en escala 600; la bahía sureste llegaba al borde anterior):
+    antes (450,400) nacía pegado a la costa sureste y su agua azul
+    claro se metía en la playa contigua al mar (reporte de Stiven). */
+ if(MAPN<=600){ /* partida vieja 600: centros y lago EXACTOS de antes */
+  const J=(n)=>Math.round((hsU(contentSeed%100000,n,4242)-.5)*0); /* en 600 nunca hubo jitter */
+  BIOMES=[{id:1,cx:150,cy:130,r:110},{id:4,cx:320,cy:110,r:120},
+   {id:3,cx:130,cy:320,r:110},{id:4,cx:320,cy:320,r:115},
+   {id:5,cx:480,cy:250,r:100}];
+  LAKE={cx:450,cy:400,rx:45,ry:30};
+ }else{
+  BIOMES=[{id:1,cx:150*K,cy:130*K,r:94*K},{id:4,cx:320*K,cy:110*K,r:120*K},
+   {id:3,cx:130*K,cy:320*K,r:110*K},{id:4,cx:320*K,cy:320*K,r:115*K},
+   {id:5,cx:480*K,cy:250*K,r:100*K},{id:7,cx:432*K,cy:318*K,r:64*K}];
+  LAKE={cx:Math.round(316*K),cy:Math.round(336*K),rx:45*K,ry:30*K};
+ }
  BIOMES.forEach(b=>{b.cx=Math.round(b.cx);b.cy=Math.round(b.cy)});
 }
 /* --- LAGO, ARROYO Y POZAS: FORMAS SUAVES POR ÁNGULO (v2026-11-24b) --- */
@@ -486,10 +506,10 @@ function streamNear(tx,ty){
    espejan). La MISMA forma genera las baldosas 37 (riverIn) y dibuja
    el agua (riverPoly), así el borde sigue exactamente el agua. */
 const RIVER_BANK_W=13;
-function riverCenterY(px){const t=(px/T-45*MAPK)/(185*MAPK);return (300*MAPK+Math.sin(t*3.1+mapSeed%7)*22*MAPK+Math.sin(t*7.3+mapSeed%11)*8*MAPK+Math.sin(t*13.7+mapSeed%5)*3*MAPK)*T}
-function riverHalfW(px){const t=(px/T-45*MAPK)/(185*MAPK);return 34+10*Math.sin(t*4.3+mapSeed%9)+6*Math.sin(t*9.1+mapSeed%3)}
-function riverTop(px){const t=(px/T-45*MAPK)/(185*MAPK);return riverCenterY(px)-riverHalfW(px)*(1+0.25*Math.sin(t*6.1+mapSeed%4))}
-function riverBot(px){const t=(px/T-45*MAPK)/(185*MAPK);return riverCenterY(px)+riverHalfW(px)*(1-0.25*Math.sin(t*5.3+mapSeed%6))}
+function riverCenterY(px){const t=(px/T-45*MAPK)/(185*MAPK);return (300*MAPK+Math.sin(t*3.1+terrainSeed%7)*22*MAPK+Math.sin(t*7.3+terrainSeed%11)*8*MAPK+Math.sin(t*13.7+terrainSeed%5)*3*MAPK)*T}
+function riverHalfW(px){const t=(px/T-45*MAPK)/(185*MAPK);return 34+10*Math.sin(t*4.3+terrainSeed%9)+6*Math.sin(t*9.1+terrainSeed%3)}
+function riverTop(px){const t=(px/T-45*MAPK)/(185*MAPK);return riverCenterY(px)-riverHalfW(px)*(1+0.25*Math.sin(t*6.1+terrainSeed%4))}
+function riverBot(px){const t=(px/T-45*MAPK)/(185*MAPK);return riverCenterY(px)+riverHalfW(px)*(1-0.25*Math.sin(t*5.3+terrainSeed%6))}
 function riverY(x){return Math.round(riverCenterY(x*T)/T)}
 /* Baldosa del río: la banda de agua toca el rectángulo de la baldosa
    (no solo su centro), para que la cadena sea continua y ninguna
@@ -562,18 +582,20 @@ function radInfAt(x,y){return MAPN>600?biomeInf(x,y,7):0}
    definición, así que se exigen >=6 tiles caminables en el 3x3 y el
    resto agua 43). Si no encuentra nada, null (el que llama usa la
    playa como respaldo). Determinista por semilla (sin rnd()). */
-function findBiomeSpawn(id){
+function findBiomeSpawn(id,seedOverride){
  if(id==='playa')return[spawnTX,spawnTY];
  if(!BM||!M.length)return null;
  const bid={desierto:1,jungla:3,bosque:4,pantano:5}[id]||0;
  const isLake=id==='lago';
  if(!isLake&&!bid)return null;
- const clear3=(tx,ty)=>{for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(!M[j]||!WALK_T.includes(M[j][i]))return false}return true};
+ const _cont=t=>[4,5,6,7,9,10,17,18,21,22,23,30,31,33,42].includes(t);
+ const _walk=t=>WALK_T.includes(t)||(seedOverride!==undefined&&_cont(t));
+ const clear3=(tx,ty)=>{for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){if(!M[j]||!_walk(M[j][i]))return false}return true};
  const clear3Lake=(tx,ty)=>{let w=0;for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){const t=M[j]&&M[j][i];if(WALK_T.includes(t))w++;else if(t!==43)return false}return w>=6};
- const unblocked=(tx,ty)=>{const cx=tx*T+16,cy=ty*T+16;return!sol(cx-6,cy-5)&&!sol(cx+6,cy-5)&&!sol(cx-6,cy+2)&&!sol(cx+6,cy+2)};
+ const unblocked=(tx,ty)=>{if(seedOverride!==undefined)return true;const cx=tx*T+16,cy=ty*T+16;return!sol(cx-6,cy-5)&&!sol(cx+6,cy-5)&&!sol(cx-6,cy+2)&&!sol(cx+6,cy+2)};
  const ok=(tx,ty)=>{
   if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;
-  if(!WALK_T.includes(M[ty][tx]))return false;
+  if(!_walk(M[ty][tx]))return false;
   if(isLake){
    if(tx<LAKE.cx-LAKE.rx-6||tx>LAKE.cx+LAKE.rx+6||ty<LAKE.cy-LAKE.ry-6||ty>LAKE.cy+LAKE.ry+6)return false;
    let shore=false;for(const d of [[1,0],[-1,0],[0,1],[0,-1]])if(M[ty+d[1]]&&M[ty+d[1]][tx+d[0]]===43)shore=true;
@@ -594,7 +616,7 @@ function findBiomeSpawn(id){
  const found=[];
  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(ok(x,y))found.push([x,y]);
  if(!found.length)return null;
- return found[((mapSeed*2654435761)>>>0)%found.length];
+ return found[(((seedOverride===undefined?contentSeed:seedOverride)*2654435761)>>>0)%found.length];
 }
 /* --- ORIENTACIÓN DE EDIFICIOS (rediseño v2026-11-24b RED2) --- */
 /* `M` es una rejilla de enteros y no cabe la orientación, así que va en
@@ -780,7 +802,7 @@ let ruinCenter=null,ruinLoot={},ruinNotes={};
 function genRuins(extraCx,extraCy){
  const _extra=extraCx!==undefined;
  if(!_extra){ruinLoot={};ruinNotes={};ruinCenter=null}
- const _jr=mulberry32((mapSeed^0x51f15e)>>>0);const jx=Math.round((_jr()-.5)*36),jy=Math.round((_jr()-.5)*26);
+ const _jr=MAPN>600?null:mulberry32((contentSeed^0x51f15e)>>>0);const jx=_jr?Math.round((_jr()-.5)*36):0,jy=_jr?Math.round((_jr()-.5)*26):0; /* 850 centro manual exacto; 600 como antes */
  const _sc=(v)=>Math.round(v*MAPK);
  const cands=_extra?[[extraCx,extraCy]]:[[_sc(245)+jx,_sc(462)+jy],[_sc(245),_sc(462)],[_sc(215),_sc(455)],[_sc(275),_sc(470)],[_sc(230),_sc(485)],[_sc(260),_sc(440)],[_sc(200),_sc(470)],[_sc(290),_sc(455)]];
  let cx=_sc(245),cy=_sc(462),_found=false;
@@ -802,7 +824,7 @@ function genRuins(extraCx,extraCy){
  if(!_extra)ruinCenter=[cx,cy];
  const R=_extra?24:30;
  const nearLadder=(x,y)=>CAVES.some(c=>Math.hypot(x-c.l1[0],y-c.l1[1])<9||(c.l2&&Math.hypot(x-c.l2[0],y-c.l2[1])<9));
- const replaceable=t=>[0,1,6,7,12,13,16,21,22,23,30,31].includes(t);
+ const replaceable=t=>[0,1,4,5,6,7,9,10,12,13,16,17,18,21,22,23,30,31,33,42].includes(t); /* el contenido no mueve el suelo de ruinas */
  /* Suelo: núcleo de tierra/grava/losa agrietada/escombros, borde ralo. */
  for(let y=cy-R-12;y<=cy+R+12;y++)for(let x=cx-R-12;x<=cx+R+12;x++){
   if(x<2||y<2||x>=MW-2||y>=MH-2)continue;
@@ -811,8 +833,12 @@ function genRuins(extraCx,extraCy){
   if(inf<=0)continue;
   if(nearLadder(x,y))continue;
   if(Math.hypot(x-spawnTX,y-spawnTY)<26)continue;
-  const t=M[y][x];if(!replaceable(t))continue;
+  const t=M[y][x];
   const h=hs(x,y,914);
+  /* Huella BM fija: se decide por distancia/ruido, no por el objeto
+     de contenido que haya debajo en esta semilla. */
+  if((inf>.5||(inf>.16&&h<inf*.9&&vnoise(x/5,y/5,915)>.38))&&![19,20,37,39,40,43,98,100].includes(t))BM[y*MW+x]=6;
+  if(!replaceable(t))continue;
   if(inf>.5){ /* núcleo: escombro (16) pocas veces, Stiven pidió
      piedritas pequeñas y pocas, no manchitas grises por todas partes */
    BM[y*MW+x]=6;
@@ -820,7 +846,7 @@ function genRuins(extraCx,extraCy){
   }else if(inf>.16){ /* transición en manchas agrupadas (ruido suave):
      nada de tiles de tierra sueltos al azar sobre la pradera */
    if(h<inf*.9&&vnoise(x/5,y/5,915)>.38){BM[y*MW+x]=6;M[y][x]=h<.78?13:16}
-   else if(t===21||t===22||t===23||t===30||t===31){/* en la transición no quedan árboles verdes: seco o suelo de ruinas */if(h>.45){BM[y*MW+x]=6;M[y][x]=107}else{BM[y*MW+x]=6;M[y][x]=h<.8?13:16}}
+   else if(t===21||t===22||t===23||t===30||t===31){/* árbol de contenido en la transición: suelo, sin cambiar el BM fijo */M[y][x]=h<.8?13:16}
   }else{ /* borde muy ralo sobre la pradera: solo donde la mancha de
      ruido ya viene agrupada, nunca un tile suelto (2026-12-15) */
    if(h<inf*.55&&vnoise(x/5,y/5,915)>.55)M[y][x]=h<.85?13:16;
@@ -828,7 +854,7 @@ function genRuins(extraCx,extraCy){
  }
  /* Decoración horneada: fragmentos de pared (25), columnas (26),
     estatua rara (27), rocas (5) y árboles secos (107), en grupitos. */
- const rng=mulberry32((mapSeed^0x9e3779b9)>>>0);
+ const rng=mulberry32((terrainSeed^0x9e3779b9)>>>0);const lootRng=mulberry32((contentSeed^0x9e3779b9)>>>0);
  const coreOk=(x,y)=>x>2&&y>2&&x<MW-2&&y<MH-2&&BM[y*MW+x]===6&&[12,13,16].includes(M[y][x])&&!nearLadder(x,y);
  /* Árbol seco (107) nunca pegado a murito/columna/estatua/botín/nota
     ni a otro seco: distancia Chebyshev >= 2 (un tile libre entre
@@ -873,7 +899,7 @@ function genRuins(extraCx,extraCy){
  for(const[tile,n]of lootPlan){
   let placed=0,guard=0;
   while(placed<n&&guard++<600){
-   const a=rng()*6.283,rr2=4+rng()*R*.85;
+   const a=lootRng()*6.283,rr2=4+lootRng()*R*.85;
    const x=Math.round(cx+Math.cos(a)*rr2),y=Math.round(cy+Math.sin(a)*rr2);
    if(!coreOk(x,y))continue;
    let adj=false;
@@ -902,7 +928,7 @@ function genRuins(extraCx,extraCy){
   const t=M[y][x];
   if(t===0||t===6||t===7)M[y][x]=hs(x,y,915)<.88?13:16;
   else if(t===21||t===22||t===23||t===30||t===31)
-   M[y][x]=secoClear(x,y)?107:13; /* verde pegado a murito: suelo, no seco encima */
+   M[y][x]=13; /* verde de contenido: suelo; los secos fijos salen del rng de estructura */
  }
  if(typeof butterflies!=='undefined')butterflies=butterflies.filter(b=>BM[Math.floor(b.y/T)*MW+Math.floor(b.x/T)]!==6);
  if(typeof fireflies!=='undefined')fireflies=fireflies.filter(b=>BM[Math.floor(b.y/T)*MW+Math.floor(b.x/T)]!==6);
@@ -932,7 +958,7 @@ function genRuins(extraCx,extraCy){
  if(safes.length>1){
   const[sx,sy]=safes[1];let best=null,bs=-1;
   for(let g=0;g<9000;g++){
-   const x=4+((rng()*(MW-8))|0),y=4+((rng()*(MH-8))|0);
+   const x=4+((lootRng()*(MW-8))|0),y=4+((lootRng()*(MH-8))|0);
    const bm=BM[y*MW+x];
    if(bm===6||bm===3||bm===5)continue;
    if(![0,1,6,7,12,13,16,32,44,48,49,50].includes(M[y][x]))continue;
@@ -959,7 +985,7 @@ function genRuins(extraCx,extraCy){
   for(let j=-1;j<=1&&!bad;j++)for(let i=-1;i<=1;i++){
    if(!i&&!j)continue;
    const tt=M[sy2+j]&&M[sy2+j][sx2+i];
-   if(tt===25||tt===26||tt===27||(tt>=101&&tt<=108))bad=true;
+   if(tt===25||tt===26||tt===27)bad=true; /* botín/nota de contenido no quitan secos fijos */
   }
   if(!bad)for(const[kx,ky]of _kept)
    if(Math.max(Math.abs(kx-sx2),Math.abs(ky-sy2))<2){bad=true;break}
@@ -982,7 +1008,7 @@ function genRuins(extraCx,extraCy){
   if(x<2||y<2||x>=MW-2||y>=MH-2||Math.hypot(x-cx,y-cy)>R)continue;
   const t=M[y][x];
   if(t===21||t===22||t===23||t===30||t===31||t===33||t===42){
-   if(secoClear(x,y)){BM[y*MW+x]=6;M[y][x]=107}else _toRuinGround(x,y);
+   M[y][x]=13; /* árbol de contenido: suelo sin expandir el BM fijo */
   }
  }
  /* 3 pasadas: al forzar el 3x3 de un prop, un prop vecino de fuera del
@@ -992,8 +1018,7 @@ function genRuins(extraCx,extraCy){
  for(let y=cy-R-16;y<=cy+R+16;y++)for(let x=cx-R-16;x<=cx+R+16;x++){
   if(x<2||y<2||x>=MW-2||y>=MH-2)continue;
   const t=M[y][x];
-  const isProp=(t===25||t===26||t===27||(t>=101&&t<=107))&&(BM[y*MW+x]===6||Math.hypot(x-cx,y-cy)<=R+12)
-    ||(t===108&&BM[y*MW+x]===6);
+  const isProp=(t===25||t===26||t===27||t===107)&&(BM[y*MW+x]===6||Math.hypot(x-cx,y-cy)<=R+12); /* botín/nota de contenido no expanden el BM */
   if(isProp)_props.push([x,y,t]);
  }
  for(const[px2,py2,pt2]of _props){
@@ -1053,7 +1078,7 @@ function genRadZone(){
  const b=BIOMES.find(q=>q.id===7);if(!b)return;
  const cx=Math.round(b.cx),cy=Math.round(b.cy),R=Math.round(b.r);
  radCenter=[cx,cy];radPools=[];
- const rng=mulberry32((mapSeed^0x7ad10)>>>0);
+ const rng=mulberry32((terrainSeed^0x7ad10)>>>0);const lootRng=mulberry32((contentSeed^0x7ad10)>>>0);
  const inRad=(x,y)=>x>2&&y>2&&x<MW-2&&y<MH-2&&BM[y*MW+x]===7;
  /* Limpieza con influencia continua: en la transición se apagan los
     exóticos (palmera/platanera/bambú/jacarandá) y hacia el centro
@@ -1062,10 +1087,10 @@ function genRadZone(){
   if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
   const inf=radInfAt(x,y),t=M[y][x];
   if(inf>.12&&(t===21||t===30||t===31||t===33))
-   M[y][x]=inf>.3?(hs(x,y,6200)>.62?107:(vnoise(x/6,y/6,6201)<.55?127:128)):(vnoise(x/6,y/6,6201)<.55?127:128);
+   M[y][x]=vnoise(x/6,y/6,6201)<.55?127:128;
   else if(inf>.42&&(t===22||t===23||t===42)&&hs(x,y,6203)>.45)
-   M[y][x]=hs(x,y,6200)>.55?107:(vnoise(x/6,y/6,6201)<.55?127:128);
-  else if(inRad(x,y)&&(t===0||t===6||t===7||t===40||t===100))
+   M[y][x]=vnoise(x/6,y/6,6201)<.55?127:128;
+  else if(inRad(x,y)&&(t===0||t===4||t===5||t===6||t===7||t===9||t===10||t===17||t===18||t===21||t===22||t===23||t===30||t===31||t===33||t===40||t===42||t===100))
    M[y][x]=vnoise(x/6,y/6,6202)<.55?127:128;
  }
  if(typeof gatherNodes!=='undefined')
@@ -1086,8 +1111,8 @@ function genRadZone(){
   return true};
  const adjWalk=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>WALK_T.includes(M[y+dy]&&M[y+dy][x+dx]));
  const put=(x,y,t)=>{if(!free(x,y))return false;M[y][x]=t;return true};
- const scatterRad=(n,t,adj)=>{let c=0,g=0;while(c<n&&g++<3000){
-   const a=rng()*6.283,rr2=Math.sqrt(rng())*R*.92;
+ const scatterRad=(n,t,adj,rrng)=>{const R2=rrng||rng;let c=0,g=0;while(c<n&&g++<3000){
+   const a=R2()*6.283,rr2=Math.sqrt(R2())*R*.92;
    const x=Math.round(cx+Math.cos(a)*rr2),y=Math.round(cy+Math.sin(a)*rr2);
    if(adj&&!adjWalk(x,y))continue;
    if(put(x,y,t))c++}};
@@ -1151,22 +1176,22 @@ function genRadZone(){
   }
  }
  scatterRad(26,131);      /* rocas grandes con grietas */
- scatterRad(22,107);      /* árboles secos */
- scatterRad(16,5);        /* piedras */
+ scatterRad(22,107,false,lootRng); /* árboles secos: semilla de contenido */
+ scatterRad(16,5,false,lootRng); /* piedras */
  /* Botín escaso pero bueno (proporción baja en toda dificultad). */
- scatterRad(5,105,true);  /* maletines */
- scatterRad(2,104,true);  /* pocas cajas fuertes */
- scatterRad(6,9,true);    /* barriles */
- scatterRad(4,10,true);   /* cofres de metal */
- scatterRad(4,4,true);    /* cajas de madera */
+ scatterRad(5,105,true,lootRng);  /* maletines */
+ scatterRad(2,104,true,lootRng);  /* pocas cajas fuertes */
+ scatterRad(6,9,true,lootRng);    /* barriles */
+ scatterRad(4,10,true,lootRng);   /* cofres de metal */
+ scatterRad(4,4,true,lootRng);    /* cajas de madera */
  /* Piedras y palos recogibles dentro de la zona. */
  if(typeof gatherNodes!=='undefined'){
   let c=0,g=0;
-  while(c<26&&g++<2000){const a=rng()*6.283,rr2=Math.sqrt(rng())*R*.9;
+  while(c<26&&g++<2000){const a=lootRng()*6.283,rr2=Math.sqrt(lootRng())*R*.9;
    const x=Math.round(cx+Math.cos(a)*rr2),y=Math.round(cy+Math.sin(a)*rr2);
    if(!free(x,y))continue;
    if(gatherNodes.some(n=>Math.hypot(n.tx-x,n.ty-y)<3))continue;
-   gatherNodes.push({tx:x,ty:y,x:x*T+16,y:y*T+20,kind:c%3?'piedra':'paloMadera',big:rng()<.25});c++}
+   gatherNodes.push({tx:x,ty:y,x:x*T+16,y:y*T+20,kind:c%3?'piedra':'paloMadera',big:lootRng()<.25});c++}
  }
  if(typeof butterflies!=='undefined')butterflies=butterflies.filter(q=>BM[Math.floor(q.y/T)*MW+Math.floor(q.x/T)]!==7);
  if(typeof fireflies!=='undefined')fireflies=fireflies.filter(q=>BM[Math.floor(q.y/T)*MW+Math.floor(q.x/T)]!==7);
@@ -1181,8 +1206,9 @@ function genRadZone(){
    alrededor, y todo BM sin mayoría vecina vuelve a pradera. Se llama
    al cerrar buildMap y tras placeMiniMineZones. No toca objetos,
    agua, senderos agrupados ni construcciones. */
-function cleanLooseGround(){
+function cleanLooseGround(keepBM){
  if(!M||!BM)return;
+ keepBM=keepBM||MAPN>600; /* mapa fijo: la limpieza de suelo no mueve biomas */
  /* Sin huecos de tierra dentro del agua (2026-12-16, b2): fases
     posteriores al lago/arroyo/pozas/río podían dejar suelo natural
     con el centro dentro de la forma suave; se rellena con el agua de
@@ -1216,10 +1242,10 @@ function cleanLooseGround(){
      let best='grass',bv=-1;
      for(const k in tally)if(tally[k]>bv){bv=tally[k];best=k}
      M[y][x]=best==='sand'?32:best==='swamp'?41:best==='rad'?128:best==='dirt'?13:0;
-     if(best==='grass')BM[y*MW+x]=0;
+     if(best==='grass'&&!keepBM)BM[y*MW+x]=0;
      changed++}
    }
-   if(M[y][x]===0&&BM[y*MW+x]){
+   if([0,4,5,6,7,9,10,17,18,21,22,23,30,31,33,42].includes(M[y][x])&&BM[y*MW+x]){
     /* junto a arena/agua el BM manda hasta la orilla (b3) */
     let coastEdge=false;
     for(let j=-2;j<=2&&!coastEdge;j++)for(let i=-2;i<=2;i++){const nt=M[y+j]&&M[y+j][x+i];
@@ -1227,15 +1253,15 @@ function cleanLooseGround(){
     if(coastEdge)continue;
     const b=BM[y*MW+x];let cnt=0;
     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(BM[(y+j)*MW+x+i]===b)cnt++;
-    if(cnt<=2){BM[y*MW+x]=0;changed++}
+    if(cnt<=2&&!keepBM){BM[y*MW+x]=0;changed++}
    }
   }
   if(!changed)break;
  }
 }
 function buildMap(seed,size){
- mapSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;pilotLadder=null;pilotLadder2=null;bunker=null;inBunker=false;bunkerState=bunkerFreshState();pilotSpawn=null;caveEntrance=null;caveEntrance2=null;caveLadderBase=null;caveLadderBase2=null;caveStart=null;caveStart2=null;caveZombieSpots=[];CAVES=[];caveCache={};curCave=null;curCaveRiver=null;caveState={};
- rs=mapSeed;MAPN=size||850;MW=MAPN;MH=MAPN;MAPK=MAPN/600;_f4R=null;landDist=null;coastField=null;coastSandField=null;coastContours=null;sandContours=null;radPools=[];radCenter=null;setupBiomes();worldProfile=makeWorldProfile();
+ contentSeed=seed===undefined?((Math.random()*2147483646)|0)+1:seed;mapSeed=contentSeed;pilotLadder=null;pilotLadder2=null;bunker=null;inBunker=false;bunkerState=bunkerFreshState();pilotSpawn=null;caveEntrance=null;caveEntrance2=null;caveLadderBase=null;caveLadderBase2=null;caveStart=null;caveStart2=null;caveZombieSpots=[];CAVES=[];caveCache={};curCave=null;curCaveRiver=null;caveState={};
+ MAPN=size||850;MW=MAPN;MH=MAPN;MAPK=MAPN/600;terrainSeed=MAPN>600?FIXED_TERRAIN_SEED:contentSeed;rs=terrainSeed;_f4R=null;landDist=null;coastField=null;coastSandField=null;coastContours=null;sandContours=null;radPools=[];radCenter=null;setupBiomes();worldProfile=makeWorldProfile();
  M=[];for(let y=0;y<MH;y++)M[y]=new Array(MW).fill(19);
  bFacing.clear();bFloors.clear();bShop.clear();cityBlocks=[];
  landTiles=[];streamRows=[];swampPools=[];
@@ -1245,7 +1271,7 @@ function buildMap(seed,size){
  islandCX=MW*T/2;islandCY=MH*T/2;coastRx=(MW/2-40)*T;coastRy=(MH/2-40)*T;
  coastW=[[2,.05,rnd()*6.28],[3,.04,rnd()*6.28],[5,.03,rnd()*6.28]];
  /* Fases del ancho de playa desde la semilla (hsU: no desplaza rnd()). */
- sandWaves=[[3,17,hsU(mapSeed%100000,11,77)*6.283185307],[5,12,hsU(mapSeed%100000,23,78)*6.283185307],[8,7,hsU(mapSeed%100000,37,79)*6.283185307]];
+ sandWaves=[[3,17,hsU(terrainSeed%100000,11,77)*6.283185307],[5,12,hsU(terrainSeed%100000,23,78)*6.283185307],[8,7,hsU(terrainSeed%100000,37,79)*6.283185307]];
  if(MAPN>600){
   /* Molde forma 4 con CAMPO DE DISTANCIA FIRMADO continuo (corrección
      2026-12-15): tiles, bandas de playa, espuma y minimapa salen del
@@ -1274,7 +1300,7 @@ function buildMap(seed,size){
    dist[i]=d}
   coastField=new Float32Array(N);coastSandField=new Float32Array(N);
   landDist=new Int16Array(N);
-  const saltA=6001+(mapSeed%97),saltB=6002+(mapSeed%89),saltC=6003+(mapSeed%83);
+  const saltA=6001+(terrainSeed%97),saltB=6002+(terrainSeed%89),saltC=6003+(terrainSeed%83);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;
    const despeina=(vnoise(x/26,y/26,saltA)-.5)*1.8+(vnoise(x/9,y/9,saltB)-.5)*0.6; /* suave: no cierra bocas de bahía */
    const f=(land[i]?dist[i]:-dist[i])+despeina;
@@ -1459,7 +1485,7 @@ function buildMap(seed,size){
  const lkRx=Math.ceil(LAKE.rx*lakeWobMax)+2,lkRy=Math.ceil(LAKE.ry*lakeWobMax)+2;
  for(let y=Math.floor(LAKE.cy-lkRy);y<=LAKE.cy+lkRy;y++)for(let x=Math.floor(LAKE.cx-lkRx);x<=LAKE.cx+lkRx;x++){
   if(x<1||y<1||x>=MW-1||y>=MH-1)continue;
-  if(lakeIn(x,y)&&M[y][x]!==19)M[y][x]=43}
+  if(lakeIn(x,y)&&M[y][x]!==19&&!(MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+6))M[y][x]=43} /* nunca agua del lago en playa/mar */
  /* --- ARROYO con cascada (desde el norte hasta el lago, agua 43) --- */
  let streamX=LAKE.cx,prevSX=null;
  const streamTopY=Math.round(LAKE.cy-LAKE.ry-60*MAPK),streamPath=[];
@@ -1467,7 +1493,7 @@ function buildMap(seed,size){
     azar anterior dejaba tramos largos casi rectos en vertical y el
     arroyo se leía como bloques azules en escalón. Ahora el centro
     serpentea con senos de fase por semilla y entra al lago centrado. */
- const _sPh=hsU(mapSeed%100000,7,891)*6.283,_sPh2=hsU(mapSeed%100000,13,892)*6.283;
+ const _sPh=hsU(terrainSeed%100000,7,891)*6.283,_sPh2=hsU(terrainSeed%100000,13,892)*6.283;
  for(let y=streamTopY;y<=Math.round(LAKE.cy-LAKE.ry+1);y++){
   const _u=(y-streamTopY)/Math.max(1,(LAKE.cy-LAKE.ry+1)-streamTopY);
   const _amp=Math.sin(Math.min(1,_u*1.15)*Math.PI*.5);
@@ -2353,7 +2379,10 @@ function buildMap(seed,size){
  while(placed<6&&guard++<400){const w=2+(rnd()*3|0),h=2+(rnd()*2|0),x=Math.round((50+rnd()*200)*MAPK),y=Math.round((400+rnd()*140)*MAPK);if(x+w>=MW-1||y+h>=MH-1)continue;if(placeRuin(x,y,w,h))placed++}
  placed=0;guard=0;
  while(placed<4&&guard++<300){const w=2+(rnd()*3|0),h=2+(rnd()*2|0),x=Math.round((220+rnd()*180)*MAPK),y=Math.round((220+rnd()*180)*MAPK);if(x+w>=MW-1||y+h>=MH-1)continue;if(BM[y*MW+x]!==4)continue;if(placeRuin(x,y,w,h))placed++}
- /* --- VEGETACIÓN Y OBJETOS POR BIOMA (lejos del spawn) --- */
+ /* --- VEGETACIÓN Y OBJETOS POR BIOMA (lejos del spawn) ---
+    Desde aquí manda la semilla del jugador: árboles, objetos y
+    recursos cambian; el terreno/biomas/ciudad ya quedaron fijos. */
+ rs=contentSeed;
  const far=(x,y)=>Math.hypot(x-spawnTX,y-spawnTY)>6;
  const nearTile=(x,y,t)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(M[j]&&M[j][i]===t)return true;return false};
  const scatter=(n,t,cond)=>{n=Math.round(n*MAPK*MAPK);let c=0,g=0;while(c<n&&g++<4000*MAPK*MAPK){const x=1+(rnd()*(MW-2)|0),y=1+(rnd()*(MH-2)|0);if(far(x,y)&&cond(x,y)){M[y][x]=t;c++}}};
@@ -2435,6 +2464,7 @@ function buildMap(seed,size){
  for(let i=grassSpots.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=grassSpots[i];grassSpots[i]=grassSpots[j];grassSpots[j]=tmp}
  CRATES=grassSpots.splice(0,30);METAL_CRATES=grassSpots.splice(0,25);CARDBOARD_CRATES=grassSpots.splice(0,20);MILITARY_CRATES=grassSpots.splice(0,20);
  CRATES.forEach(([x,y])=>M[y][x]=4);METAL_CRATES.forEach(([x,y])=>M[y][x]=10);CARDBOARD_CRATES.forEach(([x,y])=>M[y][x]=17);MILITARY_CRATES.forEach(([x,y])=>M[y][x]=18);
+ rs=(terrainSeed^0x51ab3)>>>0||1; /* faro y naufragio: estructuras fijas */
  /* Faro en la costa: un tile de tierra junto a la arena, lejos del spawn
     y de las ruinas, con hierba o arena despejada alrededor (no cierra
     caminos). No va en la ciudad ni en el pantano. */
@@ -2442,11 +2472,12 @@ function buildMap(seed,size){
  while(!lighthouse&&lg++<800){const a=rnd()*6.283185307,r2=islandR(a)-sandW(a)-32-rnd()*64;
   const px=islandCX+Math.cos(a)*r2,py=islandCY+Math.sin(a)*r2,tx=Math.floor(px/T),ty=Math.floor(py/T);
   if(tx<2||ty<2||tx>=MW-2||ty>=MH-2)continue;
-  if(M[ty][tx]!==0||Math.hypot(tx-spawnTX,ty-spawnTY)<10)continue;
+  if(![0,4,5,6,7,9,10,17,18,21,22,23,30,31].includes(M[ty][tx])||Math.hypot(tx-spawnTX,ty-spawnTY)<10)continue;
   if(!nearSand(tx,ty))continue;
   if(BM[ty*MW+tx]===2||BM[ty*MW+tx]===5)continue;
-  let clear=true;for(let j=ty-1;j<=ty+1&&clear;j++)for(let i=tx-1;i<=tx+1&&clear;i++){const t=M[j][i];if(t!==0&&t!==20)clear=false}
+  let clear=true;for(let j=ty-1;j<=ty+1&&clear;j++)for(let i=tx-1;i<=tx+1&&clear;i++){const t=M[j][i];if(![0,4,5,6,7,9,10,17,18,20,21,22,23,30,31].includes(t))clear=false}
   if(!clear)continue;
+  for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++)if(M[j][i]!==20)M[j][i]=0;
   M[ty][tx]=28;lighthouse={tx,ty,x:tx*T+16,y:ty*T+16}}
  if(!lighthouse){/* último recurso: primera tierra junto a la arena, lejos del spawn */
   outer:for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){if(M[y][x]===0&&nearSand(x,y)&&Math.hypot(x-spawnTX,y-spawnTY)>10){let clear=true;for(let j=y-1;j<=y+1&&clear;j++)for(let i=x-1;i<=x+1&&clear;i++){const t=M[j][i];if(t!==0&&t!==20)clear=false}if(!clear)continue;M[y][x]=28;lighthouse={tx:x,ty:y,x:x*T+16,y:y*T+16};break outer}}}
@@ -2457,11 +2488,11 @@ function buildMap(seed,size){
  while(!shipwreck&&sg2++<800){const a=rnd()*6.283185307,r=islandR(a)-sandW(a)*0.5;
   const px=islandCX+Math.cos(a)*r,py=islandCY+Math.sin(a)*r,tx=Math.floor(px/T),ty=Math.floor(py/T);
   if(tx<3||ty<2||tx>=MW-3||ty>=MH-2)continue;
-  if(M[ty][tx]!==20||Math.hypot(tx-spawnTX,ty-spawnTY)<8)continue;
+  if(![20,21].includes(M[ty][tx])||Math.hypot(tx-spawnTX,ty-spawnTY)<8)continue;
   if(lighthouse&&Math.hypot(tx-lighthouse.tx,ty-lighthouse.ty)<8)continue;
   const dir=rnd()<.5?1:-1,x2=tx+dir,x3=tx+2*dir;
   if(x2<1||x3<1||x2>=MW-1||x3>=MW-1)continue;
-  const okEnd=t=>M[ty][t]===20||(M[ty][t]===0&&nearSand(t,ty));
+  const okEnd=t=>[20,21].includes(M[ty][t])||([0,6,7,21,22].includes(M[ty][t])&&nearSand(t,ty));
   if(!okEnd(x2)||!okEnd(x3))continue;
   M[ty][tx]=29;M[ty][x2]=29;M[ty][x3]=29;
   shipwreck={tx:x2,ty,x:x2*T+16,y:ty*T+16,dir};
@@ -2469,6 +2500,7 @@ function buildMap(seed,size){
   let tc=0;for(const d of [[-1,1],[1,1],[-2,0],[2,0],[0,1],[0,-1]]){if(tc>=2)break;const cx2=x2+d[0],cy2=ty+d[1];if(M[cy2]&&(M[cy2][cx2]===0||M[cy2][cx2]===20)){M[cy2][cx2]=4;CRATES.push([cx2,cy2]);tc++}}}
  if(!shipwreck){/* último recurso: primera fila de 3 en arena con extremos válidos */
   for(let y=2;y<MH-2&&!shipwreck;y++)for(let x=3;x<MW-3&&!shipwreck;x++){if(M[y][x]!==20||Math.hypot(x-spawnTX,y-spawnTY)<8)continue;if(lighthouse&&Math.hypot(x-lighthouse.tx,y-lighthouse.ty)<8)continue;const okEnd=t=>M[y][t]===20||(M[y][t]===0&&nearSand(t,y));if(okEnd(x+1)&&okEnd(x+2)){M[y][x]=29;M[y][x+1]=29;M[y][x+2]=29;shipwreck={tx:x+1,ty:y,x:(x+1)*T+16,y:y*T+16,dir:1}}}}
+ rs=(contentSeed^0x51ab3)>>>0||1; /* vida ambiental y recursos: semilla del jugador */
  /* Vida ambiental (decoración, no bloquea ni hace daño): cangrejos en la
     playa, peces saltando en el mar, mariposas de día, luciérnagas de
     noche y pajaritos volando en bosque/jungla. */
@@ -2589,7 +2621,7 @@ function buildMap(seed,size){
   const openedThisPass=new Set();
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
    if(!_walk[M[y][x]]||seen[y*MW+x]||openedThisPass.has(y*MW+x))continue;
-   const openable=(t,allow36)=>t===5||t===9||t===2||t===25||t===26||t===27||t===14||t===15||t===35||t===45||t===46||t===47||t===51||t===52||t===53||t===56||t===57||t===61||t===62||t===63||t===64||t===65||(t>=66&&t<=77)||(allow36&&t===36);
+   const openable=(t,allow36)=>[4,5,9,10,17,18,21,22,23,30,31,33,42,100].includes(t); /* mapa fijo: el reparador solo quita contenido, nunca edificios/ruinas/ciudad */
    const tryOpen=(allow36)=>{
     for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+d[0],ny=y+d[1],t=M[ny]&&M[ny][nx];
      if(openable(t,allow36)){
@@ -2605,7 +2637,7 @@ function buildMap(seed,size){
     }}
     return false;
    };
-   if(!tryOpen(false))tryOpen(true);
+   tryOpen(false);
   }
   flood();
   let rocked=0;
@@ -2622,8 +2654,8 @@ function buildMap(seed,size){
     sellada. La estatua va en hierba junto a un muro; las columnas, en
     hierba pegada a 2+ tiles de ruina (esquinas del interior). */
  let statues=0,cols26=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(M[y][x]===27)statues++;if(M[y][x]===26)cols26++}
- if(!statues){outer3:for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]!==0)continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26)w2++}if(w2>=1){M[y][x]=27;break outer3}}}
- if(cols26<3){for(let y=1;y<MH-1&&cols26<3;y++)for(let x=1;x<MW-1&&cols26<3;x++){if(M[y][x]!==0)continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26||t===27)w2++}if(w2>=2){M[y][x]=26;cols26++}}}
+ if(!statues){outer3:for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(![0,6,7,21,22,23,30,31].includes(M[y][x]))continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26)w2++}if(w2>=1){M[y][x]=27;break outer3}}}
+ if(cols26<3){for(let y=1;y<MH-1&&cols26<3;y++)for(let x=1;x<MW-1&&cols26<3;x++){if(![0,6,7,21,22,23,30,31].includes(M[y][x]))continue;let w2=0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const t=M[y+d[1]][x+d[0]];if(t===25||t===26||t===27)w2++}if(w2>=2){M[y][x]=26;cols26++}}}
  /* Lista de tiles caminables (para spawns de zombis y objetos): solo
     tierra ALCANZABLE desde el spawn, para que nada nazca en un rincón. */
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(seen[y*MW+x]&&_walk[M[y][x]])landTiles.push([x,y]);
@@ -2643,10 +2675,10 @@ function buildMap(seed,size){
  /* Garantía final: ningún cactus (33) fuera del bioma desierto en el
     mundo normal (la zona de pruebas pone sus especies aparte). */
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]===33&&BM[y*MW+x]!==1)M[y][x]=0;
- genSeaElems();
+ rs=(terrainSeed^0x5ea)>>>0||1;genSeaElems();
  chunkCache.clear();
  /* La cueva manual de muestra fue eliminada: solo queda el subterráneo piloto por escalera. */
- if(typeof gameMode!=='undefined'&&gameMode==='supervivencia'){const crng=caveRng((mapSeed^0x51ab3)>>>0);const okL=(x,y)=>{if(!(M[y]&&M[y+1]&&WALK_T.includes(M[y][x])&&M[y][x]!==19&&M[y][x]!==20&&WALK_T.includes(M[y+1][x])))return false;/* lejos de la playa (2026-12-15): campo de costa bien tierra adentro y sin arena/agua en 6 tiles */if(MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+6)return false;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const t=M[y+j]&&M[y+j][x+i];if(t===19||t===20)return false}return true};const farFromLadders=(x,y)=>CAVES.every(c=>Math.hypot(x-c.l1[0],y-c.l1[1])>=(MAPN>600?70:55)&&(!c.l2||Math.hypot(x-c.l2[0],y-c.l2[1])>=55));const count=(MAPN>600?16:10)+((crng()*7)|0);const wts=[10,38,34,12,6].map(w=>w*(0.9+crng()*0.2));const wsum=wts.reduce((a,b)=>a+b,0);const types=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];for(let i=types.length-1;i>0;i--){const j=(crng()*(i+1))|0;[types[i],types[j]]=[types[j],types[i]]}const pickSize=()=>{let r=crng()*wsum;for(let i=0;i<5;i++){r-=wts[i];if(r<=0)return i+1}return 2};const ps0=findBiomeSpawn('jungla');if(ps0&&mapSeed===PILOT_SEED)pilotSpawn=ps0;for(let ci=0;ci<count;ci++){let lp=null;if(ci===0&&ps0){const offs=[[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[-1,2],[3,0],[-3,0]];for(const o of offs){const x=ps0[0]+o[0],y=ps0[1]+o[1];if(okL(x,y)){lp=[x,y];break}}}for(let t=0;t<3000&&!lp;t++){const x=4+((crng()*(MW-8))|0),y=4+((crng()*(MH-8))|0);if(okL(x,y)&&farFromLadders(x,y))lp=[x,y]}if(!lp)continue;const size=pickSize();const _tr=crng();const cave={idx:CAVES.length,type:types[ci%15],size,theme:_tr<0.4?0:_tr<0.6?1:_tr<0.75?2:_tr<0.87?3:4,l1:lp,l2:null,off:null};if(size>=3&&crng()<0.6){const [cw,ch]=CAVE_SIZES[size-1];for(let tr=0;tr<4&&!cave.l2;tr++){const dx=((crng()*2-1)*Math.min(60,cw*0.3))|0,dy=((crng()*2-1)*Math.min(40,ch*0.25))|0;const x2=lp[0]+dx,y2=lp[1]+dy;if((Math.abs(dx)>12||Math.abs(dy)>12)&&okL(x2,y2)&&farFromLadders(x2,y2)){cave.l2=[x2,y2];cave.off=[dx,dy]}}}CAVES.push(cave);M[lp[1]][lp[0]]=98;if(cave.l2)M[cave.l2[1]][cave.l2[0]]=98}/* Garantía de minas (2026-12-06): cada uno de los 8 minerales aparece
+ if(typeof gameMode!=='undefined'&&gameMode==='supervivencia'){const crng=caveRng((terrainSeed^0x51ab3)>>>0);const _contT=t=>[4,5,6,7,9,10,17,18,21,22,23,30,31,33,42].includes(t);const _walkC=t=>WALK_T.includes(t)||_contT(t);const okL=(x,y)=>{if(!(M[y]&&M[y+1]&&_walkC(M[y][x])&&M[y][x]!==19&&M[y][x]!==20&&_walkC(M[y+1][x])))return false;/* lejos de la playa (2026-12-15): campo de costa bien tierra adentro y sin arena/agua en 6 tiles */if(MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+6)return false;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const t=M[y+j]&&M[y+j][x+i];if(t===19||t===20)return false}return true};const farFromLadders=(x,y)=>CAVES.every(c=>Math.hypot(x-c.l1[0],y-c.l1[1])>=(MAPN>600?70:55)&&(!c.l2||Math.hypot(x-c.l2[0],y-c.l2[1])>=55));const count=(MAPN>600?16:10)+((crng()*7)|0);const wts=[10,38,34,12,6].map(w=>w*(0.9+crng()*0.2));const wsum=wts.reduce((a,b)=>a+b,0);const types=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];for(let i=types.length-1;i>0;i--){const j=(crng()*(i+1))|0;[types[i],types[j]]=[types[j],types[i]]}const pickSize=()=>{let r=crng()*wsum;for(let i=0;i<5;i++){r-=wts[i];if(r<=0)return i+1}return 2};const ps0=findBiomeSpawn('jungla',terrainSeed);if(ps0&&terrainSeed===PILOT_SEED)pilotSpawn=ps0;for(let ci=0;ci<count;ci++){let lp=null;if(ci===0&&ps0){const offs=[[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[-1,2],[3,0],[-3,0]];for(const o of offs){const x=ps0[0]+o[0],y=ps0[1]+o[1];if(okL(x,y)){lp=[x,y];break}}}for(let t=0;t<3000&&!lp;t++){const x=4+((crng()*(MW-8))|0),y=4+((crng()*(MH-8))|0);if(okL(x,y)&&farFromLadders(x,y))lp=[x,y]}if(!lp)continue;const size=pickSize();const _tr=crng();const cave={idx:CAVES.length,type:types[ci%15],size,theme:_tr<0.4?0:_tr<0.6?1:_tr<0.75?2:_tr<0.87?3:4,l1:lp,l2:null,off:null};if(size>=3&&crng()<0.6){const [cw,ch]=CAVE_SIZES[size-1];for(let tr=0;tr<4&&!cave.l2;tr++){const dx=((crng()*2-1)*Math.min(60,cw*0.3))|0,dy=((crng()*2-1)*Math.min(40,ch*0.25))|0;const x2=lp[0]+dx,y2=lp[1]+dy;if((Math.abs(dx)>12||Math.abs(dy)>12)&&okL(x2,y2)&&farFromLadders(x2,y2)){cave.l2=[x2,y2];cave.off=[dx,dy]}}}CAVES.push(cave);M[lp[1]][lp[0]]=98;if(cave.l2)M[cave.l2[1]][cave.l2[0]]=98}/* Garantía de minas (2026-12-06): cada uno de los 8 minerales aparece
    en al menos una cueva del mundo; el tipo se guarda en la cueva y
    buildCaveMap lo impone al generar sus minas. */
  {const _need=['cobre','carbon','hierro','plata','acero','oro','cristal','obsidiana'];const _sh=CAVES.slice();for(let i=_sh.length-1;i>0;i--){const j=(crng()* (i+1))|0;[_sh[i],_sh[j]]=[_sh[j],_sh[i]]}_need.forEach((t,i)=>{if(_sh[i])_sh[i].guarantee=t})}
@@ -2659,10 +2691,10 @@ function buildMap(seed,size){
   for(let qi=0;qi<_q.length;qi++){const c=_q[qi],x=c%MW,y=(c/MW)|0;
    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
     if(xx<2||yy<2||xx>=MW-2||yy>=MH-2)continue;const k=yy*MW+xx;
-    if(_dist[k]>=0||!WALK_T.includes(M[yy][xx]))continue;_dist[k]=_dist[c]+1;_q.push(k)}}
+    if(_dist[k]>=0||!(WALK_T.includes(M[yy][xx])||[4,5,6,7,9,10,17,18,21,22,23,30,31,33,42].includes(M[yy][xx])))continue;_dist[k]=_dist[c]+1;_q.push(k)}}
   let _best=null;
   for(let y=4;y<spawnTY-50;y++)for(let x=4;x<MW-4;x++){
-   if(BM[y*MW+x]!==0||M[y][x]===20||!WALK_T.includes(M[y][x]))continue;if(MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+6)continue;
+   if(BM[y*MW+x]!==0||M[y][x]===20||!(WALK_T.includes(M[y][x])||[4,5,6,7,9,10,17,18,21,22,23,30,31,33,42].includes(M[y][x])))continue;if(MAPN>600&&coastField&&coastField[y*MW+x]<=coastSandField[y*MW+x]+6)continue;
    const d=_dist[y*MW+x];if(d<150)continue;
    if(CAVES.some(c=>Math.hypot(x-c.l1[0],y-c.l1[1])<20))continue;
    const score=Math.abs(d-197)+Math.abs(x-spawnTX)*0.6;
@@ -4814,7 +4846,7 @@ function caveFbm(x,y,s){return 0.55*caveVNoise(x,y,s)+0.3*caveVNoise(x*2.1,y*2.1
 function buildCaveMap(cave,floor){
  floor=floor||1;
  const [W,H]=cave.guaranteed?[[90,65],[200,140],[340,230]][floor-1]:CAVE_SIZES[cave.size-1];
- const rng=caveRng((mapSeed^Math.imul(cave.idx+1,2654435761)^Math.imul(cave.type+7,97)^Math.imul(floor,40503))>>>0);
+ const rng=caveRng((terrainSeed^Math.imul(cave.idx+1,2654435761)^Math.imul(cave.type+7,97)^Math.imul(floor,40503))>>>0);
  const g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill(83));
  const carve=(x,y,r=1)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r*r+1)continue;const xx=x+i,yy=y+j;if(xx>0&&yy>0&&xx<W-1&&yy<H-1)g[yy][xx]=82}};
  const tunnel=(x0,y0,x1,y1,r=1,wob=0.35)=>{let x=x0,y=y0,gd=0;while((x!==x1||y!==y1)&&gd++<6000){carve(x,y,r);if(rng()<wob){if(rng()<0.5)x+=rng()<0.5?-1:1;else y+=rng()<0.5?-1:1}else if(Math.abs(x1-x)>Math.abs(y1-y))x+=Math.sign(x1-x);else y+=Math.sign(y1-y);x=Math.max(1,Math.min(W-2,x));y=Math.max(1,Math.min(H-2,y))}carve(x1,y1,r)};
@@ -5706,7 +5738,7 @@ function paintFenceTile(tx,ty){
 function placeMiniMineZones(){
  surfaceMines.length=0;miniMineZones.length=0;
  if(typeof MW==='undefined'||!M||!MW)return;
- const rng=caveRng((mapSeed^0x6d696e65)>>>0); /* 'mine' */
+ const rng=caveRng((contentSeed^0x6d696e65)>>>0); /* 'mine': recursos, semilla del jugador */
  const nZones=7+((rng()*6)|0); /* 7-12 */
  const types=[['cobre',4],['carbon',3],['hierro',2],['plata',1]];
  const pickType=()=>{let r=rng()*10;for(const[t,w]of types){r-=w;if(r<0)return t}return 'cobre'};
@@ -5820,6 +5852,6 @@ function placeMiniMineZones(){
   if(n.kind==='arena')return t===20||t===32;
   if(n.kind==='arcilla')return t===0||t===41;
   return true});
- cleanLooseGround(); /* el borde del parche de tierra sin singletons */
+ cleanLooseGround(true) /* recursos de contenido no erosionan el BM fijo */; /* el borde del parche de tierra sin singletons */
  chunkCache.clear();
 }

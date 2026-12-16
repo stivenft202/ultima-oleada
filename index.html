@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Última actualización: 2026-12-16 13:31:13 (America/Bogota) -->
+<!-- Última actualización: 2026-12-16 14:53:58 (America/Bogota) -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE LAST WAVE</title><link rel="icon" href="data:,">
@@ -27,15 +27,15 @@ window.__boot=function(p){p=Math.max(0,Math.min(100,Math.round(p)));if(p<window.
 window.__bootStep=function(i,total){window.__boot(i/total*90)};
 window.__boot(0);
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=20261216133113">
-<link rel="stylesheet" href="css/tokens.css?v=20261216133113">
-<link rel="stylesheet" href="css/layout.css?v=20261216133113">
-<link rel="stylesheet" href="css/hud.css?v=20261216133113">
-<link rel="stylesheet" href="css/inventory.css?v=20261216133113">
-<link rel="stylesheet" href="css/components.css?v=20261216133113">
-<link rel="stylesheet" href="css/menus.css?v=20261216133113">
-<link rel="stylesheet" href="css/shop.css?v=20261216133113">
-<link rel="stylesheet" href="css/design-system.css?v=20261216133113">
+<link rel="stylesheet" href="css/fonts.css?v=20261216145358">
+<link rel="stylesheet" href="css/tokens.css?v=20261216145358">
+<link rel="stylesheet" href="css/layout.css?v=20261216145358">
+<link rel="stylesheet" href="css/hud.css?v=20261216145358">
+<link rel="stylesheet" href="css/inventory.css?v=20261216145358">
+<link rel="stylesheet" href="css/components.css?v=20261216145358">
+<link rel="stylesheet" href="css/menus.css?v=20261216145358">
+<link rel="stylesheet" href="css/shop.css?v=20261216145358">
+<link rel="stylesheet" href="css/design-system.css?v=20261216145358">
 <div id="wrap" tabindex="0"><canvas id="c" width="640" height="360"></canvas>
 <div class="ui">
  <div class="hud"><div class="hud-bar-row" data-tip="SALUD"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div><span id="fpsTxt" hidden></span></div><div class="hud-bar-row" data-tip="RESISTENCIA"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" data-tip="HAMBRE" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div class="hud-bar-row" id="radRow" data-tip="NIVEL DE RADIACIÓN: 0 / 100 %" hidden><canvas id="radIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar rad-bar"><i id="radb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
@@ -104,7 +104,7 @@ window.__boot(0);
   <button class="menu-btn" id="btnMenuExit">SALIR DEL JUEGO</button></div></div></div>
  <div id="cine" hidden><img id="cineImg" class="cine-img" alt=""><img id="cineImgB" class="cine-img" alt=""><div id="cineFade"></div><div class="cine-bar cine-top"></div><div class="cine-bar cine-bot"></div><button id="cineSkip" type="button">OMITIR &#9656;&#9656;</button></div>
  <div class="ov" id="charCreate" hidden><div class="cc-panel"><div class="cc-head"><h1>CREAR PERSONAJE</h1><button id="ccClose">✕</button></div><div class="cc-body"><div class="cc-left"><canvas id="ccPortrait" width="360" height="540"></canvas><canvas id="ccFigure" width="96" height="128"></canvas></div><div class="cc-right"><div id="ccRows"></div><div class="cc-btns"><button class="menu-btn" id="ccRandom">ALEATORIO</button><button class="b" id="ccDone">LISTO</button></div></div></div></div></div>
- <div class="ov" id="biome" hidden><h1>ELEGIR MODO DE JUEGO</h1><small>En supervivencia despertarás en la playa tras la cinemática</small><div class="mode-row"><div class="mode-opt" id="modeWaves"><span>OLEADAS</span><canvas id="modeWavesCv" width="96" height="96"></canvas></div><div class="mode-opt sel" id="modeSurv"><span>SUPERVIVENCIA</span><canvas id="modeSurvCv" width="96" height="96"></canvas></div></div><div class="seed-row"><span>SEMILLA</span><input id="seedInput" type="text" inputmode="numeric" maxlength="10" placeholder="ALEATORIA"><button class="menu-btn seed-btn" id="seedRandom">GENERAR SEMILLA</button></div><small>Escribe un número para repetir un mundo; vacío = semilla aleatoria</small><div class="biome-list"><button class="b" id="biomeStart">EMPEZAR</button></div><button class="menu-btn" id="biomeBack">VOLVER</button></div>
+ <div class="ov" id="biome" hidden><h1>ELEGIR MODO DE JUEGO</h1><small>En supervivencia despertarás en la playa tras la cinemática</small><div class="mode-row"><div class="mode-opt" id="modeWaves"><span>OLEADAS</span><canvas id="modeWavesCv" width="96" height="96"></canvas></div><div class="mode-opt sel" id="modeSurv"><span>SUPERVIVENCIA</span><canvas id="modeSurvCv" width="96" height="96"></canvas></div></div><div class="seed-row"><span>SEMILLA</span><input id="seedInput" type="text" inputmode="numeric" maxlength="10" placeholder="ALEATORIA"><button class="menu-btn seed-btn" id="seedRandom">GENERAR SEMILLA</button></div><small>El mapa es fijo; la semilla mueve objetos, recursos y árboles. Vacío = aleatoria</small><div class="biome-list"><button class="b" id="biomeStart">EMPEZAR</button></div><button class="menu-btn" id="biomeBack">VOLVER</button></div>
  <div class="ov" id="dead" hidden><h1>HAS MUERTO</h1><div id="dres"></div><div id="recDead"></div><button class="menu-btn" id="btnDeadMenu">MENU PRINCIPAL</button></div><div id="deadText" hidden><h1>HAS MUERTO</h1><div id="dres2"></div><button class="menu-btn" id="btnDeadMenu2">MENU PRINCIPAL</button></div>
  <div class="ov" id="shop" hidden><div class="sh-wrap"><div class="sh-panel"><div id="shNoMoney" hidden>DINERO INSUFICIENTE</div><div class="sh-title"><h1>TIENDA</h1></div><small id="shInfo"><span id="shInfoT"></span><canvas id="shIco" width="16" height="16"></canvas><span id="shInfoM"></span></small><div id="shBought"><span class="shb-title">TUS COMPRAS</span> · <span id="shBoughtList"></span></div><div class="sh-scroll"><div id="shItems" class="shop-grid"></div><div class="sh-below"><div id="shArmor" class="shop-grid"></div><div id="shUpgTitle" class="sh-upg-title"></div><div id="shUpg" class="shop-grid"></div><div id="shMsg"></div></div></div><button class="b" id="nextWave">SIGUIENTE OLEADA →</button><div id="shGod" style="display:none">GOD MODE</div></div></div></div>
  <div class="ov" id="save" hidden><h1>OLEADA LIMPIA</h1><button class="b" id="btnSaveGame">GUARDAR PROGRESO</button><button class="b" id="btnNoSave">CONTINUAR SIN GUARDAR</button><button class="b" id="btnSaveExit">SALIR</button></div>
@@ -143,29 +143,29 @@ window.__boot(0);
  <div class="ov" id="timePanel" hidden><h1>CAMBIAR HORA</h1><div id="timeDisplay" hidden>07:00</div><div class="time-rollers"><div class="time-roller"><button class="time-arrow" id="timeHUp">▲</button><div class="time-box" id="timeHBox">07</div><button class="time-arrow" id="timeHDown">▼</button><span>HORAS</span></div><div class="time-colon">:</div><div class="time-roller"><button class="time-arrow" id="timeMUp">▲</button><div class="time-box" id="timeMBox">00</div><button class="time-arrow" id="timeMDown">▼</button><span>MINUTOS</span></div></div><div class="time-quick"><button class="time-q" id="timeQ7">07:00</button><button class="time-q" id="timeQ12">12:00</button><button class="time-q" id="timeQ18">18:00</button><button class="time-q" id="timeQ0">00:00</button></div><div class="time-actions"><button class="time-ok" id="timeOk">CONFIRMAR</button><button class="time-cancel" id="timeCancel">CANCELAR</button></div></div>
  <div class="ov" id="exit" hidden><h1>GRACIAS POR JUGAR</h1><small>Has salido del juego. Puedes cerrar esta pestaña.</small></div>
 </div></div>
-<script defer src="js/core.js?v=20261216133113" onload="window.__boot&&window.__boot(0)"></script>
-<script defer src="js/platform.js?v=20261216133113" onload="window.__boot&&window.__boot(0)"></script>
-<script defer src="js/sprites_pilot.js?v=20261216133113" onload="window.__boot&&window.__boot(5)"></script>
-<script defer src="js/world.js?v=20261216133113" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/audio.js?v=20261216133113" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/data.js?v=20261216133113" onload="window.__boot&&window.__boot(74)"></script>
-<script defer src="js/sfx.js?v=20261216133113" onload="window.__boot&&window.__boot(75)"></script>
-<script defer src="js/save.js?v=20261216133113" onload="window.__boot&&window.__boot(75)"></script>
-<script defer src="js/game.js?v=20261216133113" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/respawn.js?v=20261216133113" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/random_events.js?v=20261216133113" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/gore.js?v=20261216133113" onload="window.__boot&&window.__boot(81)"></script>
-<script defer src="js/entities.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/input.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/characters.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/clock.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/item-art.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/ui-components.js?v=20261216133113" onload="window.__boot&&window.__boot(82)"></script>
-<script defer src="js/ui/shop-ui.js?v=20261216133113" onload="window.__boot&&window.__boot(83)"></script>
-<script defer src="js/ui/inventory-ui.js?v=20261216133113" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/ui/menu-ui.js?v=20261216133113" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/combat.js?v=20261216133113" onload="window.__boot&&window.__boot(84)"></script>
-<script defer src="js/update.js?v=20261216133113" onload="window.__boot&&window.__boot(85)"></script>
-<script defer src="js/renderer.js?v=20261216133113" onload="window.__boot&&window.__boot(89)"></script>
-<script defer src="js/design-system.js?v=20261216133113" onload="window.__boot&&window.__boot(90)"></script>
-<script defer src="js/main.js?v=20261216133113" onload="window.__boot&&window.__boot(90)"></script></body></html>
+<script defer src="js/core.js?v=20261216145358" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/platform.js?v=20261216145358" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/sprites_pilot.js?v=20261216145358" onload="window.__boot&&window.__boot(5)"></script>
+<script defer src="js/world.js?v=20261216145358" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/audio.js?v=20261216145358" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/data.js?v=20261216145358" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/sfx.js?v=20261216145358" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/save.js?v=20261216145358" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/game.js?v=20261216145358" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/respawn.js?v=20261216145358" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/random_events.js?v=20261216145358" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/gore.js?v=20261216145358" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/entities.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/input.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/characters.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/clock.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/item-art.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/ui-components.js?v=20261216145358" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/shop-ui.js?v=20261216145358" onload="window.__boot&&window.__boot(83)"></script>
+<script defer src="js/ui/inventory-ui.js?v=20261216145358" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/ui/menu-ui.js?v=20261216145358" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/combat.js?v=20261216145358" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/update.js?v=20261216145358" onload="window.__boot&&window.__boot(85)"></script>
+<script defer src="js/renderer.js?v=20261216145358" onload="window.__boot&&window.__boot(89)"></script>
+<script defer src="js/design-system.js?v=20261216145358" onload="window.__boot&&window.__boot(90)"></script>
+<script defer src="js/main.js?v=20261216145358" onload="window.__boot&&window.__boot(90)"></script></body></html>

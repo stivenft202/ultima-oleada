@@ -1967,9 +1967,9 @@ function foamBubbleSheet(){
  _foamSheet=cv;return cv;
 }
 let SEA_FOAM_ON=true;
-let _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6};
+let _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6,maxFieldRatio:0};
 function drawSeaFoam(cx,cy){
- _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6};
+ _seaFoamStats={chunks:0,bubbles:0,reach:0,cycle:3.6,maxFieldRatio:0};
  if(inCave||inTestZone||!coastPts.length||!coastNearView(cx,cy))return;
  const t=Date.now()/1000;
  if(!SEA_FOAM_ON){ /* respaldo reversible: las dos líneas punteadas */
@@ -1993,7 +1993,22 @@ function drawSeaFoam(cx,cy){
   else{nx=islandCX-wx;ny=islandCY-wy;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=ny}
   const pv=coastPts[(i+coastPts.length-1)%coastPts.length],nv=coastPts[(i+1)%coastPts.length];
   let tx=nv[0]-pv[0],ty=nv[1]-pv[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
-  vis.push({i:i,sx:sx,sy:sy,nx:nx,ny:ny,tx:tx,ty:ty});
+  /* Candado anti-filtración (reporte 2026-12-16): la marea jamás pasa
+     de la mitad de la franja de arena de ESE punto de costa. Se busca
+     por bisección sobre el campo real de costa; así, aunque la normal
+     apunte raro en una bahía, el frente/encaje/banda mojada no pueden
+     cruzar la playa ni tocar el bioma verde. */
+  let maxR=34;
+  if(MAPN>600&&typeof coastFieldAtPx==='function'&&coastField){
+   let lo=-12,hi=42;
+   for(let q=0;q<12;q++){const mid=(lo+hi)/2;
+    const f=coastFieldAtPx(wx+nx*mid,wy+ny*mid),sand=coastSandAtPx(wx+nx*mid,wy+ny*mid);
+    if(f<=sand*.55)lo=mid;else hi=mid}
+   maxR=lo;
+   const f2=coastFieldAtPx(wx+nx*maxR,wy+ny*maxR),s2=coastSandAtPx(wx+nx*maxR,wy+ny*maxR);
+   if(s2>0)_seaFoamStats.maxFieldRatio=Math.max(_seaFoamStats.maxFieldRatio,Math.round(f2/s2*1000)/1000);
+  }
+  vis.push({i:i,sx:sx,sy:sy,nx:nx,ny:ny,tx:tx,ty:ty,maxR:maxR});
  }
  if(vis.length<3)return;
  const CYCLE=3.6;
@@ -2004,13 +2019,13 @@ function drawSeaFoam(cx,cy){
   const e=p<.42?(0.5-0.5*Math.cos(p/.42*Math.PI)):(0.5+0.5*Math.cos((p-.42)/.58*Math.PI));
   return -8+(maxReach+8)*e;
  };
- const trains=[{ph:t/CYCLE,max:27,front:.78,wet:.2},{ph:t/CYCLE+.5,max:15,front:.5,wet:.12}];
+ const trains=[{ph:t/CYCLE,max:24,front:.78,wet:.2},{ph:t/CYCLE+.5,max:13,front:.5,wet:.12}];
  X.save();X.lineCap='round';X.lineJoin='round';
  for(const tr of trains){
   const baseReach=reachAt(tr.ph,tr.max);
   if(tr===trains[0])_seaFoamStats.reach=Math.round(baseReach*10)/10;
   const ptAt=(v,extra)=>{const wob=Math.sin(v.i*.55-t*1.7)*2.6+Math.sin(v.i*.17+t*.9)*2;
-   const r=baseReach+wob+extra;return[v.sx+v.nx*r,v.sy+v.ny*r]};
+   const r=Math.min(baseReach+wob+extra,v.maxR-2);return[v.sx+v.nx*r,v.sy+v.ny*r]};
   /* Curvas suaves por puntos medios (2026-12-15): unir los puntos de
      costa con lineTo dejaba esquinas angulares en la espuma; ahora
      banda mojada, encaje y frente van con cuadráticas, sin rectos
@@ -2024,10 +2039,13 @@ function drawSeaFoam(cx,cy){
    X.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
    X.stroke()};
   const runs=(extra)=>{
-   const out=[];let cur=[],lastI=-99;
+   const out=[];let cur=[],lastI=-99,lastP=null;
    for(const v of vis){
-    if(cur.length&&v.i-lastI>3){out.push(cur);cur=[]}
-    cur.push(ptAt(v,extra));lastI=v.i}
+    const p=ptAt(v,extra);
+    /* Corte por salto geométrico: nunca unir dos pedazos de costa
+       separados por una bahía/pantalla con una línea sobre la arena. */
+    if(cur.length&&(v.i-lastI>3||Math.hypot(p[0]-lastP[0],p[1]-lastP[1])>54)){out.push(cur);cur=[]}
+    cur.push(p);lastI=v.i;lastP=p}
    if(cur.length)out.push(cur);return out};
   /* arena mojada tras el frente: banda ancha translúcida */
   X.strokeStyle='rgba(96,110,96,'+tr.wet+')';X.lineWidth=15;X.setLineDash([]);
@@ -2042,6 +2060,8 @@ function drawSeaFoam(cx,cy){
   for(let s0=0;s0<vis.length&&_seaFoamStats.chunks<90;s0+=CH){
    const seg=vis.slice(s0,Math.min(vis.length,s0+CH+1));
    if(seg.length<2)continue;
+   let salto=false;for(let q=1;q<seg.length;q++)if(seg[q].i-seg[q-1].i>3||Math.hypot(seg[q].sx-seg[q-1].sx,seg[q].sy-seg[q-1].sy)>54)salto=true;
+   if(salto)continue;
    const mid=seg[Math.floor(seg.length/2)];
    const travel=.55+.45*Math.sin(mid.i*.32-t*2.4);
    X.strokeStyle='rgba(244,251,253,'+(tr.front*travel).toFixed(3)+')';
@@ -2062,7 +2082,7 @@ function drawSeaFoam(cx,cy){
    const h=hsU(v.i*2+sub,77,6101);if(h<.22)continue;
    const ph=((t/CYCLE+h*.5)%1+1)%1;
    const a=.66*Math.sin(ph*Math.PI);if(a<.07)continue;
-   const r=reachAt(t/CYCLE,27)+Math.sin(v.i*.55-t*1.7)*2.6-2-h*11;
+   const r=Math.min(reachAt(t/CYCLE,24)+Math.sin(v.i*.55-t*1.7)*2.6-2-h*11,v.maxR-8);
    const along=(sub-.5)*16+(h-.5)*10;
    const bx=v.sx+v.nx*r+v.tx*along,by=v.sy+v.ny*r+v.ty*along;
    const idx=12+Math.min(4,Math.floor(ph*5));
