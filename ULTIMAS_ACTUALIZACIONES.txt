@@ -1,10 +1,9 @@
+2026-12-16 13:31:11
+- Bordes de playa y biomas sin dientes, líneas rectas ni pedacitos: el pincel de costa ya no se sale del borde real, el color del suelo interior se mezcla continuo sin saltos por tile, el ecotono ya no tapa el arroyo ni el lago y se quitaron los rectángulos visibles del terreno (manchas, base de escalera, sendero y rodadas)
+
 2026-12-16 12:54:34
 - Bordes de biomas sin líneas rectas ni tiles cuadrados en ningún mapa: el bioma seco llega directo a la playa sin franja verde, pozas moradas lejos de la arena, sin huecos de tierra dentro del agua y mezcla de suelos con pincel suave también junto a ríos y lagos
 - Mapa grande: botón CENTRAR que lleva la vista a la zona de tu personaje
 
 2026-12-16 12:11:42
 - Meteorito solo en supervivencia: en oleadas ya no cae (el motor de eventos ahora pregunta el modo; tampoco se puede forzar con DIOS 15 en oleadas); wiki actualizada
-
-2026-12-15 21:22:00
-- Radiación por dificultad corregida: Fácil sube +1,2/s, baja sola en 12 h y daña 0,22/s desde 50; Normal +1,6/s, 18 h y 0,36/s; Difícil +2,2/s, 24 h y 0,55/s
-- Anti-rads en ruinas según dificultad: caja fuerte 16/11/7% y maletín 12/8/5% en Fácil/Normal/Difícil; wiki actualizada con la tabla correcta

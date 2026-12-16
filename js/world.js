@@ -177,14 +177,19 @@ function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
    seguir filas ni columnas de tiles. Queda horneado en el chunk:
    coste cero por frame y sin tocar lógica ni colisiones. */
 const _brushSmooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+/* Amplitud ACOTADA (2026-12-16, captura image-2d87b4be): con ±85 px
+   la banda del ecotono se desplazaba entera fuera del borde real de
+   tiles y quedaba al desnudo la línea recta de la fila/columna de
+   tiles (dientes y pedacitos llegando a la playa). Con ±35 px la
+   banda siempre cubre el borde real y solo ondula su forma. */
 function coastBrushWarp(px,py){
- return (vnoise(px/96,py/96,6101)-.5)*96
-       +(vnoise(px/42,py/42,6103)-.5)*54
-       +(vnoise(px/15,py/15,6102)-.5)*20}
+ return (vnoise(px/96,py/96,6101)-.5)*38
+       +(vnoise(px/42,py/42,6103)-.5)*22
+       +(vnoise(px/15,py/15,6102)-.5)*10}
 function brushWarp(px,py,seed){
- return (vnoise(px/74,py/74,seed)-.5)*64
-       +(vnoise(px/27,py/27,seed+1)-.5)*36
-       +(vnoise(px/11,py/11,seed+2)-.5)*14}
+ return (vnoise(px/74,py/74,seed)-.5)*40
+       +(vnoise(px/27,py/27,seed+1)-.5)*24
+       +(vnoise(px/11,py/11,seed+2)-.5)*10}
 /* Fase 2 (2026-11-30): perfil de mundo por semilla + personaje + bioma
    inicial. Solo cambia microdetalles (densidad vegetal, patrón de
    paleta, huellas, vida ambiental y clima probable); la distribución
@@ -247,10 +252,26 @@ const _DRY_PAL={rad:['#6f5838','#7d6540','#8d7447','#9a8150'].map(_hexRGB),
 function grassRGBAtPx(px,py,skipRad){
  const tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
  const bm=BM?BM[ty*MW+tx]:0;
- const pal=_GRASS_PAL[bm]||_GRASS_PAL[0];
  const ps=201+(worldProfile?worldProfile.paletteShift*17:0);
  const v=Math.max(0,Math.min(.999,vnoise(px/(5.5*T),py/(5.5*T),ps)*.92+vnoise(px/41,py/41,ps+5)*.08))*3;
- const i=Math.min(2,v|0);let col=_lerpRGB(pal[i],pal[i+1],v-i);
+ const i=Math.min(2,v|0);
+ /* Paleta CONTINUA por influencia (2026-12-16): elegir la paleta por
+    el BM del tile cambiaba el verde de golpe en el borde del tile
+    (segmento recto pradera/bosque/jungla). Ahora pradera, bosque y
+    jungla se mezclan según biomeInf en el punto exacto. */
+ const _palCol=pal=>_lerpRGB(pal[i],pal[i+1],v-i);
+ let col=_palCol(_GRASS_PAL[0]);
+ if(typeof biomeInf==='function'&&BIOMES&&BIOMES.length){
+  const wj=_brushSmooth((biomeInf(px/T,py/T,3)-.02)/.25);
+  const wb=_brushSmooth((biomeInf(px/T,py/T,4)-.02)/.25);
+  if(wj>.01||wb>.01){
+   const cj=_palCol(_GRASS_PAL[3]),cb=_palCol(_GRASS_PAL[4]);
+   const wp=Math.max(0,1-wj-wb),ws=wp+wj+wb||1;
+   col=[Math.round((col[0]*wp+cj[0]*wj+cb[0]*wb)/ws),
+        Math.round((col[1]*wp+cj[1]*wj+cb[1]*wb)/ws),
+        Math.round((col[2]*wp+cj[2]*wj+cb[2]*wb)/ws)];
+  }
+ }
  if(!skipRad&&bm!==7&&typeof radInfAt==='function'){const ri=radInfAt(px/T,py/T);
   if(ri>.04){const f=Math.min(.58,ri*.85),dry=[106,106,58];
    col=[Math.round(col[0]+(dry[0]-col[0])*f),Math.round(col[1]+(dry[1]-col[1])*f),Math.round(col[2]+(dry[2]-col[2])*f)]}}
@@ -310,6 +331,47 @@ function drySoilRGBAt(px,py,soil){
  return col}
 function drySoilColAt(px,py,soil){const c=drySoilRGBAt(px,py,soil);return 'rgb('+c[0]+','+c[1]+','+c[2]+')'}
 function paintDryGroundBase(tx,ty,soil){_paintBaseCells(tx,ty,(px,py)=>drySoilRGBAt(px,py,soil))}
+/* Color del suelo interior en un punto, CONTINUO (2026-12-16, captura
+   image-2d87b4be): antes el ecotono y la orilla elegían el suelo por
+   el tile que contenía el píxel y umbrales de influencia (.015/.03);
+   al cruzar una fila/columna de tiles el color saltaba de hierba a
+   arena (o a radiactivo/pantano) y salía el segmento recto y el
+   pedacito de otro bioma en la playa. Ahora los suelos se mezclan
+   con pesos continuos: influencia de bioma en el punto + familia de
+   los 4 centros de tile vecinos en bilineal suavizado. Ningún borde
+   de tile puede crear un salto de color. */
+function interiorSoilRGBAt(px,py){
+ let wRad=0,wSwamp=0,wSand=0,wDirt=0;
+ if(typeof biomeInf==='function'&&BIOMES&&BIOMES.length){
+  wRad=_brushSmooth((biomeInf(px/T,py/T,7)-.01)/.30);
+  wSwamp=_brushSmooth((biomeInf(px/T,py/T,5)-.01)/.30);
+  wSand=_brushSmooth((biomeInf(px/T,py/T,1)-.01)/.30);
+ }
+ if(BM&&typeof M!=='undefined'&&M){
+  const gx=px/T-.5,gy=py/T-.5,x0=Math.floor(gx),y0=Math.floor(gy);
+  let fx=gx-x0,fy=gy-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  const corner=(ax,ay,w)=>{
+   if(w<=0||ax<0||ay<0||ax>=MW||ay>=MH||!M[ay])return;
+   const bm=BM[ay*MW+ax],t=M[ay][ax];
+   if(bm===7||t===127||t===128)wRad=Math.max(wRad,w);
+   else if(bm===5||t===41)wSwamp=Math.max(wSwamp,w);
+   else if(bm===1||t===32)wSand=Math.max(wSand,w);
+   else if(bm===6||t===13)wDirt=Math.max(wDirt,w);
+  };
+  corner(x0,y0,.62*(1-fx)*(1-fy));corner(x0+1,y0,.62*fx*(1-fy));
+  corner(x0,y0+1,.62*(1-fx)*fy);corner(x0+1,y0+1,.62*fx*fy);
+ }
+ const wGrass=Math.max(0,1-wRad-wSwamp-wSand-wDirt);
+ const ws=wGrass+wRad+wSwamp+wSand+wDirt||1;
+ let r=0,g=0,b=0;
+ const add=(c,w)=>{if(w>.005){r+=c[0]*w;g+=c[1]*w;b+=c[2]*w}};
+ add(grassRGBAtPx(px,py),wGrass);
+ if(wRad>.005)add(drySoilRGBAt(px,py,'rad'),wRad);
+ if(wSwamp>.005)add(drySoilRGBAt(px,py,'swamp'),wSwamp);
+ if(wSand>.005)add(drySoilRGBAt(px,py,'sand'),wSand);
+ if(wDirt>.005)add(drySoilRGBAt(px,py,'dirt'),wDirt);
+ return[Math.round(r/ws),Math.round(g/ws),Math.round(b/ws)];
+}
 /* --- BIOMAS A NIVEL SUPERIOR (v2026-11-23e) --- */
 /* BIOMES, LAKE, BM y biomeAt vivían dentro de buildMap; ahora son de
    nivel superior para que findBiomeSpawn (pantalla de bioma) pueda
@@ -371,28 +433,36 @@ function poolIn(p,tx,ty){const dx=(tx+0.5-p.cx)/p.r,dy=(ty+0.5-p.cy)/p.r;return 
    por arriba (manantial) y por abajo (desembocadura en el lago). */
 let streamRows=[];
 const STREAM_MARGIN=0.7;
-function streamPoly(c,off){
- const n=streamRows.length;if(!n)return;
- const m=STREAM_MARGIN*T+off;
+/* Bordes del arroyo en px [lx,rx] por fila: centro suavizado,
+   ancho variable y ondulación fuerte por orilla (2026-12-16,
+   captura image-67e54759: con ondulación débil el arroyo vertical
+   salía como dos líneas rectas paralelas y bloques en escalón).
+   La misma forma manda en agua, recorte de tiles y mini plantas. */
+function streamEdges(off){
+ const n=streamRows.length,m=STREAM_MARGIN*T+(off||0);
  let lx=[],rx=[];
  for(let i=0;i<n;i++){const r=streamRows[i];lx.push(r[1]*T-m);rx.push((r[2]+1)*T+m)}
- const smooth=a=>{for(let pass=0;pass<2;pass++){const b=a.slice();
+ const smooth=a=>{for(let pass=0;pass<3;pass++){const b=a.slice();
    for(let i=0;i<a.length;i++){let sum=0,cnt=0;
     for(let k=-2;k<=2;k++){const j=Math.max(0,Math.min(a.length-1,i+k));sum+=a[j];cnt++}
     b[i]=sum/cnt}a=b}return a};
  lx=smooth(lx);rx=smooth(rx);
+ const wl=i=>(vnoise(i/8.5,3,3350)-.5)*34+(vnoise(i/3.1,7,3351)-.5)*15;
+ const wr=i=>(vnoise(i/8.5,11,3352)-.5)*34+(vnoise(i/3.1,13,3353)-.5)*15;
+ const wid=i=>(vnoise(i/7.5,17,3354)-.5)*16;
+ for(let i=0;i<n;i++){lx[i]+=wl(i)-wid(i);rx[i]+=wr(i)+wid(i)}
+ return[lx,rx];
+}
+function streamPoly(c,off){
+ const n=streamRows.length;if(!n)return;
+ const m=STREAM_MARGIN*T+off;
+ const[lx,rx]=streamEdges(off);
  const y0=streamRows[0][0]*T-m,y1=(streamRows[n-1][0]+1)*T+m;
- /* Orillas onduladas (2026-12-15): sin esto el arroyo vertical dejaba
-    dos bandas rectas paralelas; cada orilla se desplaza con ruido
-    suave distinto, dentro del margen, y la misma forma manda en
-    agua, anillo y recorte de tiles. */
- const wl=i=>(vnoise(i/6.5,3,3350)-.5)*20+(vnoise(i/2.7,7,3351)-.5)*8;
- const wr=i=>(vnoise(i/6.5,11,3352)-.5)*20+(vnoise(i/2.7,13,3353)-.5)*8;
- const pts=[[lx[0]+wl(0),y0]];
- for(let i=0;i<n;i++)pts.push([lx[i]+wl(i),(streamRows[i][0]+.5)*T]);
- pts.push([lx[n-1]+wl(n-1),y1],[rx[n-1]+wr(n-1),y1]);
- for(let i=n-1;i>=0;i--)pts.push([rx[i]+wr(i),(streamRows[i][0]+.5)*T]);
- pts.push([rx[0]+wr(0),y0]);
+ const pts=[[lx[0],y0]];
+ for(let i=0;i<n;i++)pts.push([lx[i],(streamRows[i][0]+.5)*T]);
+ pts.push([lx[n-1],y1],[rx[n-1],y1]);
+ for(let i=n-1;i>=0;i--)pts.push([rx[i],(streamRows[i][0]+.5)*T]);
+ pts.push([rx[0],y0]);
  smoothClosedPath(c,pts);
 }
 /* ¿La baldosa (tx,ty) está pegada a la orilla del lago / del arroyo /
@@ -436,6 +506,30 @@ function riverPoly(c,off){
  for(let a=-Math.PI/2;a<=Math.PI/2;a+=Math.PI/14)pts.push([x1+Math.cos(a)*r1*.7,cy1+Math.sin(a)*r1]);
  for(let px=x1;px>=x0;px-=step)pts.push([px,riverBot(px)+off]);
  smoothClosedPath(c,pts);
+}
+/* ¿El punto (px,py) cae dentro de la forma suave de algún agua
+   dulce? Test por píxel (2026-12-16, captura image-67e54759): el
+   ecotono de costa solo saltaba tiles de agua y el centro del tile
+   en lago/río/poza, pero NO el arroyo; pintaba arena/oliva sobre la
+   forma del arroyo en celdas de tile de arena y el agua quedaba
+   cortada en bloques cuadrados en escalón junto a la playa. */
+function waterShapeAtPx(px,py){
+ const dx=px-LAKE.cx*T,dy=py-LAKE.cy*T;
+ if(Math.hypot(dx,dy)<lakeR(Math.atan2(dy,dx)))return true;
+ if(px>=22*MAPK*T&&px<=234*MAPK*T&&py>riverTop(px)&&py<riverBot(px))return true;
+ if(streamRows.length){
+  const j=Math.floor(py/T)-streamRows[0][0];
+  for(let jj=j-1;jj<=j+1;jj++){
+   if(jj<0||jj>=streamRows.length)continue;
+   const r=streamRows[jj];
+   if(px>=r[1]*T-52&&px<(r[2]+1)*T+52&&py>=(r[0]-1.2)*T&&py<(r[0]+2.2)*T)return true; /* margen+ondulación completos: si el test es más angosto que la forma, el ecotono pinta encima en escalones de tile */
+  }
+ }
+ for(const p of swampPools){
+  const ddx=(px/T-p.cx)/p.r,ddy=(py/T-p.cy)/p.r;
+  if(Math.abs(ddx)<1.6&&Math.abs(ddy)<1.6&&Math.hypot(ddx,ddy)<poolWob(p,Math.atan2(ddy,ddx)))return true;
+ }
+ return false;
 }
 function poolsNear(tx,ty){
  const out=[];
@@ -1369,9 +1463,18 @@ function buildMap(seed,size){
  /* --- ARROYO con cascada (desde el norte hasta el lago, agua 43) --- */
  let streamX=LAKE.cx,prevSX=null;
  const streamTopY=Math.round(LAKE.cy-LAKE.ry-60*MAPK),streamPath=[];
+ /* Meandro real (2026-12-16, captura image-67e54759): el paseo al
+    azar anterior dejaba tramos largos casi rectos en vertical y el
+    arroyo se leía como bloques azules en escalón. Ahora el centro
+    serpentea con senos de fase por semilla y entra al lago centrado. */
+ const _sPh=hsU(mapSeed%100000,7,891)*6.283,_sPh2=hsU(mapSeed%100000,13,892)*6.283;
  for(let y=streamTopY;y<=Math.round(LAKE.cy-LAKE.ry+1);y++){
-  streamX+=((hs(streamX,y,890)-0.5)*4)|0;
-  streamX=Math.max(LAKE.cx-8,Math.min(LAKE.cx+8,streamX));
+  const _u=(y-streamTopY)/Math.max(1,(LAKE.cy-LAKE.ry+1)-streamTopY);
+  const _amp=Math.sin(Math.min(1,_u*1.15)*Math.PI*.5);
+  streamX=Math.round(LAKE.cx+(Math.sin(y/8.5+_sPh)*5.5+Math.sin(y/21+_sPh2)*3.5)*_amp);
+  streamX=Math.max(LAKE.cx-9,Math.min(LAKE.cx+9,streamX));
+  /* el meandro no se mete en la playa ni en el mar */
+  if(MAPN>600&&coastField)while(streamX>LAKE.cx-9&&coastField[y*MW+streamX+2]<=coastSandField[y*MW+streamX+2]+2)streamX--;
   streamPath.push([streamX,y]);
   /* Rellenar el hueco horizontal con la fila anterior: si el arroyo se
      desplaza >1 tile entre filas, quedaba hierba en medio y el arroyo
@@ -2892,6 +2995,16 @@ function paintCoastEcotone(x0,y0,x1,y1){
   if(d<dMin)dMin=d;if(d>dMax)dMax=d;
  }
  if(dMin>175||dMax<-175)return; /* chunk lejos de la costa: nada que hacer */
+ /* Recorte a FUERA de las formas de agua (2026-12-16): saltar celdas
+    por test dejaba escalones de tile junto al arroyo; recortando por
+    la forma exacta el ecotono funde hasta el borde del agua sin
+    taparla nunca. */
+ mc.save();
+ const _cut=(fn)=>{mc.beginPath();mc.rect(x0,y0,x1-x0,y1-y0);fn();mc.clip('evenodd')};
+ _cut(()=>lakePath(mc,0));
+ _cut(()=>streamPoly(mc,0));
+ _cut(()=>riverPoly(mc,0));
+ for(const p of swampPools)if(p.cx*T>x0-220&&p.cx*T<x1+220&&p.cy*T>y0-220&&p.cy*T<y1+220)_cut(()=>poolPath(mc,p,0));
  const O=[128,128,72];
  for(let cy=Math.floor(y0/4)*4;cy<y1;cy+=4)for(let cx=Math.floor(x0/4)*4;cx<x1;cx+=4){
   const px=cx+2,py=cy+2;
@@ -2900,39 +3013,28 @@ function paintCoastEcotone(x0,y0,x1,y1){
   /* Pincel: la distancia real al borde se ondula en tres escalas;
      el borde aparente entra y sale en lóbulos de ~50-140 px. */
   const dw=d+coastBrushWarp(px,py);
-  if(dw<-82||dw>98)continue;
+  if(dw<-112||dw>128)continue;
   /* Colores REALES del punto: el suelo interior de SU bioma (si la
      costa da a desierto/pantano/radiactiva/ruinas, el interior no es
      hierba: pintar hierba ahí dejaba un rectángulo verde plano sobre
      la arena del desierto, captura 2026-12-15) y arena seca del
      campo continuo, con oliva seca en el medio. */
-  const _tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),_ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
-  const _bm=BM?BM[_ty*MW+_tx]:0,_tt=M[_ty][_tx];
-  if(_tt===37||_tt===39||_tt===40||_tt===43||_tt===100)continue; /* el ecotono no tapa ríos/lagos */
-  /* Ni por forma (2026-12-16, b5): una poza/lago sobre tiles de arena
-     quedaba tapada por el ecotono con escalera cuadrada. */
-  if(lakeIn(_tx,_ty)||riverIn(_tx,_ty))continue;
-  {let _inPool=false;for(const _p of swampPools)if(poolIn(_p,_tx,_ty)){_inPool=true;break}
-   if(_inPool)continue}
-  /* Interior por influencia continua (b3): si manda pantano/radiactiva/
-     desierto aunque el BM del tile sea pradera, el interior es ese
-     suelo seco, nunca hierba verde intermedia. */
-  const _inf7=radInfAt(px/T,py/T),_inf5=biomeInf(px/T,py/T,5),_inf1=biomeInf(px/T,py/T,1);
-  const G=(_bm===7||_tt===127||_tt===128||(_inf7>.015&&_inf7>=_inf5&&_inf7>=_inf1))?drySoilRGBAt(px,py,'rad')
-   :(_bm===5||_tt===41||(_inf5>.015&&_inf5>=_inf1))?drySoilRGBAt(px,py,'swamp')
-   :(_bm===1||_tt===32||_inf1>.015)?drySoilRGBAt(px,py,'sand')
-   :(_bm===6||_tt===13)?drySoilRGBAt(px,py,'dirt')
-   :grassRGBAtPx(px,py);
+  /* Interior continuo (2026-12-16): mezcla por pesos, sin elegir por
+     tile ni umbral; si manda pantano/radiactiva/desierto el interior
+     es ese suelo seco fundido, nunca hierba verde intermedia ni
+     salto recto en la fila de tiles. */
+  const G=interiorSoilRGBAt(px,py);
   const S=drySoilRGBAt(px,py,'sand');
-  let t=_brushSmooth((dw+34)/68);
+  let t=_brushSmooth((dw+42)/84);
   const c1=t<.5?G:O,c2=t<.5?O:S,f=t<.5?t*2:(t-.5)*2;
   const r=Math.round(c1[0]+(c2[0]-c1[0])*f),g=Math.round(c1[1]+(c2[1]-c1[1])*f),b=Math.round(c1[2]+(c2[2]-c1[2])*f);
   /* Alfa casi pleno en el centro (borra el cuadrado del tile que
      quede debajo) y apagado suave lejos del borde. */
-  /* Alfa asimétrica: plena hacia la arena (borra cuadrados) y
-     apagado rápido tierra adentro, para no tapar el detalle de la
-     hierba con una mancha plana de borde paralelo a la costa. */
-  const alpha=0.97*_brushSmooth(1-Math.abs(dw)/(dw<0?88:104));
+  /* Alfa con meseta plena junto al borde (2026-12-16): cubre siempre
+     el borde real de tiles (la ondulación acotada a ±35 px nunca lo
+     deja al desnudo) y se apaga suave entre 40 y 112 px, donde el
+     color ya coincide con el suelo de debajo y no se lee línea. */
+  const alpha=0.98*(1-_brushSmooth((Math.abs(dw)-40)/72));
   mc.fillStyle='rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')';
   mc.fillRect(cx,cy,4,4);
   /* dither: motas del lado contrario, más densas cerca del borde */
@@ -2950,6 +3052,7 @@ function paintCoastEcotone(x0,y0,x1,y1){
    mc.stroke();
   }
  }
+ mc.restore();
 }
 /* Bordes del lago, el arroyo y las pozas (v2026-11-24b): como el mar, el
    agua se pinta como FORMA SUAVE, no por baldosas: primero el anillo
@@ -2973,17 +3076,9 @@ function poolShorePts(p){const pts=[],N=72;
   pts.push([p.cx*T+Math.cos(a)*r,p.cy*T+Math.sin(a)*r,Math.cos(a),Math.sin(a)])}
  return pts}
 function streamShorePts(){const pts=[],n=streamRows.length;if(!n)return pts;
- const m=STREAM_MARGIN*T;let lx=[],rx=[];
- for(let i=0;i<n;i++){const r=streamRows[i];lx.push(r[1]*T-m);rx.push((r[2]+1)*T+m)}
- const smooth=a=>{for(let pass=0;pass<2;pass++){const b=a.slice();
-   for(let i=0;i<a.length;i++){let sum=0,cnt=0;
-    for(let k=-2;k<=2;k++){const j=Math.max(0,Math.min(a.length-1,i+k));sum+=a[j];cnt++}
-    b[i]=sum/cnt}a=b}return a};
- lx=smooth(lx);rx=smooth(rx);
- const wl=i=>(vnoise(i/6.5,3,3350)-.5)*20+(vnoise(i/2.7,7,3351)-.5)*8;
- const wr=i=>(vnoise(i/6.5,11,3352)-.5)*20+(vnoise(i/2.7,13,3353)-.5)*8;
- for(let i=0;i<n;i+=1)pts.push([lx[i]+wl(i),(streamRows[i][0]+.5)*T,-1,0]);
- for(let i=n-1;i>=0;i-=1)pts.push([rx[i]+wr(i),(streamRows[i][0]+.5)*T,1,0]);
+ const[lx,rx]=streamEdges(0);
+ for(let i=0;i<n;i+=1)pts.push([lx[i],(streamRows[i][0]+.5)*T,-1,0]);
+ for(let i=n-1;i>=0;i-=1)pts.push([rx[i],(streamRows[i][0]+.5)*T,1,0]);
  return pts}
 function riverShorePts(){const pts=[],x0=22*MAPK*T,x1=234*MAPK*T,step=16;
  for(let px=x0;px<=x1;px+=step)pts.push([px,riverTop(px),0,-1]);
@@ -2997,13 +3092,9 @@ function riverShorePts(){const pts=[],x0=22*MAPK*T,x1=234*MAPK*T,step=16;
    con el color del suelo/bioma vecino, apenas notoria, que funde el
    agua con la tierra sin anillo ni línea. Se pinta tras los tiles. */
 function shoreSoilRGB(px,py){
- const tx=Math.max(0,Math.min(MW-1,Math.floor(px/T))),ty=Math.max(0,Math.min(MH-1,Math.floor(py/T)));
- const bm=BM?BM[ty*MW+tx]:0,t=M[ty]?M[ty][tx]:0;
- if(bm===7||t===127||t===128||radInfAt(px/T,py/T)>.03)return drySoilRGBAt(px,py,'rad');
- if(bm===5||t===41||biomeInf(px/T,py/T,5)>.03)return drySoilRGBAt(px,py,'swamp');
- if(bm===1||t===20||t===32||biomeInf(px/T,py/T,1)>.03)return drySoilRGBAt(px,py,'sand');
- if(bm===6||t===13)return drySoilRGBAt(px,py,'dirt');
- return grassRGBAtPx(px,py);
+ /* Continuo (2026-12-16): el umbral por tile cortaba la pluma de
+    orilla en segmentos rectos al cambiar de fila/columna. */
+ return interiorSoilRGBAt(px,py);
 }
 function shoreGradientAt(pts,bbox){
  mc.save();mc.lineCap='round';mc.lineJoin='round';
@@ -3402,7 +3493,7 @@ function paintGroundBlend(tx,ty){
    if(nv>.56)mc.fillStyle='rgba(255,244,200,'+((nv-.56)*.11).toFixed(3)+')';
    else if(nv<.44)mc.fillStyle='rgba(20,26,14,'+((.44-nv)*.13).toFixed(3)+')';
    else continue;
-   mc.fillRect(x+cx,y+cy,8,8)}}
+   mc.beginPath();mc.ellipse(x+cx+4,y+cy+4,6.5,4.5,0,0,6.283);mc.fill()}} /* mancha suave, no cuadrado 8x8 (auditoría fillRect 2026-12-16) */
  /* CAMPO CONTINUO entre biomas naturales (2026-12-12, segundo
     método tras verlo jugando en DIOS): el degradado por borde de
     tile dejaba marcos rectangulares (cada tile de arena junto a
@@ -3637,7 +3728,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   if(!is81(tx-1,ty))R2(mc,x,y,3,T,'rgba(0,0,0,.18)');
   if(!is81(tx+1,ty))R2(mc,x+29,y,3,T,'rgba(255,235,200,.12)');
   return}
- if(t===98){R2(mc,x,y,T,T,'#6b5a42');for(let k=0;k<8;k++)R2(mc,x+(hs(tx,ty,k+1600)*28|0),y+(hs(tx,ty,k+1610)*28|0),2,2,k%2?'#5a4a36':'#7a6850');return}
+ if(t===98){paintDryGroundBase(tx,ty,'dirt');disc(mc,x+16,y+18,13,'rgba(107,90,66,0.55)');disc(mc,x+16,y+18,9,'rgba(90,74,54,0.45)');for(let k=0;k<8;k++)R2(mc,x+(hs(tx,ty,k+1600)*28|0),y+(hs(tx,ty,k+1610)*28|0),2,2,k%2?'#5a4a36':'#7a6850');return}
  if(t===80){R2(mc,x,y,T,T,'#000000');return}
  const dx=x+16-islandCX,dy=y+16-islandCY;
  /* Los tiles de agua y el puente NO se recortan a la hierba: el río
@@ -3680,7 +3771,8 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   else if(soil==='sand'&&t!==32&&t!==33&&MAPN>600&&coastField&&coastField[ty*MW+tx]<=coastSandField[ty*MW+tx]+0.1){/* banda de costa: sin base cuadrada, mandan la forma suave y el ecotono (2026-12-16) */}
   else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
  else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
- else R2(mc,x,y,T,T,g?'#6b5a42':soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
+ else if(g)paintDryGroundBase(tx,ty,'dirt');
+ else R2(mc,x,y,T,T,soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
  if(!pureWater&&!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
   for(let k=0;k<3;k++){mc.fillStyle=k%2?'rgba(74,90,56,0.22)':'rgba(43,58,32,0.22)';mc.beginPath();mc.ellipse(x+4+(hs(tx,ty,k+90)*24|0),y+4+(hs(tx,ty,k+95)*24|0),5.5,3.2,hs(tx,ty,k+97)*2,0,6.283);mc.fill()} /* manchas suaves, no rectángulos */
   for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
@@ -3719,10 +3811,20 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   /* rodadas EN LA DIRECCIÓN del sendero (antes siempre verticales:
      en un tramo horizontal salían rayas cruzadas con textura rara) */
   const _ph=(M[ty][tx-1]===1||M[ty][tx+1]===1),_pv=(M[ty-1]&&M[ty-1][tx]===1)||(M[ty+1]&&M[ty+1][tx]===1);
-  if(_ph&&!_pv){R2(mc,x,y+8,T,2,'rgba(90,74,54,0.5)');R2(mc,x,y+22,T,2,'rgba(90,74,54,0.5)');
-   R2(mc,x,y,T,2,'rgba(70,56,40,0.35)');R2(mc,x,y+30,T,2,'rgba(70,56,40,0.35)')}
-  else{R2(mc,x+8,y,2,T,'rgba(90,74,54,0.5)');R2(mc,x+22,y,2,T,'rgba(90,74,54,0.5)');
-   R2(mc,x,y,2,T,'rgba(70,56,40,0.35)');R2(mc,x+30,y,2,T,'rgba(70,56,40,0.35)')}
+  /* Rodadas onduladas con huecos (auditoría fillRect 2026-12-16):
+     antes eran líneas rectas de tile entero y el sendero se leía
+     como rectángulos con esquinas cuadradas. */
+  mc.save();mc.lineCap='round';
+  for(const _off of[9,23]){
+   mc.strokeStyle='rgba(90,74,54,0.42)';mc.lineWidth=2.4;mc.beginPath();
+   for(let _s=0;_s<=32;_s+=4){
+    const _w=(vnoise(((_ph&&!_pv)?x+_s:y+_s)/26,_off,6310)-.5)*5;
+    const _px=(_ph&&!_pv)?x+_s:x+_off+_w,_py=(_ph&&!_pv)?y+_off+_w:y+_s;
+    if(_s===0)mc.moveTo(_px,_py);else mc.lineTo(_px,_py);
+   }
+   mc.stroke();
+  }
+  mc.restore();
   if(hs(tx,ty,14)>.6)R2(mc,x+6+(hs(tx,ty,15)*20|0),y+6+(hs(tx,ty,16)*20|0),2,2,'#8a7a68');
   if(g){/* Fase 1: la hierba invade los bordes del sendero (transición suave) */
    if(M[ty][tx-1]===0)for(let k=0;k<3;k++)R2(mc,x+1,y+3+(hs(tx,ty,k+980)*24|0),2,3,'#445c30');
@@ -3827,23 +3929,6 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   const f=_brushSmooth((inf-.03)/.30);
   if(f>=.99)return acidHex;
   return _lerpHex(baseHex,acidHex,f)};
- const _acidCells=(baseHex,acidHex)=>{
-  /* Profundidad continua en celdas de 4 px (2026-12-15): el tile de
-     agua plano tapaba las manchas de profundidad de shoreBands y
-     quedaban parches claros rectangulares donde el tile no llegaba.
-     Ahora el propio tile lleva el campo de profundidad ondulado y
-     la mezcla ácida sale del mismo campo continuo. */
-  const cb=_colRGB(baseHex),ca=_colRGB(acidHex);
-  for(let cy3=0;cy3<T;cy3+=4)for(let cx3=0;cx3<T;cx3+=4){
-   const px=x+cx3+2,py=y+cy3+2;
-   const shade=(vnoise(px/84,py/84,3400)-.5)*34+(vnoise(px/29,py/29,3401)-.5)*14;
-   const inf=MAPN>600?radInfAt(px/T,py/T):0;
-   const f=_brushSmooth((inf-.03)/.30);
-   const r=Math.round(cb[0]+shade*.7+(ca[0]-cb[0])*f);
-   const g=Math.round(cb[1]+shade*.9+(ca[1]-cb[1])*f);
-   const b=Math.round(cb[2]+shade*.55+(ca[2]-cb[2])*f);
-   mc.fillStyle='rgb('+Math.max(0,Math.min(255,r))+','+Math.max(0,Math.min(255,g))+','+Math.max(0,Math.min(255,b))+')';
-   mc.fillRect(x+cx3,y+cy3,4,4)}};
  if(t===37){/* río: agua azul viva que se vuelve ácida en degradado */
   /* sin relleno por tile: la forma del río y el ácido continuo mandan (sin rectángulos ni triángulos azules) */for(let k=0;k<4;k++)R2(mc,x+4+(hs(tx,ty,k+50)*24|0),y+4+(hs(tx,ty,k+60)*24|0),5,2,radInfAt(tx,ty)>.08?'rgba(214,244,130,0.55)':'rgba(120,180,220,0.5)')}
  if(t===39){/* cascada: base de agua del río */
