@@ -18,7 +18,7 @@ $('seedRandom').onclick=()=>{ac();$('seedInput').value=String(((Math.random()*21
 $('seedInput').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
 $('seedInput').addEventListener('keydown',e=>e.stopPropagation());
 $('seedInput').addEventListener('keyup',e=>e.stopPropagation());
-let selMode='supervivencia';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();sClick();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();sClick();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();if(selMode==='supervivencia')startCineIntro(menuSeed());else{newGame(menuSeed(),'aleatorio',selMode,{charCreate:true});openCharCreate(true)}};
+let selMode='supervivencia';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();sClick();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();sClick();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();if(selMode==='supervivencia')startCineIntro(menuSeed());else startWorldAsync(menuSeed(),'aleatorio',selMode)};
 $('biomeBack').onclick=()=>{$('biome').hidden=true;$('menu').hidden=false};
 $('gearImg').src=ITEM_ART_SRC&&ITEM_ART_SRC.engranaje?ITEM_ART_SRC.engranaje:'';$('gearBtn').onclick=()=>{if(typeof pause==='function')pause()};drawMiniIcon($('hpIco'),'heart');drawMiniIcon($('stIco'),'bolt');drawMiniIcon($('hgIco'),'chicken');drawMiniIcon($('radIco'),'bolt');drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');
 $('clockBtn').onclick=()=>setClockVisible(!clockVisible);
@@ -106,6 +106,7 @@ st='menu';Z=[];Bu=[];Pa=[];if(typeof Pk!=='undefined')Pk=[];if(typeof Sp!=='unde
 $('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();if(window.__boot)window.__boot(100); /* menú principal listo: 100% real */
 /* Precarga de la intro pirata en reposo: paneles y música listos
    antes de EMPEZAR, sin frenar el arranque ni el menú. */
+setTimeout(()=>{try{loadTreeImgs()}catch(e){}try{loadItemArt()}catch(e){}try{loadPilotSprites()}catch(e){}},250); /* arte pesado en reposo, tras ver el menú */
 setTimeout(()=>{try{preloadCineIntro()}catch(e){}},600);
 /* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
 (function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
@@ -177,9 +178,34 @@ function fadeCineAudio(ms){
  cineFadeIv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=v0*(1-k);
   if(k>=1){clearInterval(cineFadeIv);cineFadeIv=null;try{a.pause()}catch(e){}}},50);
 }
+/* Generación diferida con progreso (2026-12-15): el clic en Omitir
+   responde AL INSTANTE — se oculta la intro y aparece GENERANDO EL
+   MUNDO en el mismo frame — y el mundo pesado se genera DESPUÉS de
+   pintar esa pantalla (doble rAF), nunca dentro del clic. */
+let _worldGenBusy=false;
+function startWorldAsync(seed,biome,mode){
+ if(_worldGenBusy)return;_worldGenBusy=true;
+ const el=$('worldLoading'),bar=$('worldBar'),pct=$('worldPct');
+ const setP=p=>{if(bar)bar.style.width=p+'%';if(pct)pct.textContent=p+'%'};
+ if(el){el.hidden=false;el.style.display='flex'}
+ setP(5);
+ if(typeof window!=='undefined')window.__worldGenLog={shownAt:performance.now(),genAt:null,doneAt:null};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  setP(35);
+  setTimeout(()=>{
+   if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.genAt=performance.now();
+   try{newGame(seed,biome,mode,{charCreate:true});openCharCreate(true)}
+   finally{
+    setP(100);
+    if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.doneAt=performance.now();
+    setTimeout(()=>{if(el){el.hidden=true;el.style.display='none'}_worldGenBusy=false},180);
+   }
+  },30);
+ }));
+}
 function startCineIntro(seed){
  cineSeed=seed;const el=$('cine'),img=$('cineImg'),skip=$('cineSkip'),fade=$('cineFade');
- if(!el||!img){newGame(seed,'playa','supervivencia',{charCreate:true});openCharCreate(true);return}
+ if(!el||!img){startWorldAsync(seed,'playa','supervivencia');return}
  ac();preloadCineIntro();
  if(typeof window!=='undefined'){window.__cineActive=true;window.__cineLog={clickAt:performance.now()}}
  $('biome').hidden=true;$('menu').hidden=true;el.hidden=false;el.classList.remove('bars-off');
@@ -226,8 +252,7 @@ function endCineIntro(skipped){
     fundido de 2,5 s ya llegó a cero. Nunca corte brusco. */
  if(cineAudio&&!cineAudio.paused)fadeCineAudio(skipped?400:200);
  const el=$('cine');if(el)el.hidden=true;[$('cineImg'),$('cineImgB')].forEach(im=>{if(im){im.style.transition='none';im.style.opacity='0'}});
- newGame(cineSeed,'playa','supervivencia',{charCreate:true});
- openCharCreate(true);
+ startWorldAsync(cineSeed,'playa','supervivencia'); /* clic responde ya; generar después, con progreso */
 }
 /* ---------- Iconos de ayuda E (accesibilidad, 2026-12-10) ----------
    Apagado por defecto; al activarlo en OPCIONES > OTROS, sobre el

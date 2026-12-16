@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Última actualización: 2026-12-15 18:33:42 (America/Bogota) -->
+<!-- Última actualización: 2026-12-15 20:00:35 (America/Bogota) -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE LAST WAVE</title><link rel="icon" href="data:,">
@@ -12,6 +12,11 @@
  <div id="bootPct" style="color:#ffd166;font-size:18px">0%</div>
  <div style="width:min(420px,80vw);height:18px;border:3px solid #6b4423;background:#1a1208;box-sizing:border-box"><div id="bootBar" style="height:100%;width:0%;background:#58c24a;transition:width .15s linear"></div></div>
 </div>
+<div id="worldLoading" hidden style="position:fixed;inset:0;background:#000;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'Press Start 2P',monospace">
+ <div style="color:#efe0bd;font-size:20px;letter-spacing:3px;text-shadow:3px 3px 0 #6b4423;text-align:center;line-height:1.6">GENERANDO<br>EL MUNDO</div>
+ <div id="worldPct" style="color:#ffd166;font-size:18px">0%</div>
+ <div style="width:min(420px,80vw);height:18px;border:3px solid #6b4423;background:#1a1208;box-sizing:border-box;overflow:hidden"><div id="worldBar" style="height:100%;width:0%;background:#58c24a;transition:width .2s linear"></div></div>
+</div>
 <script>
 /* Pantalla de carga (2026-12-13): porcentaje REAL. En la versión
    separada cada script cargado suma su parte; en el HTML único cada
@@ -22,15 +27,15 @@ window.__boot=function(p){p=Math.max(0,Math.min(100,Math.round(p)));if(p<window.
 window.__bootStep=function(i,total){window.__boot(i/total*90)};
 window.__boot(0);
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=20261215183342">
-<link rel="stylesheet" href="css/tokens.css?v=20261215183342">
-<link rel="stylesheet" href="css/layout.css?v=20261215183342">
-<link rel="stylesheet" href="css/hud.css?v=20261215183342">
-<link rel="stylesheet" href="css/inventory.css?v=20261215183342">
-<link rel="stylesheet" href="css/components.css?v=20261215183342">
-<link rel="stylesheet" href="css/menus.css?v=20261215183342">
-<link rel="stylesheet" href="css/shop.css?v=20261215183342">
-<link rel="stylesheet" href="css/design-system.css?v=20261215183342">
+<link rel="stylesheet" href="css/fonts.css?v=20261215200035">
+<link rel="stylesheet" href="css/tokens.css?v=20261215200035">
+<link rel="stylesheet" href="css/layout.css?v=20261215200035">
+<link rel="stylesheet" href="css/hud.css?v=20261215200035">
+<link rel="stylesheet" href="css/inventory.css?v=20261215200035">
+<link rel="stylesheet" href="css/components.css?v=20261215200035">
+<link rel="stylesheet" href="css/menus.css?v=20261215200035">
+<link rel="stylesheet" href="css/shop.css?v=20261215200035">
+<link rel="stylesheet" href="css/design-system.css?v=20261215200035">
 <div id="wrap" tabindex="0"><canvas id="c" width="640" height="360"></canvas>
 <div class="ui">
  <div class="hud"><div class="hud-bar-row" data-tip="SALUD"><canvas id="hpIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hpb"></i></div><span id="fpsTxt" hidden></span></div><div class="hud-bar-row" data-tip="RESISTENCIA"><canvas id="stIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="stb"></i></div></div><div class="hud-bar-row" id="hungerRow" data-tip="HAMBRE" hidden><canvas id="hgIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar"><i id="hgb"></i></div></div><div class="hud-bar-row" id="radRow" data-tip="NIVEL DE RADIACIÓN: 0 / 100 %" hidden><canvas id="radIco" width="16" height="16" aria-hidden="true"></canvas><div class="bar rad-bar"><i id="radb"></i></div></div><div id="am"><canvas id="wicon" width="64" height="40"></canvas><div id="amTxt"><div id="wname">PISTOLA</div><div id="wammo"><span id="wammoMag"></span><canvas id="wammoIco" width="16" height="16"></canvas><span id="wammoRes"></span></div></div></div><div id="itemFeed"></div></div>
@@ -138,6 +143,29 @@ window.__boot(0);
  <div class="ov" id="timePanel" hidden><h1>CAMBIAR HORA</h1><div id="timeDisplay" hidden>07:00</div><div class="time-rollers"><div class="time-roller"><button class="time-arrow" id="timeHUp">▲</button><div class="time-box" id="timeHBox">07</div><button class="time-arrow" id="timeHDown">▼</button><span>HORAS</span></div><div class="time-colon">:</div><div class="time-roller"><button class="time-arrow" id="timeMUp">▲</button><div class="time-box" id="timeMBox">00</div><button class="time-arrow" id="timeMDown">▼</button><span>MINUTOS</span></div></div><div class="time-quick"><button class="time-q" id="timeQ7">07:00</button><button class="time-q" id="timeQ12">12:00</button><button class="time-q" id="timeQ18">18:00</button><button class="time-q" id="timeQ0">00:00</button></div><div class="time-actions"><button class="time-ok" id="timeOk">CONFIRMAR</button><button class="time-cancel" id="timeCancel">CANCELAR</button></div></div>
  <div class="ov" id="exit" hidden><h1>GRACIAS POR JUGAR</h1><small>Has salido del juego. Puedes cerrar esta pestaña.</small></div>
 </div></div>
-<script>
-(function(){var steps=[["js/core.js?v=20261215183342",0],["js/platform.js?v=20261215183342",0],["js/sprites_pilot.js?v=20261215183342",6],["js/world.js?v=20261215183342",77],["js/audio.js?v=20261215183342",77],["js/data.js?v=20261215183342",78],["js/sfx.js?v=20261215183342",78],["js/save.js?v=20261215183342",78],["js/game.js?v=20261215183342",83],["js/respawn.js?v=20261215183342",83],["js/random_events.js?v=20261215183342",83],["js/gore.js?v=20261215183342",83],["js/entities.js?v=20261215183342",84],["js/input.js?v=20261215183342",84],["js/characters.js?v=20261215183342",84],["js/clock.js?v=20261215183342",84],["js/ui/item-art.js?v=20261215183342",84],["js/ui/ui-components.js?v=20261215183342",84],["js/ui/shop-ui.js?v=20261215183342",84],["js/ui/inventory-ui.js?v=20261215183342",85],["js/ui/menu-ui.js?v=20261215183342",85],["js/combat.js?v=20261215183342",85],["js/update.js?v=20261215183342",86],["js/renderer.js?v=20261215183342",90],["js/design-system.js?v=20261215183342",90],["js/main.js?v=20261215183342",90]];var i=0;function next(){if(i>=steps.length)return;var s=document.createElement("script");s.src=steps[i][0];s.onload=function(){window.__boot&&window.__boot(steps[i][1]);i++;requestAnimationFrame(function(){setTimeout(next,0)})};s.onerror=function(){i++;next()};document.body.appendChild(s)}requestAnimationFrame(function(){requestAnimationFrame(next)})})();
-</script></body></html>
+<script defer src="js/core.js?v=20261215200035" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/platform.js?v=20261215200035" onload="window.__boot&&window.__boot(0)"></script>
+<script defer src="js/sprites_pilot.js?v=20261215200035" onload="window.__boot&&window.__boot(5)"></script>
+<script defer src="js/world.js?v=20261215200035" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/audio.js?v=20261215200035" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/data.js?v=20261215200035" onload="window.__boot&&window.__boot(74)"></script>
+<script defer src="js/sfx.js?v=20261215200035" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/save.js?v=20261215200035" onload="window.__boot&&window.__boot(75)"></script>
+<script defer src="js/game.js?v=20261215200035" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/respawn.js?v=20261215200035" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/random_events.js?v=20261215200035" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/gore.js?v=20261215200035" onload="window.__boot&&window.__boot(81)"></script>
+<script defer src="js/entities.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/input.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/characters.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/clock.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/item-art.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/ui-components.js?v=20261215200035" onload="window.__boot&&window.__boot(82)"></script>
+<script defer src="js/ui/shop-ui.js?v=20261215200035" onload="window.__boot&&window.__boot(83)"></script>
+<script defer src="js/ui/inventory-ui.js?v=20261215200035" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/ui/menu-ui.js?v=20261215200035" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/combat.js?v=20261215200035" onload="window.__boot&&window.__boot(84)"></script>
+<script defer src="js/update.js?v=20261215200035" onload="window.__boot&&window.__boot(85)"></script>
+<script defer src="js/renderer.js?v=20261215200035" onload="window.__boot&&window.__boot(89)"></script>
+<script defer src="js/design-system.js?v=20261215200035" onload="window.__boot&&window.__boot(90)"></script>
+<script defer src="js/main.js?v=20261215200035" onload="window.__boot&&window.__boot(90)"></script></body></html>
