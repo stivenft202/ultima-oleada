@@ -246,9 +246,12 @@ function _hexRGB(h){let v=_hexRGBCache[h];if(!v){const n=parseInt(h.slice(1),16)
 function _lerpRGB(a,b,f){return[((a[0]+(b[0]-a[0])*f)+.5)|0,((a[1]+(b[1]-a[1])*f)+.5)|0,((a[2]+(b[2]-a[2])*f)+.5)|0]}
 function _lerpHex(a,b,f){const c=_lerpRGB(_hexRGB(a),_hexRGB(b),f);
  return 'rgb('+c[0]+','+c[1]+','+c[2]+')'}
-const _GRASS_PAL={3:['#1f4426','#27522c','#2f6032','#386c36'].map(_hexRGB),
- 4:['#263d2a','#2e4a30','#375636','#40603a'].map(_hexRGB),
- 0:['#3f5a2c','#4a6632','#557238','#607d3c'].map(_hexRGB)};
+/* Paletas mate (2026-12-16, híbrido Pixelbolt): pradera alternativa 1
+   Mate natural (oliva apagado, sin brillo plástico) y jungla
+   alternativa 2 Hojarasca y raíces (café-verde de hojas caídas). */
+const _GRASS_PAL={3:['#3f4a2e','#475233','#4f5a38','#57633e'].map(_hexRGB),
+ 4:['#2c4030','#344a34','#3c5438','#445e3e'].map(_hexRGB),
+ 0:['#4c5f33','#55683a','#5d7240','#667c46'].map(_hexRGB)};
 const _DRY_PAL={rad:['#6f5838','#7d6540','#8d7447','#9a8150'].map(_hexRGB),
  sand:['#d8b66c','#e0bd76','#e8c884','#efd194'].map(_hexRGB),
  swamp:['#3d3728','#453e2d','#4e4633','#574d38'].map(_hexRGB),
@@ -303,6 +306,47 @@ function _paintBaseCells(tx,ty,rgbAt){
   }
  }
 }
+/* Texturas de bioma Pixelbolt (2026-12-16, híbrido aprobado por
+   Stiven): hoja biomas_pixelbolt.png generada con el módulo terrain
+   de Pixelbolt (recetas en pixelbolt_biomas/*.autotile.json), fila 0
+   pradera Mate natural x4 variantes, fila 1 jungla Hojarasca y
+   raíces x4. Se mezcla SOBRE el color continuo por código: el código
+   pone el tono amplio y las transiciones suaves entre biomas, la
+   textura pone el grano pixel art. Variante y espejo por hash del
+   tile para que no se note la repetición. Horneado en el chunk:
+   cero coste por frame. Si la imagen aún no cargó, el chunk se
+   repinta al cargar (chunkCache.clear en onload). */
+let _biomeTexImg=null,_biomeTexPromise=null;
+const _biomeTex={};
+function biomeTexImg(){
+ if(_biomeTexImg)return _biomeTexImg;
+ if(typeof document==='undefined')return null;
+ const im=new Image();
+ _biomeTexPromise=new Promise(res=>{im.onload=()=>{if(typeof chunkCache!=='undefined')chunkCache.clear();res(true)};im.onerror=()=>res(false)});
+ im.src='assets/images/biomas_pixelbolt.png';
+ _biomeTexImg=im;_biomeTex.pradera=im;_biomeTex.jungla=im;
+ return im;
+}
+function biomeTexReady(){biomeTexImg();return _biomeTexPromise||Promise.resolve(false)}
+biomeTexImg(); /* precarga */
+function _paintBiomeTex(tx,ty){
+ const im=biomeTexImg();
+ if(!im||!im.complete||!im.naturalWidth)return;
+ let wj=0,wb=0;
+ if(typeof biomeInf==='function'&&BIOMES&&BIOMES.length){
+  wj=_brushSmooth((biomeInf(tx+.5,ty+.5,3)-.02)/.25);
+  wb=_brushSmooth((biomeInf(tx+.5,ty+.5,4)-.02)/.25);
+ }
+ const aJ=.62*wj,aP=.55*Math.max(0,1-wj)+.30*wb*(1-wj);
+ if(aP<.02&&aJ<.02)return;
+ const v=(hsU(tx,ty,161216)*4)|0,fx=hsU(tx,ty,161217)>.5?-1:1,fy=hsU(tx,ty,161218)>.5?-1:1;
+ const x=tx*T,y=ty*T;
+ mc.save();mc.imageSmoothingEnabled=false;
+ mc.translate(x+16,y+16);mc.scale(fx,fy);
+ if(aP>=.02){mc.globalAlpha=Math.min(.6,aP);mc.drawImage(im,v*32,0,32,32,-16,-16,32,32)}
+ if(aJ>=.02){mc.globalAlpha=Math.min(.68,aJ);mc.drawImage(im,v*32,32,32,32,-16,-16,32,32)}
+ mc.restore();mc.globalAlpha=1;
+}
 function paintGrassBase(tx,ty){
  /* Lejos de la Zona radiactiva su influencia es 0 en todo el tile:
     no calcularla celda a celda (mismo color exacto). */
@@ -311,7 +355,8 @@ function paintGrassBase(tx,ty){
   const dx=tx+.5-b.cx,dy=ty+.5-b.cy;
   if(dx*dx+dy*dy<=(b.r+2)*(b.r+2))skipRad=false;
  }
- _paintBaseCells(tx,ty,(px,py)=>grassRGBAtPx(px,py,skipRad))}
+ _paintBaseCells(tx,ty,(px,py)=>grassRGBAtPx(px,py,skipRad));
+ _paintBiomeTex(tx,ty)}
 function grassBaseCol(tx,ty){return grassColAtPx(tx*T+16,ty*T+16)}
 function _grassBaseColTile(tx,ty){const bm=BM?BM[ty*MW+tx]:0;
  const pal=_GRASS_PAL[bm]||_GRASS_PAL[0];
@@ -3805,10 +3850,11 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
  else if(g)paintDryGroundBase(tx,ty,'dirt');
  else R2(mc,x,y,T,T,soil==='concrete'?'#8a8a82':soil==='asphalt'?'#3a3a3e':soil==='path'?'#9a8f7a':soil==='plaza'?'#a89a80':soil==='cracked'?'#7a7a72':grassBaseCol(tx,ty));
- if(!pureWater&&!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: manchas de tono, briznas, flores, tréboles y hongos */
-  for(let k=0;k<3;k++){mc.fillStyle=k%2?'rgba(74,90,56,0.22)':'rgba(43,58,32,0.22)';mc.beginPath();mc.ellipse(x+4+(hs(tx,ty,k+90)*24|0),y+4+(hs(tx,ty,k+95)*24|0),5.5,3.2,hs(tx,ty,k+97)*2,0,6.283);mc.fill()} /* manchas suaves, no rectángulos */
-  for(let k=0;k<9;k++)R2(mc,x+(hs(tx,ty,k)*30|0),y+(hs(tx,ty,k+20)*30|0),2,2,k%2?'#2f3d25':'#4a5a38');
-  for(let k=0;k<5;k++){const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+4+(hs(tx,ty,k+120)*26|0);R2(mc,bx,by,1,3,k%2?'#5a7038':'#2f3d25')}
+ if(!pureWater&&!g&&soil==='grass'&&!_plainGround){/* hierba con variedad: briznas, flores, tréboles y hongos.
+   Sin óvalos «lunares» ni moteado regular por baldosa (2026-12-16):
+   el grano lo pone la textura Pixelbolt mezclada en paintGrassBase;
+   aquí solo briznas cortas escasas en tono cercano al suelo mate. */
+  for(let k=0;k<4;k++){if(hs(tx,ty,k+130)>.72)continue;const bx=x+3+(hs(tx,ty,k+110)*26|0),by=y+5+(hs(tx,ty,k+120)*24|0);R2(mc,bx,by,1,3,k%2?'#728c42':'#435c29')}
   /* flores contenidas (2026-12-12): 3 tipos por bioma en total y la
      zona (ruido ancho) decide cuál de ellos sale aquí, 1 tipo por zona
      y densidad baja; nada de jardín arcoíris */
@@ -3824,12 +3870,17 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
      renderer encima (collectTufts usa el mismo tallPatch). */
   const bm2=BM?BM[ty*MW+tx]:0,tp=tallPatch(tx,ty),thr=bm2===3?.42:bm2===4?.5:.55;
   if(tp>thr){const bx2=x+5+(hs(tx,ty,940)*18|0),by2=y+12+(hs(tx,ty,941)*14|0);
-   disc(mc,bx2,by2,7,'rgba(24,34,18,0.30)');disc(mc,bx2+3,by2+2,5,'rgba(30,42,22,0.26)');
+   disc(mc,bx2,by2,6,'rgba(24,34,18,0.15)');disc(mc,bx2+3,by2+2,4,'rgba(30,42,22,0.12)'); /* sombra suave, no círculo lunar (2026-12-16) */
    for(let k=0;k<4;k++)R2(mc,bx2-4+(hs(tx,ty,k+942)*10|0),by2-3-(hs(tx,ty,k+946)*3|0),1,4,k%2?'#2c4423':'#3a552c')}
   if(bm2===4&&hs(tx,ty,950)>.62){/* hojarasca del bosque */
    for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+951)*24|0),y+3+(hs(tx,ty,k+954)*24|0),2,2,['#7a5a30','#8a6a38','#6a4a28'][k%3])}
   if(bm2===3&&hs(tx,ty,960)>.6){/* hojas anchas de jungla */
    const lx2=x+4+(hs(tx,ty,961)*20|0),ly2=y+5+(hs(tx,ty,962)*20|0);R2(mc,lx2,ly2,5,2,'#2f5a2c');R2(mc,lx2+1,ly2-1,3,1,'#3f6e36');R2(mc,lx2+2,ly2+2,1,2,'#274a24')}
+  if(bm2===3&&hs(tx,ty,965)>.55){/* hojarasca y raíz ocasional (jungla alt. 2) */
+   for(let k=0;k<3;k++)R2(mc,x+3+(hs(tx,ty,k+966)*24|0),y+3+(hs(tx,ty,k+969)*24|0),3,2,['#6b5636','#7a6238','#5a4a2e'][k%3]);
+   if(hs(tx,ty,972)>.82){const rx=x+4+(hs(tx,ty,973)*16|0),ry=y+6+(hs(tx,ty,974)*18|0);
+    mc.save();mc.strokeStyle='#4a3826';mc.lineWidth=2;mc.lineCap='round';mc.beginPath();
+    mc.moveTo(rx,ry);mc.quadraticCurveTo(rx+6,ry+2+(hs(tx,ty,975)*4|0),rx+12,ry+1);mc.stroke();mc.restore()}}
   if(hs(tx,ty,970)>.86)R2(mc,x+4+(hs(tx,ty,971)*22|0),y+4+(hs(tx,ty,972)*22|0),3,2,'rgba(90,74,54,0.35)')/* tierra gastada */
   /* Fase 2: huellas y ramitas del perfil (horneadas en el chunk). */
   const ps2=worldProfile?worldProfile.salt:1000;
