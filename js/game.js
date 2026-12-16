@@ -285,7 +285,7 @@ function radParticles(n){
 function radTick(dt){
  if(!P||gameMode!=='supervivencia')return;
  if(P.rad===undefined){P.rad=0;P.radMax=0}
- const dif=(typeof DIFF!=='undefined'&&DIFF)?DIFF:'NORMAL';
+ const dif=(typeof diff!=='undefined'&&diff)?diff:'NORMAL'; /* diff = dificultad elegida; DIFF es la tabla de multiplicadores */
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);
  const onPool=!inCave&&M[ty]&&M[ty][tx]===129;
  if(onPool){
@@ -299,8 +299,9 @@ function radTick(dt){
   }
  }else{_radStepT=0;_radTouchFx=false}
  if(P.rad>P.radMax)P.radMax=P.rad;
- /* bajada sola solo si el tope nunca pasó de 49 */
- if(P.rad>0&&P.radMax<=49){
+ /* bajada sola solo si el tope nunca pasó de 49 y no está subiendo ahora:
+    si no, restaba a la vez y el neto no era +1,2/+1,6/+2,2 por segundo */
+ if(P.rad>0&&P.radMax<=49&&!(onPool&&_radStepT>3.5)){
   const horas=dif==='FACIL'?12:dif==='DIFICIL'?24:18;
   const gameSec=dt*(typeof DAY_RATE!=='undefined'?DAY_RATE:4/3)*60; /* 1 h juego = 45 s reales */
   P.rad=Math.max(0,P.rad-(49/(horas*3600))*gameSec*60/60);
