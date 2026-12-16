@@ -1,3 +1,7 @@
+2026-12-16 17:09:54
+- Fuera las plantas IA de jungla: vuelven las hierbitas anteriores de helecho y hoja ancha por código, como estaban antes
+- El suelo de jungla Hojarasca y raíces y la pradera Mate natural quedan igual; el mapa sigue fijo
+
 2026-12-16 16:51:55
 - Plantas nuevas de jungla: helecho tropical, arbusto de hoja ancha, brotes jóvenes y enredadera con musgo mezclados en el terreno, cada planta con variante, espejo, tamaño y tinte distintos y balanceo suave con el viento; fuera las hierbitas de jungla anteriores
 - El mapa sigue fijo y la semilla solo mueve objetos, recursos y árboles
@@ -5,8 +9,3 @@
 2026-12-16 16:30:29
 - Césped nuevo híbrido Pixelbolt + código: pradera Mate natural (oliva apagado, sin brillo plástico ni lunares verdes) y jungla Hojarasca y raíces (suelo café-verde de hojas caídas con raíces), texturas Pixelbolt mezcladas sobre el color continuo del terreno
 - El mapa sigue fijo: terreno y biomas en el mismo sitio, la semilla solo mueve objetos, recursos y árboles
-
-2026-12-16 14:53:57
-- Mapa fijo en supervivencia y oleadas: el terreno, la isla, los biomas, el lago, la ciudad, las cuevas, las ruinas, la zona radiactiva y el búnker quedan siempre en el mismo sitio; el botón GENERAR SEMILLA y la semilla escrita solo mueven objetos, recursos, árboles, botín y minas de superficie
-- Marea corregida: la espuma ya no se filtra por la playa hasta el bioma verde, queda recortada a la arena mojada junto al mar
-- Lago tierra adentro: eliminada la porción de agua azul claro pegada a la playa y al mar
