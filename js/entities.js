@@ -2,10 +2,10 @@
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 let Limbs=[];
 let corpses=[]; /* cadáveres completos en el suelo (2026-12-11): no se guardan en partida, solo sesión; tope 60 */
-function spawnLimb(x,y,kind,col,skin){
+function spawnLimb(x,y,kind,col,skin,info){
   if(Limbs.length>40)Limbs.shift();
   const a=rr(0,6.28),sp=rr(120,260);
-  Limbs.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80,rot:rr(0,6.28),vr:rr(-9,9),kind,col,skin,t:0,landed:false});
+  Limbs.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80,rot:rr(0,6.28),vr:rr(-9,9),kind,col,skin,zt:info?info.t:undefined,variante:info?info.variante:undefined,t:0,landed:false});
 }
 function updateLimbs(dt){for(const L of Limbs){if(L.landed)continue;L.t+=dt;L.x+=L.vx*dt;L.y+=L.vy*dt;L.rot+=L.vr*dt;L.vx*=.92;L.vy*=.92;if(L.t>.7){L.landed=true;L.vx=0;L.vy=0;stamp(L.x,L.y,6,'#6e0c18')}}}
 /* Probabilidad de desmembrar a un zombi: base + arma (escopeta/rifle más,
@@ -37,8 +37,8 @@ function dismemberPart(z){
 function losePart(z,part){
   if(!z.dm)z.dm={arm:0,leg:0,head:0};
   z.dm[part]=1;z.burnT=0;z.burnPhase=0; /* mutilado: la llama se apaga */
-  const skin=z.t===4?'#b8d86a':z.t===6?'#d86a2a':'#8fa87a',col=part==='head'?skin:(z.t===6?'#e8742c':(part==='leg'?'#3a3340':'#4d5a55'));
-  spawnLimb(z.x,z.y-12,part,col,skin);
+  const skin=['#9cbc64','#c9b79a','#7f9a6a','#8fa87a','#b8d86a','#8fa87a','#d86a2a'][z.t]||'#9cbc64',col=skin; /* el dibujo toma ropa y variante del aspecto vivo */
+  spawnLimb(z.x,z.y-12,part,col,skin,{t:z.t,variante:z.variante||1});
   blood(z.x,z.y-12,0,0,20,1);
   if(part==='head'){z.hp=0;z.dead=1;z.kb={vx:0,vy:0}}
   else if(part==='leg'){z.sp*=0.85}
@@ -89,8 +89,8 @@ function tryPlayerDismember(z){
 function updDead(dt){
   deathT+=dt;
   gameMin=(gameMin+dt)%1440;climateTick();if(typeof updateRainShelter==='function')updateRainShelter(dt)
-  if(!inCave&&weather==='rain'){wxAcc+=dt*480;while(wxAcc>=1&&Wx.length<300){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:-30,vy:rr(420,620),k:'r'})}if(typeof thunderTick==='function')thunderTick(dt)}
-  if(flash>0)flash=Math.max(0,flash-dt*2.5);
+  if(!inCave&&weather==='rain'){const _rc=rainCatP();wxAcc+=dt*_rc.rate;while(wxAcc>=1&&Wx.length<_rc.cap){wxAcc--;const w=(typeof _wxFree!=='undefined'&&_wxFree.pop())||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=_rc.vx;w.vy=rr(_rc.vy0,_rc.vy1);w.k='r';Wx.push(w)}if(wxAcc>4)wxAcc=4;if(typeof thunderTick==='function')thunderTick(dt)}
+  /* el destello decae solo en flashTick (update.js) */
   if(weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
   for(let i=Wx.length-1;i>=0;i--){const w=Wx[i];w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r')Pa.push({x:w.x,y:camY+VH+8,vx:0,vy:0,l:.22,c:'rgba(190,214,222,.35)',s:1,k:'p'});Wx.splice(i,1)}}
   for(const z of Z){

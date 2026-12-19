@@ -80,6 +80,13 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #wxSun{left:50%;top:calc(-1.6 * var(--u));transform:translateX(-50%)}
 #wxRain{left:0;bottom:0}
 #wxSnow{right:0;bottom:0}
+/* Intensidades de lluvia DIOS (solo pruebas):
+   al clic en LLUVIA salen 4 iconos en rejilla, mismo estilo dorado. */
+#wxRainCats{display:grid;grid-template-columns:1fr 1fr;gap:calc(.8 * var(--u));width:calc(25.5 * var(--u))}
+#wxRainCats[hidden]{display:none}
+#wxRainCats .wx-cat-btn{position:static;width:100%;padding:calc(.7 * var(--u)) calc(.2 * var(--u));font-size:var(--fs-12);white-space:nowrap}
+#wxRainCats .wx-cat-btn canvas{width:calc(4.6 * var(--u));height:calc(4.6 * var(--u))}
+#wxRainCats .wx-cat-back{position:static;grid-column:1/-1;width:100%;padding:calc(.5 * var(--u))}
 #timeDisplay{font-size:var(--fs-32);color:var(--gold);text-shadow:calc(.3 * var(--u)) calc(.3 * var(--u)) 0 var(--brown-900)}
 .time-cols{display:flex;gap:calc(3 * var(--u))}
 .time-col{display:flex;flex-direction:column;align-items:center;gap:calc(.5 * var(--u));font-size:var(--fs-12)}
@@ -222,8 +229,8 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #godTp .menu-btn{width:100%;margin:0;font-size:11px;padding:8px 10px;pointer-events:auto}
 #godTpClose{position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-weight:700;cursor:pointer;pointer-events:auto}
 
-/* Ventana MESA DE TRABAJO BASICA (opción 1 elegida por Stiven 2026-12-08):
-   sin pestañas (orden 2026-12-08): cinta marrón, lista de recetas a todo
+/* Ventana MESA DE TRABAJO BASICA:
+   sin pestañas: cinta marrón, lista de recetas a todo
    el ancho e ITEMS REQUERIDOS flotante junto al cursor, como crafting. */
 #workbenchWin.ov{inset:0;z-index:60;display:flex;background:transparent}
 #workbenchWin[hidden]{display:none}
@@ -273,8 +280,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .cine-img{position:absolute;left:0;top:11%;width:100%;height:78%;object-fit:contain;background:#000;will-change:transform,opacity;opacity:0;transition:opacity .9s ease,top 1.2s ease,height 1.2s ease}
 #cine.bars-off .cine-img{top:0;height:100%}
 
-/* Pestañas OLEADAS / SUPERVIVENCIA en Cargar/Guardar partida (Stiven
-   2026-12-11): en Cargar salen las dos; en Guardar solo la del modo
+/* Pestañas OLEADAS / SUPERVIVENCIA en Cargar/Guardar partida: en Cargar salen las dos; en Guardar solo la del modo
    actual. Cada pestaña muestra solo las partidas de su modo. */
 #survSaveTabs{display:flex;gap:calc(.6 * var(--u));justify-content:center}
 #survSaveTabs button{font-family:var(--font-pixel);font-size:var(--fs-12);letter-spacing:calc(.06 * var(--u));padding:calc(.6 * var(--u)) calc(1.6 * var(--u));background:linear-gradient(180deg,var(--disabled),var(--brown-500));color:var(--parchment);border:calc(.2 * var(--u)) solid var(--brown-500);cursor:pointer}
@@ -282,7 +288,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #survSaveTabs button[hidden]{display:none}
 
 /* Horno de piedra: ventana de fundir minerales (2026-12-13) */
-/* Ventana del horno ajustada a su contenido (Stiven 2026-12-14):
+/* Ventana del horno ajustada a su contenido:
    fundición a la izquierda y mini inventario de minerales/carbón
    pegado a la derecha, dentro de un panel pergamino con borde, sin
    la ventana grandota ancha de fondo ni elementos flotando. */
@@ -308,7 +314,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .furnace-slot span{position:absolute;right:calc(.3 * var(--u));bottom:calc(.1 * var(--u));font-family:var(--font-pixel);font-size:calc(1 * var(--u));color:var(--cream);text-shadow:1px 1px 0 #241105}
 .furnace-slot.big{width:calc(7.5 * var(--u));height:calc(4.8 * var(--u))}
 .furnace-slots{display:flex;align-items:center;justify-content:center;gap:calc(1 * var(--u))}
-/* Segunda ranura de carbón debajo de la mena (Stiven 2026-12-15). */
+/* Segunda ranura de carbón debajo de la mena. */
 .furnace-inputs{display:flex;flex-direction:column;gap:calc(.45 * var(--u))}
 .furnace-input-wrap{text-align:center}
 .furnace-slot-label{font-family:var(--font-pixel);font-size:calc(.78 * var(--u));line-height:1.35;color:var(--brown-700);margin-top:calc(.18 * var(--u))}
@@ -348,7 +354,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .storage-h{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);text-align:center;margin-bottom:calc(.7 * var(--u))}
 #storageTabs{display:flex;gap:calc(.6 * var(--u));justify-content:center;margin-bottom:calc(.8 * var(--u))}
 /* Pestañas de caja/cofre IDÉNTICAS a las del inventario (.inv-cat):
-   redondas, pergamino, mismo tamaño e icono (orden de Stiven). */
+   redondas, pergamino, mismo tamaño e icono. */
 .storage-tab{width:calc(4.8 * var(--u));height:calc(4.8 * var(--u));border-radius:50%;background:linear-gradient(180deg,var(--parchment-light),var(--parchment));border:calc(.18 * var(--u)) solid var(--brown-500);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
 .storage-tab canvas{width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));image-rendering:pixelated;pointer-events:none;background:transparent}
 .storage-tab.sel{background:linear-gradient(180deg,var(--gold),var(--gold-dark));box-shadow:inset 0 0 0 calc(.12 * var(--u)) var(--gold-light)}
@@ -373,12 +379,94 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #splitMenu[hidden]{display:none}
 #splitMenu button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-12);line-height:1.15;letter-spacing:calc(.03 * var(--u));color:var(--cream);background:none;border:none;padding:calc(.4 * var(--u)) calc(.8 * var(--u));text-align:left;white-space:nowrap;cursor:pointer}
 #splitMenu button:hover{background:var(--brown-500);color:var(--cream)}
-#splitPop button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.15 * var(--u)) solid var(--brown-900);color:var(--brown-900);font-family:var(--font-pixel);font-size:var(--fs-8);line-height:1.25;padding:calc(.3 * var(--u)) calc(.55 * var(--u));cursor:pointer;border-radius:calc(.3 * var(--u))}
-#splitPop{position:absolute;z-index:96;background:var(--parchment);border:calc(.22 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(.8 * var(--u));max-width:calc(21.5 * var(--u));box-sizing:border-box;text-align:center;box-shadow:calc(.35 * var(--u)) calc(.35 * var(--u)) 0 rgba(26,13,5,.55)}
-#splitName{font-family:var(--font-pixel);font-size:var(--fs-8);line-height:1.35;color:var(--brown-700);margin-bottom:calc(.45 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#splitPop button,#furnaceQtyPop button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.15 * var(--u)) solid var(--brown-900);color:var(--brown-900);font-family:var(--font-pixel);font-size:var(--fs-8);line-height:1.25;padding:calc(.3 * var(--u)) calc(.55 * var(--u));cursor:pointer;border-radius:calc(.3 * var(--u))}
+#splitPop,#furnaceQtyPop{position:absolute;z-index:96;background:var(--parchment);border:calc(.22 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(.8 * var(--u));max-width:calc(21.5 * var(--u));box-sizing:border-box;text-align:center;box-shadow:calc(.35 * var(--u)) calc(.35 * var(--u)) 0 rgba(26,13,5,.55)}
+#splitName,#furnaceQtyName{font-family:var(--font-pixel);font-size:var(--fs-8);line-height:1.35;color:var(--brown-700);margin-bottom:calc(.45 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .split-row{display:flex;gap:calc(.35 * var(--u));justify-content:center;align-items:center;margin-top:calc(.35 * var(--u))}
-#splitQty{font-family:var(--font-pixel);font-size:var(--fs-12);min-width:calc(2.6 * var(--u));color:var(--brown-900)}
+#splitQty,#furnaceQtyN{font-family:var(--font-pixel);font-size:var(--fs-12);min-width:calc(2.6 * var(--u));color:var(--brown-900)}
 .storage-tip-hint{opacity:.75}
 .storage-menu-btn{position:relative;width:44px;height:44px;border-radius:50%;background:var(--brown-900);border:2px solid var(--gold-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .storage-menu-tip{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#efe0bd;color:#6b4423;border:2px solid #6b4423;font:700 11px Oswald,sans-serif;padding:2px 8px;border-radius:4px;display:none;white-space:nowrap;pointer-events:none}
 #storageInvGrid .storage-slot{aspect-ratio:auto;height:calc(4.3 * var(--u));min-height:0}
+
+/* Selectores DIOS de dia y zombis (pruebas 2026-12-17): panelitos
+   pergamino como godTp, con botoncitos - / + sencillos. */
+.god-sel{position:absolute;left:50%;top:32%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:45;width:300px;text-shadow:none;pointer-events:auto}
+.god-sel[hidden]{display:none}
+.god-sel-title{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;text-shadow:none}
+.god-sel-row{display:flex;align-items:center;justify-content:center;gap:12px}
+.god-sel-btn{width:44px;height:40px;min-width:0;padding:0;font-family:var(--font-pixel);font-size:20px;color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
+.god-sel-btn:hover{border-color:var(--gold)}
+.god-sel-btn:active{background:var(--gold-dark);color:var(--ink)}
+.god-sel-val{font-family:var(--font-pixel);font-size:18px;color:var(--brown-900);min-width:110px;text-align:center}
+.god-sel-info{font-family:var(--font-desc);font-size:13px;font-weight:600;color:var(--brown-700);text-align:center;line-height:1.35}
+.god-sel .god-sel-spawn{width:100%;margin:0;font-size:12px;padding:9px 10px;pointer-events:auto}
+.god-sel-close{position:absolute;top:-14px;right:-14px;width:28px;height:28px;min-width:0;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-weight:700;cursor:pointer;pointer-events:auto;padding:0}
+
+/* Ventana COCINAR ALIMENTOS: lista de recetas + ranuras, sin textos de relleno. */
+#cocinaWin.ov{inset:0;z-index:60;display:flex;background:transparent}
+#cocinaWin[hidden]{display:none}
+.cocina-panel{width:calc(78 * var(--u))}
+#cocinaClose{position:absolute;top:calc(-1.4 * var(--u));right:calc(-1.4 * var(--u));width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));border-radius:50%;background:var(--brown-900);color:var(--cream);border:calc(.25 * var(--u)) solid var(--gold-dark);font-weight:700;cursor:pointer;z-index:2}
+#cocinaList{flex:1;display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.3 * var(--u));min-height:0}
+.cocina-row{display:flex;align-items:center;gap:calc(1 * var(--u));background:rgba(255,248,232,.55);border:calc(.2 * var(--u)) solid var(--brown-500);padding:calc(.5 * var(--u)) calc(.8 * var(--u))}
+.cocina-row.falta{opacity:.75}
+.cocina-info{flex:1;display:flex;flex-direction:column;gap:calc(.3 * var(--u));min-width:0}
+.cocina-info b{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-900)}
+.cocina-hambre{font-family:var(--font-long);font-size:var(--fs-12);color:var(--gold-dark);font-weight:700}
+.cocina-req{display:flex;flex-wrap:wrap;gap:calc(.8 * var(--u))}
+.cocina-ing{display:inline-flex;align-items:center;gap:calc(.35 * var(--u));font-family:var(--font-long);font-size:var(--fs-12);color:var(--brown-900);background:var(--brown-700);border:calc(.18 * var(--u)) solid var(--brown-500);padding:calc(.2 * var(--u)) calc(.5 * var(--u));color:var(--cream)}
+.cocina-ing canvas{width:calc(3.4 * var(--u));height:calc(2.4 * var(--u));image-rendering:pixelated}
+.cocina-ing.falta{opacity:.55;filter:grayscale(.7)}
+
+.cocina-body{gap:calc(1.2 * var(--u))}
+#cocinaList{flex:1.25}
+.cocina-row{cursor:pointer}
+.cocina-row.sel{outline:calc(.25 * var(--u)) solid var(--gold);outline-offset:calc(-.25 * var(--u))}
+#cocinaSide{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(1 * var(--u));padding-top:calc(.6 * var(--u))}
+#cocinaSelName{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-900);text-align:center}
+#cocinaSlots{display:flex;gap:calc(.8 * var(--u));justify-content:center;flex-wrap:wrap}
+.cocina-slot{display:flex;flex-direction:column;align-items:center;gap:calc(.2 * var(--u));width:calc(7 * var(--u));background:var(--brown-700);border:calc(.2 * var(--u)) solid var(--brown-500);padding:calc(.4 * var(--u))}
+.cocina-slot canvas{width:100%;height:calc(4.4 * var(--u));image-rendering:pixelated}
+.cocina-slot b{font-family:var(--font-long);font-size:var(--fs-12);color:var(--cream)}
+.cocina-slot.falta{opacity:.55;filter:grayscale(.7)}
+.cocina-qty{display:flex;align-items:center;gap:calc(.8 * var(--u));font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--brown-900)}
+.cocina-qty button{width:calc(3 * var(--u));height:calc(3 * var(--u));font-family:var(--font-pixel);color:var(--ink);background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);box-shadow:3px 3px 0 var(--brown-900);cursor:pointer}
+#cocinaCookBtn{font-size:calc(1.3 * var(--u));padding:calc(.7 * var(--u)) calc(2 * var(--u))}
+.cocina-out-wrap{display:flex;flex-direction:column;align-items:center;gap:calc(.6 * var(--u));margin-top:auto;padding-bottom:calc(1.2 * var(--u))}
+#cocinaOut{position:relative;width:calc(9 * var(--u));height:calc(6.4 * var(--u));background:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-500);display:flex;align-items:center;justify-content:center}
+#cocinaOut.llena{cursor:pointer;border-color:var(--gold-dark)}
+#cocinaOut canvas{width:88%;height:88%;image-rendering:pixelated}
+#cocinaOut b{position:absolute;right:calc(.4 * var(--u));bottom:calc(.2 * var(--u));font-family:var(--font-long);font-size:var(--fs-12);color:var(--cream);text-shadow:1px 1px 0 var(--brown-900)}
+
+/* Iconos nuevos sin fondo negro en ventanas: horno, cocina, caja y
+   personaje muestran el arte actual sobre transparente, no sobre el
+   fondo cafe casi negro del canvas global. */
+.furnace-slot canvas,#furnaceReq canvas,.cocina-ing canvas,.cocina-slot canvas,#cocinaOut canvas,.storage-slot canvas,.char-opt canvas,.wx-btn canvas,.paint-swatch canvas{background:transparent}
+
+/* Arrastrar en ventanas no pinta azul: sin seleccion de texto en el
+   juego entero, salvo campos donde si escribo (nombre de caja). */
+#wrap{user-select:none;-webkit-user-select:none}
+#wrap input[type="text"],#wrap textarea{user-select:text;-webkit-user-select:text}
+/* Lista de recetas ajustada: celda mas pequena, ranura e icono con el
+   mismo alto que la celda sin deformar, nombre y +hambre en UN renglon
+   y la seleccionada con fondo cafe. */
+#cocinaList{gap:calc(.45 * var(--u))}
+.cocina-row{align-items:stretch;gap:calc(.8 * var(--u));height:calc(4.3 * var(--u));padding:0 calc(.8 * var(--u)) 0 0;background:linear-gradient(180deg,var(--parchment-light),var(--parchment));border:calc(.18 * var(--u)) solid var(--brown-300);box-shadow:0 calc(.18 * var(--u)) 0 rgba(26,13,5,.25)}
+.cocina-row:hover{background:linear-gradient(180deg,#fff8e2,#f3dfae)}
+.cocina-row .craft-ico{width:calc(6.2 * var(--u));height:auto;align-self:stretch;margin:calc(-.18 * var(--u)) 0;border:none;border-right:calc(.18 * var(--u)) solid var(--brown-500);background:var(--brown-700)}
+.cocina-row .craft-ico canvas{width:auto;height:100%;max-width:100%;object-fit:contain}
+.cocina-info{flex-direction:row;align-items:center;gap:calc(.7 * var(--u));white-space:nowrap;overflow:hidden}
+.cocina-info b{white-space:nowrap}
+.cocina-hambre{font-size:calc(.95 * var(--u));white-space:nowrap;flex:none}
+.cocina-row.sel{background:linear-gradient(180deg,var(--brown-500),var(--brown-700));border-color:var(--gold-dark);outline:none;box-shadow:inset 0 0 0 calc(.15 * var(--u)) var(--gold),0 calc(.18 * var(--u)) 0 rgba(26,13,5,.35)}
+.cocina-row.sel .cocina-info b{color:var(--cream)}
+.cocina-row.sel .cocina-hambre{color:var(--gold)}
+.cocina-row.falta{opacity:.72}
+.cocina-row.sel.falta{opacity:.9}
+
+#cocinaList{flex:1.7}
+.cocina-row .craft-ico{width:calc(5.6 * var(--u))}
+.cocina-info{gap:calc(.5 * var(--u))}
+.cocina-info b{font-size:calc(1.02 * var(--u))}
+.cocina-hambre{font-size:calc(.88 * var(--u))}

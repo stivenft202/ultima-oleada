@@ -58,9 +58,6 @@
 #invPreview{flex:0 0 calc(8.5 * var(--u));margin-top:calc(2.4 * var(--u));background:linear-gradient(180deg,var(--parchment),var(--parchment-dark));border:calc(.2 * var(--u)) solid var(--brown-500);display:flex;align-items:center;justify-content:center}
 #invPreviewCv{width:calc(9 * var(--u));height:calc(5.6 * var(--u));image-rendering:pixelated;background:transparent}
 .inv-slot canvas{background:transparent}
-#invBtns{display:flex;flex-direction:column;gap:calc(1 * var(--u))}
-#invBtns button{flex:1;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-16);letter-spacing:calc(.06 * var(--u));padding:calc(.55 * var(--u)) 0;background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink);border:calc(.2 * var(--u)) solid var(--brown-500);cursor:pointer}
-#invBtns button:active{transform:translateY(calc(.15 * var(--u)))}
 #invTip{position:absolute;background:linear-gradient(180deg,var(--ink),var(--brown-900));color:var(--parchment);padding:calc(.7 * var(--u)) calc(1 * var(--u));font-size:var(--fs-16);line-height:1.45;border:calc(.15 * var(--u)) solid var(--gold-dark);pointer-events:none;z-index:25;width:max-content;max-width:calc(26 * var(--u));transform:translate(-50%,-110%)}
 #invTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u))}
 #invTip .hb-tip-title:last-child{margin-bottom:0;text-align:center}
@@ -176,10 +173,16 @@
 #safeTip{position:absolute;left:50%;top:calc(-3.6 * var(--u));transform:translateX(-50%);background:var(--parchment,#efe0bd);color:#8a2a1a;border:calc(.2 * var(--u)) solid var(--brown-700,#6b4423);border-radius:calc(.45 * var(--u));padding:calc(.45 * var(--u)) calc(1 * var(--u));font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.25 * var(--u));letter-spacing:calc(.05 * var(--u));white-space:nowrap;z-index:7;box-shadow:0 calc(.3 * var(--u)) calc(.8 * var(--u)) rgba(0,0,0,.35)}
 #safeTip[hidden]{display:none}
 
-/* Tooltips del juego para botones HUD (antes title de Windows). */
-#gearBtn[data-tip]:hover::after,#mmToggle[data-tip]:hover::after,#mmZoom button[data-tip]:hover::after,#camZoom button[data-tip]:hover::after,.cc-random-name[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + calc(.6 * var(--u)));transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);padding:calc(.3 * var(--u)) calc(.8 * var(--u));font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));border:calc(.15 * var(--u)) solid var(--brown-500);pointer-events:none;white-space:nowrap;text-shadow:none;z-index:40}
+/* Tooltips del juego para botones HUD (antes title de Windows).
+   Los del reloj viven pegados al borde derecho: si se centran bajo
+   el boton se cortan contra el borde de la pantalla, asi que el
+   del engranaje sale a su izquierda y el del mapa debajo anclado
+   a la derecha, creciendo hacia adentro. Ninguno se corta. */
+#gearBtn[data-tip]:hover::after,#mapBtn[data-tip]:hover::after,#mmToggle[data-tip]:hover::after,#mmZoom button[data-tip]:hover::after,#camZoom button[data-tip]:hover::after,.cc-random-name[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + calc(.6 * var(--u)));transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);padding:calc(.3 * var(--u)) calc(.8 * var(--u));font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));border:calc(.15 * var(--u)) solid var(--brown-500);pointer-events:none;white-space:nowrap;text-shadow:none;z-index:40}
+#gearBtn[data-tip]:hover::after{left:auto;right:calc(100% + calc(.6 * var(--u)));top:50%;transform:translateY(-50%)}
+#mapBtn[data-tip]:hover::after{left:auto;right:0;transform:none}
 
-/* Cartel de descripción unificado (orden de Stiven 2026-12-13): fondo
+/* Cartel de descripción unificado: fondo
    cremita pergamino del sistema de diseño en vez de café oscuro,
    título café oscuro distinto de la descripción, título+cantidad en
    UN renglón (nunca el numerito en el segundo), ancho ajustado al
@@ -195,23 +198,27 @@
 #craftTip .craft-tip-qty{color:var(--brown-500);white-space:nowrap}
 #furnaceTip{white-space:normal;text-align:center}
 
-/* Tooltip de ítem (Stiven 2026-12-14): más angosto, palabras que bajan
+/* Tooltip de ítem: más angosto, palabras que bajan
    de renglón, texto justificado; la posición la pone placeItemTip a la
    derecha del icono para no tapar cursor ni icono. */
-#wrap #hbTip,#wrap #invTip,#wrap #chestTip,#wrap #godTip,#wrap #storageTip,#wrap #furnaceItemTip{max-width:min(calc(24 * var(--u)),80vw);text-align:left}
-#wrap #hbTip .hb-tip-desc,#wrap #invTip .hb-tip-desc,#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #storageTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc{text-align:justify;text-justify:inter-word;hyphens:auto}
-#wrap #chestTip,#wrap #godTip,#wrap #furnaceItemTip{background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.18 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));box-shadow:var(--shadow-pixel);text-shadow:none;width:max-content;box-sizing:border-box;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-12);line-height:1.5;pointer-events:none}
-#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u));color:var(--ink);white-space:normal;text-align:left;font-family:var(--font-pixel)}
-#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc{display:block;color:var(--brown-500);font-family:var(--font-desc);white-space:normal;overflow-wrap:break-word;line-height:1.35}
+/* Cantidad fuera del cartel: el titulo va en UN
+   renglon con su xN, asi que el cartel crece lo que pida el titulo
+   (max 44u) y la descripcion conserva su ancho angosto de 22u. */
+#wrap #hbTip,#wrap #invTip,#wrap #chestTip,#wrap #godTip,#wrap #storageTip,#wrap #furnaceItemTip,#cocinaItemTip{max-width:min(calc(44 * var(--u)),92vw);text-align:left}
+#wrap #hbTip .hb-tip-desc,#wrap #invTip .hb-tip-desc,#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #storageTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc,#cocinaItemTip .hb-tip-desc{max-width:calc(22 * var(--u))}
+#wrap #hbTip .hb-tip-desc,#wrap #invTip .hb-tip-desc,#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #storageTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc,#cocinaItemTip .hb-tip-desc{text-align:justify;text-justify:inter-word;hyphens:auto}
+#wrap #chestTip,#wrap #godTip,#wrap #furnaceItemTip,#cocinaItemTip{background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);border:calc(.18 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));box-shadow:var(--shadow-pixel);text-shadow:none;width:max-content;box-sizing:border-box;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-12);line-height:1.5;pointer-events:none}
+#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title,#cocinaItemTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u));color:var(--ink);white-space:normal;text-align:left;font-family:var(--font-pixel)}
+#wrap #chestTip .hb-tip-desc,#wrap #godTip .hb-tip-desc,#wrap #furnaceItemTip .hb-tip-desc,#cocinaItemTip .hb-tip-desc{display:block;color:var(--brown-500);font-family:var(--font-desc);white-space:normal;overflow-wrap:break-word;line-height:1.35}
 #wrap #godTip{white-space:normal;transform:none}
 #wrap #chestTip{transform:none}
-#furnaceItemTip{position:absolute;z-index:9}
-#furnaceItemTip[hidden]{display:none}
+#furnaceItemTip,#cocinaItemTip{position:absolute;z-index:9}
+#furnaceItemTip[hidden],#cocinaItemTip[hidden]{display:none}
 #furnaceSmelt{margin-top:calc(.6 * var(--u));margin-right:calc(.6 * var(--u))}
-#furnaceSmelt:disabled{opacity:.65;cursor:default}
-#wrap #hbTip .hb-tip-title,#wrap #invTip .hb-tip-title,#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #storageTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title{white-space:nowrap}
+#furnaceSmelt:disabled,#furnaceCancel:disabled{opacity:.65;cursor:default}
+#wrap #hbTip .hb-tip-title,#wrap #invTip .hb-tip-title,#wrap #chestTip .hb-tip-title,#wrap #godTip .hb-tip-title,#wrap #storageTip .hb-tip-title,#wrap #furnaceItemTip .hb-tip-title,#cocinaItemTip .hb-tip-title{white-space:nowrap}
 
-/* Barra rápida con contraste (Stiven 2026-12-14): fondo oscuro
+/* Barra rápida con contraste: fondo oscuro
    70-85% opaco, borde sólido claro/dorado bien visible en cada
    ranura; ocupadas más opacas que vacías; solo la actual brilla y la
    otra mano pierde el borde de selección. */
@@ -221,7 +228,7 @@
 #hotbar .slot.hand{border-color:var(--gold-dark);background:rgba(26,13,5,.78)}
 #hotbar .slot.hand:not(.empty){background:rgba(26,13,5,.88)}
 /* La selección brillante VIAJA por las 8 ranuras con la ruedita
-   (Stiven 2026-12-14): antes el brillo solo se veía en la mano activa
+: antes el brillo solo se veía en la mano activa
    y al pasar de la ranura 2 parecía que no avanzaba. Solo brilla la
    ranura elegida (sel); la otra mano y el resto quedan sin brillo. */
 #hotbar .slot:not(.sel){box-shadow:none}
@@ -229,3 +236,30 @@
 #hotbar .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 calc(1.2 * var(--u)) color-mix(in srgb,var(--gold) 65%,transparent)}
 #hotbar .slot.sel .sel-arrow{display:block}
 #hotbar .slot.sel .slot-num{color:var(--gold)}
+
+/* Ranuras 1 y 2 = manos, estilo Starbound: SIN iconos de manitas;
+   el par va separado del bloque 3-8 por un hueco claro, con
+   contorno azul acero (var(--steel), distinto del dorado/marron
+   de las demas) y solo un poquitin mas grandes (5.15u frente a
+   4.8u de design-system.css). La barra se queda subida (bottom 3.0u) como en la
+   entrega anterior; align-items:flex-end alinea los bordes de
+   abajo y el par crece hacia arriba. */
+/* Las ranuras azules 1 y 2 van del mismo tamano que las demas y
+   alineadas en horizontal con ellas; conservan el contorno azul
+   acero y la separacion del bloque 3-8. */
+#wrap #hotbar{bottom:calc(3 * var(--u));align-items:center}
+#wrap #hbTip{bottom:calc(9.9 * var(--u))}
+#hotbar .slot.hand{width:calc(4.8 * var(--u));height:calc(4.8 * var(--u));border:calc(.34 * var(--u)) solid var(--steel);box-shadow:inset 0 0 0 calc(.12 * var(--u)) color-mix(in srgb,var(--steel) 55%,white),inset 0 calc(.2 * var(--u)) calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 80%,transparent)}
+#hotbar .slot.hand:nth-child(2){margin-right:calc(1.7 * var(--u))}
+#hotbar .slot.hand canvas{width:calc(3.8 * var(--u));height:calc(2.4 * var(--u))}
+#hotbar .slot.hand:not(.sel) .slot-num{color:color-mix(in srgb,var(--steel) 45%,white)}
+#hotbar .slot.hand.sel{border-color:color-mix(in srgb,var(--steel) 45%,white);box-shadow:0 0 0 calc(.22 * var(--u)) var(--steel),0 0 calc(1.4 * var(--u)) color-mix(in srgb,var(--steel) 75%,transparent),inset 0 0 0 calc(.12 * var(--u)) color-mix(in srgb,var(--steel) 55%,white)}
+#hotbar .slot.hand .hb-count{z-index:3}
+
+/* Título de tooltip que baja de renglón si no cabe: con nombres
+   larguísimos y x999 el título en un solo renglón se salía del
+   cartel; así se lee entero sin achicar la letra. */
+#wrap #hbTip .hb-tip-title,#wrap #invTip .hb-tip-title{white-space:normal;overflow-wrap:break-word}
+
+#cocinaItemTip{position:absolute;z-index:9}
+#cocinaItemTip[hidden]{display:none}

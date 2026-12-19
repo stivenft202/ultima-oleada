@@ -3,7 +3,7 @@
 /* ---------- TIENDA Y ARMAS ---------- */
 /* ---------- DIBUJOS DE LA TIENDA (pixel art en canvas 64x40) ---------- */
 function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,id,false))return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);
- /* Minerales SIN fondo (orden 2026-12-08): pepitas del color del
+ /* Minerales SIN fondo: pepitas del color del
     mineral sobre transparente, sin roca rectangular gris. */
  const nug=(cols)=>{const P2=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()};
   P2([[14,32],[20,20],[30,17],[34,32]],cols[1]);P2([[28,32],[36,14],[46,18],[50,32]],cols[0]);
@@ -22,7 +22,7 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
   R(22,33,20,2,'#2c4a34')}
  else if(id==='platano'){R(14,26,30,7,'#f0d84d');R(12,22,10,7,'#f0d84d');R(40,20,10,7,'#f0d84d');R(14,31,30,3,'#c4ae2e');R(48,16,4,6,'#5a3a1a');R(20,24,16,2,'#fdf6e0')}
  else if(id==='pistol'){R(8,13,30,6,PALETTE.metal);R(8,13,30,1,PALETTE.metalLight);R(8,18,30,1,PALETTE.brown900);R(6,14,2,4,PALETTE.brown900);R(6,14,2,1,PALETTE.ink);R(10,11,2,2,PALETTE.metal);R(34,11,3,2,PALETTE.metal);R(29,14,1,4,PALETTE.brown900);R(32,14,1,4,PALETTE.brown900);R(36,19,10,12,PALETTE.brown500);R(36,19,10,2,PALETTE.skinDark);R(36,29,10,2,PALETTE.ink);R(39,22,4,6,PALETTE.brown300);R(39,22,4,1,PALETTE.parchmentDark);R(31,19,3,5,PALETTE.brown900);R(40,11,3,2,PALETTE.ink)}
- /* P2 (orden de Stiven 2026-11-21): armas calcadas a la referencia
+ /* P2: armas calcadas a la referencia
     (tienda.webp) — culata a la IZQUIERDA y cañón a la DERECHA (antes iban al
     revés), culata y guardamanos de MADERA marrón en escopeta y rifle, mira
     telescópica en el rifle, subfusil negro con cargador curvo y empuñadura.
@@ -48,10 +48,10 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='puerta'){R(20,4,24,32,PALETTE.brown500);R(23,7,5,26,PALETTE.skinDark);R(30,7,5,26,PALETTE.brown300);R(37,7,5,26,PALETTE.skinDark);R(20,14,24,3,PALETTE.brown700);R(20,26,24,3,PALETTE.brown700);R(39,20,4,4,PALETTE.gold)}
  else if(id==='ladrillo'){R(12,22,40,12,'#a8502f');R(14,24,36,3,'#c46a4a');R(12,31,40,3,'#7e3a20');R(18,13,34,11,'#b85a38');R(20,15,30,3,'#d07a52');R(18,21,34,3,'#7e3a20');R(30,16,3,6,'#7e3a20');R(24,25,3,6,'#7e3a20');R(40,25,3,6,'#7e3a20')}
  else if(id==='muroPiedra'){R(8,7,48,27,'#5d564c');R(10,9,13,10,'#8a8174');R(25,9,15,10,'#7a7163');R(42,9,12,10,'#948a7a');R(10,21,16,11,'#7a7163');R(28,21,12,11,'#8a8174');R(42,21,12,11,'#6e6558');R(10,9,13,2,'#a89d8c');R(25,9,15,2,'#9a9080');R(12,30,5,3,'#5f7a45');R(34,31,6,3,'#5f7a45');R(48,29,4,3,'#6d8a50')}
- else if(id==='muroLadrillo'){R(8,6,48,28,'#e8dcc0');R(8,6,48,4,'#f2e8ce');for(let ry=0;ry<3;ry++)for(let rx=0;rx<4;rx++){const bx=10+rx*12+(ry%2?6:0);if(bx<50)R(bx,12+ry*7,10,5,ry%2?'#b85a38':'#c46a4a')}R(8,32,48,2,'#d8c8a4')}
+ else if(id==='muroLadrillo'){R(8,6,48,28,'#57524c');R(8,6,48,4,'#6b665e');for(let ry=0;ry<3;ry++)for(let rx=0;rx<4;rx++){const bx=10+rx*12+(ry%2?6:0);if(bx<50)R(bx,12+ry*7,10,5,ry%2?'#b85a38':'#c46a4a')}R(8,32,48,2,'#45413c')}
  else if(id==='muroHierro'){R(8,7,48,27,'#3e3a36');R(10,9,13,10,'#5d5850');R(25,9,15,10,'#524d46');R(42,9,12,10,'#655f56');R(10,21,16,11,'#524d46');R(28,21,12,11,'#5d5850');R(42,21,12,11,'#48443e');R(8,15,48,4,'#2e2c2a');R(8,15,48,1,'#8a919c');R(8,26,48,4,'#2e2c2a');R(8,26,48,1,'#8a919c');for(const rx of[13,26,39,50]){R(rx,16,3,3,'#c8ccd4');R(rx,27,3,3,'#c8ccd4')}}
  else if(id==='puertaPiedra'){R(18,3,28,34,'#5d564c');R(20,5,11,12,'#8a8174');R(33,5,11,12,'#7a7163');R(20,19,11,16,'#7a7163');R(33,19,11,16,'#948a7a');R(20,5,11,2,'#a89d8c');R(18,3,28,3,'#948a7a');R(39,20,4,4,'#2e2c2a');R(40,21,2,2,'#c8ccd4')}
- else if(id==='puertaLadrillo'){R(18,3,28,34,'#e8dcc0');for(let ry=0;ry<4;ry++)for(let rx=0;rx<2;rx++){const bx=20+rx*13+(ry%2?5:0);if(bx<40)R(bx,6+ry*8,11,6,ry%2?'#b85a38':'#c46a4a')}R(18,3,28,3,'#f2e8ce');R(39,20,4,4,'#7e3a20');R(40,21,2,2,PALETTE.gold)}
+ else if(id==='puertaLadrillo'){R(18,3,28,34,'#57524c');for(let ry=0;ry<4;ry++)for(let rx=0;rx<2;rx++){const bx=20+rx*13+(ry%2?5:0);if(bx<40)R(bx,6+ry*8,11,6,ry%2?'#b85a38':'#c46a4a')}R(18,3,28,3,'#6b665e');R(39,20,4,4,'#7e3a20');R(40,21,2,2,PALETTE.gold)}
  else if(id==='puertaHierro'){R(18,3,28,34,'#3e3a36');R(20,5,24,32,'#524d46');R(20,5,24,2,'#655f56');R(18,12,28,4,'#2e2c2a');R(18,12,28,1,'#8a919c');R(18,26,28,4,'#2e2c2a');R(18,26,28,1,'#8a919c');for(const rx of[21,30,39]){R(rx,13,3,3,'#c8ccd4');R(rx,27,3,3,'#c8ccd4')}R(39,20,4,4,'#1e1c1a');R(40,21,2,2,'#c8ccd4')}
  else if(id==='granada'){R(24,13,16,21,'#3f5a2e');R(26,11,12,25,'#4d6e38');R(28,13,4,18,'#6d9a50');R(24,20,16,2,'#2e4420');R(24,27,16,2,'#2e4420');R(31,13,2,21,'#2e4420');R(28,6,8,6,'#5d5850');R(28,6,8,2,'#8a919c');R(36,5,3,8,'#8a919c');R(36,5,9,3,'#c8ccd4');R(43,8,3,5,'#8a919c')}
  else if(id==='dinamita'){for(const dx of[18,27,36]){R(dx,12,8,22,'#b83a2e');R(dx,12,8,3,'#d8543e');R(dx,31,8,3,'#7e2418');R(dx+2,14,2,18,'#e87a5a')}R(16,19,32,4,'#3a2a18');R(16,26,32,4,'#3a2a18');R(31,6,2,7,'#8a7a3a');R(30,3,4,4,'#ffd166')}
@@ -119,6 +119,10 @@ function drawMiniIcon(cv,type){const c=cv.getContext('2d');c.imageSmoothingEnabl
  else if(type==='sun'){R(6,6,4,4,PALETTE.gold);R(6,6,4,1,PALETTE.goldLight);R(7,1,2,2,PALETTE.gold);R(7,13,2,2,PALETTE.gold);R(1,7,2,2,PALETTE.gold);R(13,7,2,2,PALETTE.gold);R(3,3,2,2,PALETTE.gold);R(11,3,2,2,PALETTE.gold);R(3,11,2,2,PALETTE.gold);R(11,11,2,2,PALETTE.gold)}
  else if(type==='moon'){R(5,3,7,10,PALETTE.parchmentLight);R(5,3,7,2,PALETTE.parchmentLight);R(8,4,4,8,PALETTE.metalLight);R(5,3,3,3,PALETTE.metalLight)}
  else if(type==='rain'){R(3,3,10,4,PALETTE.disabled);R(3,3,10,1,PALETTE.metalLight);R(2,6,12,3,PALETTE.metal);R(4,10,1,3,PALETTE.metalLight);R(8,10,1,3,PALETTE.metalLight);R(12,10,1,3,PALETTE.metalLight)}
+ else if(type==='rain0'){R(4,2,8,4,PALETTE.metalLight);R(3,5,10,3,PALETTE.disabled);R(5,10,2,3,PALETTE.steel);R(10,10,2,3,PALETTE.steel)}
+ else if(type==='rain1'){R(3,1,10,5,PALETTE.disabled);R(2,5,12,3,PALETTE.metal);R(3,10,2,4,PALETTE.steelDark);R(7,10,2,4,PALETTE.steelDark);R(11,10,2,4,PALETTE.steelDark)}
+ else if(type==='rain2'){R(3,0,10,5,PALETTE.metal);R(2,4,12,4,PALETTE.brown700);R(2,9,2,4,PALETTE.steelDark);R(5,9,2,4,PALETTE.steelDark);R(8,9,2,4,PALETTE.steelDark);R(11,9,2,4,PALETTE.steelDark);R(3,13,2,3,PALETTE.steelDark);R(9,13,2,3,PALETTE.steelDark)}
+ else if(type==='rain3'){R(3,0,10,5,PALETTE.brown700);R(2,4,12,4,PALETTE.brown900);R(2,9,2,3,PALETTE.steelDark);R(12,9,2,3,PALETTE.steelDark);R(9,7,3,2,PALETTE.gold);R(7,9,3,2,PALETTE.gold);R(6,11,3,2,PALETTE.warning);R(5,13,2,3,PALETTE.warning);R(3,13,2,2,PALETTE.parchmentLight);R(11,13,2,2,PALETTE.parchmentLight);R(12,10,2,2,PALETTE.parchmentLight)}
  else if(type==='snow'){R(7,2,2,12,PALETTE.parchmentLight);R(2,7,12,2,PALETTE.parchmentLight);R(4,4,2,2,PALETTE.parchmentLight);R(10,4,2,2,PALETTE.parchmentLight);R(4,10,2,2,PALETTE.parchmentLight);R(10,10,2,2,PALETTE.parchmentLight);R(7,2,1,12,PALETTE.parchmentLight)}
  else if(type==='heart'){R(3,2,4,2,PALETTE.brown900);R(9,2,4,2,PALETTE.brown900);R(2,3,12,5,PALETTE.brown900);R(3,8,10,2,PALETTE.brown900);R(4,10,8,1,PALETTE.brown900);R(5,11,6,1,PALETTE.brown900);R(6,12,4,1,PALETTE.brown900);R(7,13,2,1,PALETTE.brown900);R(3,3,3,2,PALETTE.hpRed);R(10,3,3,2,PALETTE.hpRed);R(3,4,10,3,PALETTE.hpRed);R(4,7,8,2,PALETTE.hpRed);R(5,9,6,1,PALETTE.hpRed);R(6,10,4,1,PALETTE.hpRed);R(7,11,2,1,PALETTE.hpRed);R(4,4,2,1,PALETTE.cream);R(4,5,1,2,PALETTE.cream);R(10,7,3,1,PALETTE.brown500);R(9,8,2,1,PALETTE.brown500);R(8,9,1,1,PALETTE.brown500)}
  else if(type==='bolt'){R(9,1,4,2,PALETTE.brown900);R(8,3,4,2,PALETTE.brown900);R(6,5,5,2,PALETTE.brown900);R(5,7,6,2,PALETTE.brown900);R(4,9,4,2,PALETTE.brown900);R(4,11,3,2,PALETTE.brown900);R(5,13,2,2,PALETTE.brown900);R(10,2,2,1,PALETTE.goldLight);R(9,3,2,2,PALETTE.gold);R(7,5,3,2,PALETTE.gold);R(6,7,4,2,PALETTE.warning);R(5,9,2,2,PALETTE.warning);R(5,11,1,2,PALETTE.warning);R(10,2,1,3,PALETTE.cream);R(8,7,2,1,PALETTE.goldDark);R(6,10,1,2,PALETTE.goldDark)}

@@ -85,3 +85,37 @@ también descargas reales de Freesound verificadas por correlación de onda
 NOTA: las 2 licencias CC-BY 4.0 de esta lista (machete de Jagadamba y
 pistola de bengalas de marb7e) exigen atribución al autor si el juego se
 distribuye. El resto es CC0, sin crédito obligatorio.
+
+NOTA 2026-12-17: granada_lanzar.ogg (lanzar granada verde, candidato 4
+elegido por Stiven) es "Grenade Throw" de ryanconway, Freesound
+161622, CC BY 4.0 con credito obligatorio (ver assets/CREDITS.txt).
+
+katana_aire.ogg — 0,42 s — "Swosh Sword Swing" de qubodup, Freesound
+https://freesound.org/people/qubodup/sounds/59992/ — CC0, sin atribucion.
+Elegido por Stiven 2026-12-17 (candidato 3): suena al agitar la katana sin
+golpear enemigo; el corte de impacto solo al golpear, nunca los dos a la vez.
+
+machete_aire.ogg — 0,54 s — "Whoosh 01" de velcronator, Freesound
+https://freesound.org/people/velcronator/sounds/733888/ — CC0.
+Elegido por Stiven 2026-12-18 (candidato 1): suena al agitar el machete
+sin golpear enemigo; el corte de impacto solo al golpear, nunca ambos.
+
+cuchillo_aire.ogg — 0,34 s — "Whoosh 02" de velcronator, Freesound
+https://freesound.org/people/velcronator/sounds/733889/ — CC0.
+Elegido por Stiven 2026-12-18 (candidato 1): suena al agitar los
+cuchillos sin golpear enemigo; el corte solo al golpear, nunca ambos.
+
+descartar.ogg — 1,00 s — "Throwing something into a bin" de JaredPaulOW,
+Freesound https://freesound.org/people/JaredPaulOW/sounds/595074/ — CC0,
+sin atribucion. Elegido por Stiven 2026-12-18 (candidato 2, reemplaza
+al candidato 1): tirado a la caneca con rebote, suena al descartar un objeto.
+
+hacha_swing.ogg — 0,46 s — sonido que Stiven dejo en la carpeta
+sounds de Drive (2026-12-18): suena al agitar el hacha de combate
+sin golpear nada; al golpear enemigo no suena el swing.
+
+hacha_golpe.ogg — 1,05 s — "Chop Off Head With Axe" de Smice_6,
+Freesound https://freesound.org/people/Smice_6/sounds/536528/ — CC0,
+sin atribucion. Elegido por Stiven 2026-12-18 (candidato 1): suena
+cuando el hacha de combate golpea a un zombi/enemigo o cangrejo;
+al aire suena hacha_swing, nunca los dos a la vez.

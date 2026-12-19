@@ -62,7 +62,7 @@ function punch(){if(P.cd>0||P.rl>0)return;P.cd=WP[4].rate;P.fl=.06;sPunch();
 let _axePending=false;
 function axeSwing(){
  if(!P||P.cd>0||P.rl>0||P.dead||_axePending)return;
- _axePending=true;P.cd=AXE_RATE;P.useT=.52;P.useKind='axe';
+ _axePending=true;const _rate=(typeof MELEE_RATE!=='undefined'&&MELEE_RATE[activeMeleeId()])||AXE_RATE;P.cd=_rate;P.useT=.52;P.useKind='axe';
  P._axeT0=performance.now();P._axeId=activeMeleeId();
  let retries=0;
  const impact=()=>{
@@ -70,13 +70,13 @@ function axeSwing(){
   _axePending=false;
   if(!P||P.dead||st!=='play')return;
   if(activeMeleeId()!==P._axeId)return; /* cambió de mano: se cancela */
-  P.cd=0;meleeSwing();P.cd=Math.max(0,AXE_RATE-.23);
+  P.cd=0;meleeSwing();P.cd=Math.max(0,((typeof MELEE_RATE!=='undefined'&&MELEE_RATE[P._axeId])||AXE_RATE)-.23);
  };
  setTimeout(impact,230);
 }
 function shoot(){if(typeof tryDynamiteClickLight==='function'&&tryDynamiteClickLight())return; /* clic sobre dinamita colocada: encenderla si hay fuego en inventario */
  if(typeof tryTorchWallClick==='function'&&tryTorchWallClick())return; /* clic en pared con antorcha en mano: colocación directa */
- if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(activeMeleeId()){const _mid=activeMeleeId();if(['axe','hachaPiedra','hachaHierro','hachaAcero'].includes(_mid)){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por Stiven */
+ if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(activeMeleeId()){const _mid=activeMeleeId();if(['axe','hachaPiedra','hachaHierro','hachaAcero','hachaCombate'].includes(_mid) /* hacha de combate: misma animación de tala */){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por yo */
  const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
  if(w.kind==='flame'){ /* Lanzallamas: cono de fuego desde el cañón, sin bala. */
   if(P.ammo<=0&&!godMode){if(resOf(P.wi)<=0)playNoAmmo();else reload();return}
@@ -87,11 +87,11 @@ function shoot(){if(typeof tryDynamiteClickLight==='function'&&tryDynamiteClickL
   for(const z of Z){if(z.dead)continue;const dx=z.x-_ox2,dy=(z.y-12)-_oy2,d=Math.hypot(dx,dy);if(d>155+ZT[z.t].r)continue;let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;if(da>.42)continue;z.hp-=w.dmg;z.f=.1;z.lastW=P.wi;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,w.dmg,z);blood(z.x,z.y-12,0,0,4);if(z.hp<=0){z.dead=1;z.kb={vx:Math.cos(aim)*60,vy:Math.sin(aim)*60}}else igniteZombie(z,22)}
   for(let s2=1;s2<=5;s2++){const wx2=Math.floor((_ox2+Math.cos(aim)*s2*30)/T),wy2=Math.floor((_oy2+Math.sin(aim)*s2*30)/T);const tt2=M[wy2]&&M[wy2][wx2];if(tt2===90||tt2===92){damageWall(wx2,wy2,3,'fuego',true);if(wallMatAt(wx2,wy2)==='madera'&&Math.random()<.3)igniteWall(wx2,wy2)}}
   playShot(P.wi);shake=Math.max(shake,2);if(!P.ammo&&!godMode)reload();return}
- if(P.ammo<=0&&!godMode){if(P.wi===11){playNoAmmo();toast(resOf(P.wi)>0?'RECARGA CON R':'SIN COHETES')} /* lanzacohetes: un disparo y recarga manual con R, no automática (orden 2026-12-12) */else if(resOf(P.wi)<=0)playNoAmmo();else reload();return}
+ if(P.ammo<=0&&!godMode){if(P.wi===11){playNoAmmo();toast(resOf(P.wi)>0?'RECARGA CON R':'SIN COHETES')} /* lanzacohetes: un disparo y recarga manual con R, no automática  */else if(resOf(P.wi)<=0)playNoAmmo();else reload();return}
  if(!godMode)P.ammo--;P.cd=w.rate;
  const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW&&_muzzleW.wi===P.wi&&performance.now()-_muzzleW.t<250)?_muzzleW:null;
  const _ox=_mz?_mz.x:P.x+Math.cos(aim)*14,_oy=_mz?_mz.y:P.y-12+Math.sin(aim)*14;
  for(let k=0;k<w.pel;k++){const a=aim+rr(-w.spread,w.spread),c=Math.cos(a),s=Math.sin(a);const off=w.pel===2?(k===0?-2.5:2.5):0;
   Bu.push({x:_ox-s*off,y:_oy+c*off,vx:c*w.spd,vy:s*w.spd,l:.8,dmg:effDmg(P.wi),pierce:w.pierce||0,hit:[],w:P.wi,boom:w.boom||0,ignite:w.ignite||0});}
  P.fl=.06;P.rec=[.45,1,.3,.8][P.wi]||.4;shake=w.pel>1?5:3;playShot(P.wi);
- Pa.push({x:P.x,y:P.y-12,vx:-Math.sin(aim)*50+rr(-20,20),vy:Math.cos(aim)*50,l:.4,c:'#d9b13b',s:2});Pa.push({x:P.x+Math.cos(aim+1.57)*6,y:P.y-12+Math.sin(aim+1.57)*6,vx:Math.cos(aim+1.57)*60+rr(-20,20),vy:Math.sin(aim+1.57)*60+30,l:.45,c:'#d9b13b',s:1,k:'c'});if(!P.ammo&&!godMode&&P.wi!==11)reload()} /* el lanzacohetes no recarga solo al disparar: espera la R (orden 2026-12-12) */
+ Pa.push({x:P.x,y:P.y-12,vx:-Math.sin(aim)*50+rr(-20,20),vy:Math.cos(aim)*50,l:.4,c:'#d9b13b',s:2});Pa.push({x:P.x+Math.cos(aim+1.57)*6,y:P.y-12+Math.sin(aim+1.57)*6,vx:Math.cos(aim+1.57)*60+rr(-20,20),vy:Math.sin(aim+1.57)*60+30,l:.45,c:'#d9b13b',s:1,k:'c'});if(!P.ammo&&!godMode&&P.wi!==11)reload()} /* el lanzacohetes no recarga solo al disparar: espera la R  */

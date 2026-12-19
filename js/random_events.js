@@ -69,7 +69,7 @@ function randomEventsTick(dt){
      el 9 no se dan las condiciones (cueva, noche, otro bioma, base),
      queda pendiente y cae en la primera oportunidad diurna válida.
    - Segunda vez: solo desde el día 30, sorteo diario a las 12:00 con
-     3% exacto (dentro del 1-5% pedido), mismas condiciones.
+     3% exacto (dentro del 1-5% que busco), mismas condiciones.
    - Tercera vez: solo desde el día 40, sorteo diario con 0,5%.
    - Después de la tercera: nunca más.
    El conteo y el estado se guardan en la partida; partida nueva
@@ -95,9 +95,9 @@ function meteorNearBase(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);for(
 function meteorSpotFree(cx,cy,d){const r=d/2+1;for(let ty=Math.floor(cy-r);ty<=Math.ceil(cy+r);ty++)for(let tx=Math.floor(cx-r);tx<=Math.ceil(cx+r);tx++){if(Math.hypot(tx+.5-cx,ty+.5-cy)>r)continue;const t=M[ty]&&M[ty][tx];if(t===undefined)return false;if(![0,1,6,7,11,12,13,16,20,32].includes(t))return false;if(sol(tx*T+16,ty*T+16))return false;if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;if(typeof campfireAt==='function'&&campfireAt(tx,ty)>=0)return false}return true}
 function meteorFindSpot(natural){let fallback=null;for(let i=0;i<(natural?900:320);i++){const d=5+Math.floor(Math.random()*6);const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*4.5)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(Math.hypot(x-P.x,y-P.y)<(d/2+2.5)*T)continue;if(!meteorSpotFree(x/T,y/T,d))continue;if(natural&&!meteorSpotNatural(x/T,y/T,d))continue;if(Math.abs(x-P.x)<VW/2-30&&Math.abs(y-P.y)<VH/2-10)return{x,y,d};if(!fallback)fallback={x,y,d}}if(fallback)return fallback;for(let i=0;i<220;i++){const d=5;const ang=Math.random()*Math.PI*2,dist=(5.5+Math.random()*8)*T;const x=P.x+Math.cos(ang)*dist,y=P.y+Math.sin(ang)*dist;if(meteorSpotFree(x/T,y/T,d)&&(!natural||meteorSpotNatural(x/T,y/T,d)))return{x,y,d}}return null}
 function startMeteor(forced,natural){if(typeof gameMode!=='undefined'&&gameMode!=='supervivencia'){if(forced)toast('EL METEORITO SOLO CAE EN SUPERVIVENCIA');return false}if(st!=='play'||inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone)){if(forced)toast('EL METEORITO SOLO CAE EN LA SUPERFICIE');return false}if(meteorFx)return false;const s=meteorFindSpot(natural);if(!s){if(forced)toast('SIN TERRENO LIBRE PARA EL METEORITO');return false}meteorFx={x:s.x,y:s.y,d:s.d,t:0,dur:2,sx:s.x-430,sy:s.y-320,seed:Math.floor(Math.random()*1e9),forced:!!forced,natural:!!natural};playAU('meteorito_entrada',.95);return true}
-/* DIOS 15 (arreglo 2026-12-13): Stiven lo pulsó y no cayó. Causa: el
+/* DIOS 15 (arreglo 2026-12-13): lo pulsé y no cayó. Causa: el
    sitio exigía un círculo de 5-10 tiles totalmente libre de árboles,
-   muros y objetos (meteorSpotFree con sol() en todo el radio); en
+   muros y objetos (meteorSpotFree con sol en todo el radio); en
    selva, playa o cerca de la base casi nunca existe y la búsqueda al
    azar se rendía en silencio práctico. Forzado ahora GARANTIZA caída:
    barrido determinista en anillos alrededor del jugador (6 a 26 tiles)

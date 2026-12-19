@@ -9,7 +9,7 @@ const ZT=[{hp:60,sp:[30,46],dmg:12,r:9,m:10},{hp:35,sp:[95,120],dmg:22,r:8,m:20}
    rate=segundos entre disparos, spread=dispersión, pel=perdigones,
    rel=segundos de recarga, res=reserva inicial, price=precio en tienda,
    pierce=cuántos zombis extra perfora la bala (rifle). */
-const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48,ammo:'balasPistola',hands:1,snd:'pistolShot'},{n:'ESCOPETA',dmg:55,mag:6,spd:520,rate:.7,spread:0,pel:2,rel:1.4,res:12,price:150,ammo:'cartuchosEscopeta',hands:2,snd:'shotgunShot'},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200,ammo:'balasSubfusil',hands:2,snd:'subShot'},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2,ammo:'balasRifle',hands:2,snd:'rifleShot'} /* disparo del rifle = rifle-shot.ogg, su sonido propio (orden 2026-12-12; la recarga sí sigue siendo la de la escopeta) */,{n:'PUÑO',dmg:12,mag:0,spd:0,rate:.45,spread:0,pel:0,rel:0,res:0,hands:0},{n:'REVÓLVER',dmg:45,mag:6,spd:620,rate:.6,spread:.04,pel:1,rel:1.3,res:24,ammo:'balasRevolver',hands:2,snd:'revolver_disparo'},{n:'FUSIL DE CAZA',dmg:85,mag:5,spd:850,rate:1.1,spread:.02,pel:1,rel:1.6,res:15,pierce:1,ammo:'balasCaza',hands:2,snd:'fusil_caza_disparo'},{n:'AMETRALLADORA LIGERA',dmg:22,mag:60,spd:640,rate:.08,spread:.1,pel:1,rel:2,res:120,ammo:'balasLMG',hands:2,snd:'ametralladora_disparo'},{n:'PISTOLA DE BENGALAS',dmg:25,mag:1,spd:420,rate:1,spread:.03,pel:1,rel:1.2,res:6,ammo:'bengala',hands:2,ignite:1,snd:'bengala_disparo'},{n:'ESCOPETA RECORTADA',dmg:42,mag:2,spd:480,rate:.8,spread:.12,pel:3,rel:1.5,res:8,ammo:'cartuchosRecortada',hands:2,snd:'escopeta_recortada_disparo'},{n:'LANZALLAMAS',dmg:12,mag:100,spd:0,rate:.12,spread:0,pel:1,rel:2,res:100,ammo:'combustible',hands:2,kind:'flame',snd:'flame'},{n:'LANZACOHETES',dmg:300,mag:1,spd:380,rate:1.8,spread:.02,pel:1,rel:3,res:4,ammo:'cohete',hands:2,boom:150,snd:'rocket'},{n:'BALLESTA',dmg:60,mag:5,spd:700,rate:1,spread:.01,pel:1,rel:1.4,res:20,pierce:1,ammo:'flechas',hands:2,snd:'ballesta_disparo'}];
+const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48,ammo:'balasPistola',hands:1,snd:'pistolShot'},{n:'ESCOPETA',dmg:55,mag:6,spd:520,rate:.7,spread:0,pel:2,rel:1.4,res:12,price:150,ammo:'cartuchosEscopeta',hands:2,snd:'shotgunShot'},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200,ammo:'balasSubfusil',hands:2,snd:'subShot'},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2,ammo:'balasRifle',hands:2,snd:'rifleShot'} /* disparo del rifle = rifle-shot.ogg, su sonido propio (2026-12-12; la recarga sí sigue siendo la de la escopeta) */,{n:'PUÑO',dmg:12,mag:0,spd:0,rate:.45,spread:0,pel:0,rel:0,res:0,hands:0},{n:'REVÓLVER',dmg:45,mag:6,spd:620,rate:.6,spread:.04,pel:1,rel:1.3,res:24,ammo:'balasRevolver',hands:2,snd:'revolver_disparo'},{n:'FUSIL DE CAZA',dmg:85,mag:5,spd:850,rate:1.1,spread:.02,pel:1,rel:1.6,res:15,pierce:1,ammo:'balasCaza',hands:2,snd:'fusil_caza_disparo'},{n:'AMETRALLADORA LIGERA',dmg:22,mag:60,spd:640,rate:.08,spread:.1,pel:1,rel:2,res:120,ammo:'balasLMG',hands:2,snd:'ametralladora_disparo'},{n:'PISTOLA DE BENGALAS',dmg:25,mag:1,spd:420,rate:1,spread:.03,pel:1,rel:1.2,res:6,ammo:'bengala',hands:2,ignite:1,snd:'bengala_disparo'},{n:'ESCOPETA RECORTADA',dmg:42,mag:2,spd:480,rate:.8,spread:.12,pel:3,rel:1.5,res:8,ammo:'cartuchosRecortada',hands:2,snd:'escopeta_recortada_disparo'},{n:'LANZALLAMAS',dmg:12,mag:100,spd:0,rate:.12,spread:0,pel:1,rel:2,res:100,ammo:'combustible',hands:2,kind:'flame',snd:'flame'},{n:'LANZACOHETES',dmg:300,mag:1,spd:380,rate:1.8,spread:.02,pel:1,rel:3,res:4,ammo:'cohete',hands:2,boom:150,snd:'rocket'},{n:'BALLESTA',dmg:60,mag:5,spd:700,rate:1,spread:.01,pel:1,rel:1.4,res:20,pierce:1,ammo:'flechas',hands:2,snd:'ballesta_disparo'}];
 /* En supervivencia la reserva de cada arma es su munición en el inventario. */
 function resOf(wi){if(!WP[wi]||!WP[wi].ammo)return 0;return gameMode==='supervivencia'?invCount(WP[wi].ammo):P.res[wi]}
 const WICON=['pistol','esc','smg','rif','fist','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta'];
@@ -19,9 +19,9 @@ const WEAPON_AMMO={pistol:'balasPistola',esc:'cartuchosEscopeta',smg:'balasSubfu
 function padArr(a,n){a=(a||[]).slice(0,n);while(a.length<n)a.push(0);return a}
 /* Mejoras de armas (3 niveles cada una). dmg:+25%/nivel, mag:+50%/nivel, rel:-20%/nivel. */
 const UPG=[{key:'dmg',n:'DAÑO',d:'+25% de daño por nivel',costs:[80,150,250]},{key:'mag',n:'CARGADOR',d:'+50% de balas por nivel',costs:[60,120,200]},{key:'rel',n:'RECARGA',d:'-20% de tiempo por nivel',costs:[60,120,200]}];
-function effMag(wi){if(wi===11)return 1; /* lanzacohetes: UN solo cohete por carga, la mejora de cargador no lo sube (orden 2026-12-12) */return Math.round(WP[wi].mag*(1+0.5*(P&&P.upg?(P.upg.mag[wi]||0):0)))}
+function effMag(wi){if(wi===11)return 1; /* lanzacohetes: UN solo cohete por carga, la mejora de cargador no lo sube  */return Math.round(WP[wi].mag*(1+0.5*(P&&P.upg?(P.upg.mag[wi]||0):0)))}
 function effDmg(wi){return WP[wi].dmg*(1+0.25*(P&&P.upg?(P.upg.dmg[wi]||0):0))}
-function effRel(wi){if(wi===11)return 3;if(wi===10)return 2; /* lanzacohetes 3 s y lanzallamas 2 s = lo que dura su sonido de recarga; la mejora de recarga no los acorta por debajo del sonido (orden 2026-12-12) */return WP[wi].rel*(1-0.2*(P&&P.upg?(P.upg.rel[wi]||0):0))}
+function effRel(wi){if(wi===11)return 3;if(wi===10)return 2; /* lanzacohetes 3 s y lanzallamas 2 s = lo que dura su sonido de recarga; la mejora de recarga no los acorta por debajo del sonido  */return WP[wi].rel*(1-0.2*(P&&P.upg?(P.upg.rel[wi]||0):0))}
 /* Dificultad: multiplica velocidad, daño y vida de zombis y tamaño de oleada. */
 const DIFF={FACIL:{sp:.8,dmg:.7,hp:.8,wv:.8},NORMAL:{sp:1,dmg:1,hp:1,wv:1},DIFICIL:{sp:1.25,dmg:1.3,hp:1.2,wv:1.25}};
 let diff='NORMAL';
@@ -40,10 +40,10 @@ function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localS
    a un subterráneo, al salir al menú o al morir (y con mute/volumen 0). */
 function rainShouldSound(){if(typeof sleepMute!=='undefined'&&sleepMute)return false;if(typeof weather==='undefined'||weather!=='rain')return false;if(typeof inCave!=='undefined'&&inCave)return false;if(mute||volAmb<=0)return false;if(typeof st!=='undefined'&&(st==='menu'||st==='dead'||st==='dying'))return false;if(typeof P!=='undefined'&&P&&(P.dead||P.dying))return false;return true}
 let rainAmb=null,rainFileBad=false,rainTryT=0;
-function setRainSound(){const should=rainShouldSound();const target=should?0.16*volAmb:0;
+function setRainSound(){const should=rainShouldSound();const _rv=(typeof rainCatP==='function')?rainCatP().vol:1;const target=should?0.16*volAmb*_rv:0;/* volumen segun categoria: llovizna suave, tormenta mas fuerte sin saturar */
  /* Lluvia real Rain1 (audio/ambient): bucle con volumen de ambiente. Si el
     archivo no carga, se cae al ruido generado por WebAudio. */
- if(!rainFileBad&&typeof Audio!=='undefined'&&typeof RAIN_AMB!=='undefined'){try{if(!rainAmb){rainAmb=new Audio(RAIN_AMB);rainAmb.loop=true;rainAmb.preload='auto';rainAmb.onerror=()=>{rainFileBad=true}}rainAmb.volume=should?Math.min(1,.85*volAmb):0;if(should){if(rainAmb.paused&&Date.now()-rainTryT>600){rainTryT=Date.now();const p=rainAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!rainAmb.paused)rainAmb.pause();if(rainG)rainG.gain.value=0;return}catch(e){rainFileBad=true}}
+ if(!rainFileBad&&typeof Audio!=='undefined'&&typeof RAIN_AMB!=='undefined'){try{if(!rainAmb){rainAmb=new Audio(RAIN_AMB);rainAmb.loop=true;rainAmb.preload='auto';rainAmb.onerror=()=>{rainFileBad=true}}rainAmb.volume=should?Math.min(1,.85*volAmb*_rv):0;if(should){if(rainAmb.paused&&Date.now()-rainTryT>600){rainTryT=Date.now();const p=rainAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!rainAmb.paused)rainAmb.pause();if(rainG)rainG.gain.value=0;return}catch(e){rainFileBad=true}}
  if(target>0&&(!AC||!rainG)){try{ac()}catch(e){}}if(!AC||!rainG)return;if(target>0&&AC.state!=='running'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}const now=AC.currentTime;try{rainG.gain.cancelScheduledValues(now);rainG.gain.setTargetAtTime(target,now,.05)}catch(e){rainG.gain.value=target}}
 /* Despertar el audio con cualquier gesto o al volver a la pestaña: si el
    AudioContext nunca se creó (p. ej. al cargar partida) o quedó suspendido
@@ -99,7 +99,7 @@ function setZombieDist(v){if(newOptsLocked)return;if(!DIST_OPTS.includes(v))retu
 function syncNewOptsUI(){const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};set('densLabel',String(hordeDensity));set('resLabel',String(resQty));set('wxLabel',String(dynWx));const dm={uniforme:'distUniforme',personaje:'distPersonaje'};DIST_OPTS.forEach(k=>{const b=$(dm[k]);if(b)b.classList.toggle('on',k===zombieDist)});const dis=newOptsLocked;['densMinus','densPlus','resMinus','resPlus','wxMinus','wxPlus','distUniforme','distPersonaje'].forEach(id=>{const b=$(id);if(b)b.disabled=dis});['optRowDens','optRowRes','optRowWx','optRowDist'].forEach(id=>{const r=$(id);if(r)r.classList.toggle('disabled',dis)});const n=$('optNewNote');if(n)n.hidden=!dis}
 function setNewOptsLocked(v){newOptsLocked=!!v;syncNewOptsUI()}
 /* ---------- ACCESIBILIDAD (2026-12-10, pestaña OTROS) ----------
-   Iconos de ayuda: APAGADO por defecto (orden de Stiven: solo salen si
+   Iconos de ayuda: APAGADO por defecto (solo salen si
    se activan). Texto más grande escala la interfaz (clase en #wrap que
    sube --u). Reducir destellos limita el flash del rayo y reducir
    vibración limita el shake; ambos topes se aplican en el loop de
@@ -126,7 +126,7 @@ function densityMult(n){return Math.pow(hordeDensity/10,1+0.12*(n-1))}
 function resCount(total){return Math.max(1,Math.min(total,Math.round(total*resQty/5)))}
 /* ---------- TIENDA ---------- */
 /* w=índice del arma en WP (solo para armas); el resto son consumibles. */
-const SHOP=[{id:'esc',n:'ESCOPETA',d:'2 balas · cerca y fuerte',p:150,w:1,cat:'wpn'},{id:'smg',n:'SUBFUSIL',d:'muy rápido · 30 balas',p:200,w:2,cat:'wpn'},{id:'rif',n:'RIFLE',d:'mucho daño · perfora zombis',p:250,w:3,cat:'wpn'},{id:'ammo',n:'MUNICIÓN',d:'+2 cargadores del arma actual',p:20,cat:'ammo'},{id:'med',n:'VENDA',d:'Cura 30% de vida',p:40,cat:'heal'},{id:'med2',n:'BOTIQUÍN',d:'Cura toda la vida y quita la radiación',p:70,cat:'heal'},{id:'arm',n:'CHALECO ANTIBALAS',d:'-25% de daño recibido',p:100,cat:'arm'},{id:'lamp',n:'LINTERNA',d:'Alumbra más de noche y en la cueva',p:80,cat:'gear'},{id:'boots',n:'BOTAS DE EXPLORADOR',d:'Correr gasta 30% menos y va 10% más rápido',p:120,cat:'gear'},{id:'coffee',n:'TERMO DE CAFÉ',d:'Rellena la estamina al instante',p:30,cat:'gear'}];
+const SHOP=[{id:'esc',n:'ESCOPETA',d:'2 balas · cerca y fuerte',p:150,w:1,cat:'wpn'},{id:'smg',n:'SUBFUSIL',d:'muy rápido · 30 balas',p:200,w:2,cat:'wpn'},{id:'rif',n:'RIFLE',d:'mucho daño · perfora zombis',p:250,w:3,cat:'wpn'},{id:'ammo',n:'MUNICIÓN',d:'+2 cargadores del arma actual',p:20,cat:'ammo'},{id:'med',n:'VENDA',d:'Cura el 30% de vida',p:40,cat:'heal'},{id:'med2',n:'BOTIQUÍN',d:'Cura toda la vida y quita la radiación',p:70,cat:'heal'},{id:'arm',n:'CHALECO ANTIBALAS',d:'-25% de daño recibido',p:100,cat:'arm'},{id:'lamp',n:'LINTERNA',d:'Ilumina el entorno. Equípala en alguna mano.',p:80,cat:'gear'},{id:'boots',n:'BOTAS DE EXPLORADOR',d:'Correr gasta 30% menos y va 10% más rápido',p:120,cat:'gear'},{id:'coffee',n:'TERMO DE CAFÉ',d:'Rellena la resistencia al instante',p:30,cat:'gear'}];
 /* --- COFRES (sistema dinámico) ---
    Tipos de cofre y botines como DATOS: para añadir un cofre nuevo se
    añade una entrada a CHEST_TYPES y, si hace falta, botines a
@@ -174,7 +174,10 @@ function rollChestContents(chest){
  if(rnd()<healP){slots[pos[pi++]]={id:rnd()<.75?'med':'med2',n:1};if(n>8)n=8}
  for(let i=0;i<n;i++){
   const t=(tier>0&&rnd()<0.25)?tier-1:tier;
-  const pool=CHEST_LOOT_TIERS[t];const total=pool.reduce((a,l)=>a+l.w,0);
+  /* En supervivencia el cofre no trae dinero: sale del sorteo y su
+     peso se reparte entre el resto del botin. */
+  const pool=(typeof gameMode!=='undefined'&&gameMode==='supervivencia')?CHEST_LOOT_TIERS[t].filter(l=>l.id!=='dinero'):CHEST_LOOT_TIERS[t];
+  const total=pool.reduce((a,l)=>a+l.w,0);
   let r=rnd()*total;for(const l of pool){r-=l.w;if(r<=0){slots[pos[pi+i]]={id:l.id,n:l.n};break}}
  }
  return slots;
@@ -187,6 +190,11 @@ let chestOpenAt=null;
 let miniInv=null; /* {title,slots,onChange} */
 function chestKey(i,j){return (curCave?(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx):0)+','+i+','+j}
 function openMiniInv(title,slots,onChange){
+ /* Contenedor de una partida vieja con dinero guardado: en
+    supervivencia esa ranura se retira al abrirlo, sin sumar nada.
+    El resto del contenido queda intacto. */
+ if(typeof gameMode!=='undefined'&&gameMode==='supervivencia'&&Array.isArray(slots))
+  for(let i=0;i<slots.length;i++)if(slots[i]&&slots[i].id==='dinero')slots[i]=null;
  miniInv={title:title,slots:slots,onChange:onChange||null};
  if(typeof hideGameTooltips==='function')hideGameTooltips();
  const t=document.getElementById('chestTitle');if(t)t.textContent=title;
@@ -222,7 +230,7 @@ function renderChestInv(){
       mismo estilo que el inventario normal, al pasar el cursor. */
    d.onmouseover=()=>{const tip=document.getElementById('chestTip');if(!tip)return;
     const it=s.id==='dinero'?{n:'DINERO',d:'Dinero para la tienda'}:s.id==='balas'?{n:'BALAS',d:'Munición de pistola'}:hbItem(s.id);
-    tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+(it.d||'')+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');
+    tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+itemDescHTML(it.d||'')+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');
     placeItemTip(tip,d,document.getElementById('chestInv'))};
    d.onmouseout=()=>hideChestTip();
    d.onclick=e=>{e.stopPropagation();takeChestSlot(idx,Infinity)};
@@ -305,7 +313,7 @@ function rollRuinContainer(kind){
  if(kind==='caja'){
   put(w,1); /* arma */
   if(it[1])put(it[1],it[3]); /* y su munición: ambas cosas (cuerpo a cuerpo no usa) */
-  put('dinero',ri(20,80));
+  if(gameMode!=='supervivencia')put('dinero',ri(20,80)); /* en supervivencia la caja fuerte no trae dinero */
   if(Math.random()<.75)put('granada',ri(1,3));
   put(Math.random()<.4?'med2':'med',1);
   if(Math.random()<.5){const _e=weapons[(Math.random()*weapons.length)|0];if(_e[1])put(_e[1],ri(8,20))}
@@ -315,7 +323,7 @@ function rollRuinContainer(kind){
   if(Math.random()<_arP)put('antiRads',1);
  }else{ /* maletín: SIN armas (regla del Word: armas solo en cofres o cajas fuertes, 2026-12-11) */
   put('granada',ri(2,4));
-  put('dinero',ri(10,50));
+  if(gameMode!=='supervivencia')put('dinero',ri(10,50)); /* ni el maletin */
   if(Math.random()<.55)put('med',1);
   if(Math.random()<.45)put('granada',ri(1,2));
   if(Math.random()<.3)put('mechero',1);
@@ -423,7 +431,9 @@ const INTERACTABLES={
  }},
  87:{use(i,j){openChestInv(i,j)}},
  88:{use(i,j){if(!invCanAdd('key')){showSign('Inventario lleno',i*T+16,j*T);return}M[j][i]=82;paintTile(i,j);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
- 85:{use(i,j){M[j][i]=82;paintTile(i,j);money+=15;sPickup('money');showSign('Cristal: $15',i*T+16,j*T)}},
+ 85:{use(i,j){M[j][i]=82;paintTile(i,j);
+   if(gameMode==='supervivencia'){if(invCanAdd('cristalCuarzo'))invAdd('cristalCuarzo',1);sPickup('cristalCuarzo');itemFeed('cristalCuarzo',1);showSign('Cristal de cuarzo',i*T+16,j*T)}
+   else{money+=15;sPickup('money');showSign('Cristal: $15',i*T+16,j*T)}}},
  84:{use(i,j){showSign('Estalactita de piedra',i*T+16,j*T)}},
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
@@ -432,7 +442,8 @@ const INTERACTABLES={
  101:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:2+((Math.random()*4)|0)};ruinDirect(i,j,'cemento',ruinLoot[k].n,'Cemento aglutinante')}},
  102:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:3+((Math.random()*4)|0)};ruinDirect(i,j,'ladrillo',ruinLoot[k].n,'Ladrillos')}},
  103:{use(i,j){const k=ruinKey(i,j);
-   if(!ruinLoot[k]||!ruinLoot[k].id){const opts=[['dinero',5,25,'Dinero'],['med',1,1,'Botiquín'],['balasPistola',6,14,'Balas de pistola'],['piedra',2,4,'Piedra'],['granada',1,2,'Granada verde']];
+   if(!ruinLoot[k]||!ruinLoot[k].id||(gameMode==='supervivencia'&&ruinLoot[k].id==='dinero')){let opts=[['dinero',5,25,'Dinero'],['med',1,1,'Botiquín'],['balasPistola',6,14,'Balas de pistola'],['piedra',2,4,'Piedra'],['granada',1,2,'Granada verde']];
+    if(gameMode==='supervivencia')opts=opts.filter(o=>o[0]!=='dinero'); /* la caneca tampoco da dinero en supervivencia */
     const o=opts[(Math.random()*opts.length)|0];
     ruinLoot[k]={id:o[0],n:o[1]+((Math.random()*(o[2]-o[1]+1))|0),label:o[3]}}
    ruinDirect(i,j,ruinLoot[k].id,ruinLoot[k].n,ruinLoot[k].label)}},
@@ -499,7 +510,7 @@ const INTERACTABLES={
     if(i===11&&j===8){put('smg',1);put('balasSubfusil',24)}
     else if(i===33&&j===2){put('dinamita',2);put('mechero',1)}
     else if(i===36&&j===24){put('med',1);put('granada',1);put('balasPistola',12)}
-    else{put('med',1);put('balasPistola',12);put('dinero',30)}
+    else{put('med',1);put('balasPistola',12);if(gameMode!=='supervivencia')put('dinero',30)}
     bunkerState.loot[k]={slots:slots};
    }
    openMiniInv('CAJA MILITAR',bunkerState.loot[k].slots,null)}},
@@ -511,15 +522,16 @@ function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16
 function shakeFruit(tx,ty){const k=tx+','+ty;let did=false;
  if(fruitReady(tx,ty)){let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;did=true;if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
  if(typeof resinReady==='function'&&resinReady(tx,ty)){let rs=resinShake[k];if(!rs)rs=resinShake[k]={n:0,need:4+Math.floor(Math.random()*3)};rs.n++;did=true;if(rs.n>=rs.need){dropResin(tx,ty);sPickup()}}
+ if(typeof shakeExtra==='function'&&shakeExtra(tx,ty))did=true;
  if(!did)return;const st=treeState[k]||(treeState[k]={hits:0,need:99,shake:0,falling:false,ang:0,dir:1,dead:false,regrowAt:0,tile:M[ty][tx]});st.shake=.35;playAU('hitWood');P.useT=.3;P.useKind='pick'}
 function ladderPromptInfo(){if(!P||st!=='play')return null;const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(!inCave){for(const c of CAVES){if(Math.abs(px-c.l1[0])+Math.abs(py-c.l1[1])===1)return{tx:c.l1[0],ty:c.l1[1],label:'BAJAR',kind:'down',n:1,cave:c.idx};if(c.l2&&Math.abs(px-c.l2[0])+Math.abs(py-c.l2[1])===1)return{tx:c.l2[0],ty:c.l2[1],label:'BAJAR',kind:'down',n:2,cave:c.idx}}return null}if(caveLadderBase&&px===caveLadderBase[0]&&py===caveLadderBase[1])return{tx:caveLadderBase[0],ty:caveLadderBase[1]-1,label:'SUBIR',kind:'up',n:1};if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1])return{tx:caveLadderBase2[0],ty:caveLadderBase2[1]-1,label:'SUBIR',kind:'up',n:2};return null}
 function ladderHover(info){if(!info)return false;const wx=mx+camX,wy=my+camY;const x=info.tx*T,y=info.ty*T;return wx>=x-4&&wx<=x+T+4&&wy>=y-30&&wy<=y+T+4}
 function tryLadderClick(){const info=ladderPromptInfo();if(!info||!ladderHover(info))return false;if(info.kind==='down')enterCave(info.cave,info.n);else exitCave(info.n);return true}
 function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;const x=Math.round(info.tx*T+16-cx),y=Math.round(info.ty*T-cy);const ix=x-11,iy=y-30;X.fillStyle='#efe0bd';X.fillRect(ix,iy,22,22);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(ix+1,iy+1,20,20);X.fillStyle='#6b4423';X.fillRect(ix+6,iy+4,3,14);X.fillRect(ix+13,iy+4,3,14);for(let k=0;k<3;k++)X.fillRect(ix+6,iy+7+k*5,10,2);if(ladderHover(info)){X.font='700 11px Oswald,sans-serif';X.textAlign='center';const w=X.measureText(info.label).width+14;X.fillStyle='#efe0bd';X.fillRect(x-w/2,iy-22,w,16);X.strokeStyle='#6b4423';X.strokeRect(x-w/2+1,iy-21,w-2,14);X.fillStyle='#4a2f14';X.fillText(info.label,x,iy-10)}}
-function tryCaveGather(){
+function tryCaveGather(chosen){
  if(!P||!inCave||typeof curGather==='undefined')return false;
- let best=null,bd=1e9;
- for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
+ let best=chosen||null,bd=1e9;
+ if(!best)for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
@@ -527,27 +539,27 @@ function tryCaveGather(){
  invAdd(item,n);respawnScheduleGather('cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty,'cueva',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
-function tryGatherNode(){
+function tryGatherNode(chosen){
  if(!P||inCave||typeof gatherNodes==='undefined')return false;
- let best=null,bd=1e9;
- for(const n of gatherNodes){
+ let best=chosen||null,bd=1e9;
+ if(!best)for(const n of gatherNodes){
   const k=n.tx+','+n.ty;if(respawnGatherPending(k))continue;
   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46&&d<bd){bd=d;best=n}
  }
  if(!best)return false;
+ if(typeof ingredientesNodeUse==='function'&&ingredientesNodeUse(best))return true;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind==='marmol'?'bloqueMarmol':best.kind;
- const n=best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
+ const n=(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[best.kind])?(best.kind==='baya'?3:best.big?2:1):best.kind==='paloMadera'?1:best.kind==='fibra'?(best.big?6:3):best.kind==='marmol'?(best.big?2:1):(best.big?2+Math.floor(Math.random()*2):1);
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
  invAdd(item,n);respawnScheduleGather(best.tx+','+best.ty,'superficie',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 const PICK_TIER={picoPiedra:1,picoCobre:2,picoHierro:3,picoPlata:4,picoAcero:5,picoOro:6,picoCristal:7};
 const MINE_INFO={cobre:{item:'menaCobre',tier:1},carbon:{item:'carbon',tier:2},hierro:{item:'menaHierro',tier:2},plata:{item:'menaPlata',tier:3},acero:{item:'menaAcero',tier:4},oro:{item:'menaOro',tier:5},cristal:{item:'cristalCuarzo',tier:6},obsidiana:{item:'obsidiana',tier:7}};
-/* Reserva de cada montoncito en CICLOS completos de picado (orden de Stiven
-   2026-12-08): entre más rara la mina, menos ciclos. El cobre da 3 veces la
+/* Reserva de cada montoncito en CICLOS completos de picado: entre más rara la mina, menos ciclos. El cobre da 3 veces la
    cantidad asignada y el montoncito desaparece. Un ciclo completo (las 4
    pasadas del pico mantenido, 4 segundos) consume 1. La tecla E ya no
-   pica (orden 2026-12-08 19:00). */
+   pica. */
 const MINE_CYCLES={carbon:5,cobre:3,hierro:4,plata:3,acero:3,oro:3,cristal:3,obsidiana:3};
 function mineCyclesFor(type){return MINE_CYCLES[type]||3}
 function mineKey(m){return m.key||((curCave?curCave.idx:0)+','+m.tx+','+m.ty)}
@@ -567,19 +579,81 @@ function tryMine(){
  if(best.type==='obsidiana'&&Math.random()<0.08){invAdd('diamante',1);itemFeed('diamante',1)}
  P.useT=.3;P.useKind='pick';sPickup();return true;
 }
-function tryInteract(){if(typeof tryDynamiteInteract==='function'&&tryDynamiteInteract())return;/* La E NO coloca antorchas en pared (orden de Stiven 2026-12-11): solo el clic directo en el muro. */if(typeof inTestZone!=='undefined'&&inTestZone&&tryTestSign())return;if(typeof tryPlacedInteract==='function'&&tryPlacedInteract())return; /* E general: enfrente/más cercano entre horno, mesa, caja, cofre y demás colocados (2026-12-14) */if(tryPickupLogs())return;if(typeof tryPickupStones==='function'&&tryPickupStones())return;/* picar minerales NO es con E (orden 2026-12-08 19:00): solo clic mantenido con el pico apto equipado */if(tryCaveGather())return;if(tryGatherNode())return;
- {let _bp=null,_bd=1e9;for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.kind!=='res'||pk.id!=='resina')continue;const d=Math.hypot(P.x-pk.x,P.y-pk.y);if(d<48&&d<_bd){_bd=d;_bp=pk}}
-  if(_bp){if(!invCanAdd('resina')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44);return}invAdd('resina',_bp.n||1);itemFeed('resina',_bp.n||1);Pk.splice(Pk.indexOf(_bp),1);P.useT=.3;P.useKind='pick';sPickup('resina');return}}
- {const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);let bf=null,bd2=1e9;
-  for(let j=ty0-1;j<=ty0+1;j++)for(let i=tx0-1;i<=tx0+1;i++){if(!fruitReady(i,j)&&!(typeof resinReady==='function'&&resinReady(i,j)))continue;const d=Math.hypot(i*T+16-P.x,j*T+16-P.y);if(d<bd2){bd2=d;bf=[i,j]}}
-  if(bf){shakeFruit(bf[0],bf[1]);return}}
- const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);let best=null,bd=1e9;
- for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++){
-  const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;
-  const d=Math.hypot(i*T+16-P.x,j*T+16-P.y)-((t===110||t===119||t===120||t===122)?1000:0); /* puertas/trampillas del búnker mandan sobre muebles pegados: la consola junto a la trampilla robaba la E */
-  if(d<bd){bd=d;best=[i,j,t]}
+/* ---------- Objetivo E unico ----------
+   Causa del bug puerta/arbol: el botoncito E (helpIconTarget, main.js)
+   elegia el interactuable MAS CERCANO, pero tryInteract probaba los
+   sistemas en orden fijo (colocados, troncos, recoleccion, arbol
+   frutal...) y las puertas iban de ultimas: con la puerta pegada y un
+   arbol cerca, el E salia sobre la puerta y la accion sacudia el arbol.
+   Ahora hay UNA sola eleccion compartida: interactTarget junta todos
+   los candidatos en rango (con los alcances de siempre de cada uno) y
+   gana el de menor distancia real al personaje; el botoncito E se
+   dibuja sobre ese mismo y pulsar E acciona ese mismo. Empate exacto:
+   manda el orden de la lista (dinamita, tiles como puertas/cofres/
+   escaleras, colocados, suelo, recoleccion, arbol). Excepcion de
+   siempre: puertas/trampillas del bunker (110/119/120/122) mandan
+   sobre muebles pegados. Picar minerales sigue sin ser con E. */
+function interactTarget(){
+ if(!P||P.dead)return null;
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+ let best=null,bs=1e9;
+ const cand=(kind,score,x,y,act)=>{if(score<bs){bs=score;best={kind:kind,score:score,x:x,y:y,act:act}}};
+ if(typeof dyns!=='undefined')for(const d of dyns){
+  if(d.lit||(typeof dynHere==='function'&&!dynHere(d)))continue;
+  const dist=Math.hypot(P.x-d.x,P.y-d.y);
+  if(dist<52)cand('dinamita',dist,d.x,d.y-18,()=>tryDynamiteInteract(d));
  }
- if(best)INTERACTABLES[best[2]].use(best[0],best[1]);
+ for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
+  const t=M[j]&&M[j][i];if(!INTERACTABLES[t])continue;
+  if(t===98&&Math.abs(ptx-i)+Math.abs(pty-j)!==1)continue; /* escalera bajar: pegado */
+  if(t===99){const onBase=(typeof caveLadderBase!=='undefined'&&caveLadderBase&&ptx===caveLadderBase[0]&&pty===caveLadderBase[1])||
+    (typeof caveLadderBase2!=='undefined'&&caveLadderBase2&&ptx===caveLadderBase2[0]&&pty===caveLadderBase2[1]);
+   if(!onBase)continue}
+  const dist=Math.hypot(i*T+16-P.x,j*T+16-P.y)-((t===110||t===119||t===120||t===122)?1000:0);
+  cand('tile',dist,i*T+16,j*T-((t===98||t===99)?34:4),()=>INTERACTABLES[t].use(i,j));
+ }
+ if(typeof placedInteractTarget==='function'){const pt=placedInteractTarget();
+  if(pt)cand('colocado',pt.dist,pt.x,pt.y,()=>tryPlacedInteract(pt));}
+ if(typeof logPiles!=='undefined'&&!inCave)for(const lp of logPiles){
+  const dist=Math.hypot(P.x-lp.x,P.y-lp.y);
+  if(dist<44)cand('troncos',dist,lp.x,lp.y-6,()=>tryPickupLogs(lp));
+ }
+ if(!inCave&&typeof Pk!=='undefined')for(const pk of Pk){
+  if(pk.kind!=='res'||(pk.id!=='piedra'&&pk.id!=='resina'))continue;
+  const dist=Math.hypot(P.x-pk.x,P.y-pk.y);
+  if(pk.id==='piedra'&&dist<44)cand('piedra',dist,pk.x,pk.y-10,()=>tryPickupStones(pk));
+  else if(pk.id==='resina'&&dist<48)cand('resinaSuelo',dist,pk.x,pk.y-10,()=>{
+   if(!invCanAdd('resina')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44);return}
+   invAdd('resina',pk.n||1);itemFeed('resina',pk.n||1);Pk.splice(Pk.indexOf(pk),1);P.useT=.3;P.useKind='pick';sPickup('resina')});
+ }
+ if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
+  const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
+  if(respawnGatherPending(k))continue;
+  const dist=Math.hypot(P.x-n.x,P.y-n.y);
+  if(dist<48)cand('recoleccionCueva',dist,n.x,n.y-10,()=>tryCaveGather(n));
+ }
+ if(!inCave&&typeof ingredientesCandidates==='function')ingredientesCandidates(cand);
+ if(!inCave&&typeof gatherNodes!=='undefined')for(const n of gatherNodes){
+  const k=n.tx+','+n.ty;
+  if(respawnGatherPending(k))continue;
+  const dist=Math.hypot(P.x-n.x,P.y-n.y);
+  if(dist<46)cand('recoleccion',dist,n.x,n.y-10,()=>tryGatherNode(n));
+ }
+ for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
+  if(!fruitReady(i,j)&&!(typeof resinReady==='function'&&resinReady(i,j))&&!(typeof treeExtraReady==='function'&&treeExtraReady(i,j)))continue;
+  cand('arbol',Math.hypot(i*T+16-P.x,j*T+16-P.y),i*T+16,j*T-28,()=>shakeFruit(i,j));
+ }
+ if(typeof inTestZone!=='undefined'&&inTestZone&&typeof testSigns!=='undefined')for(const sg of testSigns){
+  const dist=Math.hypot(P.x-(sg.tx*T+16),P.y-(sg.ty*T+16));
+  if(dist<=56)cand('cartelPrueba',dist,sg.tx*T+16,sg.ty*T-19,()=>tryTestSign(sg));
+ }
+ return best;
+}
+function tryInteract(){
+ /* La E NO coloca antorchas en pared: solo
+    el clic directo en el muro. Picar minerales tampoco es con E. */
+ const t=interactTarget();
+ if(t)t.act();
 }
 
 const GAME_VERSION='2026.12.11';

@@ -1,7 +1,7 @@
 /* clock.js — Reloj, clima y ciclo día/noche.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* ---------- RELOJ, CLIMA Y CICLO DÍA/NOCHE ---------- */
-/* Día de 18 minutos reales (orden de Stiven 2026-12-13): el reloj
+/* Día de 18 minutos reales: el reloj
    avanza 1440 min de juego en 1080 s reales, o sea 4/3 min de juego
    por segundo real. Todo lo demás sigue en minutos/horas de juego
    (horarios de luz, sorteos a las 12:00, sesiones de clima de 2-5 h,
@@ -13,7 +13,7 @@ const DAY_RATE=1440/1080; /* min de juego por segundo real */
 let gameMin=420,clockVisible=true,weather='sunny',wxT=25,Wx=[],wxAcc=0;
 let thunderT=rr(8,18),flash=0,bolt=null;let wxWheelOpen=false,timePanelOpen=false,wxWheelFrom='play',timePrevSt='play',timeEditH=7,timeEditM=0;
 function fmtTime(){return String(Math.floor(gameMin/60)%24).padStart(2,'0')+':'+String(Math.floor(gameMin)%60).padStart(2,'0')}
-/* ---------- CLIMA CON ESTACIONES INTERNAS (órdenes de Stiven 2026-12-08 y 2026-12-10) ----------
+/* ---------- CLIMA CON ESTACIONES INTERNAS ----------
    3 estaciones que el jugador NO ve (verano, invierno de lluvia, invierno de
    nieve) repartidas en 12 meses internos de 12 días (año de 144 días; empieza
    en verano días 1-12, lluvia 13-24, verano 25-36, nieve 37-48...). Los meses
@@ -32,6 +32,25 @@ function fmtTime(){return String(Math.floor(gameMin/60)%24).padStart(2,'0')+':'+
 const WX_MONTHS=['verano','lluvia','verano','nieve','lluvia','verano','lluvia','nieve','verano','lluvia','nieve','verano'];
 const WX_PROB={verano:{rain:.10,snow:0},lluvia:{rain:.55,snow:0},nieve:{rain:.15,snow:.45}};
 let wxManual=false,wxManualDay=-1,_wxPlan=null,_wxCache=null;
+/* Intensidad de lluvia por categorias (pruebas): al empezar cada episodio de lluvia se sortea UNA categoria
+   y se mantiene todo el episodio. Probabilidades: llovizna 35%,
+   normal 40%, torrencial 18%, tormenta electrica potente 7%.
+   Rendimiento: pool de particulas reutilizado (_wxFree) con tope fijo
+   por categoria, sin asignaciones por fotograma y dibujo por lotes
+   (un solo color para todas las gotas en renderer.js). */
+const RAIN_CATS=[
+ {n:'llovizna',p:.35,seed:70,rate:170,cap:120,vx:-18,vy0:340,vy1:480,len:4,al:.28,vol:.38,splash:.18,th0:0,th1:0,far:0},
+ {n:'normal',p:.40,seed:180,rate:480,cap:300,vx:-30,vy0:420,vy1:620,len:6,al:.38,vol:1,splash:.6,th0:6,th1:20,far:.25},
+ {n:'torrencial',p:.18,seed:300,rate:1350,cap:460,vx:-46,vy0:520,vy1:760,len:8,al:.44,vol:1.12,splash:.9,th0:3,th1:9,far:.2},
+ {n:'tormenta',p:.07,seed:380,rate:1750,cap:560,vx:-58,vy0:580,vy1:840,len:9,al:.48,vol:1.25,splash:1,th0:1.6,th1:5,far:.15}];
+let rainCat=1; /* categoria del episodio actual: 0 llovizna,1 normal,2 torrencial,3 tormenta */
+function rollRainCat(r){let a=0;for(let i=0;i<4;i++){a+=RAIN_CATS[i].p;if(r<a)return i}return 1}
+function rainCatP(){return RAIN_CATS[rainCat]||RAIN_CATS[1]}
+/* Granizo (solo tormenta): tope bajo cayendo y en el suelo, vida corta
+   con fundido, nunca se guarda en la partida. */
+const HAIL_RATE=16,HAIL_FALL_CAP=36,HAIL_GND_CAP=90;
+let HailG=[],_hailFree=[],hailAcc=0,hailFallN=0;
+function setRainCat(n){rainCat=Math.max(0,Math.min(3,n|0));if(rainCat===0){thunderDelayT=0;flash=0;bolt=null}thunderT=rainCat===0?999:rr(rainCatP().th0,rainCatP().th1);if(weather==='rain'){seedWx();setRainSound()}}
 function wxDayIndex(){return (typeof gameMode!=='undefined'&&gameMode==='supervivencia')?(typeof survDay!=='undefined'&&survDay?survDay:1):(typeof wave!=='undefined'&&wave?wave:1)}
 function wxRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function wxMakePlan(day,seed,prevPrecip){const month=WX_MONTHS[Math.floor((day-1)/12)%12],prob=WX_PROB[month];
@@ -41,17 +60,19 @@ function wxMakePlan(day,seed,prevPrecip){const month=WX_MONTHS[Math.floor((day-1
  if(type!=='sunny'){start=rng()*1440;dur=120+rng()*180;/* cualquier hora, 2-5 h, puede cruzar medianoche */
   if(rng()<.05){const d2=60+rng()*120,earliest=start+dur+240,latest=1440-d2;/* segunda sesión: 5%, ≥4 h después, 1-3 h, dentro del mismo día */
    if(earliest<=latest){dur2=d2;start2=earliest+rng()*(latest-earliest)}}}
- return{day,seed,month,type,start,end:start+dur,dur,start2,end2:start2+dur2,dur2,prevPrecip:!!prevPrecip}}
+ const cat=type==='rain'?rollRainCat(rng()):1,cat2=type==='rain'?rollRainCat(rng()):1;/* categoria por sesion, derivada de la semilla: guardar/cargar no la cambia */
+ return{day,seed,month,type,start,end:start+dur,dur,start2,end2:start2+dur2,dur2,cat,cat2,prevPrecip:!!prevPrecip}}
 function wxPlan(day){day=Math.max(1,Math.floor(day)||1);const seed=(typeof mapSeed!=='undefined'?mapSeed:7);
  if(!_wxCache||_wxCache.seed!==seed)_wxCache={seed,arr:[],next:1};
  if(_wxCache.arr[day])return _wxPlan=_wxCache.arr[day];
  for(let d=_wxCache.next;d<=day;d++)_wxCache.arr[d]=wxMakePlan(d,seed,d>1&&_wxCache.arr[d-1].type!=='sunny');
  _wxCache.next=day+1;return _wxPlan=_wxCache.arr[day]}
 function climateTick(){const day=wxDayIndex();if(wxManual&&wxManualDay!==day)wxManual=false;if(wxManual)return;
- const plan=wxPlan(day),prev=day>1?wxPlan(day-1):null;let w='sunny';
- if(prev&&prev.type!=='sunny'&&prev.end>1440&&gameMin<prev.end-1440)w=prev.type;/* derrame de ayer cruzando medianoche: misma sesión */
- else if(plan.type!=='sunny'&&gameMin>=plan.start&&gameMin<plan.end)w=plan.type;
- else if(plan.dur2>0&&gameMin>=plan.start2&&gameMin<plan.end2)w=plan.type;
+ const plan=wxPlan(day),prev=day>1?wxPlan(day-1):null;let w='sunny',rc=rainCat;
+ if(prev&&prev.type!=='sunny'&&prev.end>1440&&gameMin<prev.end-1440){w=prev.type;rc=prev.cat}/* derrame de ayer cruzando medianoche: misma sesión y misma categoria */
+ else if(plan.type!=='sunny'&&gameMin>=plan.start&&gameMin<plan.end){w=plan.type;rc=plan.cat}
+ else if(plan.dur2>0&&gameMin>=plan.start2&&gameMin<plan.end2){w=plan.type;rc=plan.cat2}
+ if(w==='rain'&&weather!=='rain')rainCat=(rc===undefined?1:rc);/* sorteo al inicio del episodio, fijo durante la lluvia */
  if(w!==weather){weather=w;seedWx();setRainSound()}}
 function pickWeather(){climateTick()}/* compatibilidad: ya no se sortea clima al azar varias veces al día */
 /* Intervalo entre cambios de clima según el ajuste de clima dinámico
@@ -61,15 +82,21 @@ function pickWeather(){climateTick()}/* compatibilidad: ya no se sortea clima al
    en 5 (5-12.5 s) cambia varias veces al día. */
 function wxInterval(){const f=Math.pow(2,3-dynWx);return rr(20*f,50*f)}
 /* Lluvia continua (sin tandas): cada gota tiene su propia velocidad y nace en una altura al azar de toda la pantalla, no solo arriba. Al cambiar el clima se siembra la pantalla entera de gotas/copos para no esperar a que caigan desde arriba. */
-function seedWx(){Wx.length=0;wxAcc=0;if(typeof inCave!=='undefined'&&inCave)return;if(weather==='rain'){for(let i=0;i<180;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:-30,vy:rr(420,620),k:'r'})}else if(weather==='snow'){for(let i=0;i<150;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
+function seedWx(){Wx.length=0;wxAcc=0;hailFallN=0;if(typeof inCave!=='undefined'&&inCave)return;if(weather==='rain'){const c=rainCatP();for(let i=0;i<c.seed;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:c.vx,vy:rr(c.vy0,c.vy1),k:'r'})}else if(weather==='snow'){for(let i=0;i<150;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
 function dayLight(){const h=gameMin/60,KF=[[0,.78,0],[1,.92,0],[5,.92,0],[6,.92,0],[7,.3,.16],[9,.06,.04],[12,0,0],[17,0,0],[18,.18,.18],[20,.55,.06],[22,.78,0],[24,.78,0]];let a=KF[0],b=KF[KF.length-1];for(let i=0;i<KF.length-1;i++){if(h>=KF[i][0]&&h<=KF[i+1][0]){a=KF[i];b=KF[i+1];break}}const t=(h-a[0])/((b[0]-a[0])||1),te=t*t*(3-2*t);return{dark:a[1]+(b[1]-a[1])*te,warm:a[2]+(b[2]-a[2])*te}}
 /* ---------- RUEDA DE CLIMA Y PANEL DE HORA — modo DIOS (barra) ---------- */
 /* Se abren desde la barra DIOS; el juego se pausa mientras la rueda o
    el panel están abiertos, para que los enemigos no molesten. */
-function setWeather(w){weather=w;wxManual=true;wxManualDay=wxDayIndex();seedWx();setRainSound()}/* rueda DIOS: manda hasta que cambia el día */
+function setWeather(w,cat){if(w==='rain'){if(cat!==undefined&&cat!==null)rainCat=Math.max(0,Math.min(3,cat|0));/* DIOS elige intensidad exacta en la rueda: sin sorteo */else if(weather!=='rain')rainCat=rollRainCat(Math.random());if(rainCat===0){thunderDelayT=0;flash=0;bolt=null}thunderT=rainCat===0?999:rr(rainCatP().th0,rainCatP().th1)}weather=w;wxManual=true;wxManualDay=wxDayIndex();seedWx();setRainSound()}/* rueda DIOS: manda hasta que cambia el día */
+/* Intensidades de lluvia en la rueda DIOS (pruebas): clic en LLUVIA muestra 4 iconos (llovizna/normal/torrencial/
+   tormenta) y la elegida arranca exacta, sin sorteo. La lluvia natural
+   sigue sorteando la suya. VOLVER o ESC regresa a la rueda. */
+let wxRainCatsOpen=false;
+function wxShowRainCats(){wxRainCatsOpen=true;$('wxWheelMain').hidden=true;$('wxRainCats').hidden=false;$('wxSub').textContent='Elige la intensidad de la lluvia'}
+function wxHideRainCats(){wxRainCatsOpen=false;$('wxRainCats').hidden=true;$('wxWheelMain').hidden=false;$('wxSub').textContent='Elige el clima (modo DIOS)'}
 
-function openWxWheel(){if(!godMode||wxWheelOpen||timePanelOpen)return;if(st!=='play'&&st!=='shop')return;wxWheelFrom=st;st='wxwheel';wxWheelOpen=true;$('wxWheel').hidden=false}
-function closeWxWheel(){if(!wxWheelOpen)return;wxWheelOpen=false;$('wxWheel').hidden=true;st=wxWheelFrom}
+function openWxWheel(){if(!godMode||wxWheelOpen||timePanelOpen)return;if(st!=='play'&&st!=='shop')return;wxWheelFrom=st;st='wxwheel';wxWheelOpen=true;wxHideRainCats();$('wxWheel').hidden=false}
+function closeWxWheel(){if(!wxWheelOpen)return;wxWheelOpen=false;wxHideRainCats();$('wxWheel').hidden=true;st=wxWheelFrom}
 function fmtHM(h,m){return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
 let timeFocus='h';
 function renderTimeDisplay(){$('timeDisplay').textContent=fmtHM(timeEditH,timeEditM);$('timeHBox').textContent=String(timeEditH).padStart(2,'0');$('timeMBox').textContent=String(timeEditM).padStart(2,'0');$('timeHBox').classList.toggle('focus',timeFocus==='h');$('timeMBox').classList.toggle('focus',timeFocus==='m')}

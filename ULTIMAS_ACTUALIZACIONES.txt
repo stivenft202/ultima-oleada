@@ -1,11 +1,25 @@
-2026-12-16 17:09:54
-- Fuera las plantas IA de jungla: vuelven las hierbitas anteriores de helecho y hoja ancha por código, como estaban antes
-- El suelo de jungla Hojarasca y raíces y la pradera Mate natural quedan igual; el mapa sigue fijo
+2026-12-19 10:22:47
+- Paso a producción todo lo probado desde el 16 de diciembre: esta es la versión vigente del juego, con el mapa fijo de siempre
+- Cocina nueva de 2x1 (acero x10, hierro x8, tablón x6): con E abro COCINAR ALIMENTOS, es automática e instantánea, con selector de receta y la comida sale recogible; 20 recetas para cocinar. Al moverla o colocarla se ve su sprite real con vista previa verde si cabe y roja si no cabe, y lo mismo en el lavabo, que además ya tiene iconos de DESMONTAR y MOVER con clic derecho y el trapo nuevo en LAVAR TRAPOS
+- 15 ingredientes nuevos y de dónde salen: 5 hongos recolectables en pantano y jungla, cajas de comida y de pescados, cangrejos con su mini IA en la playa, y comida al sacudir cactus, palmeras, panales y nidos, además de bayas
+- Reloj circular nuevo tipo pergamino, con engranaje y botón de mapa a la derecha y un solo icono para sol, luna, lluvia o nieve; tierrita decorativa solo en pradera y bosque, playas más anchas y desierto sin lunares
+- Personaje mejorado por código sin tocar sus capas, iconos de inventario nuevos (1A-5A) con carita dinámica según hambre, salud y radiación, descripciones del Excel para los 156 objetos y textos cortos de interfaz en letra pixel pequeña legible, con las descripciones largas en Oswald; «Arrastra para mover» en Oswald negrita naranja casi café
+- Las hordas aprenden en dificultad normal y difícil: desde el día 6 cambian de estrategia cada 3 días, sin carteles que lo avisen. Río y mar mejorados, puertas de perfil corregidas, horno sin el texto redundante y arreglos de E y puños; en supervivencia ya no hay dinero por ahora
+- Sonidos nuevos: whoosh de machete y cuchillos, hacha al aire y al golpear, y descartar suena a tirado a la caneca con rebote; cadáveres y cabezas de zombi actualizados y estandarizados, con sprites nuevos de mundo y de ruinas
+- Optimización World fases 1-4: empezar partida carga mucho más rápido, con el terreno fijo 850 precalculado y los árboles incrustados para que la miniatura al guardar funcione desde file://
+- En modo DIOS, clic izquierdo da 1 y clic derecho pide la cantidad; el tooltip marca hambre en verde, salud en rojo y radiación en amarillo
+- Verificación desde file:// sobre producción: arranca sin errores de consola, carga al 100 % y el menú principal se ve con la fecha de esta actualización abajo a la derecha
 
-2026-12-16 16:51:55
-- Plantas nuevas de jungla: helecho tropical, arbusto de hoja ancha, brotes jóvenes y enredadera con musgo mezclados en el terreno, cada planta con variante, espejo, tamaño y tinte distintos y balanceo suave con el viento; fuera las hierbitas de jungla anteriores
-- El mapa sigue fijo y la semilla solo mueve objetos, recursos y árboles
+2026-12-18 19:15:11
+- El texto «Arrastra para mover» del tooltip de caja/cofre va en Oswald negrita, naranja casi cafe, ya no en letra pixel
+- Verificacion verificar_arrastra_oswald.js desde file:// sin errores: tooltip de FRUTA LUNAR en cofre con Oswald 700 a 15,36 px y color naranja casi cafe. Captura arrastra_para_mover.png
 
-2026-12-16 16:30:29
-- Césped nuevo híbrido Pixelbolt + código: pradera Mate natural (oliva apagado, sin brillo plástico ni lunares verdes) y jungla Hojarasca y raíces (suelo café-verde de hojas caídas con raíces), texturas Pixelbolt mezcladas sobre el color continuo del terreno
-- El mapa sigue fijo: terreno y biomas en el mismo sitio, la semilla solo mueve objetos, recursos y árboles
+2026-12-18 18:57:25
+- Arreglo el papel blanco al mover la cocina: al moverla o colocarla se ve su sprite real de 2x1 con vista previa verde si cabe y roja si no cabe. Lo mismo en el lavabo al moverlo o colocarlo, con su sprite real en vez del rectangulo blanco
+- Lavabo colocado con iconos DESMONTAR y MOVER al dar clic derecho, como cocina, mesa y horno: desmontar me devuelve el objeto lavabo al inventario (con martillo, como la cocina) y mover lo reubica con su sprite en la vista previa
+- El icono de LAVAR TRAPOS sobre el lavabo ahora es el trapo nuevo del inventario, ya no el trapito dibujado por codigo
+- Quito el texto redundante de la ventana del horno sobre elegir cantidad y devolver de las ranuras
+- Todos los textos «Arrastra para mover» en naranja casi cafe y letra pixel pequena legible, para que se distingan de la descripcion
+- El tooltip de una receta en la ventana de cocina va encima de la receta actual, centrado y sin salirse de la pantalla, ya no a la derecha tapandola; solo baja si arriba no cabe
+- El cartelito tipo «INVENTARIO LLENO, DEBES DESCARTAR ALGO» queda como estaba, sin letra pixel; lo demas de la estandarizacion pixel sigue
+- Verificacion verificar_mover_cocina_lavabo.js desde file:// jugando con clics reales y sin errores: cocina y lavabo se mueven y recolocan, iconos del lavabo visibles, desmontar devuelve +1 lavabo, icono lavar con el trapo nuevo, tooltip de receta encima (borde inferior 119 frente a fila en 122) y horno sin el texto. Capturas mover_cocina_vista_previa.png, mover_lavabo_vista_previa.png, lavabo_lavar_trapos.png y cocina_tooltip_receta_arriba.png

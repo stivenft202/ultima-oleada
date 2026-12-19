@@ -53,10 +53,11 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .char-slot{width:var(--slot-96);height:var(--slot-64);padding:var(--sp-1)}
 .char-slot.wide{width:var(--slot-96)}
 .char-slot canvas{width:var(--icon-64);height:var(--slot-48)}
-.bar{width:calc(17.8 * var(--u));height:var(--sp-4);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset)}
-#hpb{background:linear-gradient(180deg,color-mix(in srgb,var(--hp-red) 88%,var(--parchment-light)),color-mix(in srgb,var(--hp-red) 82%,var(--brown-900)) 48%,color-mix(in srgb,var(--hp-red) 58%,var(--brown-900)))}
-#stb{background:linear-gradient(180deg,var(--gold-light),var(--warning) 48%,color-mix(in srgb,var(--warning) 68%,var(--brown-900)))}
-#hgb{background:linear-gradient(180deg,color-mix(in srgb,var(--success) 82%,var(--gold-light)),var(--success) 48%,color-mix(in srgb,var(--success) 52%,var(--brown-900)))}
+/* Barritas HUD con más contraste y achicadas 30 % (2026-12-17): carril casi negro café y rellenos vivos; espejo de hud.css */
+.bar{width:calc(12.46 * var(--u));height:calc(1.33 * var(--u));background:linear-gradient(180deg,#241407,#120a04);border:calc(.154 * var(--u)) solid #3a2410;box-shadow:inset 0 calc(.175 * var(--u)) calc(.245 * var(--u)) rgba(0,0,0,.75),0 0 0 calc(.084 * var(--u)) rgba(239,224,189,.35),0 calc(.175 * var(--u)) calc(.21 * var(--u)) rgba(0,0,0,.45)}
+#hpb{background:linear-gradient(180deg,#ff5a68,#e8122e 48%,#a30d24)}
+#stb{background:linear-gradient(180deg,#ffc44d,#f58a12 48%,#c05e06)}
+#hgb{background:linear-gradient(180deg,#6fe06a,#22b03c 48%,#137a28)}
 .label,.stat,.tr,#wname,#wammo,#dashCd{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:var(--ts-ui)}
 #wammo,#streak{color:var(--gold)}
 .tr canvas,#wammo canvas{width:var(--icon-16);height:var(--icon-16)}
@@ -65,14 +66,14 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .tooltip,#hbTip,#invTip{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-12);line-height:1.5;z-index:var(--z-tip)}
 .hb-tip-title{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold)}
 .hb-tip-desc{font-size:var(--fs-12);color:var(--cream)} /* tooltip ajustado al contenido (2026-12-12): descripción un paso menor, sin ventana gigante con vacío */
-.hb-tip-hands{display:block;font-size:var(--fs-12);color:#efe0bd} /* sin lowercase: «Dos manos»/«Una mano» con mayúscula, orden de Stiven */
+.hb-tip-hands{display:block;font-size:var(--fs-12);color:#efe0bd} /* sin lowercase: «Dos manos»/«Una mano» con mayúscula, */
 #sign{background:var(--parchment);color:var(--ink);border:calc(.22 * var(--u)) solid var(--brown-500);border-radius:calc(.7 * var(--u));padding:calc(.45 * var(--u)) calc(.9 * var(--u));font-size:var(--fs-12);box-shadow:var(--shadow-pixel)} /* cartel pequeño de un renglón (2026-12-12) */
 .toast,#toast{font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);text-shadow:var(--ts-ui);z-index:var(--z-toast)}
 /* Aviso de primera oleada: cartel oscuro centrado en mitad de pantalla */
 #waveIntro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:var(--z-toast);max-width:92%;padding:var(--sp-4) var(--sp-6);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-4) solid var(--gold-dark);box-shadow:var(--shadow-pixel),inset 0 0 0 var(--bw-2) var(--brown-500);font-family:var(--font-pixel);font-size:var(--fs-16);line-height:1.6;text-align:center;text-shadow:none;pointer-events:none;opacity:0;white-space:nowrap;transition:opacity .45s ease,transform .45s ease}
 #waveIntro.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 /* Con el inventario abierto, el aviso de negación va en panel oscuro bajo la barra rápida. */
-/* Negaciones con inventario abierto: panel oscuro (imagen 2 de Stiven) DEBAJO de la barra de acceso rápido */
+/* Negaciones con inventario abierto: panel oscuro (imagen 2 de referencia) DEBAJO de la barra de acceso rápido */
 #wrap:has(#inventory:not([hidden])) #toast{top:auto;bottom:calc(.45 * var(--u));left:50%;transform:translateX(-50%);width:max-content;max-width:92%;font-size:var(--fs-12);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-shadow:none;white-space:nowrap}
 #wrap:has(#inventory:not([hidden])) #toast:empty{display:none}
 .tabs,.inv-tab,.ctrl-tab{border-radius:var(--r-0)}
@@ -199,7 +200,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #styleguide .toast{display:inline-block;background:var(--gold);color:var(--ink);text-shadow:none;border:var(--bw-2) solid var(--brown-500);padding:var(--sp-2) var(--sp-3);line-height:1.6}
 .sg-icons canvas{width:var(--icon-64)}
 
-/* Correcciones 2026-12-02 (capturas de Stiven) */
+/* Correcciones 2026-12-02  */
 /* 1. Ventanas del menú principal a pantalla completa: sin terreno ni HUD detrás */
 #options,#controls,#help,#biome{inset:0}
 /* 3. Cartelito propio del juego para Ordenar/Agrupar (sin tooltip de Windows) */
@@ -223,12 +224,12 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 /* Barra DIOS superior: botones pequeños con clic, sin teclas F */
 #godBar{position:absolute;top:calc(1 * var(--u));left:50%;transform:translateX(-50%);z-index:16;pointer-events:auto}
 #godBar[hidden]{display:none}
-#godBarGrid{display:grid;grid-template-columns:repeat(6,calc(4.4 * var(--u)));gap:calc(.4 * var(--u))}
-.god-btn{width:calc(4.4 * var(--u));height:calc(3.8 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-16);color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
+#godBarGrid{display:grid;grid-template-columns:repeat(6,calc(3.7 * var(--u)));gap:calc(.35 * var(--u))}
+.god-btn{position:relative;width:calc(3.7 * var(--u));height:calc(3.5 * var(--u));min-width:0;padding:0;font-family:var(--font-pixel);font-size:var(--fs-16);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
 .god-btn:hover{border-color:var(--gold);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 .god-btn:active{background:var(--gold-dark);color:var(--ink)}
 .god-btn.on{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink);border-color:var(--gold-dark)}
-#godBar.collapsed #godBarGrid{grid-template-columns:calc(4.4 * var(--u))}
+#godBar.collapsed #godBarGrid{grid-template-columns:calc(3.7 * var(--u))}
 #godBar.collapsed .god-btn:not([data-god="0"]){display:none}
 #godBarTip{position:absolute;top:calc(100% + calc(.5 * var(--u)));left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel);padding:var(--sp-1) var(--sp-2);font-family:var(--font-desc);font-size:var(--fs-12);white-space:nowrap;pointer-events:none;text-shadow:none}
 /* Rueda del clima y panel de hora pequeños: se ve el terreno alrededor */
@@ -259,12 +260,11 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
    muestras) sigue ganando; solo los huecos sin regla pasan a default. */
 :where(.ov,.ov *,#inventory,#inventory *,#godInv,#godInv *,#godTp,#godTp *,#chestInv,#chestInv *){cursor:default}
 .ov input[type="text"]{cursor:text}
-/* REGLA X DE CIERRE (Stiven 2026-12-08, va al final porque este archivo
-   carga último): toda X redonda de ventana va en la esquina superior
+/* REGLA X DE CIERRE: toda X redonda de ventana va en la esquina superior
    derecha, mitad afuera y mitad adentro, café oscuro. */
 #invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#paintClose,#sleepClose,#godTpClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #mmWrap #mmToggle{top:calc(-2.4 * var(--u));right:calc(-2.4 * var(--u));width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));background:var(--brown-900);color:var(--cream);border:calc(.15 * var(--u)) solid var(--gold-dark)}
-/* Cartelitos elegidos por Stiven (2026-12-10): descartar pergamino (op.2)
+/* Cartelitos que elegí (2026-12-10): descartar pergamino (op.2)
    y equipar/descartar/agrupar madera (op.6), compactos: el ancho lo manda
    el texto más largo, sin sobrar. Letra como la de las ranuras del
    inventario (Oswald semibold, sin sombra). */
@@ -282,6 +282,68 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #discardPopCancel:hover,#discardPopCancel.sel,#discardPopUnequip:hover{background:color-mix(in srgb,var(--parchment-dark) 65%,transparent);color:var(--ink);box-shadow:none}
 #discardPopX{top:calc(-1.15 * var(--u));right:calc(-1.15 * var(--u));width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));font-family:var(--font-desc);font-size:var(--fs-12);background:var(--brown-900);border:calc(.18 * var(--u)) solid var(--gold-dark);color:var(--cream)}
 #discardPopX:hover,#discardPopX:focus-visible{background:var(--brown-700);color:var(--cream)}
-#invCtx{width:max-content;min-width:0;max-width:92%;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold);box-shadow:var(--shadow-pixel)}
-#invCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-12);line-height:1.15;letter-spacing:calc(.03 * var(--u));color:var(--cream);background:none;padding:calc(.4 * var(--u)) calc(.8 * var(--u));text-align:left;white-space:nowrap}
-#invCtx button:hover{background:var(--brown-500);color:var(--cream)}
+/* Menu contextual de inventario/ranuras en pergamino, como el cartel
+   DESCARTAR: fondo crema, texto cafe, letra pixel art y la opcion
+   bajo el cursor en cafe oscuro con texto crema. */
+#invCtx,#charCtx{width:max-content;min-width:0;max-width:92%;background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));color:var(--ink);border:calc(.18 * var(--u)) solid var(--gold-dark);box-shadow:var(--shadow-pixel),inset 0 0 0 calc(.12 * var(--u)) var(--brown-500)}
+#invCtx button,#charCtx button{font-family:var(--font-pixel);font-size:var(--fs-12);line-height:1.3;color:var(--ink);background:none;padding:calc(.45 * var(--u)) calc(.8 * var(--u));text-align:left;white-space:nowrap;text-shadow:none}
+#invCtx button:hover,#charCtx button:hover{background:var(--brown-700);color:var(--cream)}
+/* Ventanas DIOS arrastrables (pruebas 2026-12-16): mano de agarre en el
+   título y las zonas libres; los botones conservan su cursor de clic. */
+#timePanel,#wxWheel,#godTp,#godBar,#timePanel h1,#wxWheel h1,#wxWheel small,#godTpTitle{cursor:grab}
+#timePanel:active,#wxWheel:active,#godTp:active,#godBar:active{cursor:grabbing}
+
+/* Botones DIOS con icono (pruebas 2026-12-17): numero arriba e icono
+   alusivo de fondo, legible en pequeno sin tapar el numero. */
+.god-num{position:relative;z-index:1;font-size:calc(1.15 * var(--u));line-height:1.25;text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.god-ico{width:calc(2.1 * var(--u));height:calc(2.1 * var(--u));margin-top:calc(-.15 * var(--u));opacity:.92;pointer-events:none}
+.god-btn.on .god-num{text-shadow:none}
+
+/* Cartel DESCARTAR pergamino clasico: crema, borde dorado, texto cafe,
+   papelera arriba y cantidad con dos flechitas doradas. Lo dejo al 45 %
+   del tamano anterior, con todos sus textos en la misma letra pixel y
+   el boton principal en cafe oscuro al pasar el mouse. */
+#wrap #discardPop{width:calc(11.25 * var(--u));min-width:calc(11.25 * var(--u));max-width:92%;padding:calc(.47 * var(--u)) calc(.56 * var(--u)) calc(.38 * var(--u));gap:calc(.25 * var(--u));align-items:stretch;background:radial-gradient(circle at 18% 12%,var(--parchment-light) 0,transparent 46%),linear-gradient(180deg,var(--parchment-light),var(--parchment) 58%,var(--parchment-dark));color:var(--ink);border:calc(.15 * var(--u)) solid var(--gold-dark);border-radius:calc(.2 * var(--u));box-shadow:0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--brown-900) 55%,transparent),inset 0 0 0 calc(.07 * var(--u)) var(--parchment-light),inset 0 0 0 calc(.14 * var(--u)) color-mix(in srgb,var(--gold-dark) 72%,transparent);font-family:var(--font-pixel);letter-spacing:0}
+#wrap #discardPopHead{display:flex;align-items:center;justify-content:center;width:100%;gap:0;border-bottom:calc(.06 * var(--u)) solid color-mix(in srgb,var(--gold-dark) 58%,transparent);padding:0 0 calc(.29 * var(--u))}
+#wrap #discardPopOk{display:flex;align-items:center;justify-content:center;gap:calc(.38 * var(--u));width:100%;min-width:0;padding:calc(.18 * var(--u)) calc(.18 * var(--u));background:none;border:0;box-shadow:none;color:var(--ink);font-family:var(--font-pixel);font-size:calc(.74 * var(--u));font-weight:700;line-height:1.15;letter-spacing:calc(.02 * var(--u));cursor:pointer;filter:none}
+#wrap #discardPopOk:hover,#wrap #discardPopOk:focus-visible{background:var(--brown-700);color:var(--cream);box-shadow:inset 0 0 0 calc(.06 * var(--u)) var(--gold-dark)}
+#wrap #discardPopOk:hover .discard-trash,#wrap #discardPopOk:focus-visible .discard-trash{stroke:var(--cream)}
+#wrap .discard-trash{width:calc(1.15 * var(--u));height:calc(1.15 * var(--u));flex:0 0 auto;fill:none;stroke:var(--brown-500);stroke-width:2.15;stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(calc(.04 * var(--u)) calc(.04 * var(--u)) 0 color-mix(in srgb,var(--gold-dark) 55%,transparent))}
+#wrap #discardPopName{font-family:var(--font-pixel);font-size:calc(.56 * var(--u));font-weight:700;line-height:1.35;color:var(--brown-500);text-align:center;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere}
+#wrap #discardPopQtyRow{display:flex;align-items:center;justify-content:center;gap:calc(.52 * var(--u));width:100%}
+#wrap #discardPopQtyRow .opt-btn{display:flex;align-items:center;justify-content:center;width:calc(1.42 * var(--u));height:calc(1.42 * var(--u));min-width:0;padding:0;background:none;border:0;box-shadow:none;color:var(--gold-dark);font-family:var(--font-pixel);font-size:calc(.97 * var(--u));line-height:1;cursor:pointer;-webkit-text-stroke:calc(.04 * var(--u)) var(--ink);text-shadow:none}
+#wrap #discardPopQtyRow .opt-btn:hover,#wrap #discardPopQtyRow .opt-btn:focus-visible{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--gold);box-shadow:inset 0 0 0 calc(.06 * var(--u)) color-mix(in srgb,var(--gold-dark) 60%,transparent)}
+#wrap #discardPopQty{display:flex;align-items:center;justify-content:center;min-width:calc(2.88 * var(--u));height:calc(1.55 * var(--u));padding:0 calc(.32 * var(--u));background:color-mix(in srgb,var(--parchment-light) 78%,var(--parchment));border:calc(.08 * var(--u)) solid var(--gold-dark);box-shadow:inset 0 0 0 calc(.05 * var(--u)) color-mix(in srgb,var(--parchment-dark) 58%,transparent);color:var(--ink);font-family:var(--font-pixel);font-size:calc(.74 * var(--u));font-weight:700;line-height:1;text-align:center}
+#wrap #discardPopActions{display:flex;gap:calc(.29 * var(--u));width:100%}
+#wrap #discardPopCancel,#wrap #discardPopUnequip{flex:1;width:auto;min-width:0;padding:calc(.24 * var(--u)) calc(.2 * var(--u));background:color-mix(in srgb,var(--parchment-dark) 38%,transparent);border:calc(.06 * var(--u)) solid color-mix(in srgb,var(--gold-dark) 58%,transparent);box-shadow:none;color:var(--ink);font-family:var(--font-pixel);font-size:calc(.5 * var(--u));font-weight:700;line-height:1.25;letter-spacing:0;cursor:pointer;filter:none;white-space:normal}
+#wrap #discardPopCancel:hover,#wrap #discardPopCancel.sel,#wrap #discardPopUnequip:hover{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 calc(.06 * var(--u)) var(--gold-dark)}
+#wrap #discardPopX{top:calc(-.52 * var(--u));right:calc(-.52 * var(--u));width:calc(1.04 * var(--u));height:calc(1.04 * var(--u));min-width:0;padding:0;background:var(--brown-900);border:calc(.08 * var(--u)) solid var(--gold-dark);border-radius:50%;color:var(--cream);font-family:var(--font-pixel);font-size:calc(.5 * var(--u));line-height:1;cursor:pointer}
+
+/* Numeritos de curacion en tooltips: hambre verde, salud rojo y
+   radiacion amarillo, en negrita sobre el pergamino. */
+.hb-tip-desc .tip-hambre{color:#238636;font-weight:800}
+.hb-tip-desc .tip-salud{color:#c62828;font-weight:800}
+.hb-tip-desc .tip-radiacion{color:#c58a00;font-weight:800}
+
+/* Estandarizo los textos cortos de interfaz a letra pixel pequeña pero
+   legible: tooltips de botones, menús, carteles y etiquetas cortas.
+   Las descripciones largas se quedan en Oswald porque en pixel se
+   leerían peor: descripción de objetos, tienda, libro, ayuda larga de
+   ajustes y textos largos de menú. */
+#invTools button[data-tip]:hover::after,#godBarTip,
+#gearBtn[data-tip]:hover::after,#mapBtn[data-tip]:hover::after,
+#mmToggle[data-tip]:hover::after,#mmZoom button[data-tip]:hover::after,
+#camZoom button[data-tip]:hover::after,.cc-random-name[data-tip]:hover::after,
+.storage-menu-tip,#chestFullTip,#safeTip,
+#splitMenu button,.ss-recent-badge,#bigMapLegend,
+.paint-swatch span,#hbTip{
+  font-family:var(--font-pixel);font-size:calc(.85 * var(--u));
+  font-weight:400;line-height:1.55;letter-spacing:0}
+/* El cartelito tipo «INVENTARIO LLENO» queda como estaba, sin pixel. */
+#chestHint,#safeHint,#storageHint,.sleep-hint{
+  font-family:var(--font-pixel);font-size:calc(.8 * var(--u));
+  font-weight:400;line-height:1.65;letter-spacing:0}
+
+/* «Arrastra para mover» en Oswald negrita, naranja casi café, para
+   que se distinga de la descripción sin usar la letra pixel. */
+#storageTip .storage-tip-hint{color:color-mix(in srgb,var(--warning) 72%,var(--brown-500));opacity:1;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);line-height:1.35}

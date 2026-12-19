@@ -1,7 +1,6 @@
 /* respawn.js — Respawn: tabla única por recurso y dificultad, reloj común y revisiones de minas, montoncitos y rebrote de árboles.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-/* RESPAWN — libro único de reglas de reaparición (orden de Stiven
-   2026-12-14). Aquí viven la tabla completa por recurso y dificultad,
+/* RESPAWN — libro único de reglas de reaparición. Aquí viven la tabla completa por recurso y dificultad,
    el reloj común y las revisiones de minas, montoncitos y rebrote de
    árboles. La generación de nodos sigue en world.js, el dibujo en
    renderer.js, las acciones de recoger/picar/talar en sus sistemas y
@@ -34,7 +33,7 @@ const RESPAWN_MIN={
   cemento:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
   yesca:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
   fibra:{FACIL:1440,NORMAL:1440,DIFICIL:1440},
-  paloMadera:{FACIL:1440,NORMAL:1440,DIFICIL:1440}},
+  paloMadera:{FACIL:1440,NORMAL:1440,DIFICIL:1440},baya:{FACIL:1440,NORMAL:1440,DIFICIL:1440},hongo:{FACIL:1440,NORMAL:1440,DIFICIL:1440},miel:{FACIL:2880,NORMAL:2880,DIFICIL:2880},huevo:{FACIL:2880,NORMAL:2880,DIFICIL:2880},ave:{FACIL:1440,NORMAL:1440,DIFICIL:1440},broteBambu:{FACIL:1440,NORMAL:1440,DIFICIL:1440},frutoCactus:{FACIL:1440,NORMAL:1440,DIFICIL:1440},cangrejo:{FACIL:1440,NORMAL:1440,DIFICIL:1440},pescadoMar:{FACIL:1440,NORMAL:1440,DIFICIL:1440},pescadoDulce:{FACIL:1440,NORMAL:1440,DIFICIL:1440},lechuga:{FACIL:1440,NORMAL:1440,DIFICIL:1440},tomate:{FACIL:1440,NORMAL:1440,DIFICIL:1440},zanahoria:{FACIL:1440,NORMAL:1440,DIFICIL:1440},hongoTronco:{FACIL:1440,NORMAL:1440,DIFICIL:1440},hongoAzul:{FACIL:1440,NORMAL:1440,DIFICIL:1440},hongoCoral:{FACIL:1440,NORMAL:1440,DIFICIL:1440},hongoVelo:{FACIL:1440,NORMAL:1440,DIFICIL:1440},arbustoBaya:{FACIL:1440,NORMAL:1440,DIFICIL:1440},cajaComida:{FACIL:2880,NORMAL:2880,DIFICIL:2880},cajaPescados:{FACIL:2880,NORMAL:2880,DIFICIL:2880},cangrejoMuerto:{FACIL:1440,NORMAL:1440,DIFICIL:1440}}, /* hongos nuevos como el silvestre; arbusto como fruto; cajas como contenedor renovable (2 días, como miel/huevo); cangrejo muerto como cangrejo */
  cueva:{
   piedra:{FACIL:720,NORMAL:720,DIFICIL:1440},
   arena:{FACIL:720,NORMAL:1440,DIFICIL:1440},
@@ -123,7 +122,7 @@ function respawnMineTick(){
 /* ---------- Árboles talados ---------- */
 /* Con resina (pino, ciprés, mezquite, álamo, abedul) o resto: en el
    formulario vigente ambos tardan lo mismo, pero quedan separados
-   por si Stiven los diferencia después. */
+   por si los diferencio después. */
 function respawnTreeMinutes(tx,ty,st){
  const sp=(typeof treeSpeciesOfState==='function')
    ?treeSpeciesOfState(tx,ty,st)

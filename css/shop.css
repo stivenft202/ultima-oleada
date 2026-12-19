@@ -136,8 +136,7 @@
 #shop #shItems .shop-card .nm,#shop #shArmor .shop-card .nm,#shop #shUpg .shop-card .nm{grid-column:2;grid-row:1;text-align:left;font-family:var(--font-desc);font-weight:600;font-size:var(--fs-24);color:var(--parchment-light);text-shadow:calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900);white-space:nowrap}
 #shop #shItems .shop-card .ds,#shop #shArmor .shop-card .ds,#shop #shUpg .shop-card .ds{display:block;grid-column:2;grid-row:2;text-align:left;font-family:var(--font-desc);font-weight:500;font-size:var(--fs-12);color:var(--skin);text-shadow:calc(.1 * var(--u)) calc(.1 * var(--u)) 0 var(--brown-900);white-space:nowrap}
 #shop #shItems .shop-card .pr,#shop #shArmor .shop-card .pr,#shop #shUpg .shop-card .pr{grid-column:3;grid-row:1/3;align-self:center;position:static;background:transparent;border:0;color:var(--gold-light);font-family:var(--font-desc);font-weight:700;font-size:var(--fs-24);padding:0;margin-left:0;text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900);white-space:nowrap}
-/* GOD MODE: insignia arriba a la derecha del panel (pedido de Stiven
-   2026-11-22: abajo a la derecha tapaba la fila 6, BOTIQUÍN COMPLETO).
+/* GOD MODE: insignia arriba a la derecha del panel (abajo a la derecha tapaba la fila 6, BOTIQUÍN COMPLETO).
    Misma columna que antes (left calc(71.5 * var(--u)), a la derecha de las filas); solo
    cambia la altura. No tapa el título (centrado), las calaveras (a la
    altura del título, más abajo) ni el letrero #shNoMoney (centrado). */
@@ -150,7 +149,7 @@
 #shop #nextWave{position:static;left:auto;top:auto;width:100%;height:auto;margin-top:calc(1.5 * var(--u));background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-dark) 100%);border:calc(.25 * var(--u)) solid var(--brown-300);box-shadow:inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 67%,transparent),inset 0 calc(-.25 * var(--u)) 0 color-mix(in srgb,var(--brown-300) 40%,transparent),0 calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent);color:var(--brown-700);text-shadow:0 calc(.1 * var(--u)) 0 var(--gold-light);font-family:var(--font-desc);font-weight:700;font-size:var(--fs-24);padding:calc(1.1 * var(--u)) calc(2 * var(--u));display:flex;align-items:center;justify-content:center;white-space:nowrap}
 #shop #nextWave:hover{filter:brightness(1.12)}
 #shop #shMsg{position:static;left:auto;top:auto;bottom:auto;transform:none;width:auto;margin-top:calc(1 * var(--u));font-family:var(--font-desc);font-weight:500;font-size:var(--fs-16);white-space:normal}
-/* Letrero rojo de dinero insuficiente (pedido de Stiven 2026-11-22): va ARRIBA
+/* Letrero rojo de dinero insuficiente: va ARRIBA
    de la tienda, por encima del título TIENDA, dentro del panel (.sh-panel es
    position:relative). Rojo fuerte con contorno oscuro, como los demás avisos
    del juego. Se muestra 2 segundos desde buyShop/buyUpg (shNoMoneyShow) y se
@@ -224,7 +223,7 @@
    está abierta, y vuelve sola al cerrarla. Mismo patrón :has() que el toast. */
 #wrap:has(#shop:not([hidden])) #hotbar{display:none}
 /* ---------- v2026-11-22d: MARCO FIJO, SOLO LOS ITEMS HACEN SCROLL ---------- */
-/* Pedido de Stiven 2026-11-22: el marco, el fondo, la palabra TIENDA y las
+/* Pedido de el marco, el fondo, la palabra TIENDA y las
    decoraciones de arriba quedan FIJOS; solo el interior de items hace
    scroll, y la barra va al final del ancho de los items (no en el borde
    derecho de la pantalla). Antes toda la tienda hacía scroll en el overlay
@@ -235,9 +234,8 @@
    #shInfo, TUS COMPRAS y el letrero #shNoMoney; el área interior
    (.sh-scroll, de 22.2 a 48.5 cqw) lleva TODOS los items (#shItems, #shArmor,
    #shUpg y SIGUIENTE OLEADA al final, como manda D1) con su propio scroll.
-   v2026-11-22e: SIGUIENTE OLEADA ya NO va dentro del scroll (pedido de
-   Stiven: el botón debe verse siempre, fijo abajo). El botón es hijo directo
-   de .sh-panel, absoluto, con su parte inferior a 7.75 cqw del borde inferior
+   v2026-11-22e: SIGUIENTE OLEADA ya NO va dentro del scroll (el botón debe verse siempre, fijo abajo). El botón es hijo directo
+   de.sh-panel, absoluto, con su parte inferior a 7.75 cqw del borde inferior
    (justo encima del borde inferior del marco, de 7.74 cqw): su alto medido es
    6.68 cqw, así que ocupa de 41.82 a 48.5 cqw. El área de scroll se achica a
    18.62 cqw de alto (de 22.2 a 40.82 cqw) para que los items no se deslicen
@@ -248,7 +246,7 @@
    13 cqw dentro del panel, igual que las filas. El borde inferior del marco
    (.sh-wrap::after, shop-bottom.jpg) va fijo abajo, absoluto, tras el área
    de scroll: nada se esconde detrás de él. El fondo de madera (tira
-   repeat-y del .sh-wrap) sigue detrás del área que hace scroll. */
+   repeat-y del.sh-wrap) sigue detrás del área que hace scroll. */
 #shop.ov{overflow:hidden}
 #shop .sh-wrap{height:calc(56.25 * var(--u))}
 #shop .sh-wrap::after{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}

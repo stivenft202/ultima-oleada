@@ -14,7 +14,11 @@ const _paFree=[];function paNew(x,y,vx,vy,l,c,s,k){const p=_paFree.pop()||{};p.x
 function blood(x,y,vx,vy,n,chunk){if(!gore)n=Math.ceil(n/3);n=Math.max(1,Math.round(n*fxQ));for(let i=0;i<n&&Pa.length<350*fxQ;i++){const a=rnd()*6.28,s=rr(20,120);Pa.push(paNew(x,y,vx*.4+Math.cos(a)*s,vy*.4+Math.sin(a)*s,rr(.2,.55),i%3?'#8a1020':'#5e0a14',2))}
  if(chunk&&gore)for(const c of ['#8fa87a','#8a1020','#4b5d6a','#8fa87a'])Pa.push({x,y:y-8,vx:vx*.3+rr(-90,90),vy:vy*.3+rr(-120,40),l:rr(.35,.6),c,s:4})}
 /* Objetos que caen al suelo (vida, munición, dinero). */
-function dropPickup(x,y,crate){const q=Math.random();Pk.push({x,y,kind:crate&&q>=.82?'coffee':q<.4?'hp':q<.7?'ammo':'money'})}
+function dropPickup(x,y,crate){const q=Math.random();let kind=crate&&q>=.82?'coffee':q<.4?'hp':q<.7?'ammo':'money';
+ /* En supervivencia no hay dinero: ese hueco del sorteo cae como
+    municion. En oleadas sigue cayendo dinero como siempre. */
+ if(kind==='money'&&typeof gameMode!=='undefined'&&gameMode==='supervivencia')kind='ammo';
+ Pk.push({x,y,kind:kind})}
 function barrelBoom(tx,ty){const x=tx*T+16,y=ty*T+16;M[ty][tx]=0;paintTile(tx,ty);
  for(const z of Z){if(!z.dead&&Math.hypot(z.x-x,z.y-y)<80){sGrowlHurt(z.t);const d=Math.hypot(z.x-x,z.y-y);z.hp-=120;dmgNum(z.x,z.y-12,120,z);z.f=.15;if(z.hp<=0){z.dead=1;z.lastW=1;z.kb={vx:(z.x-x)*3,vy:(z.y-y)*3}}else if(d<40)tryDismemberZombie(z,1,true);else tryDismemberZombie(z,1,false)}}
  /* El jugador también puede ser desmembrado por la explosión: muy raro,

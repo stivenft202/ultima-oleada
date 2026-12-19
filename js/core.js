@@ -1,12 +1,12 @@
 /* core.js — Constantes, canvas y utilidades base. Define los globales de arranque que usa todo lo demás.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 const $=id=>document.getElementById(id),cv=$('c'),T=32;
-/* ÚLTIMA VERSIÓN (regla de Stiven 2026-12-08, corregida 16:02): en CADA
+/* ÚLTIMA VERSIÓN: en CADA
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-16 17:09';
-/* Tooltip de ítem sin tapar cursor ni icono (Stiven 2026-12-14): se
+const LAST_UPDATE_TEXT='2026-12-19 10:22';
+/* Tooltip de ítem sin tapar cursor ni icono: se
    coloca a la DERECHA del icono (o a la izquierda si no cabe en la
    ventana), nunca encima; el texto va justificado por CSS y el cartel
    es más angosto para que las palabras bajen de renglón. */
@@ -34,7 +34,7 @@ let MW=84,MH=64,VW=640,VH=360;
    reinicia el estado del contexto). presentGame() solo vuelca. */
 const TONE_FILTER='saturate(1.5) contrast(1.07) brightness(1.04)';
 function applyToneFilter(){try{if(typeof VX==='undefined'||!VX)return;const sat=(typeof toneSat!=='undefined')?toneSat:true;VX.filter=sat?TONE_FILTER:'none'}catch(e){}}
-/* Zoom de cámara (orden de Stiven 2026-12-08): botones + y − encima del
+/* Zoom de cámara: botones + y − encima del
    minimapa, 4 pasos para acercar y 4 para alejar desde el zoom normal.
    Se implementa cambiando el tamaño de vista VW/VH: como el cursor se
    convierte con VW/VH y todo el mundo se dibuja en coordenadas de vista,

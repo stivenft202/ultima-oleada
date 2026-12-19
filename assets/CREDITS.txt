@@ -107,3 +107,24 @@ Licencia: Creative Commons 0 (CC0), verificada el 2026-12-15.
 Grabación real de desplegar un mapa de papel; 1,422 s completos,
 volumen -3 dB y fade-out de 0,10 s, desde la vista previa de
 Freesound (assets/audio/sounds/mapa_abrir.ogg).
+
+Lanzar granada verde (2026-12-17, candidato 4 elegido por Stiven):
+"Grenade Throw" de ryanconway (Freesound 161622),
+https://freesound.org/people/ryanconway/sounds/161622/
+Licencia: Creative Commons Attribution 4.0 (CC BY 4.0), credito
+obligatorio: "Grenade Throw" by ryanconway, Freesound, CC BY 4.0.
+Grabacion real (pin + lanzamiento); recorte 0-1,05 s antes de la
+explosion del original, fundido de salida, desde la vista previa HQ
+de Freesound (assets/audio/sounds/granada_lanzar.ogg).
+
+Cocina, abrir con E (2026-12-18):
+"pot-lid" de BogumilaMerc (Freesound 835823),
+https://freesound.org/people/BogumilaMerc/sounds/835823/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-18.
+Grabacion real de tapa de olla metalica al colocarla/levantarla;
+recorte de 1,000 s desde la vista previa HQ de Freesound
+(assets/audio/sounds/cocina_olla.ogg).
+
+Hacha de combate al aire (2026-12-18): hacha_swing.ogg, sonido que
+Stiven dejo en la carpeta sounds de Drive; suena solo si el hachazo
+no golpea enemigo, cangrejo ni arbol.

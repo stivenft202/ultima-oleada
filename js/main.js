@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0, _loopErrT=0;function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;if(!(typeof bigMapOpen!=='undefined'&&bigMapOpen))pad();if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen))upd(d);else{ /* mapa abierto = pausa real: no corren zombis, reloj ni hambre (2026-12-15) */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
+let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;if(!(typeof bigMapOpen!=='undefined'&&bigMapOpen))pad();if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* mapa o ventanita DIOS abierta = pausa real: no corren zombis, reloj ni hambre (2026-12-15) */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
 /* FPS (INSERT): contador barato; el texto solo se escribe si está visible y cambió. */
 let showFPS=false,_fpsN=0,_fpsT=0,_fpsVal=0,_fpsShown=-1;
 function fpsTick(t){if(!_fpsT)_fpsT=t;_fpsN++;const el=t-_fpsT;if(el>=500){_fpsVal=Math.round(_fpsN*1000/el);_fpsN=0;_fpsT=t;if(showFPS&&_fpsVal!==_fpsShown){_fpsShown=_fpsVal;const e=document.getElementById('fpsTxt');if(e)e.textContent=_fpsVal+' FPS'}}}
@@ -20,10 +20,13 @@ $('seedInput').addEventListener('keydown',e=>e.stopPropagation());
 $('seedInput').addEventListener('keyup',e=>e.stopPropagation());
 let selMode='supervivencia';function selectMode(m){selMode=m;$('modeWaves').classList.toggle('sel',m==='oleadas');$('modeSurv').classList.toggle('sel',m==='supervivencia')}$('modeWaves').onclick=()=>{ac();sClick();selectMode('oleadas')};$('modeSurv').onclick=()=>{ac();sClick();selectMode('supervivencia')};drawModeCards();$('biomeStart').onclick=()=>{ac();if(selMode==='supervivencia')startCineIntro(menuSeed());else startWorldAsync(menuSeed(),'aleatorio',selMode)};
 $('biomeBack').onclick=()=>{$('biome').hidden=true;$('menu').hidden=false};
-$('gearImg').src=ITEM_ART_SRC&&ITEM_ART_SRC.engranaje?ITEM_ART_SRC.engranaje:'';$('gearBtn').onclick=()=>{if(typeof pause==='function')pause()};drawMiniIcon($('hpIco'),'heart');drawMiniIcon($('stIco'),'bolt');drawMiniIcon($('hgIco'),'chicken');drawMiniIcon($('radIco'),'bolt');drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');
+$('gearImg').src=ITEM_ART_SRC&&ITEM_ART_SRC.engranaje?ITEM_ART_SRC.engranaje:'';$('gearBtn').onclick=()=>{if(typeof pause==='function')pause()};/* Iconos de barritas: imágenes IA pixel art con fondo transparente
+   (assets/items/hud_*.png, 2026-12-17), ya no canvas 16x16. */drawMiniIcon($('klIco'),'skull');drawMiniIcon($('mnIco'),'money');drawMiniIcon($('zcIco'),'zombie');drawMiniIcon($('shIco'),'money');drawMiniIcon($('wammoIco'),'bullet');drawMiniIcon($('wxIcoSun'),'sun');drawMiniIcon($('wxIcoRain'),'rain');drawMiniIcon($('wxIcoSnow'),'snow');for(let i=0;i<4;i++)drawMiniIcon($('wxIcoRain'+i),'rain'+i);
 $('clockBtn').onclick=()=>setClockVisible(!clockVisible);
 $('wxSun').onclick=()=>{setWeather('sunny');closeWxWheel()};
-$('wxRain').onclick=()=>{setWeather('rain');closeWxWheel()};
+$('wxRain').onclick=()=>wxShowRainCats();/* clic en LLUVIA: salen las 4 intensidades */
+document.querySelectorAll('.wx-cat-btn').forEach(b=>{b.onclick=()=>{setWeather('rain',+b.dataset.cat);closeWxWheel()}});
+$('wxRainBack').onclick=()=>wxHideRainCats();
 $('wxSnow').onclick=()=>{setWeather('snow');closeWxWheel()};
 $('timeHUp').onclick=()=>{timeFocus='h';timeAdjH(1)};
 $('timeHDown').onclick=()=>{timeFocus='h';timeAdjH(-1)};
@@ -190,17 +193,23 @@ function startWorldAsync(seed,biome,mode){
  if(el){el.hidden=false;el.style.display='flex'}
  setP(5);
  if(typeof window!=='undefined')window.__worldGenLog={shownAt:performance.now(),genAt:null,doneAt:null};
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  setP(35);
-  setTimeout(()=>{
-   if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.genAt=performance.now();
-   try{newGame(seed,biome,mode,{charCreate:true});openCharCreate(true)}
-   finally{
-    setP(100);
-    if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.doneAt=performance.now();
-    setTimeout(()=>{if(el){el.hidden=true;el.style.display='none'}_worldGenBusy=false},180);
-   }
-  },30);
+ requestAnimationFrame(()=>requestAnimationFrame(async ()=>{
+  /* Barrita por pasos reales (fase 3, 2026-12-17): el mundo se
+     genera por etapas con respiros y el porcentaje es el de la
+     etapa terminada, no un 35% fijo hasta el final. El modo y el
+     bioma se fijan antes porque buildMap los usa (cuevas/perfil);
+     newGame con mapReady no regenera el mapa. */
+  gameMode=mode||'oleadas';if(gameMode==='supervivencia')biome='playa';
+  startBiomeKey=biome||'aleatorio';
+  if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.genAt=performance.now();
+  try{
+   await buildMapAsync(seed,850,p=>setP(Math.round(5+p*0.9)));
+   newGame(seed,biome,mode,{charCreate:true,mapReady:true});openCharCreate(true);
+  }finally{
+   setP(100);
+   if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.doneAt=performance.now();
+   setTimeout(()=>{if(el){el.hidden=true;el.style.display='none'}_worldGenBusy=false},180);
+  }
  }));
 }
 function startCineIntro(seed){
@@ -261,10 +270,10 @@ function endCineIntro(skipped){
    suave. Es un elemento DOM proyectado cada frame desde el mundo a
    pantalla (camX/camY/VW/VH, así sigue el zoom de cámara). Se oculta
    al alejarse, al abrir cualquier menú (regla de la casa) y en modos
-   de colocar/construir. El buscador espeja tryInteract (data.js):
-   mesa, lavabo, cama, troncos, recolección superficie/cueva, fruta,
-   y tiles INTERACTABLES (cofres, llave, cristal, puertas, escaleras
-   de cueva/mina, botín de ruinas, caja fuerte, maletín, nota). */
+   de colocar/construir. La eleccion es la misma de la accion E
+   (interactTarget en data.js): el mas cercano entre dinamita, tiles
+   (puertas, cofres, escaleras...), colocados, suelo, recoleccion y
+   arbol frutal. */
 let _helpIconMode='';
 function helpIconTarget(){
  try{
@@ -283,45 +292,14 @@ function helpIconTarget(){
   if(typeof sleepSeq!=='undefined'&&sleepSeq)return null;
   for(const id of ['pause','options','controls','menu','shop','biome','charCreate','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','furnaceWin','storageWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
    const e=$(id);if(e&&!e.hidden)return null}
-  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
-  let best=null,bd=1e9;
-  const cand=(x,y,d)=>{if(d<bd){bd=d;best=[x,y]}};
-  /* Dinamita colocada sin encender (2026-12-12): botón E clásico de
-     ayuda sobre ella si accHelp está activado (este buscador ya solo
-     corre con accHelp); mismo alcance que tryDynamiteInteract (52). */
-  if(typeof dyns!=='undefined')for(const d of dyns){
-   if(d.lit)continue;
-   if(typeof dynHere==='function'&&!dynHere(d))continue;
-   const dist=Math.hypot(P.x-d.x,P.y-d.y);
-   if(dist<52)cand(d.x,d.y-18,dist);
-  }
-  const cheb=(tx,ty)=>Math.max(Math.abs(tx-ptx),Math.abs(ty-pty));
-   /* Objetos colocados: mismo árbitro que la E (enfrente/más cercano),
-      para que el icono señale justo el que se va a abrir. */
-   if(typeof placedInteractTarget==='function'){const _pt=placedInteractTarget();if(_pt)cand(_pt.x,_pt.y,_pt.score)}
-  if(typeof logPiles!=='undefined'&&!inCave)for(const lp of logPiles){
-   const d=Math.hypot(P.x-lp.x,P.y-lp.y);if(d<44)cand(lp.x,lp.y-6,d)}
-  if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
-   const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
-   if(respawnGatherPending(k))continue;
-   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48)cand(n.x,n.y-10,d)}
-  if(!inCave&&typeof gatherNodes!=='undefined')for(const n of gatherNodes){
-   const k=n.tx+','+n.ty;
-   if(respawnGatherPending(k))continue;
-   const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<46)cand(n.x,n.y-10,d)}
-  for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
-   if((typeof fruitReady==='function'&&fruitReady(i,j))||(typeof resinReady==='function'&&resinReady(i,j)))
-    cand(i*T+16,j*T-28,Math.hypot(i*T+16-P.x,j*T+16-P.y));
-   const t=M[j]&&M[j][i];
-   if(!t||typeof INTERACTABLES==='undefined'||!INTERACTABLES[t])continue;
-   if(t===84||t===107)continue; /* estalactita/árbol seco: solo cartel */
-   if(t===98&&Math.abs(ptx-i)+Math.abs(pty-j)!==1)continue; /* escalera bajar: pegado */
-   if(t===99){const onBase=(typeof caveLadderBase!=='undefined'&&caveLadderBase&&ptx===caveLadderBase[0]&&pty===caveLadderBase[1])||
-     (typeof caveLadderBase2!=='undefined'&&caveLadderBase2&&ptx===caveLadderBase2[0]&&pty===caveLadderBase2[1]);
-    if(!onBase)continue}
-   cand(i*T+16,j*T-(t===98||t===99?34:4),Math.hypot(i*T+16-P.x,j*T+16-P.y));
-  }
-  return best;
+  /* Una sola eleccion compartida con la accion E: el botoncito se dibuja sobre
+     el interactuable mas cercano y pulsar E acciona ese mismo, sin
+     rutas distintas que puedan discrepar (puerta vs arbol). Los
+     carteles de la zona de pruebas ya dibujan su propio E en canvas. */
+  if(typeof interactTarget!=='function')return null;
+  const t=interactTarget();
+  if(!t||t.kind==='cartelPrueba')return null;
+  return [t.x,t.y];
  }catch(e){return null}
 }
 function updateHelpIcon(){
