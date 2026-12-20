@@ -1,0 +1,5423 @@
+{
+ "zona": {
+  "tx": 344,
+  "ty": 145
+ },
+ "matriz": {
+  "zombi1": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 39
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 33
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 22
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 32
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 21
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 32
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 35
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 45
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 38
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 34
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 26
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 35
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 32
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 29
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 34
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 43
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 44
+   },
+   "muroBase": {
+    "sobre": 3,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 28
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 28
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 37
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 34
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "zombi2": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 22
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 42
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 43
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 31
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 25
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 24
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 25
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 26
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 34
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 31
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 45
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 27
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 43
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 27
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 31
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 36
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 36
+   },
+   "muroBase": {
+    "sobre": 11,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 31
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 34
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 30
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 37
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "zombi3": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 38
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 30
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 31
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 38
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 24
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 26
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 27
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 29
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 35
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 28
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 33
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 25
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 29
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 22
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 44
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 38
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 30
+   },
+   "muroBase": {
+    "sobre": 8,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 30
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 38
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 24
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 26
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "zombi4": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 29
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 41
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 43
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 40
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 39
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 29
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 32
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 37
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 32
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 37
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 43
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 35
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 36
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 41
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 37
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 25
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 32
+   },
+   "muroBase": {
+    "sobre": 5,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 42
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 40
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 40
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 34
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "zombi5": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 42
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 39
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 23
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 37
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 42
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 23
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 37
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 37
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 26
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 34
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 31
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 32
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 34
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 37
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 38
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 25
+   },
+   "muroBase": {
+    "sobre": 8,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 44
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 37
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 37
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 26
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "zombi6": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 38
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 23
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 34
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 36
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 38
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 30
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 25
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 25
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 29
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 38
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 39
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 35
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 40
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 37
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 42
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 39
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 23,
+    "distFinal": 34
+   },
+   "muroBase": {
+    "sobre": 7,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 23
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 27
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 24
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 41
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "corredor": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 19
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 31
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 39
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 30
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 19
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 37
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 19
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 34
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 20
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 19
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 19
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 30
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 39
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 18
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 18
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 20
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 18,
+    "distFinal": 27
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 20
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 30
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 17,
+    "distFinal": 34
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   }
+  },
+  "gordo": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "muroBase": {
+    "sobre": 8,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   }
+  },
+  "tanque": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 45
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 45
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 47
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 32
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 30
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 25
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 27
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 28
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 44
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 36
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 39
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 42
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 27
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 40
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 40
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 40
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 27
+   },
+   "muroBase": {
+    "sobre": 84,
+    "solido": 0,
+    "minP": 43,
+    "distFinal": 43
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 47
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 45
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 33
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   }
+  },
+  "escupidor": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 19
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "explosivo": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 22,
+    "distFinal": 22
+   },
+   "muroBase": {
+    "sobre": 7,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 21,
+    "distFinal": 21
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 20,
+    "distFinal": 20
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   }
+  },
+  "jefe": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 29
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 35
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 29
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 27
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 37
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 26
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 23
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 38
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 29
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 32
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 28
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 20
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 40
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 38
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 40
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 32
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 35
+   },
+   "muroBase": {
+    "sobre": 7,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 30
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 38
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 36
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 19,
+    "distFinal": 23
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 90,
+    "distFinal": 90
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 91,
+    "distFinal": 91
+   }
+  },
+  "aranaMadre": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 26,
+    "distFinal": 26
+   }
+  },
+  "aranaArena": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 93,
+    "distFinal": 93
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   }
+  },
+  "serpVerde": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 25,
+    "distFinal": 25
+   }
+  },
+  "serpCoral": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 24,
+    "distFinal": 24
+   }
+  },
+  "boa": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 15
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 13,
+    "distFinal": 14
+   }
+  },
+  "rata": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 93
+   }
+  },
+  "rataMutante": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 94,
+    "distFinal": 94
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 92,
+    "distFinal": 92
+   }
+  },
+  "escorpionDorado": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 30,
+    "distFinal": 30
+   }
+  },
+  "escorpionNegro": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 29,
+    "distFinal": 29
+   }
+  },
+  "cangrejo": {
+   "palmera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "frondoso": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "pino": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "platanera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "bambu": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cactus": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "arbolPantano": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "arbol100": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "arbolSeco": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "arbusto": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "flores": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "jardinera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "roca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cajaMadera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "barril": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cajaMetal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "coche": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "contenedor": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "muroRuina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "columna": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "estatua": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "costal": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "ladrillos": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "caneca": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cajaFuerte": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "maletin": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "muroBase": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "valla": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "mar": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "rio": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "mesa": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "horno": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cocina": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cajaCofre": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "cama": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "fogata": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "bandera": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "lavabo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "arbustoBaya": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   },
+   "hongo": {
+    "sobre": 0,
+    "solido": 0,
+    "minP": 144,
+    "distFinal": 144
+   }
+  }
+ },
+ "pares": {
+  "zombi1": {
+   "minEntreEllos": 18,
+   "minAlJugador": 21
+  },
+  "zombi2": {
+   "minEntreEllos": 18,
+   "minAlJugador": 19
+  },
+  "zombi3": {
+   "minEntreEllos": 18,
+   "minAlJugador": 21
+  },
+  "zombi4": {
+   "minEntreEllos": 18,
+   "minAlJugador": 20
+  },
+  "zombi5": {
+   "minEntreEllos": 18,
+   "minAlJugador": 19
+  },
+  "zombi6": {
+   "minEntreEllos": 18,
+   "minAlJugador": 21
+  },
+  "corredor": {
+   "minEntreEllos": 18,
+   "minAlJugador": 15
+  },
+  "gordo": {
+   "minEntreEllos": 7,
+   "minAlJugador": 15
+  },
+  "tanque": {
+   "minEntreEllos": 18,
+   "minAlJugador": 24
+  },
+  "escupidor": {
+   "minEntreEllos": 18,
+   "minAlJugador": 12
+  },
+  "explosivo": {
+   "minEntreEllos": 8,
+   "minAlJugador": 20
+  },
+  "jefe": {
+   "minEntreEllos": 18,
+   "minAlJugador": 17
+  },
+  "aranaMadre": {
+   "minEntreEllos": 19,
+   "minAlJugador": 26
+  },
+  "aranaArena": {
+   "minEntreEllos": 17,
+   "minAlJugador": 26
+  },
+  "serpVerde": {
+   "minEntreEllos": 22,
+   "minAlJugador": 25
+  },
+  "serpCoral": {
+   "minEntreEllos": 4,
+   "minAlJugador": 24
+  },
+  "boa": {
+   "minEntreEllos": 8,
+   "minAlJugador": 13
+  },
+  "rata": {
+   "minEntreEllos": 14,
+   "minAlJugador": 26
+  },
+  "rataMutante": {
+   "minEntreEllos": 16,
+   "minAlJugador": 25
+  },
+  "escorpionDorado": {
+   "minEntreEllos": 15,
+   "minAlJugador": 29
+  },
+  "escorpionNegro": {
+   "minEntreEllos": 16,
+   "minAlJugador": 29
+  },
+  "cangrejo": {
+   "minEntreEllos": 28,
+   "minAlJugador": 161
+  }
+ },
+ "errores": []
+}

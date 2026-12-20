@@ -1,0 +1,10 @@
+2026-12-20 15:03:06
+- Catalogo DIOS: al agregar un objeto (cuchillo de caza y de piedra incluidos) el inventario se abre en la vista DIOS con la plantilla infinita visible y seleccionada; auditados los 164 objetos del catalogo, todos aparecen y se pueden equipar
+- Golpear animales con cualquier hacha suena bate_hit_animal2; granadas y dinamitas ahora danan a todos los animales: a 1-2 tiles mueren, a 3-4 tiles pierden salud importante segun su vida, a 5 o mas nada
+- Aranas 50 % mas pequenas y ya no pasan por encima de arboles ni plantitas; auditoria completa de colisiones y capas de todos los enemigos contra arboles, plantas, objetos, contenedores, muros y colocables: nadie se monta en nada ni en el jugador
+
+2026-12-20 14:35:59
+- El cartelito del terreno «INVENTARIO LLENO, DEBES DESCARTAR ALGO» se oculta de inmediato al abrir cualquier ventana o inventario y ya no queda encima ni reaparece al cerrarla; igual con los demas cartelitos del terreno
+
+2026-12-20 14:33:01
+- Sonido de explosion de granada sin retardo: recorte 1,84 s de silencio inicial del ogg y el estallido suena justo al explotar (antes tardaba casi 2 s en oirse)

@@ -1,0 +1,199 @@
+THE LAST WAVE — Créditos de sonido y fuentes
+=============================================
+
+Música de la cinemática inicial: Music: The Buccaneer's Haul by Shane Ivers - https://www.silvermansound.com
+Licencia: CC BY 4.0 (uso comercial con crédito), verificada el 2026-12-09.
+
+Música del menú: "Sci-Fi Survival Dreamscape" de onderwish (Freesound 468407).
+Licencia: figura como CC0 solo según el listado de créditos de Lunatics Project;
+confirmar en Freesound antes de cualquier uso comercial.
+
+Clic de interfaz: "Click" de complex_waveform (Freesound 213148).
+Licencia: CC BY 4.0 (uso con crédito al autor), verificada el 2026-12-03
+en la página del sonido: https://freesound.org/people/complex_waveform/sounds/213148/
+
+Ambiente de cueva: "Golden Dome Cave Ambience" de tim.kahn.
+Licencia: CC BY-NC 4.0 (uso con crédito al autor, sin uso comercial).
+
+Demás sonidos (golpes, disparos, recargas, gritos y gruñidos de zombis):
+sin autor escrito en el código. Licencia: verificar licencia y origen.
+
+Fuentes locales: Press Start 2P y Oswald, ambas SIL Open Font License 1.1.
+Textos completos incluidos en assets/fonts/PressStart2P-OFL.txt
+y assets/fonts/Oswald-OFL.txt.
+
+Fogata encendida: "Campfire 02" de HECKFRICKER (Freesound 729396),
+https://freesound.org/people/HECKFRICKER/sounds/729396/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-12.
+Loop real de 60 s con crossfade (assets/audio/sounds/fogata.ogg),
+elegido por Stiven entre 4 candidatos CC0. El crédito no es obligatorio;
+se registra igual.
+
+Grillos de noche: "Night Crickets Ambience on Rural Property" de
+OwlStorm (Freesound 320145),
+https://freesound.org/people/OwlStorm/sounds/320145/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-12
+(el autor indica que sus sonidos son CC0; crédito opcional a
+Ashe Kirk / Owlish Media). Loop real de 42 s con crossfade
+(assets/audio/ambient/grillos_noche.ogg), preparado desde la vista
+previa HQ de Freesound.
+
+Mar / playa: "Ambiance_Ocean_Ribeira_Grande_Loop_Stereo_02" de
+Nox_Sound (Freesound 829629),
+https://freesound.org/people/Nox_Sound/sounds/829629/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-15.
+Oleaje costero real grabado en Ribeira Grande, São Miguel (Sony PCM
+D100), sin gaviotas ni voces, pensado como loop. Loop de 57 s con
+crossfade de 3 s (assets/audio/ambient/mar_playa.ogg), preparado
+desde la vista previa HQ de Freesound. El crédito no es obligatorio;
+se registra igual.
+
+Meteorito (2026-12-12):
+- Entrada: "meteor flyby" de humanoide9000 (Freesound 329029),
+  https://freesound.org/people/humanoide9000/sounds/329029/
+  Licencia Creative Commons 0 (CC0 1.0), verificada el 2026-12-12.
+  Recorte 4,6-6,8 s de la vista previa HQ, convertido a OGG
+  (assets/audio/sounds/meteorito_entrada.ogg, 2,2 s).
+- Impacto: derivado de "Large explosion" de SamsterBirdies
+  (Freesound 592000), CC0, el mismo original del cohete, bajado de
+  tono y con graves reforzados (meteorito_impacto.ogg, 2,97 s).
+
+Horno de piedra fundiendo (2026-12-13):
+"boiler room, furnace ambience, coal crackling through open door"
+de be_a_hero_not_a_patriot (Freesound 460775),
+https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460775/
+Licencia: Creative Commons 0 (CC0 1.0), verificada el 2026-12-13.
+Grabación real de sala de calderas de una fábrica de leche, carbón
+crepitando tras la puerta abierta del horno. Loop de 30 s con
+crossfade de 2 s sin corte, preparado desde la vista previa HQ de
+Freesound (assets/audio/sounds/horno_fundicion.ogg).
+
+Caja de madera colocable, abrir (2026-12-13):
+"Wooden Box: Open / Close 1" de Sheyvan (Freesound 475266),
+https://freesound.org/people/Sheyvan/sounds/475266/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-13.
+Grabación real; recorte 1,98-2,83 s (0,850 s), fade-out de 0,08 s,
+desde la vista previa HQ de Freesound
+(assets/audio/sounds/caja_abrir.ogg).
+
+Cofre colocable, abrir (2026-12-13):
+"Wooden Chest Open.wav" de The_Frisbee_of_Peace (Freesound 573654),
+https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-13.
+Grabación real; recorte 0,17-1,17 s (1,000 s), fade-out de 0,08 s,
+desde la vista previa HQ de Freesound
+(assets/audio/sounds/cofre_abrir.ogg).
+
+Mesa de trabajo, abrir (2026-12-14):
+"nailing.wav" de Mihacappy (Freesound 850175),
+https://freesound.org/people/Mihacappy/sounds/850175/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-14.
+Grabación real de martillo clavando en madera; recorte 0,20-1,10 s
+(0,900 s, tres golpes), fade-out de 0,10 s, desde la vista previa
+HQ de Freesound (assets/audio/sounds/mesa_martillo.ogg).
+
+Horno de piedra, abrir (2026-12-14):
+"furnace_open.wav" de Mihacappy (Freesound 842382),
+https://freesound.org/people/Mihacappy/sounds/842382/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-14.
+Grabación real de puerta de horno chirriando al abrir; recorte
+0-1,00 s, fade-out de 0,10 s, desde la vista previa HQ de
+Freesound (assets/audio/sounds/horno_abrir.ogg).
+
+Mapa grande, abrir (2026-12-15):
+"Unfold a map" de Breviceps (Freesound 447931),
+https://freesound.org/people/Breviceps/sounds/447931/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-15.
+Grabación real de desplegar un mapa de papel; 1,422 s completos,
+volumen -3 dB y fade-out de 0,10 s, desde la vista previa de
+Freesound (assets/audio/sounds/mapa_abrir.ogg).
+
+Lanzar granada verde (2026-12-17, candidato 4 elegido por Stiven):
+"Grenade Throw" de ryanconway (Freesound 161622),
+https://freesound.org/people/ryanconway/sounds/161622/
+Licencia: Creative Commons Attribution 4.0 (CC BY 4.0), credito
+obligatorio: "Grenade Throw" by ryanconway, Freesound, CC BY 4.0.
+Grabacion real (pin + lanzamiento); recorte 0-1,05 s antes de la
+explosion del original, fundido de salida, desde la vista previa HQ
+de Freesound (assets/audio/sounds/granada_lanzar.ogg).
+
+Cocina, abrir con E (2026-12-18):
+"pot-lid" de BogumilaMerc (Freesound 835823),
+https://freesound.org/people/BogumilaMerc/sounds/835823/
+Licencia: Creative Commons 0 (CC0), verificada el 2026-12-18.
+Grabacion real de tapa de olla metalica al colocarla/levantarla;
+recorte de 1,000 s desde la vista previa HQ de Freesound
+(assets/audio/sounds/cocina_olla.ogg).
+
+Hacha de combate al aire (2026-12-18): hacha_swing.ogg, sonido que
+Stiven dejo en la carpeta sounds de Drive; suena solo si el hachazo
+no golpea enemigo, cangrejo ni arbol.
+
+Cajas destruibles (2026-12-19, Freesound, previews publicos HQ
+convertidos a OGG; candidatos alternativos en candidatos_cajas/):
+- caja_puno.ogg: "wooden-crate-impact2.wav" de DeltaCode, CC0,
+  https://freesound.org/people/DeltaCode/sounds/667654/
+- caja_arma.ogg: "axe chop into wood little debris.wav" de kyles, CC0,
+  https://freesound.org/people/kyles/sounds/452554/
+- caja_destruccion.ogg: "Crate Break 3.wav" de kevinkace, CC0,
+  https://freesound.org/people/kevinkace/sounds/66779/ (recorte 0,85 s)
+- caja_carton_puno.ogg / caja_carton_arma.ogg /
+  caja_carton_destruccion.ogg: "Hit_Cardboard Box 22" y
+  "Hit_Cardboard Box 27_Raw" de CAT-FOX_ALEX, CC0,
+  https://freesound.org/people/CAT-FOX_ALEX/sounds/880221/ y
+  https://freesound.org/people/CAT-FOX_ALEX/sounds/880210/
+
+Cajas destruibles de madera, sonidos elegidos (2026-12-19):
+- hit_wood1.ogg: sonido que deje en la carpeta sounds de Drive
+  (hit_wood1.mp3), convertido a OGG Vorbis. Arma blanca contra caja.
+- destroy_wood1.ogg: sonido que deje en la carpeta sounds de Drive
+  (destroy_wood1.mp3), convertido a OGG Vorbis. Destruccion de caja,
+  alternando en orden con los dos siguientes.
+- caja_destruccion2.ogg: "Wood Crate Destory 1" de Bertsz, CC0,
+  https://freesound.org/people/Bertsz/sounds/500902/
+  (candidato destruccion madera 2, preview HQ convertido a OGG).
+- caja_destruccion3.ogg: "Boards Fall 4" de AleXZavesa, CC BY 4.0,
+  https://freesound.org/people/AleXZavesa/sounds/853904/
+  (candidato destruccion madera 3, preview HQ convertido a OGG;
+  credito obligatorio CC BY 4.0).
+- caja_puno_temporal.ogg: puno contra caja de madera TEMPORAL,
+  sintetizado por mi (golpe seco, resonancia de panel hueco y
+  crujidos de astillas), mientras elijo el definitivo.
+
+Arañas (2026-12-19), todos CC0 verificados en Freesound:
+- Patitas en loop: "Spider Chattering.wav" de spookymodem
+  https://freesound.org/people/spookymodem/sounds/202108/
+  Recortado con crossfade para loop sin costura (arana_pasos_loop.ogg).
+- Chillido de ataque: "Spider Attack" de kongg_
+  https://freesound.org/people/kongg_/sounds/672710/
+- Escupir veneno: "Short Water Squish" de qubodup
+  https://freesound.org/people/qubodup/sounds/737232/
+- Muerte: "Step on a slug (Splat!) 2" de Breviceps mezclado con el
+  chillido bajado de tono.
+  https://freesound.org/people/Breviceps/sounds/447930/
+
+Serpientes (2026-12-19), todos CC0 verificados en Freesound:
+- Siseo de aviso: "Rattle_Snake.wav" de 7h3_lark
+  https://freesound.org/people/7h3_lark/sounds/268580/
+  Recortado a 2,2 s con fundidos (serpiente_siseo.ogg).
+- Mordida: "Reptiles - Snake; Mexican Black Kingsnake, Short Hiss
+  and Lunge" de TheKingOfGeeks360
+  https://freesound.org/people/TheKingOfGeeks360/sounds/846337/
+- Arrastre en loop: "Dry Grass Rustle.wav" de
+  TheSupremeMuffinPooter, recortado con crossfade para loop sin
+  costura (serpiente_arrastre_loop.ogg).
+  https://freesound.org/people/TheSupremeMuffinPooter/sounds/525268/
+- Muerte: siseo de 7h3_lark bajado de tono mezclado con
+  "Step on a slug (Splat!) 2" de Breviceps (CC0).
+
+Ratas (2026-12-20), todos CC0 verificados en Freesound:
+- Chillido: "Rat.ogg" de egomassive
+  https://freesound.org/people/egomassive/sounds/536753/
+- Mordida: "rat-squeak.wav" de toefur, recortado a 0,85 s
+  https://freesound.org/people/toefur/sounds/288941/
+- Patitas en loop: "Fast moving feet" de tylerholtman,
+  recortado con crossfade para loop sin costura
+  (rata_patitas_loop.ogg).
+  https://freesound.org/people/tylerholtman/sounds/785302/
+- Muerte: "ratSqueak.wav" de Zabuhailo bajado de tono
+  https://freesound.org/people/Zabuhailo/sounds/143125/

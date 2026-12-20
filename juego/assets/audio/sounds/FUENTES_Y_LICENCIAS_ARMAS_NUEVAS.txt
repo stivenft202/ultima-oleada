@@ -1,0 +1,138 @@
+SONIDOS DE ARMAS NUEVAS — Última Oleada (2026-12-11)
+21 archivos OGG Vorbis (48 kHz, estéreo, q5), pico normalizado a -1 dB.
+Descargados de la vista previa HQ de Freesound (el WAV original requiere cuenta
+gratuita en Freesound). Recortados al mejor tramo con ffmpeg; sin síntesis, sin MIDI.
+20 de 21 son CC0 (uso comercial permitido, sin crédito obligatorio).
+1 es CC-BY 4.0 (machete): requiere atribución al autor si se distribuye el juego.
+
+ARCHIVO — DURACIÓN — QUÉ ES (reemplaza/agrega) — FUENTE
+1) machete_corte.ogg — 0,80 s — NUEVO: corte del machete
+   Original: "Machete_09" de Jagadamba (1,00 s, recorte 0,0-0,8 s)
+   Fuente: https://freesound.org/people/Jagadamba/sounds/275124/
+   Licencia: CC-BY 4.0 (atribución: Jagadamba)
+2) bate_golpe.ogg — 0,66 s — NUEVO: golpe del bate de béisbol
+   Original: "Hit" (metal baseball bat) de trader_one
+   Fuente: https://freesound.org/people/trader_one/sounds/684607/
+   Licencia: CC0
+3) ballesta_disparo.ogg — 0,90 s — NUEVO: disparo de la ballesta
+   Original: "Crossbow Firing and Hitting Target" de Ali_6868 (1,25 s)
+   Fuente: https://freesound.org/people/Ali_6868/sounds/384919/
+   Licencia: CC0
+4) ballesta_recarga.ogg — 2,40 s — NUEVO: amartillar/cargar la ballesta
+   Original: "mini crossbow foley" de nettimato (12,63 s, recorte 4,9-7,3 s)
+   Fuente: https://freesound.org/people/nettimato/sounds/350345/
+   Licencia: CC0
+5) revolver_disparo.ogg — 0,95 s — NUEVO: disparo del revólver (.22LR, un tiro)
+   Original: "A .22LR Revolver being shot once" de serøutōnin--deprivəd
+   Fuente: https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/881368/
+   Licencia: CC0
+6) revolver_recarga.ogg — 3,10 s — NUEVO: recarga del revólver (cilindro)
+   Original: "Clean Revolver Reload" de Dredile (3,39 s, recorte 0,25-3,35 s)
+   Fuente: https://freesound.org/people/Dredile/sounds/177863/
+   Licencia: CC0
+7) fusil_caza_disparo.ogg — 1,80 s — NUEVO: disparo del fusil de caza
+   Original: "Sauer 404 close shot.wav" de moosegravy (5,00 s, recorte 0,4-2,2 s)
+   Fuente: https://freesound.org/people/moosegravy/sounds/431834/
+   Licencia: CC0
+8) fusil_caza_recarga.ogg — 1,70 s — NUEVO: recarga del fusil (cerrojo Mosin Nagant)
+   Original: "Mosin Nagant Bolt Action Cycle" de Zott820 (14,20 s, recorte 3,4-5,1 s)
+   Fuente: https://freesound.org/people/Zott820/sounds/370345/
+   Licencia: CC0
+9) ametralladora_disparo.ogg — 1,60 s — NUEVO: ráfaga de la ametralladora ligera
+   Original: "Clean Machine Gun Burst" de qubodup
+   Fuente: https://freesound.org/people/qubodup/sounds/482122/
+   Licencia: CC0
+10) ametralladora_recarga.ogg — 2,00 s — NUEVO: recarga de la ametralladora
+    Original: "Machine_Gun_Reload.wav" de ken788 (3,78 s, recorte 0,0-2,0 s)
+    Fuente: https://freesound.org/people/ken788/sounds/386777/
+    Licencia: CC0
+11) bengala_disparo.ogg — 1,50 s — NUEVO: disparo de la pistola de bengalas
+    Original: "S31-28 Flares gun fires; shells fall to floor.wav" de craigsmith
+    (14,46 s, recorte 3,3-4,8 s: el disparo, sin la caída de casquillos)
+    Fuente: https://freesound.org/people/craigsmith/sounds/675636/
+    Licencia: CC0
+12) hacha_combate.ogg — 1,00 s — NUEVO: golpe del hacha de combate (hachazo en madera)
+    Original: "wood impact axe chop real int echo.flac" de kyles
+    (12,63 s, recorte 0,0-1,0 s: primer hachazo)
+    Fuente: https://freesound.org/people/kyles/sounds/454381/
+    Licencia: CC0
+13) katana_corte.ogg — 1,70 s — NUEVO: corte de la katana
+    Original: "Samurai Slash2" de nekoninja (3,43 s, recorte 1,2-2,9 s: el corte más fuerte)
+    Fuente: https://freesound.org/people/nekoninja/sounds/512785/
+    Licencia: CC0
+14) escopeta_recortada_disparo.ogg — 0,90 s — NUEVO: disparo de la escopeta recortada
+    (distinto de shotgunShot.ogg, la escopeta normal que ya existe)
+    Original: "shotgun shoot" de MrGungus (1,18 s, recorte 0,0-0,9 s)
+    Fuente: https://freesound.org/people/MrGungus/sounds/773873/
+    Licencia: CC0
+15) escopeta_recortada_recarga.ogg — 1,80 s — NUEVO: bombeo/recarga de la escopeta recortada
+    Original: "Pump Action Shotgun Cycle" de Zott820 (11,14 s, recorte 7,4-9,2 s)
+    Fuente: https://freesound.org/people/Zott820/sounds/370344/
+    Licencia: CC0
+16) lanzallamas_encendido.ogg — 2,30 s — NUEVO: encendido del lanzallamas (ráfaga inicial)
+    Original: "Flamethrower_Weapon_Short_Medium_Bursts.wav" de AslakHostaker
+    (21,84 s, recorte 9,7-12,0 s: la ráfaga más fuerte)
+    Fuente: https://freesound.org/people/AslakHostaker/sounds/395038/
+    Licencia: CC0
+17) lanzallamas_llama.ogg — 3,00 s — NUEVO: llama continua del lanzallamas (para bucle)
+    Original: "Foley_Object_Flame_Thrower_Loop_Stereo.wav" de Nox_Sound
+    (11,99 s, recorte 4,0-7,0 s, fundidos 0,4 s en ambos extremos para loopear)
+    Fuente: https://freesound.org/people/Nox_Sound/sounds/563138/
+    Licencia: CC0
+18) lanzacohetes_lanzamiento.ogg — 2,40 s — NUEVO: lanzamiento del cohete (quien sale, sin explosión)
+    Original: "Rocket Launch.flac" de qubodup (26,57 s, recorte 0,4-2,8 s: primer lanzamiento)
+    Fuente: https://freesound.org/people/qubodup/sounds/182794/
+    Licencia: CC0
+19) lanzacohetes_explosion.ogg — 2,50 s — NUEVO: explosión del cohete al impactar
+    Original: "Large explosion" de SamsterBirdies (11,32 s, recorte 0,0-2,5 s: estallido + cola)
+    Fuente: https://freesound.org/people/SamsterBirdies/sounds/592000/
+    Licencia: CC0
+20) lanzacohetes_recarga.ogg — 3,00 s — NUEVO: recarga del lanzacohetes (meter el cohete RPG-7)
+    Original: "Inserting a rocket into an RPG-7 rocket launcher; full sequence"
+    de serøutōnin--deprivəd (8,55 s, recorte 3,5-6,5 s)
+    Fuente: https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725401/
+    Licencia: CC0
+21) cuchillo_caza.ogg — 0,95 s — NUEVO: corte/puñalada del cuchillo de caza
+    Original: "KNIFE - 4" de SamuelGremaud (1,32 s, recorte 0,2-1,15 s)
+    Fuente: https://freesound.org/people/SamuelGremaud/sounds/573297/
+    Licencia: CC0
+
+NOTAS
+- Todas las armas son NUEVAS: ninguna reemplaza un sonido existente. Los sonidos
+  actuales (pistolShot, rifle-shot, shotgunShot, subShot y sus recargas) se conservan.
+- Pixabay NO se usó: sus descargas siguen bloqueadas por la verificación anti-bots
+  (Cloudflare Turnstile), como ya se comprobó el 2026-11-16. SoundBible no hizo falta:
+  Freesound cubrió las 21 piezas con CC0/CC-BY verificados en la página de cada sonido.
+- No se tocó el código del juego ni se sincronizó Drive, según el encargo.
+- Descargas originales HQ (MP3) y scripts de búsqueda/recorte en /tmp/sfx/ (efímero).
+
+- Bate, balanceo en el aire (Stiven 2026-12-11 18:14, alterna al azar entre los dos):
+  bate_aire_2.ogg — 0,52 s — "13th Whoosh Swing Sound" de qubodup, Freesound 60000, CC0
+  bate_aire_3.ogg — 0,45 s — "Swipe Whoosh" de qubodup, Freesound 60007, CC0
+  (El hit NO se integró: Stiven rechazó los 3 candidatos anteriores; otro agente busca hit nuevo.)
+  bate_hit_enemigo_1.ogg — 0,60 s — "Major punch" de janbezouska, Freesound 399183, CC0
+  (Hit del bate al pegar a un enemigo; elegido por Stiven 2026-12-11 18:17. Suena en meleeSwing
+  solo cuando el bate conecta con un enemigo; el balanceo en el aire sigue con Aire 2/3.)
+
+- REUTILIZACIÓN 2026-12-11 (llama del zombi por fases): lanzallamas_llama.ogg
+  (n.º 17 de arriba, "Foley_Object_Flame_Thrower_Loop_Stereo" de Nox_Sound,
+  Freesound 563138, CC0) se usa TAMBIÉN como el bucle continuo de "zombi
+  ardiendo": un solo loop mientras haya al menos un zombi en llamas, que
+  empieza con el primer zombi que arde y se apaga cuando ya no queda
+  ninguno. No es un archivo nuevo, no es un sonido generado ni MIDI, y
+  es distinto del bucle del chorro del lanzallamas (lanzallamas_loop.ogg).
+
+- RECARGA DEL LANZALLAMAS (orden de Stiven 2026-12-12):
+  lanzallamas_recarga.ogg — 2,00 s — recarga del lanzallamas (antes caía en
+  el sonido sintético sRel; la recarga dura ahora lo que dura este archivo).
+  DERIVADO del n.º 20 de arriba, lanzacohetes_recarga.ogg (3,00 s), que a su
+  vez viene de "Inserting a rocket into an RPG-7 rocket launcher; full
+  sequence" de serøutōnin--deprivəd, Freesound 725401, CC0
+  (https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725401/).
+  Misma licencia que el original: CC0 (uso comercial permitido, sin crédito
+  obligatorio). Modificación con ffmpeg para que no suene idéntico y dure
+  1 s menos: rubberband tempo=1.5 (3 s -> 2 s) y pitch=0.92 (tono un poco
+  más grave), EQ bass +3 dB a 180 Hz y treble -2 dB a 6 kHz, +2,1 dB de
+  ganancia (pico -0,8 dB), recorte exacto a 2,000 s con fundido de salida
+  de 0,04 s. OGG Vorbis 48 kHz estéreo q5, como el resto. No es un sonido
+  generado ni MIDI: es la grabación real CC0 procesada.
