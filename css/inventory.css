@@ -38,7 +38,11 @@
 .inv-tab.active canvas{filter:none;opacity:1}
 #invMain{display:flex;flex-direction:column;align-items:center;gap:calc(.7 * var(--u));margin-top:calc(2.4 * var(--u))}
 #invTitle{position:absolute;top:calc(-3.3 * var(--u));left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(180deg,var(--brown-300),var(--brown-500));color:var(--parchment);padding:calc(.45 * var(--u)) calc(1.6 * var(--u));font-size:var(--fs-16);font-weight:700;letter-spacing:calc(.08 * var(--u));border:calc(.15 * var(--u)) solid var(--ink);box-shadow:inset 0 0 0 calc(.1 * var(--u)) var(--gold-dark)}
-#chestInv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:linear-gradient(180deg,var(--parchment),var(--parchment-dark));border:calc(.3 * var(--u)) solid var(--brown-500);box-shadow:inset 0 0 0 calc(.15 * var(--u)) var(--gold-dark);padding:calc(1.4 * var(--u));display:flex;flex-direction:column;gap:calc(.8 * var(--u));align-items:center;pointer-events:auto}
+/* Mi ventana de maletin, caja fuerte y cofre mide solo su rejilla
+   3x3 mas margenes: 16.7u de ranuras y huecos + 2.8u de relleno +
+   0.6u de borde. La ayuda de abajo se parte en renglones dentro de
+   ese ancho y ya no estira la ventana como una mesa vacia. */
+#chestInv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:calc(20.1 * var(--u));max-width:94vw;background:linear-gradient(180deg,var(--parchment),var(--parchment-dark));border:calc(.3 * var(--u)) solid var(--brown-500);box-shadow:inset 0 0 0 calc(.15 * var(--u)) var(--gold-dark);padding:calc(1.4 * var(--u));display:flex;flex-direction:column;gap:calc(.8 * var(--u));align-items:center;pointer-events:auto}
 #chestInv[hidden]{display:none}
 #chestTitle{background:linear-gradient(180deg,var(--brown-300),var(--brown-500));color:var(--parchment);padding:calc(.4 * var(--u)) calc(1.4 * var(--u));font-size:var(--fs-16);font-weight:700;letter-spacing:calc(.08 * var(--u));border:calc(.15 * var(--u)) solid var(--ink)}
 #chestGrid{display:grid;grid-template-columns:repeat(3,calc(5.2 * var(--u)));grid-template-rows:repeat(3,calc(5.2 * var(--u)));gap:calc(.55 * var(--u))}
@@ -138,8 +142,8 @@
 
 /* Mini inventario (cofre / caja fuerte / maletín): botón TOMAR TODO con
    margen inferior amplio y tooltip de lleno encima del cartel. */
-#chestHint{font-family:Oswald,sans-serif;text-shadow:none;line-height:1.25;font-size:calc(1.15 * var(--u));color:var(--brown-700,#6b4423);text-align:center;margin-top:calc(.7 * var(--u))}
-#chestTakeAll{display:block;margin:calc(.8 * var(--u)) auto calc(1.6 * var(--u));padding:calc(.7 * var(--u)) calc(2.2 * var(--u));background:linear-gradient(180deg,var(--gold-light,#e8c878),var(--gold,#c9a13b));border:calc(.22 * var(--u)) solid var(--brown-700,#6b4423);border-radius:calc(.5 * var(--u));color:var(--brown-900,#3a2410);font-family:'Press Start 2P',monospace;font-size:calc(1.05 * var(--u));cursor:pointer}
+#chestHint{width:100%;max-width:calc(16.7 * var(--u));overflow-wrap:break-word;font-family:Oswald,sans-serif;text-shadow:none;line-height:1.25;font-size:calc(1.15 * var(--u));color:var(--brown-700,#6b4423);text-align:center;margin-top:calc(.7 * var(--u))}
+#chestTakeAll{display:block;max-width:100%;white-space:normal;margin:calc(.8 * var(--u)) auto calc(1.6 * var(--u));padding:calc(.7 * var(--u)) calc(2.2 * var(--u));background:linear-gradient(180deg,var(--gold-light,#e8c878),var(--gold,#c9a13b));border:calc(.22 * var(--u)) solid var(--brown-700,#6b4423);border-radius:calc(.5 * var(--u));color:var(--brown-900,#3a2410);font-family:'Press Start 2P',monospace;font-size:calc(1.05 * var(--u));cursor:pointer}
 #chestTakeAll:hover{filter:brightness(1.08)}
 /* Sin sombra de texto en todo el mini inventario: la .ui global pone
    text-shadow y aquí se heredaba, viéndose la tipografía doble
@@ -263,3 +267,41 @@
 
 #cocinaItemTip{position:absolute;z-index:9}
 #cocinaItemTip[hidden]{display:none}
+
+/* Inventario DIOS infinito: boton circular bajo los dos botones
+   dorados de la derecha, solo visible en modo DIOS. La rejilla DIOS
+   ocupa el mismo sitio que la normal (6 columnas, 5 filas a la
+   vista) y baja con barrita vertical hasta 30 filas. */
+#invGodBtn{width:calc(4.6 * var(--u));height:calc(4.6 * var(--u));border-radius:50%;margin:0 auto;padding:0;background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.22 * var(--u)) solid var(--brown-500);box-shadow:inset 0 0 0 calc(.14 * var(--u)) var(--gold-light),0 calc(.3 * var(--u)) calc(.6 * var(--u)) color-mix(in srgb,var(--brown-900) 45%,transparent);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+#invGodBtn[hidden]{display:none}
+#invGodBtn canvas{width:calc(3.6 * var(--u));height:calc(3.6 * var(--u));image-rendering:pixelated;background:transparent;pointer-events:none}
+#invGodBtn.active{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));box-shadow:inset 0 0 0 calc(.14 * var(--u)) var(--gold),0 0 calc(1.1 * var(--u)) color-mix(in srgb,var(--gold) 65%,transparent)}
+#invGodBtn[data-tip]:hover::after{content:attr(data-tip);position:absolute;right:calc(100% + calc(.7 * var(--u)));top:50%;transform:translateY(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment));color:var(--ink);padding:calc(.3 * var(--u)) calc(.8 * var(--u));font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));border:calc(.15 * var(--u)) solid var(--brown-500);pointer-events:none;white-space:nowrap;text-shadow:none;z-index:40}
+#godInvHead{font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));color:var(--brown-700);text-align:center;max-width:calc(35 * var(--u));line-height:1.25;min-height:calc(4.8 * var(--u));display:flex;align-items:center;justify-content:center}
+#godInvHead[hidden]{display:none}
+#invGodGrid{display:grid;grid-template-columns:repeat(6,calc(5.2 * var(--u)));grid-auto-rows:calc(5.2 * var(--u));gap:calc(.55 * var(--u));height:calc(28.2 * var(--u));overflow-y:auto;overflow-x:hidden;padding-right:calc(.5 * var(--u));scrollbar-width:thin;scrollbar-color:var(--gold-dark) var(--parchment-dark)}
+#invGodGrid[hidden]{display:none}
+#invGodGrid::-webkit-scrollbar{width:calc(.9 * var(--u))}
+#invGodGrid::-webkit-scrollbar-track{background:var(--parchment-dark);border:calc(.12 * var(--u)) solid var(--brown-500)}
+#invGodGrid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.12 * var(--u)) solid var(--brown-500)}
+.god-inv-slot .inv-count{font-size:calc(1.5 * var(--u))}
+#godInvCtx{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:26;min-width:calc(13 * var(--u))}
+#godInvCtx[hidden]{display:none}
+#godInvCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
+#godInvCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
+
+#chestGrid .inv-slot.chest-sel{outline:2px solid var(--gold,#c9a227);outline-offset:-2px}
+#chestTitle{cursor:grab}
+
+#invGodTools{display:flex;flex-direction:column;align-items:center;gap:calc(.35 * var(--u));margin-top:calc(.4 * var(--u));flex:none}
+#invGodTools[hidden]{display:none}
+#invGodAddAll{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.18 * var(--u)) solid var(--brown-500);color:var(--brown-900);font-family:'Press Start 2P',monospace;font-size:calc(.78 * var(--u));line-height:1.3;padding:calc(.42 * var(--u)) calc(.5 * var(--u));cursor:pointer;max-width:calc(15 * var(--u));text-shadow:none}
+#invGodAddAll:hover{filter:brightness(1.08)}
+#invGodQty{display:flex;align-items:center;gap:calc(.4 * var(--u));background:linear-gradient(180deg,var(--parchment-light),var(--parchment));border:calc(.15 * var(--u)) solid var(--brown-500);padding:calc(.25 * var(--u)) calc(.45 * var(--u))}
+#invGodQty button{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.13 * var(--u)) solid var(--brown-500);color:var(--brown-900);font-size:calc(1 * var(--u));line-height:1;padding:calc(.3 * var(--u)) calc(.55 * var(--u));cursor:pointer;text-shadow:none}
+#invGodQtyN{font-family:'Press Start 2P',monospace;font-size:calc(1.15 * var(--u));color:var(--brown-900);min-width:calc(3.4 * var(--u));text-align:center;text-shadow:none}
+
+/* Con DIOS encendido la vista previa se achica un poco para que el
+   boton circular, AGREGAR TODOS y el selector quepan en la columna. */
+#inventory.god-on #invPreview{flex-basis:calc(6.8 * var(--u));margin-top:calc(.8 * var(--u))}
+#inventory.god-on #invSide{gap:calc(.6 * var(--u))}

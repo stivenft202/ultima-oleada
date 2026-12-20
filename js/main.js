@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;if(!(typeof bigMapOpen!=='undefined'&&bigMapOpen))pad();if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* mapa o ventanita DIOS abierta = pausa real: no corren zombis, reloj ni hambre (2026-12-15) */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
+let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;if(!(typeof bigMapOpen!=='undefined'&&bigMapOpen))pad();if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof audioWatchdog==='function')audioWatchdog();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* mapa o ventanita DIOS abierta = pausa real: no corren zombis, reloj ni hambre (2026-12-15) */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
 /* FPS (INSERT): contador barato; el texto solo se escribe si está visible y cambió. */
 let showFPS=false,_fpsN=0,_fpsT=0,_fpsVal=0,_fpsShown=-1;
 function fpsTick(t){if(!_fpsT)_fpsT=t;_fpsN++;const el=t-_fpsT;if(el>=500){_fpsVal=Math.round(_fpsN*1000/el);_fpsN=0;_fpsT=t;if(showFPS&&_fpsVal!==_fpsShown){_fpsShown=_fpsVal;const e=document.getElementById('fpsTxt');if(e)e.textContent=_fpsVal+' FPS'}}}
@@ -136,9 +136,10 @@ setTimeout(()=>{try{preloadCineIntro()}catch(e){}},600);
    pantalla de modo (preloadCineIntro desde JUGAR): antes el Audio se
    creaba en el mismo clic de EMPEZAR y, abriendo desde la carpeta de
    Drive, el mp3 tardaba en cargar y solo se oía al final. Al empezar
+   volumen bajo (.45, antes .85: sonaba muy duro) y
    se espera a canplaythrough (máx. 1,5 s) para que música e imagen
    arranquen juntas; el fundido de salida dura los últimos 2,5 s y
-   termina justo cuando aparece el creador (sin corte ni silencio).
+   termina justo cuando aparece la barrita de carga (sin corte ni silencio).
    La imagen final se ve 3 s: las franjas se retiran a los 1,2 s y el
    creador aparece solo al cumplirse, sin clic ni tecla. */
 const CINE_PANELS=[
@@ -168,10 +169,19 @@ function showCinePanel(p,idx){
  inc.style.transform=`scale(${p.to[0]}) translate(${p.to[1]}%,${p.to[2]}%)`;
  cineTimers.push(setTimeout(()=>{out.style.transition='none';out.style.opacity='0'},CINE_XFADE_MS+60));
 }
+function stopCineAudio(){
+ clearInterval(cineFadeIv);cineFadeIv=null;
+ if(!cineAudio)return;
+ try{cineAudio.pause()}catch(e){}
+ try{cineAudio.currentTime=0}catch(e){}
+ cineAudio.volume=.45;
+}
 function preloadCineIntro(){
  try{
-  if(!cineAudio){cineAudio=new Audio();cineAudio.preload='auto';cineAudio.src='assets/audio/music/intro-buccaneers-haul.ogg';cineAudio.volume=.85;if(typeof window!=='undefined')window.__cineAudio=cineAudio}
-  cineAudio.load();
+  if(!cineAudio){cineAudio=new Audio();cineAudio.preload='auto';cineAudio.src='assets/audio/music/intro-buccaneers-haul.ogg';cineAudio.volume=.45;if(typeof window!=='undefined')window.__cineAudio=cineAudio}
+  /* Precargar no es reproducir: solo cargo el archivo si esta
+     pausado; nunca llamo play() aqui. */
+  if(cineAudio.paused&&!(typeof window!=='undefined'&&window.__cineActive))cineAudio.load();
  }catch(e){cineAudio=null}
  if(!cineImgs.length)CINE_PANELS.forEach(p=>{const i=new Image();i.src=p.src;cineImgs.push(i)});
 }
@@ -187,6 +197,7 @@ function fadeCineAudio(ms){
    pintar esa pantalla (doble rAF), nunca dentro del clic. */
 let _worldGenBusy=false;
 function startWorldAsync(seed,biome,mode){
+ if(!(typeof window!=='undefined'&&window.__cineActive))stopCineAudio();
  if(_worldGenBusy)return;_worldGenBusy=true;
  const el=$('worldLoading'),bar=$('worldBar'),pct=$('worldPct');
  const setP=p=>{if(bar)bar.style.width=p+'%';if(pct)pct.textContent=p+'%'};
@@ -204,7 +215,7 @@ function startWorldAsync(seed,biome,mode){
   if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.genAt=performance.now();
   try{
    await buildMapAsync(seed,850,p=>setP(Math.round(5+p*0.9)));
-   newGame(seed,biome,mode,{charCreate:true,mapReady:true});openCharCreate(true);
+   newGame(seed,biome,mode,{charCreate:true,mapReady:true});openCharCreate(true); /* al empezar elijo clasico o nuevo en dos pestañas */
   }finally{
    setP(100);
    if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.doneAt=performance.now();
@@ -230,8 +241,8 @@ function startCineIntro(seed){
   if(typeof window!=='undefined')window.__cineLog.beginAt=performance.now();
   if(cineAudio){clearInterval(cineFadeIv);cineFadeIv=null;
    try{cineAudio.currentTime=0}catch(e){}
-   cineAudio.volume=.85;
-   const pr=cineAudio.play();if(pr&&pr.catch)pr.catch(()=>{const retry=()=>{cineAudio.play().catch(()=>{})};cineAudio.addEventListener('canplay',retry,{once:true})});
+   cineAudio.volume=.45;
+   const pr=cineAudio.play();if(pr&&pr.catch)pr.catch(()=>{const retry=()=>{if(typeof window!=='undefined'&&window.__cineActive)cineAudio.play().catch(()=>{})};cineAudio.addEventListener('canplay',retry,{once:true})});
   }
   let t=0;
   CINE_PANELS.forEach((p,idx)=>{
@@ -257,9 +268,10 @@ function endCineIntro(skipped){
  if(typeof window!=='undefined'&&!window.__cineActive)return;
  if(typeof window!=='undefined'){window.__cineActive=false;if(window.__cineLog)window.__cineLog.creatorAt=performance.now()}
  cineTimers.forEach(clearTimeout);cineTimers=[];
- /* Al omitir, fundido corto en segundo plano; al terminar normal el
-    fundido de 2,5 s ya llegó a cero. Nunca corte brusco. */
- if(cineAudio&&!cineAudio.paused)fadeCineAudio(skipped?400:200);
+ /* Al omitir o terminar, la musica pirata se corta aqui: solo
+    suena durante la intro y no sigue en la carga ni en el creador.
+    Al terminar normal el fundido de 2,5 s ya llego casi a cero. */
+ stopCineAudio();
  const el=$('cine');if(el)el.hidden=true;[$('cineImg'),$('cineImgB')].forEach(im=>{if(im){im.style.transition='none';im.style.opacity='0'}});
  startWorldAsync(cineSeed,'playa','supervivencia'); /* clic responde ya; generar después, con progreso */
 }
@@ -290,7 +302,7 @@ function helpIconTarget(){
   if(typeof lavaboMode!=='undefined'&&lavaboMode)return null;
   if(typeof buildMode!=='undefined'&&buildMode)return null;
   if(typeof sleepSeq!=='undefined'&&sleepSeq)return null;
-  for(const id of ['pause','options','controls','menu','shop','biome','charCreate','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','furnaceWin','storageWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
+  for(const id of ['pause','options','controls','menu','shop','biome','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','furnaceWin','storageWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
    const e=$(id);if(e&&!e.hidden)return null}
   /* Una sola eleccion compartida con la accion E: el botoncito se dibuja sobre
      el interactuable mas cercano y pulsar E acciona ese mismo, sin

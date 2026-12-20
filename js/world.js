@@ -132,6 +132,139 @@ function coastPath(c,off,raw){if(MAPN>600&&coastContours){const pts=coastContour
    if(raw)smoothClosedPath(c,out);else contourPath(c,out);return}}
  const N=144,pts=[];for(let i=0;i<N;i++){const a=i/N*6.283185307,r=islandR(a)+off;pts.push([islandCX+Math.cos(a)*r,islandCY+Math.sin(a)*r])}if(raw)smoothClosedPath(c,pts);else contourPath(c,pts)}
 let CRATES=[],METAL_CRATES=[],CARDBOARD_CRATES=[],MILITARY_CRATES=[];
+/* Mi plan de cajas de madera (4), las unicas destruibles: cada candidata nace
+   de la semilla de contenido con zona, suelo de debajo, contenido y
+   cantidad activa segun dificultad. La lista guarda candidatas de
+   sobra para el ajuste de recursos; al aplicar elijo las primeras de
+   cada zona. crateState guarda solo dano y destruccion, asi guardar
+   y cargar no duplica cajas ni resucita las rotas. */
+let CRATE_PLAN=[],crateState={};
+function crateSeedRng(salt){return caveRng(((typeof contentSeed!=='undefined'?contentSeed:7)^salt)>>>0)}
+function crateLootSeeded(tile,rng){
+ const vacia=.35;
+ if(rng()<vacia)return null;
+ const q=rng();
+ if(q<.36)return{kind:'hp',n:1};
+ if(q<.72)return{kind:'ammo',n:1};
+ if(q<.90)return{kind:'coffee',n:1};
+ return{kind:'res',id:'manzana',n:1+((rng()*2)|0)};
+}
+function crateKeyAt(tx,ty){
+ if(typeof inCave!=='undefined'&&inCave&&typeof curCave!=='undefined'&&curCave)
+  return 'c:'+curCave.idx+':'+(curFloor||1)+':'+tx+','+ty;
+ return 's:'+tx+','+ty;
+}
+function cratePlanAt(tx,ty){
+ if(typeof inCave!=='undefined'&&inCave){
+  const built=(typeof caveCache!=='undefined'&&typeof curCave!=='undefined'&&curCave)?caveCache[caveCacheKey(curCave,curFloor||1)]:null;
+  return built&&built.crates?built.crates.find(c=>c.x===tx&&c.y===ty)||null:null;
+ }
+ return CRATE_PLAN.find(c=>c.x===tx&&c.y===ty)||null;
+}
+function crateActiveCount(entry,groupLen){
+ const byDiff=entry.counts[(typeof diff!=='undefined'?diff:'NORMAL')]||0;
+ const scaled=(typeof resCount==='function')?resCount(Math.max(1,byDiff)):byDiff;
+ return Math.min(groupLen,byDiff>0?scaled:0);
+}
+function applyCrateEntries(entries,tileFilter){
+ if(!entries)return;
+ const seen={};
+ for(const e of entries){
+  if(tileFilter&&e.tile!==tileFilter)continue;
+  const group=e.zone+':'+e.tile;
+  const idx=seen[group]||0;seen[group]=idx+1;
+  const groupLen=entries.filter(q=>q.zone===e.zone&&q.tile===e.tile).length;
+  const st=crateState[e.key];
+  const active=idx<crateActiveCount(e,groupLen)&&!(st&&st.dead);
+  const wet=typeof crateWet==='function'&&e.key[0]!=='c'&&crateWet(e.x,e.y);
+  if(!M[e.y]||M[e.y][e.x]===undefined)continue;
+  if(active&&!wet){
+   if(M[e.y][e.x]===e.base||M[e.y][e.x]===e.tile){
+    if(M[e.y][e.x]!==e.tile){M[e.y][e.x]=e.tile;paintTile(e.x,e.y)}
+    if(typeof tileHp!=='undefined'){
+     if(st&&st.hp>0&&st.hp<34)tileHp[e.x+','+e.y]=st.hp;
+     else delete tileHp[e.x+','+e.y];
+    }
+   }
+  }else if(M[e.y][e.x]===e.tile){
+   M[e.y][e.x]=e.base;paintTile(e.x,e.y);
+   if(typeof tileHp!=='undefined')delete tileHp[e.x+','+e.y];
+  }
+ }
+}
+function applySurfaceCrates(tile){applyCrateEntries(CRATE_PLAN,tile)}
+function makeSurfaceCratePlan(){
+ CRATE_PLAN=[];crateState={};
+ const rng=crateSeedRng(0xCA7A5);
+ const used=new Set();
+ const add=(zone,tile,x,y,base,counts)=>{
+  const key='s:'+x+','+y;
+  if(used.has(key))return false;
+  used.add(key);
+  CRATE_PLAN.push({key,zone,tile,x,y,base,counts,loot:crateLootSeeded(tile,rng)});
+  return true;
+ };
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(rng()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ /* Las de siempre en hierba y junto al naufragio conservan su lista;
+    si el terreno final tapo alguna, no la fuerzo encima de ruinas,
+    agua o estructuras. */
+ const generalWood=CRATES.filter(([x,y])=>M[y]&&M[y][x]===4);
+ for(const[x,y]of generalWood){
+  const nearWreck=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>M[y+dy]&&M[y+dy][x+dx]===29);
+  add('general',4,x,y,nearWreck?20:0,{FACIL:generalWood.length,NORMAL:generalWood.length,DIFICIL:generalWood.length});
+ }
+ /* Ruinas: la misma semilla da el mismo centro de cantidad y solo
+    cambia el empuje por dificultad, asi facil siempre trae mas que
+    normal y normal mas que dificil con esa semilla. */
+ const ruinWoodBase=9+((rng()*3)|0),ruinCardBase=6+((rng()*3)|0);
+ const ruinCounts={FACIL:(ruinWoodBase+4)+(ruinCardBase+3),NORMAL:ruinWoodBase+ruinCardBase,DIFICIL:(ruinWoodBase-4)+(ruinCardBase-3)};
+ const ruinPool=[];
+ for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){
+  if(BM[y*MW+x]!==6||![12,13,16].includes(M[y][x]))continue;
+  let walk=0,bad=false;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+   const t=M[y+dy][x+dx];
+   if(WALK_T.includes(t))walk++;
+   if((t>=101&&t<=105)||t===108||t===98)bad=true;
+  }
+  if(!bad&&walk>=2)ruinPool.push([x,y,M[y][x]]);
+ }
+ shuffle(ruinPool);
+ const takeSeparated=(pool,tile,zone,counts,max,sep)=>{
+  let placed=0;
+  for(const[x,y,base]of pool){
+   if(placed>=max)break;
+   if(CRATE_PLAN.some(c=>Math.hypot(c.x-x,c.y-y)<sep))continue;
+   if(add(zone,tile,x,y,base,counts))placed++;
+  }
+  return placed;
+ };
+ takeSeparated(ruinPool,4,'ruinas',ruinCounts,ruinCounts.FACIL*2,3);
+ /* Playa: arena seca junto al mar, lejos del nacimiento y sin tapar
+    naufragio, faro ni montoncitos de recoleccion. */
+ const beachWoodBase=5+((rng()*3)|0),beachCardBase=4+((rng()*3)|0);
+ const beachCounts={FACIL:(beachWoodBase+2)+(beachCardBase+1),NORMAL:beachWoodBase+beachCardBase,DIFICIL:(beachWoodBase-2)+(beachCardBase-1)};
+ const gatherSet=new Set((typeof gatherNodes!=='undefined'?gatherNodes:[]).map(n=>n.tx+','+n.ty));
+ const beachPool=[];
+ for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){
+  if(M[y][x]!==20||BM[y*MW+x]===6)continue;
+  if(Math.hypot(x-spawnTX,y-spawnTY)<=10)continue;
+  if(typeof shipwreck!=='undefined'&&shipwreck&&Math.hypot(x-shipwreck.tx,y-shipwreck.ty)<=5)continue;
+  if(typeof lighthouse!=='undefined'&&lighthouse&&Math.hypot(x-lighthouse.tx,y-lighthouse.ty)<=5)continue;
+  let sea=false,walk=0,bad=gatherSet.has(x+','+y);
+  for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+   const t=M[y+j]&&M[y+j][x+i];
+   if(t===19)sea=true;
+   if(gatherSet.has((x+i)+','+(y+j))&&Math.hypot(i,j)<2)bad=true;
+  }
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(WALK_T.includes(M[y+dy][x+dx]))walk++;
+  const wet=typeof waterPx==='function'&&(waterPx(x*T+16,y*T+16)||waterPx(x*T+16,y*T+30)||waterPx(x*T+6,y*T+30)||waterPx(x*T+26,y*T+30));
+  if(sea&&walk>=2&&!bad&&!wet)beachPool.push([x,y,20]);
+ }
+ shuffle(beachPool);
+ takeSeparated(beachPool,4,'playa',beachCounts,beachCounts.FACIL*2,8);
+ return CRATE_PLAN;
+}
 const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,94,95,96,97,108,127,128,129];
 /* --- TILES NUEVOS DE LA CIUDAD (v2026-11-23e) --- */
 /* 45 valla de madera, 46 valla de metal, 47 valla de ladrillo (sólidas);
@@ -1457,6 +1590,7 @@ function _cloneMapState(){
   METAL_CRATES:cl(typeof METAL_CRATES!=='undefined'?METAL_CRATES:[]),
   CARDBOARD_CRATES:cl(typeof CARDBOARD_CRATES!=='undefined'?CARDBOARD_CRATES:[]),
   MILITARY_CRATES:cl(typeof MILITARY_CRATES!=='undefined'?MILITARY_CRATES:[]),
+  CRATE_PLAN:cl(typeof CRATE_PLAN!=='undefined'?CRATE_PLAN:[]),
   lighthouse:cl(lighthouse),shipwreck:cl(shipwreck),
   crabs:cl(crabs),fishSpots:cl(fishSpots),butterflies:cl(butterflies),
   fireflies:cl(fireflies),birds:cl(birds),
@@ -1486,6 +1620,8 @@ function _restoreMapState(s){
  if(typeof METAL_CRATES!=='undefined')METAL_CRATES=cl(s.METAL_CRATES);
  if(typeof CARDBOARD_CRATES!=='undefined')CARDBOARD_CRATES=cl(s.CARDBOARD_CRATES);
  if(typeof MILITARY_CRATES!=='undefined')MILITARY_CRATES=cl(s.MILITARY_CRATES);
+ if(typeof CRATE_PLAN!=='undefined')CRATE_PLAN=cl(s.CRATE_PLAN||[]);
+ if(typeof crateState!=='undefined')crateState={};
  lighthouse=cl(s.lighthouse);shipwreck=cl(s.shipwreck);
  crabs=cl(s.crabs);fishSpots=cl(s.fishSpots);butterflies=cl(s.butterflies);
  fireflies=cl(s.fireflies);birds=cl(s.birds);
@@ -2404,7 +2540,7 @@ function _buildMapTerreno(seed,size){
     M[y][x]=(j%4===3)?59:58;
    }
   }else if(blk.type==='basura'){
-   /* Montones de basura (60), escombros (16) y cajas (17/18) en 3-5
+   /* Montones de basura (60), escombros (16) y cajas (4/18) en 3-5
       grupos dentro de la manzana. */
    const ng=3+((hsU(blk.x0,blk.y0,220)*3)|0);
    for(let k=0;k<ng;k++){
@@ -2413,7 +2549,7 @@ function _buildMapTerreno(seed,size){
     for(let j=0;j<3;j++)for(let i=0;i<3;i++){
      const x=cx+i,y=cy+j,r=hsU(x,y,223);
      if(!lotFree(x,y))continue;
-     if(r<0.45)M[y][x]=60;else if(r<0.7)M[y][x]=16;else if(r<0.88)M[y][x]=17;else M[y][x]=18;
+     if(r<0.45)M[y][x]=60;else if(r<0.7)M[y][x]=16;else if(r<0.88)M[y][x]=4;else M[y][x]=18;
     }
    }
   }else if(blk.type==='parque'){
@@ -2790,8 +2926,9 @@ function _buildMapContenido(){
  /* Cajas en posiciones aleatorias de tierra (se reponen cada oleada). */
  const grassSpots=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]===0&&far(x,y)&&!nearRuin(x,y))grassSpots.push([x,y]);
  for(let i=grassSpots.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=grassSpots[i];grassSpots[i]=grassSpots[j];grassSpots[j]=tmp}
- CRATES=grassSpots.splice(0,30);METAL_CRATES=grassSpots.splice(0,25);CARDBOARD_CRATES=grassSpots.splice(0,20);MILITARY_CRATES=grassSpots.splice(0,20);
- CRATES.forEach(([x,y])=>M[y][x]=4);METAL_CRATES.forEach(([x,y])=>M[y][x]=10);CARDBOARD_CRATES.forEach(([x,y])=>M[y][x]=17);MILITARY_CRATES.forEach(([x,y])=>M[y][x]=18);
+ const _woodA=grassSpots.splice(0,30);METAL_CRATES=grassSpots.splice(0,25);const _woodB=grassSpots.splice(0,20);MILITARY_CRATES=grassSpots.splice(0,20);
+ CRATES=_woodA.concat(_woodB);CARDBOARD_CRATES=[];
+ CRATES.forEach(([x,y])=>M[y][x]=4);METAL_CRATES.forEach(([x,y])=>M[y][x]=10);MILITARY_CRATES.forEach(([x,y])=>M[y][x]=18);
  rs=(terrainSeed^0x51ab3)>>>0||1; /* faro y naufragio: estructuras fijas */
  /* Faro en la costa: un tile de tierra junto a la arena, lejos del spawn
     y de las ruinas, con hierba o arena despejada alrededor (no cierra
@@ -3107,6 +3244,7 @@ function _buildMapFinal(){
    gatherNodes.push({tx:x,ty:y,x:x*T+16,y:y*T+20,kind,big:false});
    ocupados.add(x+','+y);if(kind==='cangrejoMuerto')cang++;else pez++}}
  cleanLooseGround(); /* tras ruinas/radiactiva/búnker: ningún tile suelto */
+ makeSurfaceCratePlan(); /* candidatas finales: ruinas y playa ya existen */
  chunkCache.clear();
 }
 
@@ -4664,7 +4802,7 @@ function paintGroundBlend(tx,ty){
 function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  if(t===83){/* pared de cueva con el color de su mini-bioma */
   const TH=CAVE_THEMES[inCave?curTheme:0];
-  const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89;
+  const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89||tt===4||tt===17;
   /* Altura de la pared: frontal de 3 tiles hacia el sur (distancia al
      suelo o a la escalera de abajo: 1 frontal, 2 media, 3 alta). */
   let fd=0;for(let k=1;k<=3;k++){const bt=M[ty+k]&&M[ty+k][tx];if(fl(bt)||bt===99){fd=k;break}}
@@ -5712,7 +5850,7 @@ function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(typeof inTestZone!=='undefined'&&inTestZone&&t!==90&&t!==91&&t!==92&&t!==93){drawFloorPiece(tx,ty,95);paintObject(tx,ty);return} /* suelo gris también bajo árboles/minas/carteles */
  if(typeof inBunker!=='undefined'&&inBunker){paintBunkerTile(tx,ty);return}
  if(t===109||t===110||t===122||t===121||t===123||t===124){M[ty][tx]=0;paintGround(tx,ty);M[ty][tx]=t;if(t===122)paintBunkerHatchOut(tx,ty);return} /* valla: se dibuja alta con Y-sort, no horneada */ /* el edificio se dibuja por frame con Y-sort */
- if(inCave){if(t===43){M[ty][tx]=82;paintGround(tx,ty);M[ty][tx]=43}else paintGround(tx,ty);paintObject(tx,ty);return}
+ if(inCave){if(t===43||t===4||t===17){M[ty][tx]=82;paintGround(tx,ty);M[ty][tx]=t}else paintGround(tx,ty);paintObject(tx,ty);return}
  if(t===90||t===91||t===92||t===93){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,(typeof inTestZone!=='undefined'&&inTestZone)?'#7a7a7e':soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2||wr===4;if(t===90&&prof){const isP=(a,b)=>M[b]&&M[b][a]===90&&[1,2,4].includes(wallRot[a+','+b]);R2(mc,x,y,32,32,'#80572c');const B=5;if(!isP(tx,ty-1))R2(mc,x,y,32,B,'#9b6b35');if(!isP(tx,ty+1))R2(mc,x,y+32-B,32,B,'#9b6b35');if(!isP(tx-1,ty))R2(mc,x,y,B,32,'#9b6b35');if(!isP(tx+1,ty))R2(mc,x+32-B,y,B,32,'#9b6b35')}else if(t===90){R2(mc,x,y,32,12,'#80572c');R2(mc,x,y,32,4,'#9b6b35');R2(mc,x,y+10,32,2,'#9b6b35');R2(mc,x,y+12,32,20,'#6b4423');R2(mc,x+4,y+14,5,16,'#a8763a');R2(mc,x+11,y+14,5,16,'#8a5f30');R2(mc,x+18,y+14,5,16,'#a8763a');R2(mc,x+25,y+14,4,16,'#8a5f30');R2(mc,x,y+20,32,3,'#4a2f14');R2(mc,x,y+29,32,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(!lfF)R2(mc,x,y,4,12,'#9b6b35');if(!rtF)R2(mc,x+28,y,4,12,'#9b6b35');if(typeof bloodStains!=='undefined'&&bloodStains.wall[tx+','+ty])for(const p of stainSplatter(tx,ty))R2(mc,x+p[0],y+10+p[1],p[2],p[3],'#7a0e1c')}else if(t===91){R2(mc,x+2,y+24,28,4,'#6b4423');R2(mc,x+4,y+20,20,4,'#8a5f30');R2(mc,x+7,y+16,13,4,'#a8763a');R2(mc,x+3,y+27,6,3,'#4a2f14');R2(mc,x+23,y+27,6,3,'#4a2f14')}return}
  if(t===19||t===20){
   /* Nada por tile (líneas cuadradas
@@ -5806,7 +5944,7 @@ function paintTileDraw(tx,ty){const t=M[ty][tx];
    por trozos basta con invalidar los trozos afectados; se repintan
    perezosamente en el próximo cuadro. El mar (19) y la arena (20) no se
    pintan por tiles, así que no invalidan nada. */
-function paintTile(tx,ty){if(M[ty]&&M[ty][tx]!==19&&M[ty][tx]!==20)invalidateTileChunks(tx,ty)}
+function paintTile(tx,ty){if(M[ty])invalidateTileChunks(tx,ty)} /* tambien al volver a arena: si no, la caja rota seguia pintada */
 
 /* --- CUEVA INTERIOR (muestra) ---
    Mapa separado: fondo negro (83) donde no hay cueva, suelo de roca
@@ -6040,7 +6178,55 @@ function buildCaveMap(cave,floor){
    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)g[down[1]+j][down[0]+i]=82;
    g[down[1]][down[0]]=98;downDist=bd;}
  }
- return{g,b1,b2,down,downDist,floor,W,H,spots,river,mines,mineTier,chests:caveChests,gather,torches:torches.map(([x,y])=>({x:x*T+16,y:(y-1)*T+7,ph:rng()*6.283}))};
+ /* Mis cajas bajo tierra salen de la semilla de contenido con un
+    azar aparte: no desplazo el azar de la cueva, asi su forma, minas,
+    cofres y llaves quedan como siempre. Los laberintos y mazmorras
+    que ya existen (laberinto, prim, bsp, cuartos y fortaleza) traen
+    dos cajas mas que una cueva comun del mismo tamano. */
+ const caveCrates=[];
+ {
+  const typeName=CAVE_TYPES[cave.guaranteed?[5,0,3][floor-1]:cave.type];
+  const maze=['laberinto','prim','bsp','cuartos','fortaleza'].includes(typeName);
+  const sizeN=cave.guaranteed?floor:(cave.size||1);
+  const crng=crateSeedRng(0xC0FFEE^Math.imul(cave.idx+1,2654435761)^Math.imul(cave.type+7,97)^Math.imul(floor,40503));
+  const normalTotal=2+Math.ceil(sizeN/2)+((crng()*2)|0)+(maze?2:0);
+  const totals={FACIL:normalTotal+1,NORMAL:normalTotal,DIFICIL:Math.max(1,normalTotal-1)};
+  crng(); /* consumo el sorteo que repartia madera/carton: la semilla no se desplaza */
+  const countsFor=()=>({FACIL:totals.FACIL,NORMAL:totals.NORMAL,DIFICIL:totals.DIFICIL});
+  const pool=[];
+  for(const[k,d]of dist){
+   if(d<12)continue;
+   const[x,y]=k.split(',').map(Number);
+   if(g[y][x]!==82)continue;
+   let card=0,open=0;
+   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(g[y+j]&&g[y+j][x+i]===82)open++;
+   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(g[y+dy]&&g[y+dy][x+dx]===82)card++;
+   if(card<3&&open<7)continue; /* no tapono un pasillo angosto */
+   if(Math.hypot(x-b1[0],y-b1[1])<6)continue;
+   if(b2&&Math.hypot(x-b2[0],y-b2[1])<6)continue;
+   if(down&&Math.hypot(x-down[0],y-down[1])<6)continue;
+   if(caveChests.some(c=>Math.hypot(c.tx-x,c.ty-y)<5))continue;
+   if(mines.some(m=>Math.hypot(m.tx-x,m.ty-y)<4))continue;
+   if(gather.some(m=>Math.hypot(m.tx-x,m.ty-y)<4))continue;
+   if(spots.some(s=>Math.hypot(s[0]-x,s[1]-y)<5))continue;
+   pool.push([x,y]);
+  }
+  for(let i=pool.length-1;i>0;i--){const j=(crng()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  for(const tile of[4]){
+   const counts=countsFor(tile),max=counts.FACIL*2;
+   let placed=0;
+   for(const sep of[7,5,3]){
+    for(const[x,y]of pool){
+     if(placed>=max)break;
+     if(caveCrates.some(c=>Math.hypot(c.x-x,c.y-y)<sep))continue;
+     caveCrates.push({key:'c:'+cave.idx+':'+floor+':'+x+','+y,zone:maze?'mazmorra':'cueva',tile,x,y,base:82,counts,loot:crateLootSeeded(tile,crng)});
+     placed++;
+    }
+    if(placed>=max)break;
+   }
+  }
+ }
+ return{g,b1,b2,down,downDist,floor,W,H,spots,river,mines,mineTier,chests:caveChests,gather,crates:caveCrates,torches:torches.map(([x,y])=>({x:x*T+16,y:(y-1)*T+7,ph:rng()*6.283}))};
 }
 /* Río subterráneo continuo: la misma forma procedural genera las
    baldosas 43 para la lógica y se dibuja entera con bordes suaves. */
@@ -6088,6 +6274,7 @@ function applyCaveFloor(floor,spawnTile,nearMine){
   if(match&&M[cy2]){if(chestState[k]&&chestState[k].open&&M[cy2][cx2]===86)M[cy2][cx2]=87;
    if(chestState[k]==='key'&&M[cy2][cx2]===88)M[cy2][cx2]=82}}
  curChests=built.chests||[];curChestMap={};for(const c of curChests)curChestMap[c.tx+','+c.ty]=c;
+ if(typeof applyCrateEntries==='function')applyCrateEntries(built.crates||[]);
  caveLadderBase=built.b1.slice();caveStart=[built.b1[0],built.b1[1]+2];
  caveLadderBase2=built.b2?built.b2.slice():null;caveStart2=built.b2?[built.b2[0],built.b2[1]+2]:null;
  caveDownLadder=built.down?built.down.slice():null;
@@ -6669,16 +6856,17 @@ function drawBunkerExterior(cx,cy){if(!bunker)return;
  rr2(dx+7,dy+7,17,2,'#7d9db0');rr2(dx+dw-24,dy+7,17,2,'#7d9db0');
  rr2(dx+dw/2-7,dy+22,4,10,'#c8ccd2');rr2(dx+dw/2+3,dy+22,4,10,'#c8ccd2');
  rr2(dx-8,y+H-2,dw+16,5,'#9a9d96'); /* escalón */
- /* Cartel de peligro: completo y legible, a la izquierda de la
-    puerta sin que puerta ni techo lo tapen (arreglo 2026-12-10:
-    antes el texto se salía del cartel y la puerta lo recortaba). */
- const sx=x+14,sy=fy+6;
- rr2(sx,sy,118,34,'#efe0bd');c.strokeStyle='#8a1f1f';c.lineWidth=2.5;c.strokeRect(sx+1.5,sy+1.5,115,31);
- c.fillStyle='#d9b13b';c.beginPath();c.moveTo(sx+16,sy+6);c.lineTo(sx+27,sy+26);c.lineTo(sx+5,sy+26);c.closePath();c.fill();
- c.strokeStyle='#26292e';c.lineWidth=1.5;c.stroke();
- c.fillStyle='#26292e';c.font='700 14px Oswald,sans-serif';c.textAlign='center';c.fillText('!',sx+16,sy+23);
- c.textAlign='left';c.fillStyle='#8a1f1f';c.font='700 17px Oswald,sans-serif';c.fillText('PELIGRO',sx+33,sy+18);
- c.fillStyle='#4a2f14';c.font='700 12px Oswald,sans-serif';c.fillText('ZONA MILITAR',sx+33,sy+31);
+ /* Cartel de peligro mas pequeno (88x26, un 25 % menos que los
+    118x34 de antes) y centrado en el tramo de pared a la izquierda
+    de la puerta: su centro cae en el centro de ese tramo y en el
+    centro vertical de la pared, sin tapar puerta ni ventana. */
+ const sx=x+36,sy=fy+10;
+ rr2(sx,sy,88,26,'#efe0bd');c.strokeStyle='#8a1f1f';c.lineWidth=2;c.strokeRect(sx+1,sy+1,86,24);
+ c.fillStyle='#d9b13b';c.beginPath();c.moveTo(sx+12,sy+5);c.lineTo(sx+20,sy+20);c.lineTo(sx+4,sy+20);c.closePath();c.fill();
+ c.strokeStyle='#26292e';c.lineWidth=1.2;c.stroke();
+ c.fillStyle='#26292e';c.font='700 11px Oswald,sans-serif';c.textAlign='center';c.fillText('!',sx+12,sy+18);
+ c.textAlign='left';c.fillStyle='#8a1f1f';c.font='700 13px Oswald,sans-serif';c.fillText('PELIGRO',sx+25,sy+14);
+ c.fillStyle='#4a2f14';c.font='700 9px Oswald,sans-serif';c.fillText('ZONA MILITAR',sx+25,sy+23);
  /* ventana ciega y rejilla en la pared frontal */
  rr2(x+W-74,fy+10,44,16,'#20262c');rr2(x+W-74,fy+10,44,2,'#7d9db0');
  for(let k=0;k<4;k++)rr2(x+W-66+k*10,fy+10,2,16,'#454a50');

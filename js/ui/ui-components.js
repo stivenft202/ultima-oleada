@@ -2,7 +2,11 @@
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* ---------- TIENDA Y ARMAS ---------- */
 /* ---------- DIBUJOS DE LA TIENDA (pixel art en canvas 64x40) ---------- */
-function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,id,false))return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);
+function drawShopIcon(cv,id){
+ /* Mi mechero es el mismo encendido y apagado en barra, inventario y
+    ventana: solo aparece o desaparece la llamita. */
+ if(id==='mechero'&&typeof P!=='undefined'&&P&&!P.mecheroOn)id='mecheroOff';
+ if(typeof drawItemArt==='function'&&drawItemArt(cv,id,false))return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);
  /* Minerales SIN fondo: pepitas del color del
     mineral sobre transparente, sin roca rectangular gris. */
  const nug=(cols)=>{const P2=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()};
@@ -56,7 +60,7 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='granada'){R(24,13,16,21,'#3f5a2e');R(26,11,12,25,'#4d6e38');R(28,13,4,18,'#6d9a50');R(24,20,16,2,'#2e4420');R(24,27,16,2,'#2e4420');R(31,13,2,21,'#2e4420');R(28,6,8,6,'#5d5850');R(28,6,8,2,'#8a919c');R(36,5,3,8,'#8a919c');R(36,5,9,3,'#c8ccd4');R(43,8,3,5,'#8a919c')}
  else if(id==='dinamita'){for(const dx of[18,27,36]){R(dx,12,8,22,'#b83a2e');R(dx,12,8,3,'#d8543e');R(dx,31,8,3,'#7e2418');R(dx+2,14,2,18,'#e87a5a')}R(16,19,32,4,'#3a2a18');R(16,26,32,4,'#3a2a18');R(31,6,2,7,'#8a7a3a');R(30,3,4,4,'#ffd166')}
  else if(id==='mechero'){R(24,16,16,20,'#8a919c');R(24,16,16,3,'#c8ccd4');R(24,33,16,3,'#4a4d52');R(27,19,3,14,'#d8dce2');R(28,10,8,7,'#5d5850');R(30,4,5,7,'#e8742c');R(31,6,3,4,'#ffd166')}
- else if(id==='mecheroOff'){R(24,16,16,20,'#6d737b');R(24,16,16,3,'#9aa0a8');R(24,33,16,3,'#3a3e43');R(27,19,3,14,'#a8adb5');R(28,10,8,7,'#454a50')}
+ else if(id==='mecheroOff'){R(24,16,16,20,'#8a919c');R(24,16,16,3,'#c8ccd4');R(24,33,16,3,'#4a4d52');R(27,19,3,14,'#d8dce2');R(28,10,8,7,'#5d5850')}
  else if(id==='llaveBunker'){R(10,16,12,12,'#8a919c');R(13,19,6,6,'#3a3d40');R(22,20,28,5,'#a8adb5');R(22,20,28,2,'#d8dce2');R(42,25,5,8,'#8a919c');R(50,25,4,6,'#8a919c')}
  else if(id==='tarjetaAcceso'){R(12,12,40,20,'#2e5a6e');R(12,12,40,5,'#7ae0c8');R(16,22,18,3,'#d8f4ec');R(16,27,12,3,'#9ac8bc');R(42,21,7,7,'#ffd166')}
  else if(id==='tablon'){R(8,8,48,8,PALETTE.skinDark);R(8,18,48,8,PALETTE.brown300);R(8,28,48,8,PALETTE.skinDark);R(12,10,4,4,PALETTE.brown700);R(48,20,4,4,PALETTE.brown700)}
@@ -91,7 +95,6 @@ function drawShopIcon(cv,id){if(typeof drawItemArt==='function'&&drawItemArt(cv,
  else if(id==='hornoPiedra'){R(8,14,48,22,'#6e6558');R(8,14,48,4,'#948a7a');R(12,18,12,8,'#8a8174');R(40,18,12,8,'#7a7163');R(24,20,16,16,'#241105');R(27,24,10,12,'#e8742c');R(30,28,5,8,'#ffd166');R(44,6,8,10,'#5d564c');R(44,6,8,3,'#8a8174');R(6,34,52,3,'#4a4238')}
  else if(id==='fogata'){R(12,30,40,5,'#6a4a2a');R(16,25,32,5,'#7a5a34');R(10,28,6,8,'#d8b878');R(48,28,6,8,'#d8b878');R(26,8,12,16,'#e8742c');R(29,12,7,11,'#ff9a3a');R(31,16,4,7,'#ffd166');R(32,19,2,4,'#fff3b0')}
  else if(id==='coffee'){R(25,10,14,22,PALETTE.success);R(25,10,14,3,PALETTE.success);R(25,29,14,3,PALETTE.brown700);R(28,6,8,4,PALETTE.disabled);R(30,16,4,8,PALETTE.staminaGold);R(27,12,2,18,PALETTE.success)}
- else if(id==='axe'){R(30,8,5,26,PALETTE.brown500);R(30,8,2,26,PALETTE.skinDark);R(30,32,5,3,PALETTE.brown900);R(35,8,14,10,PALETTE.metal);R(35,8,14,2,PALETTE.metalLight);R(47,10,3,6,PALETTE.metalLight);R(35,16,14,2,PALETTE.steelDark);R(28,10,3,6,PALETTE.steelDark)}
  else if(id==='log'){R(10,26,44,7,PALETTE.brown500);R(10,26,44,2,PALETTE.skinDark);R(10,31,44,2,PALETTE.brown900);R(8,24,8,11,PALETTE.parchmentDark);R(10,27,4,5,PALETTE.brown300);R(16,17,40,7,PALETTE.brown500);R(16,17,40,2,PALETTE.skinDark);R(14,15,8,11,PALETTE.parchmentDark);R(16,18,4,5,PALETTE.brown300);R(24,9,34,6,PALETTE.brown500);R(22,8,7,9,PALETTE.parchmentDark)}
  else if(id==='revolver'){R(12,26,28,8,PALETTE.steelDark);R(12,26,28,2,PALETTE.metal);R(20,14,14,12,PALETTE.steel);R(24,17,6,6,PALETTE.metal);R(40,27,10,6,PALETTE.brown500);R(12,22,4,6,PALETTE.metal);R(14,30,8,10,PALETTE.brown700)}
  else if(id==='fusilCaza'){R(8,28,48,6,PALETTE.brown500);R(8,28,48,2,PALETTE.skinDark);R(20,20,10,8,PALETTE.steelDark);R(22,18,6,3,PALETTE.metal);R(48,29,8,4,PALETTE.steel);R(30,30,6,8,PALETTE.brown700);R(14,32,10,4,PALETTE.brown700)}

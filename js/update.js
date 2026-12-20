@@ -412,7 +412,7 @@ function thunderTick(dt){const c=(typeof rainCatP==='function')?rainCatP():null;
  flashRate=flash/dur;flashAgainT=0;
  const dobleP=cat>=3?.55:cat===2?.35:0;
  if(Math.random()<dobleP){flashAgainT=rr(.10,.22);flashAgainPeak=flash*rr(.55,.85);flashAgainRate=flashAgainPeak/rr(.18,.40)}}
-function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);
+function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);if(typeof aranasTick==='function'&&P&&!P.dead)aranasTick(dt);
  if(typeof sleepSeq!=='undefined'&&sleepSeq){sleepTick(dt);return}if(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)return;
  /* Salida segura: si una partida carga con el personaje dentro de un
     tile sólido (murito/columna de ruina, muro), mv() lo dejaría atrapado
@@ -439,19 +439,19 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   if(!godMode)P.st=Math.max(0,P.st-(diff==='FACIL'?14:diff==='DIFICIL'?20:16)*(P.boots?.7:1)*dt);P.sd=.6}else if(P.sd<=0)P.st=Math.min(100,P.st+22*dt);
  if(gameMode==='supervivencia'){P.hunger=Math.max(0,Math.min(100,P.hunger===undefined?100:P.hunger));if(!calmMode){P.hungerClock=(P.hungerClock||0)+dt;while(P.hungerClock>=30){P.hungerClock-=30;P.hunger=Math.max(0,P.hunger-1)}}if(run&&!P.wasRun){if((P.runBursts||0)>=10){P.hunger=Math.max(0,P.hunger-5);P.runBursts=1}else P.runBursts=(P.runBursts||0)+1}P.wasRun=run;/* Hambre en 0 (2026-12-17): la salud baja 5 cada 20 s fácil / 15 s normal / 10 s difícil, con sonido de herido según sexo. Antes el hambre estaba topada en 1 y nunca llegaba a 0. En DIOS no baja; al comer se reinicia el contador. */if(P.hunger<=0&&!godMode&&!calmMode&&!P.dead&&!P.dying){P._starveT=(P._starveT||0)+dt;const _si=diff==='FACIL'?20:diff==='DIFICIL'?10:15;while(P._starveT>=_si){P._starveT-=_si;P.hp-=5;P.hu=.25;P._starveFx=1;if(typeof dmgNum==='function')dmgNum(P.x,P.y-12,5,P);try{const _hb=document.getElementById('hpb');if(_hb&&_hb.parentElement){_hb.parentElement.classList.remove('starve-flash');void _hb.parentElement.offsetWidth;_hb.parentElement.classList.add('starve-flash')}}catch(e){}if(typeof sHurt==='function')sHurt()}}else P._starveT=0;if(P._starveFx>0)P._starveFx-=dt}if(typeof radTick==='function')radTick(dt)
  if(!calmMode){const gmP=gameMin;gameMin=(gameMin+dt*(typeof DAY_RATE!=='undefined'?DAY_RATE:1))%1440; /* día de 18 min reales */if(gameMode==='supervivencia'&&gameMin<gmP){survDay++;toast('DÍA '+survDay)}}climateTick()
- updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(typeof caveDripTick==='function')caveDripTick(dt);if(!inCave&&weather==='rain'){const _rc=rainCatP();wxAcc+=dt*_rc.rate;while(wxAcc>=1&&Wx.length<_rc.cap){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=_rc.vx;w.vy=rr(_rc.vy0,_rc.vy1);w.k='r';Wx.push(w)}}if(wxAcc>4)wxAcc=4;
-  if(rainCat===3){hailAcc+=dt*HAIL_RATE;while(hailAcc>=1){hailAcc--;if(hailFallN<HAIL_FALL_CAP){const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY-12;w.gy=camY+rr(10,VH-6);w.vx=-64;w.vy=rr(300,400);w.k='h';Wx.push(w);hailFallN++}}if(hailAcc>2)hailAcc=2}
-  thunderTick(dt)
+ rainFadeTick(dt);updateRainShelter(dt);if(typeof puddleTick==='function')puddleTick(dt);if(typeof leafTick==='function')leafTick(dt);if(typeof fogTick==='function')fogTick(dt);if(typeof caveDripTick==='function')caveDripTick(dt);if(!inCave&&(weather==='rain'||rainFade>0)){const _rc=rainCatP(),_rf=rainFadeE();wxAcc+=dt*_rc.rate*_rf;while(wxAcc>=1&&Wx.length<_rc.cap*_rf){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=_rc.vx;w.vy=rr(_rc.vy0,_rc.vy1);w.k='r';Wx.push(w)}}if(wxAcc>4)wxAcc=4;
+  if(rainCat===3){hailAcc+=dt*HAIL_RATE*_rf;while(hailAcc>=1){hailAcc--;if(hailFallN<HAIL_FALL_CAP){const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY-12;w.gy=camY+rr(10,VH-6);w.vx=-64;w.vy=rr(300,400);w.k='h';Wx.push(w);hailFallN++}}if(hailAcc>2)hailAcc=2}
+  if(weather==='rain')thunderTick(dt) /* truenos solo mientras llueve, no al cesar */
   /* Fase 6: salpicaduras visibles en el suelo, con tope de partículas. */
-  if(Math.random()<rainCatP().splash*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
+  if(Math.random()<rainCatP().splash*_rf*fxQ&&Pa.length<350*fxQ){const sx2=camX+rr(0,VW),sy2=camY+rr(0,VH);if(!rainShelteredAt(sx2,sy2))Pa.push(paNew(sx2,sy2,0,0,.22,'rgba(190,214,222,.35)',1,'p'))}}
  if(typeof flashTick==='function')flashTick(dt);
  if(!inCave&&weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;{const w=_wxFree.pop()||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=rr(-15,15);w.vy=rr(30,60);w.k='s';Wx.push(w)}}}
  {if(HailG.length){let hn=0;for(let i=0;i<HailG.length;i++){const h=HailG[i];h.l-=dt;if(h.l>0)HailG[hn++]=h;else _hailFree.push(h)}HailG.length=hn}}
  {if(inCave){Wx.length=0;hailFallN=0}let wn=0;for(let i=0;i<Wx.length;i++){const w=Wx[i];w.x+=w.vx*dt+(w.k==='s'?Math.sin(Date.now()/700+w.y*.05)*8*dt:0);w.y+=w.vy*dt;if(w.k==='h'){if(w.y>=w.gy){hailFallN--;if(!rainShelteredAt(w.x,w.y)&&HailG.length<HAIL_GND_CAP){const h=_hailFree.pop()||{};h.x=w.x;h.y=w.gy;h.l=rr(7,11);HailG.push(h)}_wxFree.push(w)}else Wx[wn++]=w}
    else if(w.k==='r'&&rainShelteredAt(w.x,w.y+6)){_wxFree.push(w)}else if(w.y>camY+VH+10){if(w.k==='r'&&Pa.length<350*fxQ&&!rainShelteredAt(w.x,camY+VH-4))Pa.push(paNew(w.x,camY+VH-4-rr(0,30),0,0,.22,'rgba(190,214,222,.35)',1,'p'));_wxFree.push(w)}else Wx[wn++]=w}Wx.length=wn}
  for(let i=FxL.length-1;i>=0;i--){FxL[i].l-=dt;if(FxL[i].l<=0)FxL.splice(i,1)}
- if(repairAnim||(typeof wallRepairProc!=='undefined'&&wallRepairProc)){}else{const sp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?198:180):105);if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
- let pvx=0,pvy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?198:180);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}}
+ if(repairAnim||(typeof wallRepairProc!=='undefined'&&wallRepairProc)){}else{const sp=(godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(run?(P.boots?198:180):105))*(P.webT>0?.45:1); /* telarana de araña: me frena */if(godMode&&superSpeed>0){mvSteps(P,ix*sp*dt,0);mvSteps(P,0,iy*sp*dt)}else{mv(P,ix*sp*dt,0);mv(P,0,iy*sp*dt)}}
+ let pvx=0,pvy=0;P._vx=0;P._vy=0;if(dt>0){pvx=(P.x-ox)/dt;pvy=(P.y-oy)/dt;const ps=Math.hypot(pvx,pvy);const maxSp=godMode&&superSpeed>0?SUPER_SPEEDS[superSpeed]:(P.boots?198:180);if(ps>maxSp){pvx=pvx/ps*maxSp;pvy=pvy/ps*maxSp}P._vx=pvx;P._vy=pvy}
  /* Minimapa (2026-12-11): la flecha solo sigue la DIRECCIÓN DE
     MOVIMIENTO, no la mirada. Quieto mirando a un lado, no gira. */
  if(dt>0&&Math.hypot(pvx,pvy)>25)P.mmDir=d4(pvx,pvy);
@@ -474,7 +474,7 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   if(P.dir8===undefined)P.dir8=k8;
   else{let da=aim-(-Math.PI/2+P.dir8*Math.PI/4);while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
    if(Math.abs(da)>(Math.PI/8+0.12))P.dir8=k8}
-  const fxT=[0,.71,1,.71,0,-.71,-1,-.71][P.dir8],sqT=[1,.88,.74,.88,1,.88,.74,.88][P.dir8];
+  const fxT=[0,.71,1,.71,0,-.71,-1,-.71][P.dir8],sqT=[1,.82,.74,.82,1,.82,.74,.82][P.dir8] /* diagonal 3/4 mas estrecha que el frente */;
   const kk=Math.min(1,dt*14);
   P.faceLean=(P.faceLean===undefined?fxT:P.faceLean+(fxT-P.faceLean)*kk);
   P.faceSq=(P.faceSq===undefined?sqT:P.faceSq+(sqT-P.faceSq)*kk)}
@@ -521,7 +521,33 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
    }
    if(z.hp<=0){z.dead=1;z.kb={vx:0,vy:0}}
   }
-  z.lc-=dt;z.atkAnim=Math.max(0,(z.atkAnim||0)-dt);if(!zWander&&z.t===1&&d<130&&d>25&&z.lc<=0){z.lg=.4;z.lc=2.2;sScr()}z.lg-=dt;if(z.slow>0)z.slow-=dt;
+  z.lc-=dt;z.atkAnim=Math.max(0,(z.atkAnim||0)-dt);
+   /* Golpe cuerpo a cuerpo en dos tiempos: primero alza el brazo
+      pegado a un tile y el dano con el retroceso llegan recien al
+      contacto (0,34 s, pico del brazo en renderer). Antes el dano
+      era instantaneo y el brazo se alzaba ya separados dos tiles. */
+   if(z._pend){z._pend.t-=dt;
+    if(z._pend.t<=0){const _pd=z._pend;z._pend=null;
+     if(_pd.kind==='wall'){const wt=_pd.wt,k=wt[0]+','+wt[1];
+      if(M[wt[1]]&&(M[wt[1]][wt[0]]===90||M[wt[1]][wt[0]]===92)){
+       const hard=wallHardness(wt[0],wt[1]);
+       if(hard<50){const zp=[1,1.1,1.3,1.8,1,2.2,1.4][z.t]||1;
+        wallHp[k]=(wallHp[k]===undefined?WALL_HP:wallHp[k])-Math.max(1,Math.round((ZT[z.t].dmg||8)*zp*(10/hard)*rr(.7,1.3)))}
+       wallHitSound(wallMatAt(wt[0],wt[1]),wallHp[k]<=0);blood(wt[0]*T+16,wt[1]*T+16,0,0,3);
+       if(wallHp[k]<=0){wallFallenKind[k]=(M[wt[1]][wt[0]]===92||M[wt[1]][wt[0]]===93)?'puerta':'muro';M[wt[1]][wt[0]]=91;delete wallHp[k];if(wallFallenKind[k]!=='puerta')delete wallRot[k];delete wallMax[k];delete wallOff[k];for(const t of placedTorches)if(t.tx===wt[0]&&t.ty===wt[1]&&t.cave===-1)startTorchFall(t,z);paintTile(wt[0],wt[1]);paintTile(wt[0]-1,wt[1]);paintTile(wt[0]+1,wt[1]);paintTile(wt[0],wt[1]-1);paintTile(wt[0],wt[1]+1);z.noProgT=0;z.bestD=undefined}}}
+     else if(!P.dead&&d<=38){/* contacto: recien aqui hiero y empujo */
+      if(_pd.kind==='horde'){if(!godMode){const _dmg=14*DIFF[diff].dmg*(P.arm?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}}
+      else if(!godMode&&tryPlayerDismember(z)){}
+      else{if(!godMode){const _dmg=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1)*(z.burnT>0?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}
+       if(z.burnT>0&&!godMode&&typeof ignitePlayer==='function')ignitePlayer();
+       /* Al contacto sorteo la mordedura (solo cuerpo a cuerpo, no
+          siempre): si suena, el herido baja a 45 % para no taparse. */
+       const _bite=!godMode&&typeof sZombieBite==='function'&&sZombieBite(z);
+       P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt(_bite?.45:1);blood(P.x,P.y-12,0,0,6);
+       if(Math.random()<.6)playerDroplets()}
+      const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;
+      mv(z,kbx/kbl*10,kby/kbl*10);z.slow=.8}
+     /* si me aleje mas de un tile, el golpe pega al aire */}}if(!zWander&&z.t===1&&d<130&&d>25&&z.lc<=0){z.lg=.4;z.lc=2.2;sScr()}z.lg-=dt;if(z.slow>0)z.slow-=dt;
   if(gameMode==='supervivencia'&&!inCave&&d>22){const px0=z.x,py0=z.y;const aheadX=z.x+vx*20,aheadY=z.y+vy*20;if(sol(aheadX,aheadY)){const s1x=z.x-vy*20,s1y=z.y+vx*20,s2x=z.x+vy*20,s2y=z.y-vx*20;const _dx1=P.x-s1x,_dy1=P.y-s1y,_dx2=P.x-s2x,_dy2=P.y-s2y;const d1=sol(s1x,s1y)?1e18:_dx1*_dx1+_dy1*_dy1,d2=sol(s2x,s2y)?1e18:_dx2*_dx2+_dy2*_dy2;if(d1<1e18||d2<1e18){const pvx=d1<=d2?-vy:vy,pvy=d1<=d2?vx:-vx;vx+=pvx*1.3;vy+=pvy*1.3;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl}}
    z._px0=px0;z._py0=py0}
   /* Si hay camino por huecos, el zombi lo sigue en vez de quedarse
@@ -530,16 +556,14 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   const s=z.sp*DIFF[diff].sp*dt*(z.lg>0?1.9:1)*(z.slow>0?.5:1)*(zWander?.45:1)*(z.burnT>0?1.25:1),a=mv(z,vx*s,0),b=mv(z,0,vy*s);if(!a&&!b){if(!mv(z,-vy*s,vx*s)&&!mv(z,vy*s,-vx*s)&&!mv(z,-s,0)&&!mv(z,s,0)&&!mv(z,0,-s))mv(z,0,s)}else if(!a&&Math.abs(vy)<.5){if(!mv(z,0,s)&&!mv(z,0,-s))mv(z,-s,0)}
   if(gameMode==='supervivencia'&&!inCave&&!z.test){if(z.bestD===undefined||d<z.bestD-4){z.bestD=d;z.noProgT=0}else z.noProgT=(z.noProgT||0)+dt;
    if(z.noProgT>2.5&&d>24){const ztx=Math.floor(z.x/T),zty=Math.floor(z.y/T);let wt=null;for(let wy=zty-1;wy<=zty+1&&!wt;wy++)for(let wx=ztx-1;wx<=ztx+1;wx++)if(M[wy]&&(M[wy][wx]===90||M[wy][wx]===92)){wt=[wx,wy];break}
-    if(wt){z.atkT=(z.atkT||0)-dt;if(z.atkT<=0){z.atkT=.8;z.atkAnim=.8;z.atkSide=z.atkSide?0:1;z.dir=d4(wt[0]*T+16-z.x,wt[1]*T+16-z.y);const k=wt[0]+','+wt[1];const hard=wallHardness(wt[0],wt[1]);if(hard<50){const zp=[1,1.1,1.3,1.8,1,2.2,1.4][z.t]||1;wallHp[k]=(wallHp[k]===undefined?WALL_HP:wallHp[k])-Math.max(1,Math.round((ZT[z.t].dmg||8)*zp*(10/hard)*rr(.7,1.3)));}wallHitSound(wallMatAt(wt[0],wt[1]),wallHp[k]<=0);blood(wt[0]*T+16,wt[1]*T+16,0,0,3);if(wallHp[k]<=0){wallFallenKind[k]=(M[wt[1]][wt[0]]===92||M[wt[1]][wt[0]]===93)?'puerta':'muro';M[wt[1]][wt[0]]=91;delete wallHp[k];if(wallFallenKind[k]!=='puerta')delete wallRot[k];delete wallMax[k];delete wallOff[k];for(const t of placedTorches)if(t.tx===wt[0]&&t.ty===wt[1]&&t.cave===-1)startTorchFall(t,z);paintTile(wt[0],wt[1]);paintTile(wt[0]-1,wt[1]);paintTile(wt[0]+1,wt[1]);paintTile(wt[0],wt[1]-1);paintTile(wt[0],wt[1]+1);z.noProgT=0;z.bestD=undefined}}}else if(z.noProgT>6){z.noProgT=0;z.bestD=d}}}
+     if(wt){z.atkT=(z.atkT||0)-dt;if(z.atkT<=0&&!z._pend){z.atkT=.8;z.atkAnim=.8;z.atkSide=z.atkSide?0:1;z.dir=d4(wt[0]*T+16-z.x,wt[1]*T+16-z.y);z._pend={t:.34,kind:'wall',wt}}}else if(z.noProgT>6){z.noProgT=0;z.bestD=d}}}
   if(z.t===4&&!z.burnT){z.sc=(z.sc||0)-dt;if(z.sc<=0&&d>=90&&d<=260){z.sc=2.2;const bsp=320,dx0=P.x-z.x,dy0=(P.y-12)-z.y,aC=pvx*pvx+pvy*pvy-bsp*bsp,bC=2*(dx0*pvx+dy0*pvy),cC=dx0*dx0+dy0*dy0;let tx=P.x,ty=P.y-12;const disc=bC*bC-4*aC*cC;if(aC<0&&disc>=0){const tH=(-bC-Math.sqrt(disc))/(2*aC);if(tH>0&&isFinite(tH)){tx=P.x+pvx*tH;ty=(P.y-12)+pvy*tH}}const sa=Math.atan2(ty-(z.y-12),tx-z.x);Sp.push({x:z.x,y:z.y-12,vx:Math.cos(sa)*bsp,vy:Math.sin(sa)*bsp,l:2});sSpit()}}
   if(z.t===5&&!z.burnT){z.sc=(z.sc||0)-dt;if(z.sc<=0){z.sc=rr(3,6);bossVolley(z)}}
   if(z.t===6&&!z.dead){
    const _horde=typeof explosiveInHorde==='function'&&explosiveInHorde(z);
    if(d<24&&!_horde){explodeZombie(z);continue}
-   if(_horde&&d<20&&z.at<=0&&!P.dead){/* entre manada no explota: golpea con los brazos */
-    z.at=.8;z.atkAnim=.8;z.dir=d4(P.x-z.x,P.y-z.y);
-    if(!godMode){P.hp-=14*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}
-    const _kbx=z.x-P.x,_kby=z.y-P.y,_kbl=Math.hypot(_kbx,_kby)||1;mv(z,_kbx/_kbl*24,_kby/_kbl*24);z.slow=.6}
+    if(_horde&&d<=30&&z.at<=0&&!P.dead&&!z._pend){/* entre manada no explota: alza el brazo pegado y golpea al contacto */
+     z.at=.8;z.atkAnim=.8;z.atkSide=z.atkSide?0:1;z.dir=d4(P.x-z.x,P.y-z.y);z.slow=.34;z._pend={t:.34,kind:'horde'}}
    /* Plan 'muro' (supervivencia): pegado a un muro/puerta, lejos del
       jugador y sin poder acercarse durante 3,5 s, explota junto al muro. */
    if(gameMode==='supervivencia'&&z.survSolo&&z.boomPlan==='muro'&&!_horde){
@@ -551,7 +575,11 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
    }
   }
   const ta=Math.atan2(dy,dx);if(z.faceA===undefined)z.faceA=ta;let da=ta-z.faceA;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;z.faceA+=Math.max(-14*dt,Math.min(14*dt,da));z.dir=d4(Math.cos(z.faceA),Math.sin(z.faceA));z.ph+=dt*z.sp*.14*(z.lg>0?1.6:1);z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
-  if(d<15&&z.at<=0&&!P.dead){if(z.t===2)z.dead=1;else if(ZT[z.t].dmg>0){z.at=z.t?.6:.9;if(z.t===0||z.t===1||z.t===3||z.t===5){z.atkAnim=.8;z.atkSide=z.atkSide?0:1} /* punos alternados solo cuerpo a cuerpo (2026-12-17) */if(!godMode&&tryPlayerDismember(z)){/* desmembrado: muere en 3 s */}else{if(!godMode)P.hp-=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1)*(z.burnT>0?.75:1);if(z.burnT>0&&!godMode&&typeof ignitePlayer==='function')ignitePlayer();P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();const kbx=z.x-P.x,kby=z.y-P.y,kbl=Math.hypot(kbx,kby)||1;mv(z,kbx/kbl*30,kby/kbl*30);z.slow=.8}}else z.at=.6}
+  if(z.t===2&&d<15&&z.at<=0&&!P.dead)z.dead=1; /* hinchado: su mecanica no cambia */
+  else if(d<=30&&z.at<=0&&!P.dead&&!z._pend&&ZT[z.t].dmg>0){
+   /* a un tile alzo el brazo; el dano llega al contacto, no antes */
+   z.at=z.t?.6:.9;z.atkAnim=.8;z.atkSide=z.atkSide?0:1;
+   z.dir=d4(P.x-z.x,P.y-z.y);z.slow=.34;z._pend={t:.34,kind:'player'}}
   z.g-=dt;if(z.g<=0){z.g=z.t<=2?rr(10,20):rr(7,14);if(d<250)sGrowlProx(z.t)}}
  /* Sonido de arder (2026-12-11): un solo bucle mientras haya al menos
     un zombi ardiendo; se apaga solo cuando ya no queda ninguno. */
@@ -559,8 +587,9 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
  for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
   for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;
    if(sol(b.x,b.y)){dead=true;if(b.boom&&typeof rocketBlast==='function')rocketBlast(b.x,b.y);else{const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T),tt=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:2;
-    if(tt===9||tt===4||tt===10||tt===17||tt===18)hitTileDmg(tx,ty,2);else Pa.push({x:b.x,y:b.y,vx:rr(-30,30),vy:rr(-30,30),l:.15,c:'#d9b13b',s:2})}}
+    if(tt===9||tt===4||tt===10||tt===18)hitTileDmg(tx,ty,tt===4?99:2);else Pa.push({x:b.x,y:b.y,vx:rr(-30,30),vy:rr(-30,30),l:.15,c:'#d9b13b',s:2})}}
    else if(!b.boom&&typeof crabBulletHit==='function'&&crabBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
+   else if(!b.boom&&typeof aranaBulletHit==='function'&&aranaBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0){const bdx=z.x-b.x,bdy=z.y-12-b.y,br=ZT[z.t].r;if(bdx*bdx+bdy*bdy<br*br){if(b.boom&&typeof rocketBlast==='function'){rocketBlast(z.x,z.y-12);dead=true;break}z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,b.dmg,z);const kb=z.t===2?.04:.1;z.kx=b.vx*kb;z.ky=b.vy*kb;blood(z.x,z.y-12,b.vx,b.vy,9);sHit();b.hit.push(z);if(b.ignite)igniteZombie(z,5);if(z.hp<=0){z.dead=1;z.kb=b}else tryDismemberZombie(z,b.w,false);if(b.pierce>0)b.pierce--;else dead=true;break}}}}
   if(dead||b.l<=0)Bu.splice(i,1)}
  for(let i=Sp.length-1;i>=0;i--){const s=Sp[i];s.l-=dt;
@@ -571,13 +600,13 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   if(s.l<=0||sol(s.x,s.y)){const _atx=Math.floor(s.x/T),_aty=Math.floor(s.y/T);
    if(s.l>0&&typeof damageWall==='function')damageWall(_atx,_aty,18,'acido');
    blood(s.x,s.y,0,0,3);Sp.splice(i,1);continue}
-  if(!godMode&&!P.dead){const _sdx=P.x-s.x,_sdy=(P.y-12)-s.y;if(_sdx*_sdx+_sdy*_sdy<676){if(tryPlayerDismember({t:4})){Sp.splice(i,1)}else{P.hp-=10*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(s.x,s.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();Sp.splice(i,1)}}}}
+  if(!godMode&&!P.dead){const _sdx=P.x-s.x,_sdy=(P.y-12)-s.y;if(_sdx*_sdx+_sdy*_sdy<676){if(tryPlayerDismember({t:4})){Sp.splice(i,1)}else{{const _dmg=10*DIFF[diff].dmg*(P.arm?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}P.hu=.2;hurtFx(s.x,s.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();Sp.splice(i,1)}}}}
  /* Bolas naranjas del JEFE: grandes, con estela de fuego; dañan al jugador
     (20, más que el ácido) y también a otros zombis (40) si les pegan. */
  for(let i=Bo.length-1;i>=0;i--){const o=Bo[i];o.l-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;
   if(Math.random()<.3*fxQ)Pa.push({x:o.x,y:o.y,vx:rr(-10,10),vy:rr(-30,-5),l:.25,c:'#e8742c',s:3,k:'f'});
   if(o.l<=0||sol(o.x,o.y)){if(o.l>0&&typeof damageWall==='function')damageWall(Math.floor(o.x/T),Math.floor(o.y/T),34,'fuego');burstOrange(o);Bo.splice(i,1);continue}
-  if(!godMode&&!P.dead){const _odx=P.x-o.x,_ody=(P.y-12)-o.y;if(_odx*_odx+_ody*_ody<676){P.hp-=20*DIFF[diff].dmg*(P.arm?.75:1);P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}}
+  if(!godMode&&!P.dead){const _odx=P.x-o.x,_ody=(P.y-12)-o.y;if(_odx*_odx+_ody*_ody<676){{const _dmg=20*DIFF[diff].dmg*(P.arm?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}}
   for(let j=Z.length-1;j>=0;j--){const zz=Z[j];if(!zz.dead&&zz.t!==5){const _zdx=zz.x-o.x,_zdy=(zz.y-12)-o.y,_zr=ZT[zz.t].r+10;if(_zdx*_zdx+_zdy*_zdy<_zr*_zr){zz.hp-=40;zz.f=.15;zz.lastW=1;sGrowlHurt(zz.t);dmgNum(zz.x,zz.y-12,40,zz);blood(zz.x,zz.y-12,o.vx,o.vy,6);if(zz.hp<=0){zz.dead=1;zz.exploded=1;zz.kb={vx:o.vx*.2,vy:o.vy*.2}}burstOrange(o);Bo.splice(i,1);break}}}}
  for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(pk.kind==='res'&&(pk.id==='piedra'||pk.id==='resina'))continue; /* piedras del suelo: SOLO con E, nunca al pasar por encima */const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
   /* El botiquín nunca se usa al instante: siempre va al inventario,
@@ -590,7 +619,7 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('boots');itemFeed('boots',1)}
   else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('coffee');itemFeed('coffee',1)}
   else if(pk.kind==='res'){if(!invCanAdd(pk.id)){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}invAdd(pk.id,pk.n||1);P.useT=.3;P.useKind='pick';sPickup(pk.id);itemFeed(pk.id,pk.n||1)}
-  else if(pk.kind==='ammo'){const aw=upgWi();P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup('ammo');itemFeed('ammo',effMag(aw))}
+  else if(pk.kind==='ammo'){const aw=upgWi(),ammoId=WP[aw].ammo||'balasPistola';P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup(ammoId);itemFeed(ammoId,effMag(aw))} /* aviso con el tipo de municion del arma en mano, no un generico */
   else if(gameMode==='supervivencia'){/* dinero de una partida vieja en el suelo: en supervivencia ya no suma nada y se retira al pisarlo */}
   else{money+=15;P.useT=.3;P.useKind='pick';sPickup('money');itemFeed('money',15)}
   Pk.splice(i,1)}}

@@ -41,19 +41,61 @@ function pad(){let g=null;try{const pads=navigator.getGamepads?navigator.getGame
 }
 try{addEventListener('gamepadconnected',e=>{PD.connected=true;PD.id=e.gamepad&&e.gamepad.id?e.gamepad.id:'Mando';dev='pad';toast('Mando conectado');if(typeof renderPadStatus==='function')renderPadStatus()});addEventListener('gamepaddisconnected',()=>{PD.connected=false;PD.x=PD.y=PD.rx=PD.ry=PD.fire=PD.run=0;if(typeof renderPadStatus==='function')renderPadStatus()})}catch(e){}
 /* ---------- ACTUALIZAR ---------- */
-/* Puñetazo: alcance ~40 px, daño 12, arco de ~60° en la dirección de
-   apuntado. No gasta munición. También daña objetos destructibles. */
-function punch(){if(P.cd>0||P.rl>0)return;P.cd=WP[4].rate;P.fl=.06;sPunch();
- const px=P.x+Math.cos(aim)*30,py=P.y-12+Math.sin(aim)*30;
+/* Puño con clic izquierdo: manda la mano que tengo seleccionada.
+   Solo pego el puñetazo si la ranura de esa mano está vacía, y lo
+   pego con esa mano; si lleva arma o herramienta, el clic usa eso
+   y nunca sale un puño. Con una ranura 3+ seleccionada tampoco hay
+   puño: el clic conserva la acción de la última mano activa.
+   Daño 7 (menos que el hacha de piedra, 11), alcance 36 px + radio,
+   enfriamiento 0,42 s. Al aire suena el whoosh punch1 y al golpear
+   enemigo el impacto punch2: ya existían en mis assets. */
+const PUNCH_DMG=7,PUNCH_RATE=.42,PUNCH_RANGE=36;
+function punchHandFree(){
+ if(sel>1||hotbar[sel])return -1;
+ return sel;
+}
+function punch(){
+ if(!P||P.cd>0||P.rl>0||P.dead)return;
+ const hand=punchHandFree();if(hand<0)return;
+ P.cd=PUNCH_RATE;P.fl=.06;P._punchT0=performance.now();P._punchHand=hand;P._punchAim=aim;
+ let best=null,bd=1e9;
  for(const z of Z){if(z.dead)continue;
   const dx=z.x-P.x,dy=(z.y-12)-(P.y-12),d=Math.hypot(dx,dy);
-  if(d<40+ZT[z.t].r){let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
-   if(da<Math.PI/3){z.hp-=WP[4].dmg;z.f=.1;z.lastW=4;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,WP[4].dmg,z);z.kx+=Math.cos(aim)*120;z.ky+=Math.sin(aim)*120;
-    blood(z.x,z.y-12,Math.cos(aim)*60,Math.sin(aim)*60,6);sHit();
-    if(z.hp<=0){z.dead=1;z.kb={vx:Math.cos(aim)*120,vy:Math.sin(aim)*120}}else tryDismemberZombie(z,4,false)}}}
- const tx=Math.floor(px/T),ty=Math.floor(py/T);
- if(tx>=0&&ty>=0&&tx<MW&&ty<MH)hitTileDmg(tx,ty,1);
- for(let i=0;i<6;i++){const a=aim+rr(-.5,.5);Pa.push({x:px,y:py,vx:Math.cos(a)*120,vy:Math.sin(a)*120,l:.15,c:'#d9a878',s:3})}}
+  if(d<PUNCH_RANGE+ZT[z.t].r){let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+   if(da<Math.PI/3&&d<bd){bd=d;best=z}}}
+ if(!best&&typeof aranaPunchHit==='function'&&aranaPunchHit())return;
+ if(!best&&typeof crateNearTarget==='function'){const _crate=crateNearTarget();
+  if(_crate){hitCrate(_crate[0],_crate[1],PUNCH_DMG,'puno');return}}
+ if(!best&&typeof shakeFruit==='function'&&typeof TREE_TILES!=='undefined'&&!inCave){
+  /* Clic con los punos sobre un arbol: se sacude igual que con E,
+     con ambos punos, y solo si estoy PEGADO al arbol: miro los
+     mismos tiles vecinos que la E (1 tile, tambien en diagonal).
+     A 2 o 3 tiles no sacudo nada: el puno sale al aire. Cursor
+     sobre la copa manda entre los vecinos, o el vecino en el arco
+     de apuntado. Con hacha seleccionada no llego aqui: tala. */
+  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9,ct=null,ctd=1e9;
+  const mwx=(typeof mx!=='undefined'?mx+camX:NaN),mwy=(typeof my!=='undefined'?my+camY:NaN);
+  for(let ty=pty-1;ty<=pty+1;ty++)for(let tx=ptx-1;tx<=ptx+1;tx++){
+   if(tx<0||ty<0||tx>=MW||ty>=MH||!TREE_TILES.includes(M[ty][tx]))continue;
+   const bx=tx*T+16,by=ty*T+30,dx=bx-P.x,dy=by-P.y,d=Math.hypot(dx,dy);
+   if(dev==='kb'&&Math.abs(mwx-bx)<=55&&mwy>=ty*T+32-150&&mwy<=ty*T+36){
+    const score=Math.abs(mwx-bx)+d*.25;if(score<ctd){ctd=score;ct=[tx,ty]}continue}
+   let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+   if(da<1.4&&d<btd){btd=d;bt=[tx,ty]}}
+  const _tgt=ct||bt;
+  if(_tgt){shakeFruit(_tgt[0],_tgt[1],true);return}}
+ if(best){
+  playAU('punch2'); /* impacto */
+  best.hp-=PUNCH_DMG;best.f=.1;best.lastW=4;sGrowlHurt(best.t);
+  dmgNum(best.x,best.y-12,PUNCH_DMG,best);
+  best.kx+=Math.cos(aim)*115;best.ky+=Math.sin(aim)*115;
+  sHit(); /* sin particulas tampoco al impactar con el puno */
+  if(best.hp<=0){best.dead=1;best.kb={vx:Math.cos(aim)*115,vy:Math.sin(aim)*115}}
+  else tryDismemberZombie(best,4,false);
+ }else playAU('punch1'); /* puño al aire */
+ /* Sin partículas del puño ni al aire ni al impactar: solo quedan
+    la animación del brazo, el sonido y el daño. */
+}
 /* Tala con hacha (2026-12-10): preparación tipo Stardew Valley.
    Al pulsar, el personaje alza el hacha y aguanta la preparación;
    el golpe real (daño, sonido, astillas, temblor del árbol) llega
@@ -74,9 +116,11 @@ function axeSwing(){
  };
  setTimeout(impact,230);
 }
-function shoot(){if(typeof tryDynamiteClickLight==='function'&&tryDynamiteClickLight())return; /* clic sobre dinamita colocada: encenderla si hay fuego en inventario */
+function shoot(){if(sel<2&&activeHand!==sel){activeHand=sel;syncWeapon()} /* la mano seleccionada manda también si una partida vieja traía sel y activeHand cruzados */
+ if(typeof tryDynamiteClickLight==='function'&&tryDynamiteClickLight())return; /* clic sobre dinamita colocada: encenderla si hay fuego en inventario */
  if(typeof tryTorchWallClick==='function'&&tryTorchWallClick())return; /* clic en pared con antorcha en mano: colocación directa */
- if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(activeMeleeId()){const _mid=activeMeleeId();if(['axe','hachaPiedra','hachaHierro','hachaAcero','hachaCombate'].includes(_mid) /* hacha de combate: misma animación de tala */){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* sin arma no hay puño: descartado por yo */
+ if(typeof activeDynamite==='function'&&activeDynamite()){dynamiteClick();return}if(typeof activeGrenade==='function'&&activeGrenade()){grenadeClick();return}if(punchHandFree()>=0){punch();return} /* puño solo con la mano seleccionada vacía */
+ if(activeMeleeId()){const _mid=activeMeleeId();if(['hachaPiedra','hachaHierro','hachaAcero','hachaCombate'].includes(_mid) /* hacha de combate: misma animación de tala */){axeSwing();return}meleeSwing();return}if(P.wi===4)return; /* linterna/antorcha/mechero en la mano seleccionada o ranura 3+: sin puño, su uso sigue en su ranura/tecla o colocación */
  const w=WP[P.wi];if(P.cd>0||P.rl>0)return;
  if(w.kind==='flame'){ /* Lanzallamas: cono de fuego desde el cañón, sin bala. */
   if(P.ammo<=0&&!godMode){if(resOf(P.wi)<=0)playNoAmmo();else reload();return}

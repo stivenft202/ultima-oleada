@@ -128,3 +128,46 @@ recorte de 1,000 s desde la vista previa HQ de Freesound
 Hacha de combate al aire (2026-12-18): hacha_swing.ogg, sonido que
 Stiven dejo en la carpeta sounds de Drive; suena solo si el hachazo
 no golpea enemigo, cangrejo ni arbol.
+
+Cajas destruibles (2026-12-19, Freesound, previews publicos HQ
+convertidos a OGG; candidatos alternativos en candidatos_cajas/):
+- caja_puno.ogg: "wooden-crate-impact2.wav" de DeltaCode, CC0,
+  https://freesound.org/people/DeltaCode/sounds/667654/
+- caja_arma.ogg: "axe chop into wood little debris.wav" de kyles, CC0,
+  https://freesound.org/people/kyles/sounds/452554/
+- caja_destruccion.ogg: "Crate Break 3.wav" de kevinkace, CC0,
+  https://freesound.org/people/kevinkace/sounds/66779/ (recorte 0,85 s)
+- caja_carton_puno.ogg / caja_carton_arma.ogg /
+  caja_carton_destruccion.ogg: "Hit_Cardboard Box 22" y
+  "Hit_Cardboard Box 27_Raw" de CAT-FOX_ALEX, CC0,
+  https://freesound.org/people/CAT-FOX_ALEX/sounds/880221/ y
+  https://freesound.org/people/CAT-FOX_ALEX/sounds/880210/
+
+Cajas destruibles de madera, sonidos elegidos (2026-12-19):
+- hit_wood1.ogg: sonido que deje en la carpeta sounds de Drive
+  (hit_wood1.mp3), convertido a OGG Vorbis. Arma blanca contra caja.
+- destroy_wood1.ogg: sonido que deje en la carpeta sounds de Drive
+  (destroy_wood1.mp3), convertido a OGG Vorbis. Destruccion de caja,
+  alternando en orden con los dos siguientes.
+- caja_destruccion2.ogg: "Wood Crate Destory 1" de Bertsz, CC0,
+  https://freesound.org/people/Bertsz/sounds/500902/
+  (candidato destruccion madera 2, preview HQ convertido a OGG).
+- caja_destruccion3.ogg: "Boards Fall 4" de AleXZavesa, CC BY 4.0,
+  https://freesound.org/people/AleXZavesa/sounds/853904/
+  (candidato destruccion madera 3, preview HQ convertido a OGG;
+  credito obligatorio CC BY 4.0).
+- caja_puno_temporal.ogg: puno contra caja de madera TEMPORAL,
+  sintetizado por mi (golpe seco, resonancia de panel hueco y
+  crujidos de astillas), mientras elijo el definitivo.
+
+Arañas (2026-12-19), todos CC0 verificados en Freesound:
+- Patitas en loop: "Spider Chattering.wav" de spookymodem
+  https://freesound.org/people/spookymodem/sounds/202108/
+  Recortado con crossfade para loop sin costura (arana_pasos_loop.ogg).
+- Chillido de ataque: "Spider Attack" de kongg_
+  https://freesound.org/people/kongg_/sounds/672710/
+- Escupir veneno: "Short Water Squish" de qubodup
+  https://freesound.org/people/qubodup/sounds/737232/
+- Muerte: "Step on a slug (Splat!) 2" de Breviceps mezclado con el
+  chillido bajado de tono.
+  https://freesound.org/people/Breviceps/sounds/447930/

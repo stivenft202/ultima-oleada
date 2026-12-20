@@ -1,25 +1,14 @@
-2026-12-19 10:22:47
-- Paso a producción todo lo probado desde el 16 de diciembre: esta es la versión vigente del juego, con el mapa fijo de siempre
-- Cocina nueva de 2x1 (acero x10, hierro x8, tablón x6): con E abro COCINAR ALIMENTOS, es automática e instantánea, con selector de receta y la comida sale recogible; 20 recetas para cocinar. Al moverla o colocarla se ve su sprite real con vista previa verde si cabe y roja si no cabe, y lo mismo en el lavabo, que además ya tiene iconos de DESMONTAR y MOVER con clic derecho y el trapo nuevo en LAVAR TRAPOS
-- 15 ingredientes nuevos y de dónde salen: 5 hongos recolectables en pantano y jungla, cajas de comida y de pescados, cangrejos con su mini IA en la playa, y comida al sacudir cactus, palmeras, panales y nidos, además de bayas
-- Reloj circular nuevo tipo pergamino, con engranaje y botón de mapa a la derecha y un solo icono para sol, luna, lluvia o nieve; tierrita decorativa solo en pradera y bosque, playas más anchas y desierto sin lunares
-- Personaje mejorado por código sin tocar sus capas, iconos de inventario nuevos (1A-5A) con carita dinámica según hambre, salud y radiación, descripciones del Excel para los 156 objetos y textos cortos de interfaz en letra pixel pequeña legible, con las descripciones largas en Oswald; «Arrastra para mover» en Oswald negrita naranja casi café
-- Las hordas aprenden en dificultad normal y difícil: desde el día 6 cambian de estrategia cada 3 días, sin carteles que lo avisen. Río y mar mejorados, puertas de perfil corregidas, horno sin el texto redundante y arreglos de E y puños; en supervivencia ya no hay dinero por ahora
-- Sonidos nuevos: whoosh de machete y cuchillos, hacha al aire y al golpear, y descartar suena a tirado a la caneca con rebote; cadáveres y cabezas de zombi actualizados y estandarizados, con sprites nuevos de mundo y de ruinas
-- Optimización World fases 1-4: empezar partida carga mucho más rápido, con el terreno fijo 850 precalculado y los árboles incrustados para que la miniatura al guardar funcione desde file://
-- En modo DIOS, clic izquierdo da 1 y clic derecho pide la cantidad; el tooltip marca hambre en verde, salud en rojo y radiación en amarillo
-- Verificación desde file:// sobre producción: arranca sin errores de consola, carga al 100 % y el menú principal se ve con la fecha de esta actualización abajo a la derecha
+2026-12-19 21:27:49
+- Pase todo lo de pruebas a produccion: personaje nuevo con creador de dos pestanas (clasico y nuevo), puños por mano seleccionada, numeros de daño, mordeduras, inventario DIOS infinito, cajas de madera destruibles, contenedores movibles, antidoto nuevo, aranas enemigas de bioma y cueva (Madre de pantano y Arana de arena) y antorchas en cualquier pared frontal de la base
 
-2026-12-18 19:15:11
-- El texto «Arrastra para mover» del tooltip de caja/cofre va en Oswald negrita, naranja casi cafe, ya no en letra pixel
-- Verificacion verificar_arrastra_oswald.js desde file:// sin errores: tooltip de FRUTA LUNAR en cofre con Oswald 700 a 15,36 px y color naranja casi cafe. Captura arrastra_para_mover.png
+2026-12-19 21:24:15
+- Antorchas en mi base: ya puedo colocarlas en cualquier pared frontal que haya construido, sin necesitar una pared delante y otra detras simulando altura ni solo en el tile mas alto. En paredes de perfil no se puede y tampoco encima de otra antorcha; la vista previa sale verde en la frontal libre y roja en la de perfil u ocupada
+- Las antorchas de cueva quedan intactas, con su mismo sistema de siempre en la cara frontal de la cueva
+- Verificado jugando en file:// con verificar_antorchas_base.js sin errores: base cerrada con 10 antorchas puestas con clics reales (fila norte con pared detras, pared sur simple, fila de afuera y pared frontal suelta), rechazo en perfil y encima de otra, quitar con clic derecho y reponer, guardar y cargar sin duplicar, y capturas de dia, de noche y de pared frontal simple
 
-2026-12-18 18:57:25
-- Arreglo el papel blanco al mover la cocina: al moverla o colocarla se ve su sprite real de 2x1 con vista previa verde si cabe y roja si no cabe. Lo mismo en el lavabo al moverlo o colocarlo, con su sprite real en vez del rectangulo blanco
-- Lavabo colocado con iconos DESMONTAR y MOVER al dar clic derecho, como cocina, mesa y horno: desmontar me devuelve el objeto lavabo al inventario (con martillo, como la cocina) y mover lo reubica con su sprite en la vista previa
-- El icono de LAVAR TRAPOS sobre el lavabo ahora es el trapo nuevo del inventario, ya no el trapito dibujado por codigo
-- Quito el texto redundante de la ventana del horno sobre elegir cantidad y devolver de las ranuras
-- Todos los textos «Arrastra para mover» en naranja casi cafe y letra pixel pequena legible, para que se distingan de la descripcion
-- El tooltip de una receta en la ventana de cocina va encima de la receta actual, centrado y sin salirse de la pantalla, ya no a la derecha tapandola; solo baja si arriba no cabe
-- El cartelito tipo «INVENTARIO LLENO, DEBES DESCARTAR ALGO» queda como estaba, sin letra pixel; lo demas de la estandarizacion pixel sigue
-- Verificacion verificar_mover_cocina_lavabo.js desde file:// jugando con clics reales y sin errores: cocina y lavabo se mueven y recolocan, iconos del lavabo visibles, desmontar devuelve +1 lavabo, icono lavar con el trapo nuevo, tooltip de receta encima (borde inferior 119 frente a fila en 122) y horno sin el texto. Capturas mover_cocina_vista_previa.png, mover_lavabo_vista_previa.png, lavabo_lavar_trapos.png y cocina_tooltip_receta_arriba.png
+
+2026-12-19 21:12:56
+- Aranas con aspecto detallado: la Madre de pantano lleva manchas irregulares, pelos en el borde, brillo humedo, ojos turquesa brillantes, colmillos claros y saco de huevos texturizado; la Arana de arena lleva rayas segmentadas con luz y sombra, pelusa, pinzas negras grandes, ojos naranjas y granos de arena pegados. Las patas de ambas tienen franjas claras y oscuras con la articulacion marcada y garrita en el pie, la sombra es suave y el abdomen se aplasta un poquito al caminar. El monticulo de la enterrada tiene capas, granos, piedritas y grietas
+- Solo cambia el dibujo: animacion de idle, caminar, correr, girar, atacar, salto, enterrada y cadaver, colisiones, balance, aparicion por semilla y sonidos quedan como estaban. Verificado en file:// sin errores con capturas antes/despues y video de animacion; dibujar las aranas cuesta unos 0,5 ms
+
+

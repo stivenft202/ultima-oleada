@@ -4,7 +4,7 @@
 /* El inventario guarda los objetos (16 ranuras). La barra inferior solo
    guarda accesos rápidos: las ranuras 1 y 2 son las manos (solo armas y
    herramientas como la linterna) y las 3-6 son accesos a consumibles.
-   El puño ya no vive en la barra: sin arma equipada se golpea igual. */
+   El puño ya no vive en la barra: golpeo con la mano seleccionada si está vacía. */
 const HB_N=8,INV_N=30; /* barra rápida de 8 ranuras: 1-2 manos, 3-8 accesos; la ruedita recorre las 8 aunque estén vacías */
 let hotbar=Array(HB_N).fill(null),inv=Array(INV_N).fill(null),sel=1,activeHand=1;
 let eqArmor=false,eqBoots=false,invTab='inventario',charSub='equipo',charCtxKey=null;
@@ -16,9 +16,9 @@ const isMeleeId=id=>['machete','bate','hachaCombate','katana','cuchilloCaza','cu
 function handsOf(id){const wi=hbWi(id);if(wi>=0&&wi!==4)return (typeof WP!=='undefined'&&WP[wi].hands)||1;if(isMeleeId(id))return (typeof MELEE_HANDS!=='undefined'&&MELEE_HANDS[id])||1;return 1}
 function needsBothHands(id){return handsOf(id)===2}
 const hbIsWep=id=>isWeaponId(id);
-const isToolId=id=>id==='lamp'||id==='axe'||id==='martillo'||id==='martilloPiedra'||id==='hachaPiedra'||id==='hachaHierro'||id==='hachaAcero'||id==='picoCobre'||id==='picoHierro'||id==='antorcha'||id==='picoPiedra'||id==='picoPlata'||id==='picoAcero'||id==='picoOro'||id==='picoCristal'||id==='granada'||id==='dinamita'||id==='mechero';
+const isToolId=id=>id==='lamp'||id==='martillo'||id==='martilloPiedra'||id==='hachaPiedra'||id==='hachaHierro'||id==='hachaAcero'||id==='picoCobre'||id==='picoHierro'||id==='antorcha'||id==='picoPiedra'||id==='picoPlata'||id==='picoAcero'||id==='picoOro'||id==='picoCristal'||id==='granada'||id==='dinamita'||id==='mechero';
 const isHandId=id=>isWeaponId(id)||isToolId(id)||isMeleeId(id);
-const hbStackable=id=>(typeof COCINA_IDS!=='undefined'&&COCINA_IDS.includes(id))||id==='med'||id==='med2'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='muro'||(typeof WALL_ITEM_MAT!=='undefined'&&(WALL_ITEM_MAT[id]||DOOR_ITEM_MAT[id]))||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar'||id==='arena'||id==='cemento'||id==='bloqueMarmol'||id==='bloqueArcilla'||id==='baldosaMadera'||id==='baldosaCemento'||id==='baldosaMarmol'||id==='baldosaCeramica'||id==='yesca'||id==='resina'||id==='carbon'||id==='menaPlata'||id==='menaAcero'||id==='menaOro'||id==='cristalCuarzo'||id==='obsidiana'||id==='diamante'||id==='fibra'||id==='tela'||id==='antorcha'||id==='cama'||id==='balasPistola'||id==='cartuchosEscopeta'||id==='balasSubfusil'||id==='balasRifle'||id==='balasRevolver'||id==='balasCaza'||id==='balasLMG'||id==='bengala'||id==='cartuchosRecortada'||id==='combustible'||id==='cohete'||id==='flechas'||id==='ceramica'||id==='lavabo'||id==='mesaTrabajo'||id==='ladrillo'||id==='muroPiedra'||id==='muroLadrillo'||id==='muroHierro'||id==='puertaPiedra'||id==='puertaLadrillo'||id==='puertaHierro'||id==='granada'||id==='key'||id==='dinamita'||id==='llaveBunker'||id==='tarjetaAcceso'||id==='fogata'||id==='paloMadera'||id==='barraHierro'||id==='barraAcero'||id==='barraCobre'||id==='barraPlata'||id==='barraOro'||id==='barraCristal'||id==='barraObsidiana'||id==='hornoPiedra'||id==='banderaBase'||id==='caja'||id==='cofre'||id==='antiRads'||id==='trapo'||id==='trapo_sucio';
+const hbStackable=id=>(typeof COCINA_IDS!=='undefined'&&COCINA_IDS.includes(id))||id==='med'||id==='med2'||id==='antidoto'||id==='telarana'||id==='venenoArana'||id==='coffee'||id==='log'||id==='tablon'||id==='piedra'||id==='menaCobre'||id==='menaHierro'||id==='puerta'||id==='muro'||(typeof WALL_ITEM_MAT!=='undefined'&&(WALL_ITEM_MAT[id]||DOOR_ITEM_MAT[id]))||id==='manzana'||id==='pera'||id==='naranja'||id==='limon'||id==='mango'||id==='cereza'||id==='coco'||id==='platano'||id==='frutaLunar'||id==='arena'||id==='cemento'||id==='bloqueMarmol'||id==='bloqueArcilla'||id==='baldosaMadera'||id==='baldosaCemento'||id==='baldosaMarmol'||id==='baldosaCeramica'||id==='yesca'||id==='resina'||id==='carbon'||id==='menaPlata'||id==='menaAcero'||id==='menaOro'||id==='cristalCuarzo'||id==='obsidiana'||id==='diamante'||id==='fibra'||id==='tela'||id==='antorcha'||id==='cama'||id==='balasPistola'||id==='cartuchosEscopeta'||id==='balasSubfusil'||id==='balasRifle'||id==='balasRevolver'||id==='balasCaza'||id==='balasLMG'||id==='bengala'||id==='cartuchosRecortada'||id==='combustible'||id==='cohete'||id==='flechas'||id==='ceramica'||id==='lavabo'||id==='mesaTrabajo'||id==='ladrillo'||id==='muroPiedra'||id==='muroLadrillo'||id==='muroHierro'||id==='puertaPiedra'||id==='puertaLadrillo'||id==='puertaHierro'||id==='granada'||id==='key'||id==='dinamita'||id==='llaveBunker'||id==='tarjetaAcceso'||id==='fogata'||id==='paloMadera'||id==='barraHierro'||id==='barraAcero'||id==='barraCobre'||id==='barraPlata'||id==='barraOro'||id==='barraCristal'||id==='barraObsidiana'||id==='hornoPiedra'||id==='banderaBase'||id==='caja'||id==='cofre'||id==='antiRads'||id==='trapo'||id==='trapo_sucio';
 /* Unico de verdad: arma de fuego (own/mag por indice), chaleco y
    botas (flags de equipo). Herramientas y cuerpo a cuerpo NO son
    unicos (2026-12-13): se puede fabricar/tener una segunda hacha de
@@ -36,8 +36,7 @@ function itemDescHTML(d){return (d||'')
  .replace(/(Salud\s*)(\+\d+%?)/gi,'$1<b class="tip-salud">$2</b>')
  .replace(/(Cura(?: el)?\s*)(\d+%?)/gi,'$1<b class="tip-salud">$2</b>')
  .replace(/(radiaci[oó]n[^0-9]*?)(\d+%?)/gi,'$1<b class="tip-radiacion">$2</b>')}
-const hbItem=id=>{if(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[id])return COCINA_ITEMS[id];const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 12 · Sin munición'};return{n:WP[wi].n,d:WP[wi].kind==='flame'?'Daño 12 · Depósito '+(P?effMag(wi):WP[wi].mag)+' · Combustible':'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag),hands:WP[wi].hands===2?'Dos manos':'Una mano'}};if(id==='axe')return{n:'HACHA',d:'Permite talar árboles o herir a un enemigo · Daño 18'};
-if(id==='machete')return{n:'MACHETE',d:'Cuerpo a cuerpo · Daño 30 · Puede mutilar',hands:'Una mano'};
+const hbItem=id=>{if(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[id])return COCINA_ITEMS[id];const wi=hbWi(id);if(wi>=0){if(wi===4)return{n:'PUÑO',d:'Cuerpo a cuerpo · Daño 7 · Sin munición'};return{n:WP[wi].n,d:WP[wi].kind==='flame'?'Daño 12 · Depósito '+(P?effMag(wi):WP[wi].mag)+' · Combustible':'Daño '+Math.round(P?effDmg(wi):WP[wi].dmg)+' · Cargador '+(P?effMag(wi):WP[wi].mag),hands:WP[wi].hands===2?'Dos manos':'Una mano'}};if(id==='machete')return{n:'MACHETE',d:'Cuerpo a cuerpo · Daño 30 · Puede mutilar',hands:'Una mano'};
 if(id==='bate')return{n:'BATE DE BÉISBOL',d:'Cuerpo a cuerpo · Daño 22',hands:'Dos manos'};
 if(id==='hachaCombate')return{n:'HACHA DE COMBATE',d:'Cuerpo a cuerpo · Daño 38',hands:'Dos manos'};
 if(id==='katana')return{n:'KATANA',d:'Cuerpo a cuerpo · Daño 34 · Puede mutilar',hands:'Una mano'};
@@ -64,6 +63,9 @@ if(id==='flechas')return{n:'VIROTES DE BALLESTA',d:'Virotes para la ballesta'};i
  if(id==='llaveBunker')return{n:'LLAVE DE LA CERCA',d:'Abre la puerta de metal de la cerca al norte del búnker militar.'};
  if(id==='tarjetaAcceso')return{n:'TARJETA DE ACCESO',d:'Abre la armería del búnker militar.'};
  if(id==='antiRads')return{n:'ANTI-RADS',d:'Reduce el nivel de radiación en 80 puntos'};
+ if(id==='antidoto')return{n:'ANTÍDOTO',d:'Cura completamente el veneno'};
+ if(id==='telarana')return{n:'TELARAÑA',d:'Material de araña. Hilos pegajosos y resistentes.'};
+ if(id==='venenoArana')return{n:'VENENO DE ARAÑA',d:'Material de araña. Vial con veneno concentrado.'};
  if(id==='granada')return{n:'GRANADA VERDE',d:'Equípala en una mano · Clic para apuntar y luego disparar.'};
  if(id==='balasPistola')return{n:'BALAS DE PISTOLA',d:'Munición para la pistola'};
  if(id==='cartuchosEscopeta')return{n:'CARTUCHOS DE ESCOPETA',d:'Munición para la escopeta'};
@@ -86,7 +88,7 @@ if(id==='flechas')return{n:'VIROTES DE BALLESTA',d:'Virotes para la ballesta'};i
  if(id==='frutaLunar')return{n:'FRUTA LUNAR',d:'Fruta rara de árbol frutal · '+fruitFx('frutaLunar')};if(id==='arena')return{n:'ARENA',d:'Material de fabricación'};if(id==='cemento')return{n:'CEMENTO AGLUTINANTE',d:'Material de fabricación'};if(id==='bloqueMarmol')return{n:'BLOQUE DE MÁRMOL',d:'Material de fabricación'};if(id==='bloqueArcilla')return{n:'BLOQUE DE ARCILLA',d:'Material de fabricación'};if(id==='baldosaMadera')return{n:'BALDOSA DE MADERA',d:'Piso de madera · Clic en la barra y en el suelo'};if(id==='baldosaCemento')return{n:'BALDOSA DE CEMENTO',d:'Piso de cemento · Clic en la barra y en el suelo'};if(id==='baldosaMarmol')return{n:'BALDOSA DE MÁRMOL',d:'Piso de mármol · Clic en la barra y en el suelo'};if(id==='baldosaCeramica')return{n:'BALDOSA DE CERÁMICA',d:'Piso de cerámica · Clic en la barra y en el suelo'};if(id==='resina')return{n:'RESINA',d:'Material para fabricar antorchas'};if(id==='yesca')return{n:'YESCA',d:'Material para fabricar antorchas'};if(id==='antorcha')return{n:'ANTORCHA',d:'ilumina en tu mano o colócala en una pared'};if(id==='carbon')return{n:'CARBÓN',d:'Combustible para producir lingotes.'};if(id==='menaPlata')return{n:'MENA DE PLATA',d:'Material de fabricación · Mina de plata'};if(id==='menaAcero')return{n:'MENA DE ACERO',d:'Material de fabricación'};if(id==='menaOro')return{n:'MENA DE ORO',d:'Material valioso'};if(id==='cristalCuarzo')return{n:'CRISTAL DE CUARZO',d:'Cristal raro'};if(id==='obsidiana')return{n:'OBSIDIÁNA',d:'Roca negra muy rara'};if(id==='diamante')return{n:'DIAMANTE',d:'Gema legendaria'};if(id==='picoPiedra')return{n:'PICO DE PIEDRA',d:'Extrae mineral de cobre'};if(id==='picoPlata')return{n:'PICO DE PLATA',d:'Extrae también hierro y acero'};if(id==='picoAcero')return{n:'PICO DE ACERO',d:'Extrae también plata y oro'};if(id==='picoOro')return{n:'PICO DE ORO',d:'Extrae también acero y cristal'};if(id==='picoCristal')return{n:'PICO DE CRISTAL',d:'Extrae cualquier mineral menos diamante'};if(id==='fibra')return{n:'FIBRA',d:'De plantitas y arbustos · Para hacer tela'};if(id==='tela')return{n:'ROLLO DE TELA',d:'Tejida con fibra · Para fabricar la cama'};if(id==='cama')return{n:'CAMA',d:'Para descansar y pasar el tiempo.'};if(id==='hachaPiedra')return{n:'HACHA DE PIEDRA',d:'Tala árboles pero muy débil en combate'};if(id==='hachaHierro')return{n:'HACHA DE HIERRO',d:'Tala árboles. Buena en combate.'};if(id==='hachaAcero')return{n:'HACHA DE ACERO',d:'Tala árboles y muy eficaz en combate.'};if(id==='banderaBase')return{n:'BANDERA DE BASE',d:'Permite establecer un punto de referencia para tu base.'};if(id==='paloMadera')return{n:'PALO DE MADERA',d:'Material de fabricación'};if(id==='barraHierro')return{n:'BARRA DE HIERRO',d:'Material de fabricación'};if(id==='barraAcero')return{n:'BARRA DE ACERO',d:'Material de fabricación'};if(id==='hornoPiedra')return{n:'HORNO DE PIEDRA',d:'Funde minerales de todo tipo. Requiere carbón.'};if(id==='caja')return{n:'CAJA',d:'Guarda tus objetos · 3×3 ranuras'};if(id==='cofre')return{n:'COFRE',d:'Guarda tus objetos · 4×4 ranuras'};if(id==='barraCobre')return{n:'BARRA DE COBRE',d:'Material de fabricación'};if(id==='barraPlata')return{n:'BARRA DE PLATA',d:'Material de fabricación'};if(id==='barraOro')return{n:'BARRA DE ORO',d:'Material de fabricación'};if(id==='barraCristal')return{n:'BARRA DE CRISTAL',d:'Material de fabricación'};if(id==='barraObsidiana')return{n:'BARRA DE OBSIDIANA',d:'Material de fabricación'};if(id==='picoCobre')return{n:'PICO DE COBRE',d:'Extrae mineral de hierro y cobre'};if(id==='picoHierro')return{n:'PICO DE HIERRO',d:'Extrae cobre, hierro y plata'};return SHOP.find(s=>s.id===id)};
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;return n}
 function invHas(id){return invCount(id)>0}
-const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','axe','log','tablon','piedra','menaCobre','menaHierro','martilloPiedra','martillo','hachaPiedra','cuchilloPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','resina','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','paloMadera','barraHierro','barraAcero','hachaHierro','hachaAcero','hornoPiedra','banderaBase','caja','cofre','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana','antiRads',...COCINA_IDS];
+const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','log','tablon','piedra','menaCobre','menaHierro','martilloPiedra','martillo','hachaPiedra','cuchilloPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','resina','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','lavabo','mesaTrabajo','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','key','dinamita','mechero','llaveBunker','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','paloMadera','barraHierro','barraAcero','hachaHierro','hachaAcero','hornoPiedra','banderaBase','caja','cofre','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana','antiRads','antidoto','telarana','venenoArana',...COCINA_IDS];
 function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&invHas(id))return true;if((hbStackable(id)||id==='log')&&inv.some(s=>s&&s.id===id))return true;return inv.some(s=>!s)}
 /* Agregar n unidades: apilables suman en su ranura; NO apilables
    (herramientas, cuerpo a cuerpo) ocupan UNA ranura por unidad.
@@ -100,6 +102,9 @@ function invCanAdd(id){if(!INV_IDS.includes(id))return false;if(isUniqueId(id)&&
 function invAdd(id,n){n=n||1;if(!INV_IDS.includes(id))return false;if(isUniqueId(id)){if(invHas(id))return true;const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]={id,n:1};syncInv();return true}if(hbStackable(id)||id==='log'){const ex=inv.find(s=>s&&s.id===id);if(ex){ex.n+=n;if(id==='trapo'&&ex.u===undefined)ex.u=3;syncInv();return true}const i=inv.findIndex(s=>!s);if(i<0)return false;inv[i]=id==='trapo'?{id,n,u:3}:{id,n};syncInv();return true}let added=0;for(let k=0;k<n;k++){const i=inv.findIndex(s=>!s);if(i<0)break;inv[i]={id,n:1};added++}if(added)syncInv();return added>0}
 function invRemove(id,n){let left=n;for(let i=INV_N-1;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id===id){const take=Math.min(s.n,left);s.n-=take;left-=take;if(s.n<=0)inv[i]=null}}syncInv();return n-left}
 function syncInv(){
+ /* Ítems que ya no existen (p. ej. el hacha genérica retirada): si una
+    partida vieja los trae, la ranura queda limpia en vez de fantasma. */
+ for(let i=0;i<inv.length;i++)if(inv[i]&&!INV_IDS.includes(inv[i].id))inv[i]=null;
  /* Partidas viejas con trapos sueltos en varias ranuras: se juntan en
     una sola pila (se conserva el u mas gastado, el trapo en uso). */
  for(const _tid of['trapo','trapo_sucio']){let _first=-1;for(let i=0;i<inv.length;i++){const s=inv[i];if(!s||s.id!==_tid)continue;if(_first<0){_first=i;if(_tid==='trapo'&&s.u===undefined)s.u=3}else{inv[_first].n+=s.n;if(_tid==='trapo')inv[_first].u=Math.min(inv[_first].u===undefined?3:inv[_first].u,s.u===undefined?3:s.u);inv[i]=null}}}
@@ -161,8 +166,10 @@ function useItem(id){
  if(isWeaponId(id)||isToolId(id)){if(equipHandAuto(id))toast(hbItem(id).n+(id==='lamp'?' equipada':' equipada'));return}
  if(id==='med'||id==='med2'){
   if(invCount(id)<=0)return;
-  if(P.hp>=100&&!(id==='med2'&&(P.rad||0)>0)){sErr();toast('Salud al máximo');return}
-  if(id==='med')P.hp=Math.min(100,P.hp+30);else{P.hp=100;P.rad=0;P.radMax=0} /* el mejor botiquín deja la radiación en cero */
+  if(P.hp>=100&&!(id==='med2'&&((P.rad||0)>0||P.poisonT>0))){sErr();toast('Salud al máximo');return}
+  if(id==='med')P.hp=Math.min(100,P.hp+30); /* la venda no cura el veneno */
+  else{P.hp=100;P.rad=0;P.radMax=0; /* mi botiquin grande deja la radiacion en cero y es el unico que cura el veneno */
+   if(P.poisonT>0){P.poisonT=0;const _hb=document.getElementById('hpb');if(_hb&&_hb.parentElement)_hb.parentElement.classList.remove('poison-flash')}}
   invRemove(id,1);P.useT=.5;P.useKind='med';toast(hbItem(id).n+' usado');sRel();return}
  if(id==='antiRads'){
   if(invCount(id)<=0)return;
@@ -170,6 +177,11 @@ function useItem(id){
   P.rad=Math.max(0,P.rad-80); /* resta 80 puntos, no un porcentaje */
   if(P.rad<50)P.radMax=Math.min(P.radMax||0,49); /* bajo 50 deja de dañar y puede bajar sola */
   invRemove(id,1);P.useT=.5;P.useKind='med';toast('ANTI-RADS usado');sRel();return}
+ if(id==='antidoto'){ /* mi antidoto cura todo el veneno de una vez; sin veneno no se gasta */
+  if(invCount(id)<=0)return;
+  if(!(P.poisonT>0)){sErr();toast('No estás envenenado');return}
+  P.poisonT=0;const _hb=document.getElementById('hpb');if(_hb&&_hb.parentElement)_hb.parentElement.classList.remove('poison-flash');
+  invRemove(id,1);P.useT=.5;P.useKind='med';toast('ANTÍDOTO usado');sRel();return}
  if(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[id]&&COCINA_ITEMS[id].poison){if(invCount(id)<=0)return;invRemove(id,1);P.useT=.5;P.useKind='pick';toast(hbItem(id).n+' comido');if(typeof poisonPlayer==='function')poisonPlayer();sPickup(id);return}
  if(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[id]&&(COCINA_ITEMS[id].hunger||COCINA_ITEMS[id].raw)){if(invCount(id)<=0)return;const _hv=COCINA_ITEMS[id].hunger||COCINA_ITEMS[id].raw;if(gameMode==='supervivencia'&&(P.hunger===undefined?100:P.hunger)>=100){sErr();showSign('HAMBRE AL MÁXIMO',P.x,P.y-44,2600);return}if(gameMode==='oleadas')P.hp=Math.min(100,P.hp+Math.round(_hv/2));else P.hunger=Math.min(100,(P.hunger===undefined?100:P.hunger)+_hv);invRemove(id,1);P.useT=.4;P.useKind='med';toast(COCINA_ITEMS[id].n+' comido');sRel();return}
  if(FRUIT_EAT[id]){if(invCount(id)<=0)return;if(gameMode==='supervivencia'&&P.hp>=100&&(P.hunger===undefined?100:P.hunger)>=100){sErr();showSign('SALUD Y HAMBRE AL MÁXIMO',P.x,P.y-44,2600);return} /* solo bloquea con salud Y hambre al 100%: con hambre llena igual cura (2026-12-13) */const fe=FRUIT_EAT[id];if(gameMode==='oleadas')P.hp=Math.min(100,P.hp+fe[0]);else{P.hunger=Math.min(100,(P.hunger===undefined?100:P.hunger)+fe[0]);P.hp=Math.min(100,P.hp+fe[1])}invRemove(id,1);P.useT=.4;P.useKind='med';toast(hbItem(id).n+' comida');sRel();return}
@@ -182,9 +194,47 @@ function useItem(id){
  if(id==='arm'){eqArmor=true;syncInv();if(typeof sEquip==='function')sEquip();toast('Chaleco equipado');return}
  if(id==='boots'){eqBoots=true;syncInv();if(typeof sEquip==='function')sEquip();toast('Calzado equipado');return}
 }
-function hbUse(i){const _hid=hotbar[i]&&hotbar[i].id;if(_hid&&typeof WALL_ITEM_MAT!=='undefined'&&WALL_ITEM_MAT[_hid]){toggleBuildMode(_hid);return}if(_hid&&typeof DOOR_ITEM_MAT!=='undefined'&&DOOR_ITEM_MAT[_hid]){sel=i;toggleDoorMode(_hid);renderHotbar();return}if(i<2){if(hotbar[i]&&hotbar[i].id==='lamp'&&P){P.lampOn=P.lampOn===0?1:0;playAU('flashlight');hbSelect(i,true);return}if(hotbar[i]&&hotbar[i].id==='antorcha'&&P&&typeof tryLightTorch==='function'){tryLightTorch();hbSelect(i,true);renderHotbar();return}if(hotbar[i]&&hotbar[i].id==='mechero'&&P){P.mecheroOn=P.mecheroOn?0:1;if(P.mecheroOn)playAU('mechero');hbSelect(i,true);renderHotbar();return}hbSelect(i,true);return}const s=hotbar[i];if(!s)return;if(s.id==='antorcha'||s.id==='cama'||s.id==='trapo'||s.id==='lavabo'||s.id==='mesaTrabajo'||s.id==='hornoPiedra'||s.id==='cocina'||s.id==='caja'||s.id==='cofre'||s.id==='banderaBase'||(typeof FLOOR_TILE!=='undefined'&&FLOOR_TILE[s.id])){hbSelect(i,true);return}sel=i;useItem(s.id);renderHotbar()}
+function hbUse(i){const _hid=hotbar[i]&&hotbar[i].id;if(_hid&&typeof WALL_ITEM_MAT!=='undefined'&&WALL_ITEM_MAT[_hid]){toggleBuildMode(_hid);return}if(_hid&&typeof DOOR_ITEM_MAT!=='undefined'&&DOOR_ITEM_MAT[_hid]){sel=i;toggleDoorMode(_hid);renderHotbar();return}if(i<2){if(hotbar[i]&&hotbar[i].id==='lamp'&&P){P.lampOn=P.lampOn===0?1:0;playAU('flashlight');hbSelect(i,true);return}if(hotbar[i]&&hotbar[i].id==='antorcha'&&P&&typeof tryLightTorch==='function'){tryLightTorch();hbSelect(i,true);renderHotbar();return}if(hotbar[i]&&hotbar[i].id==='mechero'&&P){P.mecheroOn=P.mecheroOn?0:1;if(P.mecheroOn)playAU('mechero');hbSelect(i,true);renderHotbar();if(typeof invOpen!=='undefined'&&invOpen)renderInventory();return}hbSelect(i,true);return}const s=hotbar[i];if(!s)return;if(s.id==='antorcha'||s.id==='cama'||s.id==='trapo'||s.id==='lavabo'||s.id==='mesaTrabajo'||s.id==='hornoPiedra'||s.id==='cocina'||s.id==='caja'||s.id==='cofre'||s.id==='banderaBase'||(typeof FLOOR_TILE!=='undefined'&&FLOOR_TILE[s.id])){hbSelect(i,true);return}sel=i;useItem(s.id);renderHotbar()}
 function renderHotbar(){const hb=$('hotbar');if(!hb)return;hb.innerHTML='';hotbar.forEach((s,i)=>{const d=document.createElement('div');d.className='slot'+(i<2?' hand':'')+(i===activeHand&&i<2?' active-hand':'')+(s?'':' empty')+(i===sel?' sel':'');d.dataset.slot=i;const ar=document.createElement('div');ar.className='sel-arrow';d.appendChild(ar);const nm=document.createElement('span');nm.className='slot-num';nm.textContent=String(i+1);d.appendChild(nm);if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);if(s.id==='lamp'&&P&&P.lampOn===0&&typeof drawItemArt==='function'&&drawItemArt(cv,'lampOff',false)){}else if(s.id==='mechero'&&!(P&&P.mecheroOn))drawShopIcon(cv,'mecheroOff');else drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='hb-count';ct.textContent='x'+s.n;d.appendChild(ct)}}hb.appendChild(d)})}
 function handTip(i){return i===0?'MANO IZQ: Disponible para equipar':'MANO DER: Disponible para equipar'}
+/* Doble clic en una mano (barra o pestana equipo): lo equipado vuelve
+   solito al inventario y la mano queda vacia. El objeto ya vive en el
+   inventario y la barra solo lo refleja, asi que no necesita ranura
+   nueva ni se pierde aunque el inventario este lleno. Dos manos: sale
+   de ambas. Mano vacia: no pasa nada. */
+function unequipHandDbl(hand){const s=hotbar[hand];if(!s)return false;const id=s.id;
+ if(id==='antorcha'&&typeof torchMode!=='undefined')torchMode=false;
+ const ok=unequipId(id,hand);if(ok&&invOpen)renderChar();return ok}
+/* En la barra detecto el doble clic yo mismo al soltar sin arrastrar:
+   la ranura se redibuja entre clic y clic y el dblclick del navegador
+   se pierde con el elemento viejo. Mi ventana general de doble clic
+   es de 400 ms. La linterna y el mechero tienen ademas un
+   enfriamiento de 1200 ms tras encenderlos o apagarlos: durante ese
+   rato un clic mas espaciado que 320 ms solo alterna el encendido y
+   no cuenta para desequipar, asi puedo encender, esperar un segundo
+   y apagar sin que se vayan al inventario. Si quiero devolverlos al
+   inventario hago el doble clic intencional rapido, con 320 ms o
+   menos entre clic y clic, y les devuelvo el estado que tenian antes
+   del primer clic para que desequiparse no los encienda ni apague. */
+const _DBL_CLICK_MS=400,_TOGGLE_DBL_MS=320,_TOGGLE_COOLDOWN_MS=1200;
+let _lastHandClick={slot:-1,id:null,t:0};
+let _lastToggleClick={slot:-1,id:null,t:0};
+function hbClickUse(i){if(i<2&&hotbar[i]){const now=performance.now(),id=hotbar[i].id;
+  if(id==='lamp'||id==='mechero'){
+   const dt=(_lastToggleClick.slot===i&&_lastToggleClick.id===id)?now-_lastToggleClick.t:Infinity;
+   if(dt<=_TOGGLE_DBL_MS){_lastToggleClick={slot:-1,id:null,t:0};_lastHandClick={slot:-1,id:null,t:0};
+    if(P){if(id==='lamp')P.lampOn=P.lampOn===0?1:0;else P.mecheroOn=P.mecheroOn?0:1}
+    unequipHandDbl(i);return}
+   /* Con dt entre 320 y 1200 ms estoy en el enfriamiento: este clic
+      solo enciende o apaga y renueva el enfriamiento, sin contar
+      como mitad de un doble clic de desequipado. */
+   _lastToggleClick={slot:i,id,t:now};_lastHandClick={slot:-1,id:null,t:0};hbUse(i);return}
+  if(_lastHandClick.slot===i&&_lastHandClick.id===id&&now-_lastHandClick.t<=_DBL_CLICK_MS){
+   _lastHandClick={slot:-1,id:null,t:0};unequipHandDbl(i);return}
+  _lastHandClick={slot:i,id,t:now}}
+ hbUse(i)}
+$('hotbar').addEventListener('dblclick',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot;if(i<2)e.preventDefault()});
+$('charEquip').addEventListener('dblclick',e=>{const s=e.target.closest&&e.target.closest('.char-slot');if(!s)return;if(s.dataset.key==='hand0'){e.preventDefault();unequipHandDbl(0)}else if(s.dataset.key==='hand1'){e.preventDefault();unequipHandDbl(1)}});
 $('hotbar').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot,sl=hotbar[i];const tip=$('hbTip');if(discardOpen){tip.hidden=true;return}if(sl){const it=hbItem(sl.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(sl.n>1?' x'+sl.n:'')+'</b></span><span class="hb-tip-desc">'+itemDescHTML(it.d)+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');tip.hidden=false}else if(i<2){tip.innerHTML='<span class="hb-tip-title"><b>'+handTip(i)+'</b></span>';tip.hidden=false}else tip.hidden=true});
 $('hotbar').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.slot'):null;if(to!==s)$('hbTip').hidden=true});
 /* ---------- PANEL DE INVENTARIO ---------- */
@@ -195,7 +245,7 @@ function drawTabIcon(cv,tab){const c=cv.getContext('2d');c.imageSmoothingEnabled
     ascendentes, incrustados en iconos_tabs.js. La carita de personaje
     la recorto en vivo de mi retrato grande, tal como cree el personaje
     (sexo, piel, pelo, ojos, barba, gafas y ropa), no un fijo generico. */
- if(tab==='personaje'&&typeof drawBigCharTo==='function'&&typeof myChar!=='undefined'&&myChar){const tmp=document.createElement('canvas');tmp.width=360;tmp.height=540;drawBigCharTo(tmp,myChar);c.imageSmoothingEnabled=true;c.drawImage(tmp,92,0,176,176,1,1,62,62);return}
+ if(tab==='personaje'&&typeof myChar!=='undefined'&&myChar){const tmp=document.createElement('canvas');tmp.width=360;tmp.height=540;PersonajePortero.retrato(tmp,myChar);c.imageSmoothingEnabled=true;c.drawImage(tmp,92,0,176,176,1,1,62,62);return}
  const tabImg=(typeof TAB_ICON_IMG!=='undefined')?TAB_ICON_IMG[{inventario:'mochila',crafting:'fabricacion',coleccionables:'estrella',estadisticas:'estadisticas'}[tab]]:null;
  if(tabImg&&tabImg.complete&&tabImg.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(tabImg,3,3,58,58);return}
  if(tab==='personaje'){R(22,7,20,19,PALETTE.skin);R(22,7,20,6,PALETTE.brown700);R(22,7,6,19,PALETTE.skin);R(27,16,3,3,PALETTE.brown900);R(35,16,3,3,PALETTE.brown900);R(29,22,6,2,PALETTE.brown300);R(14,28,36,22,PALETTE.steelDark);R(14,28,11,22,PALETTE.steel);R(40,28,10,22,PALETTE.steelDark);R(14,48,36,4,PALETTE.brown700);R(17,52,12,9,PALETTE.steelDark);R(35,52,12,9,PALETTE.steelDark);R(8,29,6,16,PALETTE.skin);R(50,29,6,16,PALETTE.skin)}
@@ -204,29 +254,172 @@ function drawTabIcon(cv,tab){const c=cv.getContext('2d');c.imageSmoothingEnabled
  else if(tab==='coleccionables'){c.fillStyle=PALETTE.staminaGold;c.beginPath();c.moveTo(32,6);c.lineTo(39,24);c.lineTo(58,25);c.lineTo(43,37);c.lineTo(48,56);c.lineTo(32,45);c.lineTo(16,56);c.lineTo(21,37);c.lineTo(6,25);c.lineTo(25,24);c.closePath();c.fill();c.fillStyle=PALETTE.gold;c.beginPath();c.moveTo(32,12);c.lineTo(37,25);c.lineTo(50,26);c.lineTo(40,34);c.lineTo(43,47);c.lineTo(32,39);c.lineTo(21,47);c.lineTo(24,34);c.lineTo(14,26);c.lineTo(27,25);c.closePath();c.fill();R(29,18,5,5,PALETTE.goldLight)}
  else{c.save();c.translate(32,32);c.rotate(-.7);R(-22,-20,30,11,PALETTE.disabled);R(-22,-20,30,3,PALETTE.parchment);R(-22,-12,6,6,PALETTE.metal);R(-3,-9,7,34,PALETTE.brown500);R(-3,-9,3,34,PALETTE.skinDark);c.restore();R(34,42,22,6,PALETTE.metal);R(38,48,14,4,PALETTE.steelDark);R(40,52,10,4,PALETTE.brown700)}}
 let invCat='all';
-const INV_CATS={armas:id=>isWeaponId(id)||isMeleeId(id)||id==='granada'||id==='dinamita'||id==='ammo'||['balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas'].includes(id),comida:id=>(typeof COCINA_FOOD_IDS!=='undefined'&&COCINA_FOOD_IDS.includes(id))||['manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','coffee'].includes(id),materiales:id=>['log','tablon','piedra','menaCobre','menaHierro','arena','cemento','bloqueMarmol','bloqueArcilla','muro','puerta','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','fibra','tela','yesca','resina','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','ceramica','ladrillo','paloMadera','barraHierro','barraAcero','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro'].includes(id),equipo:id=>['antiRads','arm','boots','lamp','axe','hachaPiedra','hachaHierro','hachaAcero','martilloPiedra','martillo','picoCobre','picoHierro','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','antorcha','mechero','llaveBunker','tarjetaAcceso','key','cama','trapo','trapo_sucio','lavabo','mesaTrabajo','hornoPiedra','cocina','banderaBase','caja','cofre'].includes(id)};
+const INV_CATS={armas:id=>isWeaponId(id)||isMeleeId(id)||id==='granada'||id==='dinamita'||id==='ammo'||['balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas'].includes(id),comida:id=>(typeof COCINA_FOOD_IDS!=='undefined'&&COCINA_FOOD_IDS.includes(id))||['manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','coffee'].includes(id),materiales:id=>['telarana','venenoArana','log','tablon','piedra','menaCobre','menaHierro','arena','cemento','bloqueMarmol','bloqueArcilla','muro','puerta','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','fibra','tela','yesca','resina','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','ceramica','ladrillo','paloMadera','barraHierro','barraAcero','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro'].includes(id),equipo:id=>['antiRads','antidoto','arm','boots','lamp','axe','hachaPiedra','hachaHierro','hachaAcero','martilloPiedra','martillo','picoCobre','picoHierro','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','antorcha','mechero','llaveBunker','tarjetaAcceso','key','cama','trapo','trapo_sucio','lavabo','mesaTrabajo','hornoPiedra','cocina','banderaBase','caja','cofre'].includes(id)};
 function invCatOf(id){for(const k in INV_CATS)if(INV_CATS[k](id))return k;return 'varios'}
 function renderInventory(){
+ if(typeof godMode!=='undefined'&&!godMode)godInvOpen=false;
+ syncInvView();
+ if(godInvOpen){renderGodInv();if(invTab==='personaje')renderChar();return}
  const g=$('invGrid');if(!g)return;g.innerHTML='';
  const list=invCat==='all'?inv.map((s,i)=>[s,i]):inv.map((s,i)=>[s,i]).filter(([s])=>s&&invCatOf(s.id)===invCat);
  list.forEach(([s,i])=>{const d=document.createElement('div');d.className='inv-slot'+(s?'':' empty')+(i===invHover?' hover':'');d.dataset.inv=i;if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);if(s.n>1){const ct=document.createElement('span');ct.className='inv-count';ct.textContent='x'+s.n;d.appendChild(ct)}}g.appendChild(d)});
  for(let k=list.length;k<INV_N;k++){const d=document.createElement('div');d.className='inv-slot empty';d.dataset.inv=-1;g.appendChild(d)}
  updateInvPreview();if(invTab==='personaje')renderChar();
 }
-function updateInvPreview(){const pv=$('invPreviewCv');if(!pv)return;const c=pv.getContext('2d');const W=pv.width,H=pv.height;c.clearRect(0,0,W,H);const s=invSel>=0?inv[invSel]:null;if(s&&!(typeof drawItemArt==='function'&&drawItemArt(pv,s.id,true))){const tmp=document.createElement('canvas');tmp.width=64;tmp.height=40;drawShopIcon(tmp,s.id);c.imageSmoothingEnabled=false;c.drawImage(tmp,0,0,W,H)}}
+function updateInvPreview(){const pv=$('invPreviewCv');if(!pv)return;const c=pv.getContext('2d');const W=pv.width,H=pv.height;c.clearRect(0,0,W,H);const s=godInvOpen?(godInvSel>=0?godInv[godInvSel]:null):(invSel>=0?inv[invSel]:null);const _pid=s&&s.id==='mechero'&&P&&!P.mecheroOn?'mecheroOff':s&&s.id;if(s&&!(typeof drawItemArt==='function'&&drawItemArt(pv,_pid,true))){const tmp=document.createElement('canvas');tmp.width=64;tmp.height=40;drawShopIcon(tmp,_pid);c.imageSmoothingEnabled=false;c.drawImage(tmp,0,0,W,H)}}
 function setInvHover(i){invHover=i;/* El rectángulo va sobre la ranura de
    ese ÍNDICE REAL del inventario (dataset.inv), no sobre la posición j
    en la rejilla: en una pestaña filtrada la lista visible es más corta
    y j!==i (ese desfase ponía el rectángulo una ranura a la derecha). */
  document.querySelectorAll('.inv-slot').forEach(el=>el.classList.toggle('hover',+el.dataset.inv===i&&i>=0));updateInvPreview()}
 function invTipShow(i,el){const s=inv[i];const tip=$('invTip');if(discardOpen){tip.hidden=true;return}if(!s){tip.hidden=true;return}const it=hbItem(s.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+(s.n>1?' x'+s.n:'')+'</b></span><span class="hb-tip-desc">'+itemDescHTML(it.d)+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'');placeItemTip(tip,el,$('inventory'))}
-function openInventory(){if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return; /* con caja/cofre abierto no se abre el inventario (2026-12-14) */if(typeof hideGameTooltips==='function')hideGameTooltips();else if(typeof hideDismantle==='function')hideDismantle();if(st!=='play'&&st!=='shop')return;invPrevSt=st;st='inventory';invOpen=true;md=0;closeDiscard();if(document.querySelectorAll)document.querySelectorAll('[data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true));if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{const cv=b.querySelector('canvas');if(cv)drawTabIcon(cv,b.dataset.tab)});drawToolIcons();setInvTab(invTab);$('inventory').hidden=false;$('hotbar').hidden=false}
-function closeInventory(){if(typeof hideSplitUI==='function')hideSplitUI();closeDiscard(); /* si cierro el inventario con I, el cartel DESCARTAR se oculta con él y no queda flotando */if(!invOpen)return;invOpen=false;$('inventory').hidden=true;$('invTip').hidden=true;$('invCtx').hidden=true;$('charCtx').hidden=true;hbGhostHide();dragId=null;st=invPrevSt||'play';$('wrap').focus()}
+function openInventory(){if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return; /* con caja/cofre abierto no se abre el inventario (2026-12-14) */if(typeof hideGameTooltips==='function')hideGameTooltips();else if(typeof hideDismantle==='function')hideDismantle();if(st!=='play'&&st!=='shop')return;invPrevSt=st;st='inventory';invOpen=true;md=0;godInvOpen=false;godInvSel=-1;closeDiscard();if(document.querySelectorAll)document.querySelectorAll('[data-caticon]').forEach(cv=>drawItemArt(cv,cv.dataset.caticon,true));if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{const cv=b.querySelector('canvas');if(cv)drawTabIcon(cv,b.dataset.tab)});drawToolIcons();setInvTab(invTab);$('inventory').hidden=false;$('hotbar').hidden=false}
+function closeInventory(){if(typeof hideSplitUI==='function')hideSplitUI();closeDiscard(); /* si cierro el inventario con I, el cartel DESCARTAR se oculta con él y no queda flotando */if(!invOpen)return;invOpen=false;godInvOpen=false;$('inventory').hidden=true;$('invTip').hidden=true;$('invCtx').hidden=true;$('charCtx').hidden=true;$('godInvCtx').hidden=true;hbGhostHide();dragId=null;st=invPrevSt||'play';$('wrap').focus()}
 function invUseSlot(i){const s=inv[i];if(!s)return;invSel=i;useItem(s.id);if(!inv[i])invSel=-1;renderInventory()}
+/* Objetos usables desde el inventario con DOBLE clic: comida, platos
+   de cocina, botiquines, cafe, anti-rads y colocables/equipables que
+   useItem ya sabe usar. El clic simple solo selecciona y el arrastre
+   sigue igual; materiales y armas no se usan asi. Detecto el doble
+   clic yo mismo porque la rejilla se redibuja entre clic y clic y el
+   dblclick del navegador se pierde, igual que en la barra. */
+function invUsableId(id){
+ if(['med','med2','antiRads','antidoto','coffee','banderaBase','fogata','arm','boots'].includes(id))return true;
+ if(typeof FRUIT_EAT!=='undefined'&&FRUIT_EAT[id])return true;
+ if(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[id]&&(COCINA_ITEMS[id].hunger||COCINA_ITEMS[id].raw||COCINA_ITEMS[id].poison))return true;
+ return false}
+let _lastInvClick={idx:-1,id:null,t:0};
+function invClickSlot(i){
+ const s=inv[i];if(!s){_lastInvClick={idx:-1,id:null,t:0};return}
+ const now=performance.now();
+ if(_lastInvClick.idx===i&&_lastInvClick.id===s.id&&now-_lastInvClick.t<=_DBL_CLICK_MS&&invUsableId(s.id)){
+  _lastInvClick={idx:-1,id:null,t:0};invUseSlot(i);return}
+ _lastInvClick={idx:i,id:s.id,t:now};invSel=i;renderInventory()}
+
+/* ---------- INVENTARIO DIOS INFINITO ----------
+   Otra categoria dentro del mismo inventario, solo en modo DIOS:
+   rejilla de 6 columnas y 30 filas (las 5 de siempre + 25 mas =
+   180 ranuras: caben los 155 objetos del juego y sobra sitio) con barrita vertical. Lo que guardo aqui queda como
+   PLANTILLA infinita: sacar copias o usarlo con doble clic nunca
+   lo gasta. Lo que obtengo jugando sigue yendo solo al inventario
+   normal; lo que agrego desde el catalogo DIOS viejo cae aqui. */
+const GOD_INV_COLS=6,GOD_INV_ROWS=30,GOD_INV_N=GOD_INV_COLS*GOD_INV_ROWS;
+let godInv=Array(GOD_INV_N).fill(null),godInvOpen=false,godInvSel=-1,godInvCtxIdx=-1;
+function syncInvView(){
+ const _godOn=typeof godMode!=='undefined'&&godMode;
+ const btn=$('invGodBtn');if(btn){btn.hidden=!_godOn;btn.classList.toggle('active',godInvOpen)}
+ /* Agregar todos tambien solo se ve en DIOS; apagado queda oculto
+    pero las plantillas y cantidades se conservan tal cual. */
+ const tools=$('invGodTools');if(tools)tools.hidden=!_godOn;
+ const _inv=$('inventory');if(_inv)_inv.classList.toggle('god-on',_godOn);
+ const showGod=invTab==='inventario'&&godInvOpen&&typeof godMode!=='undefined'&&godMode;
+ const cats=$('invCats');if(cats)cats.hidden=invTab!=='inventario'||showGod;
+ const head=$('godInvHead');if(head)head.hidden=!showGod;
+ const gg=$('invGodGrid');if(gg)gg.hidden=!showGod;
+ const ig=$('invGrid');if(ig)ig.hidden=invTab==='crafting'||showGod;
+ if(invTab==='inventario')$('invTitle').textContent=showGod?'INVENTARIO DIOS':'INVENTARIO';
+}
+function toggleGodInvView(){if(typeof godMode==='undefined'||!godMode)return;godInvOpen=!godInvOpen;godInvSel=-1;invSel=-1;$('invTip').hidden=true;$('godInvCtx').hidden=true;syncInvView();renderInventory();if(typeof sClick==='function')sClick()}
+function renderGodInv(){
+ const g=$('invGodGrid');if(!g)return;const st=g.scrollTop;g.innerHTML='';
+ godInv.forEach((s,i)=>{const d=document.createElement('div');d.className='inv-slot god-inv-slot'+(s?'':' empty')+(i===godInvSel?' hover':'');d.dataset.godinv=i;
+  if(s){const cv=document.createElement('canvas');cv.width=64;cv.height=40;d.appendChild(cv);drawShopIcon(cv,s.id);
+   const ct=document.createElement('span');ct.className='inv-count';ct.textContent='∞';d.appendChild(ct)}
+  g.appendChild(d)});
+ g.scrollTop=st;updateInvPreview();
+}
+function depositGodTemplate(id,n,slot,silent){
+ n=Math.max(1,n||1);
+ if(slot!==undefined&&slot>=0){
+  const cur=godInv[slot];
+  if(cur&&cur.id!==id){sErr();toast('Ranura DIOS ocupada');return false}
+  godInv[slot]={id,n:cur?Math.max(cur.n,n):n};godInvSel=slot;
+ }else{
+  const ex=godInv.findIndex(s=>s&&s.id===id);
+  if(ex>=0){godInv[ex].n=Math.max(godInv[ex].n,n);godInvSel=ex}
+  else{const i=godInv.findIndex(s=>!s);if(i<0){sErr();toast('Inventario DIOS lleno');return false}godInv[i]={id,n};godInvSel=i}
+ }
+ if(godInvOpen)renderGodInv();
+ if(!silent){if(typeof sPickup==='function')sPickup();toast(hbItem(id).n+' guardado en DIOS ∞')}
+ return true;
+}
+let godAddQty=1;
+function setGodAddQty(n){godAddQty=Math.max(1,Math.min(999,n|0||1));
+ const el=$('invGodQtyN');if(el)el.textContent=godAddQty}
+/* Agrego TODOS los objetos del juego de una vez como plantillas
+   infinitas, cada uno en la cantidad elegida. Si ya existe, le
+   actualizo la cantidad sin duplicar su ranura. Son 155 objetos y
+   la rejilla tiene 180 ranuras, asi que caben todos. */
+function addAllGodTemplates(){
+ const n=godAddQty;let nuevas=0,actualizadas=0,sinSitio=0;
+ for(const id of INV_IDS){
+  const ex=godInv.findIndex(s=>s&&s.id===id);
+  if(ex>=0){godInv[ex].n=n;actualizadas++;continue}
+  const i=godInv.findIndex(s=>!s);
+  if(i<0){sinSitio++;continue}
+  godInv[i]={id:id,n:n};nuevas++;
+ }
+ godInvOpen=true;syncInvView();renderInventory();
+ if(typeof sPickup==='function')sPickup();
+ toast(INV_IDS.length+' objetos en DIOS ∞ x'+n+(sinSitio?' · '+sinSitio+' sin sitio':''));
+ return {total:INV_IDS.length,nuevas:nuevas,actualizadas:actualizadas,sinSitio:sinSitio};
+}
+function removeGodTemplate(i){const s=godInv[i];if(!s)return;godInv[i]=null;if(godInvSel===i)godInvSel=-1;renderGodInv();toast(hbItem(s.id).n+' quitado de DIOS ∞')}
+function materializeGodCopy(id,n){
+ /* Saco una copia de verdad al inventario normal; la plantilla
+    sigue en su ranura. Armas de fuego salen con cargador y reserva
+    como en el catalogo DIOS de siempre. */
+ const wi=hbWi(id);
+ if(wi>=0&&wi!==4&&P){P.mag[wi]=effMag(wi);P.res[wi]=WP[wi].res;if(gameMode==='supervivencia'&&WP[wi].ammo)invAdd(WP[wi].ammo,WP[wi].res)}
+ return invAdd(id,Math.max(1,n||1));
+}
+function copyGodTemplate(i){const s=godInv[i];if(!s)return false;
+ if(!materializeGodCopy(s.id,s.n)){sErr();toast('Inventario normal lleno');return false}
+ if(typeof sPickup==='function')sPickup();toast(hbItem(s.id).n+' copiado al inventario');renderGodInv();return true}
+function useGodTemplate(i){const s=godInv[i];if(!s)return;const id=s.id;
+ if(invUsableId(id)){
+  const before=invCount(id);invAdd(id,1);useItem(id);
+  /* Si el uso no consumio la copia (hambre al maximo y similares),
+     la devuelvo para no ensuciar el inventario normal. Colocables
+     y equipo conservan su copia: la necesitan para existir. */
+  if(invCount(id)>before&&id!=='banderaBase'&&id!=='fogata'&&id!=='arm'&&id!=='boots')invRemove(id,1);
+ }else if(isHandId(id)){materializeGodCopy(id,1);if(equipHandAuto(id))toast(hbItem(id).n+' equipada')}
+ else copyGodTemplate(i);
+ if(godInvOpen)renderGodInv();
+}
+let _lastGodInvClick={idx:-1,id:null,t:0};
+function godInvClickSlot(i){const s=godInv[i];godInvSel=i;
+ if(!s){_lastGodInvClick={idx:-1,id:null,t:0};renderGodInv();return}
+ const now=performance.now();
+ if(_lastGodInvClick.idx===i&&_lastGodInvClick.id===s.id&&now-_lastGodInvClick.t<=_DBL_CLICK_MS){
+  _lastGodInvClick={idx:-1,id:null,t:0};useGodTemplate(i);return}
+ _lastGodInvClick={idx:i,id:s.id,t:now};renderGodInv()}
+function godInvTipShow(i,el){const s=godInv[i];const tip=$('invTip');if(!s){tip.hidden=true;return}
+ const it=hbItem(s.id);tip.innerHTML='<span class="hb-tip-title"><b>'+it.n+' ∞</b></span><span class="hb-tip-desc">'+itemDescHTML(it.d)+'</span>'+(it.hands?'<span class="hb-tip-hands">'+it.hands+'</span>':'')+'<span class="hb-tip-hands">Plantilla infinita · doble clic: usar · arrastrar: sacar copia</span>';
+ placeItemTip(tip,el,$('inventory'))}
+function restoreGodInv(d){
+ godInv=Array(GOD_INV_N).fill(null);godInvOpen=false;godInvSel=-1;
+ const arr=d&&Array.isArray(d.godInv)?d.godInv:[];
+ arr.slice(0,GOD_INV_N).forEach((s,i)=>{if(s&&INV_IDS.includes(s.id))godInv[i]={id:s.id,n:Math.max(1,s.n||1)}});
+}
+function drawGodBtnIcon(){const btn=$('invGodBtn');if(!btn)return;const cv=btn.querySelector('canvas');if(!cv)return;
+ const c=cv.getContext('2d');c.clearRect(0,0,64,64);
+ /* Mochila con el infinito encima: se entiende sin leer. */
+ const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ R(16,20,32,36,PALETTE.brown700);R(19,23,26,30,PALETTE.goldDark);R(19,23,26,8,PALETTE.staminaGold);
+ R(24,12,16,10,PALETTE.brown700);R(27,14,10,4,PALETTE.staminaGold);
+ R(24,38,16,13,PALETTE.brown700);R(24,38,16,4,PALETTE.gold);R(29,44,6,4,PALETTE.brown300);
+ c.strokeStyle=PALETTE.ink;c.lineWidth=7;c.beginPath();
+ c.moveTo(32,30);c.bezierCurveTo(24,20,12,24,14,32);c.bezierCurveTo(16,40,26,38,32,30);
+ c.bezierCurveTo(38,22,48,24,50,32);c.bezierCurveTo(52,40,40,40,32,30);c.stroke();
+ c.strokeStyle=PALETTE.cream;c.lineWidth=3.4;c.beginPath();
+ c.moveTo(32,30);c.bezierCurveTo(24,20,12,24,14,32);c.bezierCurveTo(16,40,26,38,32,30);
+ c.bezierCurveTo(38,22,48,24,50,32);c.bezierCurveTo(52,40,40,40,32,30);c.stroke();
+}
+
 function invGroup(i){const s=inv[i];if(!s)return;const id=s.id;let total=0;inv.forEach((x,j)=>{if(x&&x.id===id){total+=x.n;if(j!==i)inv[j]=null}});inv[i]={id,n:total};syncInv();toast(hbItem(id).n+' agrupado x'+total)}
 function sortInv(){const items=inv.filter(Boolean);inv=items.concat(Array(INV_N-items.length).fill(null));invSel=items.length?0:-1;syncInv();toast('Inventario ordenado')}
 function groupInvAll(){const seen={};inv.forEach((s,i)=>{if(!s)return;if(seen[s.id]!==undefined){inv[seen[s.id]].n+=s.n;inv[i]=null}else seen[s.id]=i});syncInv();toast('Items agrupados')}
-function drawToolIcons(){const sc=$('invSortBtn')&&$('invSortBtn').querySelector('canvas');if(sc){const c=sc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(6,8,24,7);c.fillRect(6,20,17,7);c.fillRect(6,32,10,7);c.beginPath();c.moveTo(33,6);c.lineTo(44,6);c.lineTo(38.5,20);c.closePath();c.fill();c.beginPath();c.moveTo(33,42);c.lineTo(44,42);c.lineTo(38.5,28);c.closePath();c.fill()}const gc=$('invGroupBtn')&&$('invGroupBtn').querySelector('canvas');if(gc){const c=gc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(5,27,17,17);c.fillRect(26,27,17,17);c.fillRect(15,5,17,17);c.fillStyle=PALETTE.gold;c.fillRect(20,10,7,7);c.fillRect(10,32,7,7);c.fillRect(31,32,7,7)}}
+function drawToolIcons(){drawGodBtnIcon();const sc=$('invSortBtn')&&$('invSortBtn').querySelector('canvas');if(sc){const c=sc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(6,8,24,7);c.fillRect(6,20,17,7);c.fillRect(6,32,10,7);c.beginPath();c.moveTo(33,6);c.lineTo(44,6);c.lineTo(38.5,20);c.closePath();c.fill();c.beginPath();c.moveTo(33,42);c.lineTo(44,42);c.lineTo(38.5,28);c.closePath();c.fill()}const gc=$('invGroupBtn')&&$('invGroupBtn').querySelector('canvas');if(gc){const c=gc.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle=PALETTE.ink;c.fillRect(5,27,17,17);c.fillRect(26,27,17,17);c.fillRect(15,5,17,17);c.fillStyle=PALETTE.gold;c.fillRect(20,10,7,7);c.fillRect(10,32,7,7);c.fillRect(31,32,7,7)}}
 if(document.querySelectorAll)document.querySelectorAll('#invCats .inv-cat').forEach(b=>{b.onclick=()=>{invCat=b.dataset.cat;document.querySelectorAll('#invCats .inv-cat').forEach(x=>x.classList.toggle('active',x===b));renderInventory()};const _catTip=e=>{const tip=$('invTip');const names={all:'TODO',armas:'ARMAS',comida:'COMIDA',materiales:'FABRICACIÓN',equipo:'EQUIPO',varios:'VARIOS'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.cat]+'</b></span>';tip.style.transform='none';tip.hidden=false;const ir=$('inventory').getBoundingClientRect(),cats=$('invCats').getBoundingClientRect();/* Tooltip de categoria SIEMPRE debajo del cursor y sin tocar ninguna categoria: va bajo TODA la fila de categorias, siguiendo el x del cursor y recortado al inventario. */let x=(e&&e.clientX!==undefined?e.clientX:b.getBoundingClientRect().left+b.offsetWidth/2)-ir.left-tip.offsetWidth/2;x=Math.max(4,Math.min(x,ir.width-tip.offsetWidth-4));tip.style.left=x+'px';tip.style.top=(cats.bottom-ir.top+8)+'px'};b.addEventListener('mouseover',_catTip);b.addEventListener('mousemove',_catTip);b.addEventListener('mouseout',()=>{$('invTip').hidden=true})});
 $('invSortBtn').onclick=sortInv;
 $('invGroupBtn').onclick=groupInvAll;
@@ -238,6 +431,7 @@ $('invCtxEquip').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCt
 $('invCtxDrop').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)openDiscardInv(invCtxIdx)};
 $('invCtxSplit').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCtxIdx]&&inv[invCtxIdx].n>=2){_splitCtx={from:'inv',idx:invCtxIdx};openSplitPop()}};
 $('invCtxGroup').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0)invGroup(invCtxIdx)};
+$('invCtxGod').onclick=()=>{$('invCtx').hidden=true;if(invCtxIdx>=0&&inv[invCtxIdx])depositGodTemplate(inv[invCtxIdx].id,inv[invCtxIdx].n,-1)};
 if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>{b.addEventListener('mouseover',e=>{const tip=$('invTip');const names={personaje:'PERSONAJE (K)',inventario:'INVENTARIO (I)',coleccionables:'COLECCIONABLES',crafting:'CRAFTING (L)',estadisticas:'ESTADÍSTICAS'};tip.innerHTML='<span class="hb-tip-title"><b>'+names[b.dataset.tab]+'</b></span>';placeItemTip(tip,b,$('inventory'))});b.addEventListener('mouseout',()=>{$('invTip').hidden=true});b.addEventListener('click',()=>{if(b.dataset.tab==='coleccionables')toast('Próximamente');else setInvTab(b.dataset.tab)})});
 const CRAFT_LEVEL=1; /* nivel de fabricación DORMIDO (2026-12-13): no se muestra en ninguna interfaz ni bloquea recetas */
 const RECIPES=[
@@ -305,54 +499,14 @@ function craftRowsHTML(station){let h='';RECIPES.forEach((r,i)=>{/* lvl dormido:
 function bindCraftRows(cp,rerender,hoverFn){cp.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));cp.querySelectorAll('[data-craft]').forEach(b=>b.onclick=e=>{e.stopPropagation();doCraft(+b.dataset.craft)});cp.querySelectorAll('.cq-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.i;const mx=maxCraft(RECIPES[i])||1;let v=(craftQty[i]||1)+(+b.dataset.q);if(v<1)v=mx;if(v>mx)v=1;craftQty[i]=v;rerender()});cp.querySelectorAll('.craft-row').forEach(row=>{const r=RECIPES[+row.dataset.recipe];row.addEventListener('mouseenter',()=>hoverFn(r,row));row.addEventListener('mouseleave',hideCraftTip);row.addEventListener('click',()=>hoverFn(r,row))})}
 function renderCrafting(){const cp=$('craftPanel');if(!cp)return;hideCraftTip();cp.innerHTML=craftRowsHTML(null);bindCraftRows(cp,renderCrafting,showCraftTip)}
 function renderStats(){const m=$('statMoney'),d=$('statDays'),k=$('statKills'),c=$('statCollect');if(m){m.textContent='$ '+money;if(m.parentElement)m.parentElement.style.display=(typeof gameMode!=='undefined'&&gameMode==='supervivencia')?'none':''} /* sin dinero en supervivencia, tampoco su fila en estadisticas */if(d)d.textContent=String(typeof survDay!=='undefined'&&survDay?survDay:1);if(k)k.textContent=String(kills);if(c)c.textContent='0'}
-function setInvTab(t){invTab=t;if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('invMain').hidden=t!=='inventario'&&t!=='crafting';$('invSide').hidden=t!=='inventario';$('charView').hidden=t!=='personaje';const sv=$('statsView');if(sv)sv.hidden=t!=='estadisticas';const cp=$('craftPanel');if(cp)cp.hidden=t!=='crafting';$('invGrid').hidden=t==='crafting';const cats=$('invCats');if(cats)cats.hidden=t!=='inventario';$('invTitle').textContent=t==='crafting'?'CRAFTING':t==='personaje'?'PERSONAJE':t==='estadisticas'?'ESTADISTICAS':'INVENTARIO';if(t==='personaje')renderChar();else if(t==='crafting')renderCrafting();else if(t==='estadisticas')renderStats();else renderInventory()}
-function drawBigChar(){drawBigCharTo($('charCv'),myChar)}
-function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,540);c.translate(180,540);c.scale(1.32,1.04);c.translate(-180,-540);const U=3;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*U,y*U,w*U,h*U)};const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0]*U,pts[0][1]*U);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]*U,pts[i][1]*U);c.closePath();c.fill()};
- const skin=ch.skin,skinL=shade(skin,.22),skinD=shade(skin,-.3),shirt=ch.shirt,shirtL=shade(shirt,.28),shirtD=shade(shirt,-.35),shirtO=shade(shirt,-.55),pants=ch.pants,pantsL=shade(pants,.28),pantsD=shade(pants,-.35),hair=ch.hair,hairL=shade(hair,.3),hairD=shade(hair,-.35);
- /* sombra suave bajo los pies */
- c.fillStyle='rgba(74,47,20,.18)';c.beginPath();c.ellipse(180,512,86,13,0,0,Math.PI*2);c.fill();
- /* prenda inferior según estilo */
- const bs=ch.bottomStyle||0;
- if(bs===3){R(43,112,13,50,skinD);R(64,112,13,50,skinD);R(45,114,9,46,skin);R(66,114,9,46,skin);P([[40,104],[80,104],[86,128],[34,128]],pantsD);P([[42,106],[78,106],[83,126],[37,126]],pants);R(44,108,10,16,pantsL);R(52,112,2,12,pantsD);R(66,112,2,12,pantsD)}
- else if(bs===1){R(44,104,13,58,pantsD);R(63,104,13,58,pantsD);R(46,106,9,54,pants);R(65,106,9,54,pants);R(47,108,2,48,pantsL);R(66,108,2,48,pantsL)}
- else if(bs===2){R(39,104,19,58,pantsD);R(62,104,19,58,pantsD);R(41,106,15,54,pants);R(64,106,15,54,pants);R(41,108,2,48,'#f0e8d8');R(77,108,2,48,'#f0e8d8');R(39,152,19,8,pantsD);R(62,152,19,8,pantsD)}
- else{R(41,104,17,58,pantsD);R(62,104,17,58,pantsD);R(43,106,13,54,pants);R(64,106,13,54,pants);R(45,108,3,48,pantsL);R(66,108,3,48,pantsL);R(40,122,8,15,pantsD);R(72,122,8,15,pantsD);R(41,124,6,3,pantsL);R(73,124,6,3,pantsL);R(41,155,17,6,pantsD);R(62,155,17,6,pantsD);R(43,155,13,2,pantsL);R(64,155,13,2,pantsL)}
- const shoeC=ch.shoes||PALETTE.brown700;
- const bootC=eqBoots?PALETTE.brown500:shoeC,bootL=eqBoots?PALETTE.skinDark:shade(shoeC,.3),bootD=eqBoots?PALETTE.ink:shade(shoeC,-.45);
- R(39,160,20,9,bootD);R(61,160,20,9,bootD);R(39,160,20,4,bootC);R(61,160,20,4,bootC);R(37,167,23,5,bootC);R(60,167,23,5,bootC);R(37,171,23,3,PALETTE.brown900);R(60,171,23,3,PALETTE.brown900);R(44,162,8,2,bootD);R(68,162,8,2,bootD);R(44,165,8,2,bootD);R(68,165,8,2,bootD);
- /* brazos: manga enrollada, antebrazo y mano */
- R(30,68,12,34,shirtD);R(78,68,12,34,shirtD);R(31,70,9,30,shirt);R(80,70,9,30,shirt);R(30,96,12,6,shirtL);R(78,96,12,6,shirtL);
- R(31,102,9,24,skinD);R(80,102,9,24,skinD);R(32,103,7,22,skin);R(81,103,7,22,skin);R(31,125,9,10,skin);R(80,125,9,10,skin);R(33,131,1,4,skinD);R(36,131,1,4,skinD);R(83,131,1,4,skinD);R(86,131,1,4,skinD);
- /* torso con cuello, botones, bolsillos y pliegues */
- P([[40,64],[80,64],[78,108],[42,108]],shirtD);P([[42,66],[78,66],[76,106],[44,106]],shirt);R(42,66,12,40,shirtL);R(68,66,8,40,shirtD);
- P([[54,64],[66,64],[60,76]],skin);P([[52,64],[58,64],[60,76],[54,70]],shirtD);P([[68,64],[62,64],[60,76],[66,70]],shirtD);
- R(59,79,2,2,shirtO);R(59,87,2,2,shirtO);R(59,95,2,2,shirtO);R(59,102,2,2,shirtO);
- R(45,82,10,9,shirtD);R(65,82,10,9,shirtD);R(46,83,8,2,shirtL);R(66,83,8,2,shirtL);
- R(50,92,2,12,shirtD);R(70,92,2,12,shirtD);
- if(bs===0&&ch.sex==='M'){R(41,106,38,6,PALETTE.brown700);R(57,107,6,4,PALETTE.staminaGold);R(59,108,2,2,PALETTE.brown300)}
- if(eqArmor){P([[39,62],[81,62],[79,108],[41,108]],PALETTE.steelDark);P([[41,64],[79,64],[77,106],[43,106]],PALETTE.steelDark);R(41,64,13,42,PALETTE.steel);R(68,64,9,42,PALETTE.steelDark);R(41,79,36,3,PALETTE.steelDark);R(41,93,36,3,PALETTE.steelDark);R(59,64,2,42,PALETTE.steelDark);R(34,62,12,13,PALETTE.steelDark);R(74,62,12,13,PALETTE.steelDark);R(34,62,12,3,PALETTE.steel);R(74,62,12,3,PALETTE.steel);R(41,104,36,3,PALETTE.steelDark)}
- /* cuello y cabeza */
- R(54,52,12,13,skinD);R(55,52,10,11,skin);
- R(42,36,4,10,skin);R(74,36,4,10,skinD);
- P([[45,24],[75,24],[76,48],[70,58],[50,58],[44,48]],skinD);P([[47,26],[73,26],[74,47],[69,56],[51,56],[46,47]],skin);R(47,26,10,28,skinL);R(67,26,6,28,skinD);
- R(50,38,6,4,PALETTE.parchmentLight);R(64,38,6,4,PALETTE.parchmentLight);R(52,39,3,3,ch.eyes||PALETTE.brown900);R(66,39,3,3,ch.eyes||PALETTE.brown900);R(53,40,1,1,PALETTE.brown900);R(67,40,1,1,PALETTE.brown900);R(49,35,8,2,hairD);R(63,35,8,2,hairD);R(59,42,2,6,skinD);R(56,51,8,2,PALETTE.brown300);
- if(ch.sex==='F'){R(49,37,2,1,PALETTE.ink);R(69,37,2,1,PALETTE.ink);R(57,51,6,1,'#b85a6a')}
- if(ch.beard){P([[47,46],[73,46],[70,58],[50,58]],hairD);R(56,50,8,3,skin);R(57,51,6,1,PALETTE.brown300)}
- if(ch.glasses){R(48,36,10,1,PALETTE.ink);R(62,36,10,1,PALETTE.ink);R(48,36,1,7,PALETTE.ink);R(57,36,1,7,PALETTE.ink);R(62,36,1,7,PALETTE.ink);R(71,36,1,7,PALETTE.ink);R(58,38,4,1,PALETTE.ink)}
- /* pelo según estilo, con volumen y mechones */
- if(ch.shirtStyle===1){R(59,66,2,40,shirtO);P([[52,64],[60,72],[68,64],[64,64],[60,69],[56,64]],shirtD)}else if(ch.shirtStyle===2){P([[50,64],[70,64],[66,58],[54,58]],shirtD);R(52,94,16,9,shirtD);R(52,94,16,2,shirtO)}
- if(ch.hairStyle===4){P([[43,25],[45,13],[60,9],[75,13],[77,25],[72,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[60,12],[73,15],[75,23],[62,19],[50,21]],hair);R(74,20,6,26,hair);R(73,18,8,4,'#c02818');R(43,24,4,8,hair)}
- else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
- else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[77,40],[74,52],[77,64],[72,74],[67,64],[70,50],[69,28],[51,28],[50,50],[53,64],[48,74],[43,64],[46,52],[43,40]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,38],[72,50],[74,62],[71,70],[68,62],[69,48],[68,27],[52,27],[51,48],[52,62],[49,70],[46,62],[48,50],[46,38]],hair);R(46,17,10,3,hairL);R(47,30,2,10,hairL);R(48,42,2,10,hairL);R(47,54,2,8,hairD);R(71,30,2,10,hairD);R(70,42,2,10,hairD);R(71,54,2,8,hairL)}
- else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
- else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}}
+function setInvTab(t){invTab=t;if(document.querySelectorAll)document.querySelectorAll('#invTabs .inv-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('invMain').hidden=t!=='inventario'&&t!=='crafting';$('invSide').hidden=t!=='inventario';$('charView').hidden=t!=='personaje';const sv=$('statsView');if(sv)sv.hidden=t!=='estadisticas';const cp=$('craftPanel');if(cp)cp.hidden=t!=='crafting';syncInvView();$('invTitle').textContent=t==='crafting'?'CRAFTING':t==='personaje'?'PERSONAJE':t==='estadisticas'?'ESTADISTICAS':(godInvOpen?'INVENTARIO DIOS':'INVENTARIO');if(t==='personaje')renderChar();else if(t==='crafting')renderCrafting();else if(t==='estadisticas')renderStats();else renderInventory()}
 function drawHandIcon(cv,side){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,40);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};const skin=PALETTE.skin,skinD=PALETTE.skinDark,out=PALETTE.ink;
  /* palma con dedos; el pulgar va del lado de la mano */
  R(24,16,16,18,out);R(25,17,14,16,skin);R(25,17,5,16,PALETTE.skin);
  R(24,6,4,12,out);R(25,7,2,10,skin);R(29,4,4,14,out);R(30,5,2,12,skin);R(34,5,4,13,out);R(35,6,2,11,skin);R(38,8,3,10,out);R(39,9,1,8,skin);
  if(side===0){R(18,20,6,10,out);R(19,21,4,8,skin)}else{R(40,20,6,10,out);R(41,21,4,8,skin)}
  R(27,26,10,2,skinD)}
-function renderChar(){$('charName').textContent=(myChar.name||'').toUpperCase();drawBigChar();
+function renderChar(){$('charName').textContent=(myChar.name||'').toUpperCase();PersonajePortero.retrato($('charCv'),myChar);
  $('charTabEquipo').classList.toggle('active',charSub==='equipo');$('charTabStats').classList.toggle('active',charSub==='stats');
  $('charEquip').hidden=charSub!=='equipo';$('charStats').hidden=charSub!=='stats';
  const slots=[{k:'casco',label:'CASCO',id:null},{k:'chaleco',label:'CHALECO',id:eqArmor?'arm':null,own:invHas('arm')},{k:'piernas',label:'PIERNAS',id:null},{k:'calzado',label:'CALZADO',id:eqBoots?'boots':null,own:invHas('boots')},{k:'hand0',label:'MANO IZQ',id:hotbar[0]&&hotbar[0].id,hand:0},{k:'hand1',label:'MANO DER',id:hotbar[1]&&hotbar[1].id,hand:1},{k:'amuleto',label:'AMULETO',id:null,wide:true}];
@@ -412,16 +566,74 @@ function dropOnQuick(slot){
  else{dragId=null;dragFromType=null;dragFromIdx=-1;hbGhostHide()}
 }
 $('invGrid').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;dragId=inv[i].id;dragFromType='inv';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;invSel=i;e.preventDefault()});
-$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;invCtxIdx=i;invSel=i;const ctx=$('invCtx');const eq=isEquippedId(inv[i].id);$('invCtxSplit').style.display=inv[i].n>=2?'':'none';$('invCtxUnequip').style.display=eq?'':'none';$('invCtxEquip').style.display=!eq&&isEquipableId(inv[i].id)?'':'none';const ir=$('inventory').getBoundingClientRect();ctx.hidden=false;/* cartelito ajustado al texto, sin salirse del inventario */ctx.style.left=Math.max(2,Math.min(ir.width-ctx.offsetWidth-2,e.clientX-ir.left))+'px';ctx.style.top=Math.max(2,Math.min(ir.height-ctx.offsetHeight-2,e.clientY-ir.top))+'px'});
+$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest&&e.target.closest('.inv-slot');if(!s)return;const i=+s.dataset.inv;if(!inv[i])return;invCtxIdx=i;invSel=i;const ctx=$('invCtx');const eq=isEquippedId(inv[i].id);$('invCtxSplit').style.display=inv[i].n>=2?'':'none';$('invCtxGod').style.display=(typeof godMode!=='undefined'&&godMode)?'':'none';$('invCtxUnequip').style.display=eq?'':'none';$('invCtxEquip').style.display=!eq&&isEquipableId(inv[i].id)?'':'none';const ir=$('inventory').getBoundingClientRect();ctx.hidden=false;/* cartelito ajustado al texto, sin salirse del inventario */ctx.style.left=Math.max(2,Math.min(ir.width-ctx.offsetWidth-2,e.clientX-ir.left))+'px';ctx.style.top=Math.max(2,Math.min(ir.height-ctx.offsetHeight-2,e.clientY-ir.top))+'px'});
 $('hotbar').addEventListener('mousedown',e=>{if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const i=+s.dataset.slot;if(dragId&&dragFromType==='carry'){dropOnQuick(i);e.preventDefault();return}if(!hotbar[i])return;dragId=hotbar[i].id;dragFromType='hb';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;e.preventDefault()});
-addEventListener('mousemove',e=>{if(!dragId||dragFromType==='carry')return;if(Math.hypot(e.clientX-dragX,e.clientY-dragY)>6){dragMoved=true;hbGhostShow(e.clientX,e.clientY)}else hbGhostHide()});
+
+/* Boton circular DIOS y rejilla de plantillas: clic alterna la vista;
+   arrastrar un objeto encima del boton lo guarda como plantilla, y
+   quedarse encima un instante mientras arrastro cambia de rejilla
+   para soltarlo en la ranura que quiero (ida y vuelta). */
+$('invGodBtn').onclick=()=>{if(!dragId)toggleGodInvView()};
+$('invGodAddAll').onclick=()=>{if(typeof godMode!=='undefined'&&godMode)addAllGodTemplates()};
+$('invGodQtyUp').onclick=()=>setGodAddQty(godAddQty+1);
+$('invGodQtyDown').onclick=()=>setGodAddQty(godAddQty-1);
+/* La ruedita sobre el numero (o todo el selector) sube y baja la
+   cantidad sin desplazar la rejilla. */
+$('invGodQty').addEventListener('wheel',e=>{e.preventDefault();
+ setGodAddQty(godAddQty+(e.deltaY<0?1:-1))},{passive:false});
+$('invGodGrid').addEventListener('mouseover',e=>{const sl=e.target.closest&&e.target.closest('.god-inv-slot');if(!sl)return;const i=+sl.dataset.godinv;if(godInv[i]){godInvSel=i;godInvTipShow(i,sl);updateInvPreview()}else $('invTip').hidden=true;
+ document.querySelectorAll('.god-inv-slot').forEach(el=>el.classList.toggle('hover',+el.dataset.godinv===i&&!!godInv[i]))});
+$('invGodGrid').addEventListener('mouseout',e=>{const sl=e.target.closest&&e.target.closest('.god-inv-slot');if(!sl)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.god-inv-slot'):null;if(to!==sl)$('invTip').hidden=true});
+$('invGodGrid').addEventListener('mousedown',e=>{
+ if(dragId&&dragFromType==='carry'){const sl=e.target.closest&&e.target.closest('.god-inv-slot');if(sl&&depositGodTemplate(dragId,1,+sl.dataset.godinv)){dragId=null;dragFromType=null;dragFromIdx=-1;hbGhostHide()}e.preventDefault();return}
+ if(e.button===2){if(dragId){dragId=null;hbGhostHide()}return}
+ const sl=e.target.closest&&e.target.closest('.god-inv-slot');if(!sl)return;const i=+sl.dataset.godinv;if(!godInv[i])return;
+ dragId=godInv[i].id;dragFromType='godinv';dragFromIdx=i;dragX=e.clientX;dragY=e.clientY;dragMoved=false;godInvSel=i;e.preventDefault()});
+$('invGodGrid').addEventListener('contextmenu',e=>{e.preventDefault();const sl=e.target.closest&&e.target.closest('.god-inv-slot');if(!sl)return;const i=+sl.dataset.godinv;if(!godInv[i])return;
+ godInvCtxIdx=i;godInvSel=i;const ctx=$('godInvCtx'),ir=$('inventory').getBoundingClientRect();ctx.hidden=false;
+ ctx.style.left=Math.max(2,Math.min(ir.width-ctx.offsetWidth-2,e.clientX-ir.left))+'px';
+ ctx.style.top=Math.max(2,Math.min(ir.height-ctx.offsetHeight-2,e.clientY-ir.top))+'px'});
+$('godInvCtxCopy').onclick=()=>{$('godInvCtx').hidden=true;if(godInvCtxIdx>=0)copyGodTemplate(godInvCtxIdx)};
+$('godInvCtxRemove').onclick=()=>{$('godInvCtx').hidden=true;if(godInvCtxIdx>=0)removeGodTemplate(godInvCtxIdx)};
+$('godInvCtxCancel').onclick=()=>{$('godInvCtx').hidden=true};
+let _godSpringTimer=null,_godSpringArmed=true;
+function godSpringCheck(e){
+ if(!dragId||!dragMoved||!invOpen||typeof godMode==='undefined'||!godMode)return;
+ const btn=$('invGodBtn');if(!btn||btn.hidden)return;const r=btn.getBoundingClientRect();
+ const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+ if(!inside){_godSpringArmed=true;if(_godSpringTimer){clearTimeout(_godSpringTimer);_godSpringTimer=null}return}
+ if(!_godSpringArmed||_godSpringTimer)return;
+ _godSpringTimer=setTimeout(()=>{_godSpringTimer=null;_godSpringArmed=false;
+  if(dragId&&dragMoved&&invOpen){godInvOpen=!godInvOpen;syncInvView();renderInventory();hbGhostShow(e.clientX,e.clientY)}},350);
+}
+
+addEventListener('mousemove',e=>{if(!dragId||dragFromType==='carry')return;if(Math.hypot(e.clientX-dragX,e.clientY-dragY)>6){dragMoved=true;hbGhostShow(e.clientX,e.clientY)}else hbGhostHide();godSpringCheck(e)});
 addEventListener('mousemove',e=>{if(dragId&&dragFromType==='carry')hbGhostShow(e.clientX,e.clientY)});
-addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhostHide();const slotEl=e.target.closest&&e.target.closest('.slot');const invEl=e.target.closest&&e.target.closest('.inv-slot');
- if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
+addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhostHide();const slotEl=e.target.closest&&e.target.closest('.slot');const invEl=e.target.closest&&e.target.closest('.inv-slot');const godEl=e.target.closest&&e.target.closest('.god-inv-slot');const godBtnEl=e.target.closest&&e.target.closest('#invGodBtn');
+ /* Arrastrar del inventario a un contenedor abierto (maletin, caja
+    fuerte, cofre de cueva): deposita la pila si hay espacio. */
+ if(dragMoved&&dragFromType==='inv'&&typeof miniInv!=='undefined'&&miniInv&&e.target.closest&&e.target.closest('#chestInv')){
+  const _cs=e.target.closest('#chestGrid .inv-slot');
+  depositToChest(dragFromIdx,_cs?+_cs.dataset.chest:-1);dragId=null;dragFromType=null;dragFromIdx=-1;md=0;return}
+ if(godEl){const ti=+godEl.dataset.godinv;
+  if(dragFromType==='godinv'){if(ti===dragFromIdx&&!dragMoved)godInvClickSlot(dragFromIdx);else if(ti!==dragFromIdx){const _tmp=godInv[ti];godInv[ti]=godInv[dragFromIdx];godInv[dragFromIdx]=_tmp;godInvSel=ti;renderGodInv()}dragId=null}
+  else{depositGodTemplate(dragId,dragFromType==='inv'&&inv[dragFromIdx]?inv[dragFromIdx].n:1,ti);dragId=null}}
+ else if(godBtnEl&&dragMoved&&(dragFromType==='inv'||dragFromType==='hb')){depositGodTemplate(dragId,dragFromType==='inv'&&inv[dragFromIdx]?inv[dragFromIdx].n:1,-1);dragId=null}
+ else if(slotEl&&dragFromType==='godinv'){
+  /* Al llevar una plantilla DIOS a una ranura saco exactamente una
+     copia al inventario normal. La cantidad guardada en la plantilla
+     es solo su etiqueta infinita: si la usara aqui, una plantilla x3
+     sumaba +3 de golpe; y si ya tenia el objeto, no sumaba nada. */
+  if(materializeGodCopy(dragId,1)){dragFromType='inv';dragFromIdx=-1;dropOnQuick(+slotEl.dataset.slot)}
+  else{sErr();toast('Inventario normal lleno');dragId=null}}
+ else if(invEl&&dragFromType==='godinv'&&dragMoved){copyGodTemplate(dragFromIdx);dragId=null}
+ else if(dragFromType==='godinv'&&!dragMoved){godInvClickSlot(dragFromIdx);dragId=null}
+ else if(dragFromType==='godinv'&&dragMoved&&!(e.target.closest&&e.target.closest('#inventory'))){removeGodTemplate(dragFromIdx);dragId=null}
+ else if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbClickUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
  else if(slotEl){dropOnQuick(+slotEl.dataset.slot)}
  else if(invEl&&dragFromType==='hb'){const _id=hotbar[dragFromIdx]&&hotbar[dragFromIdx].id;hotbar[dragFromIdx]=null;if(_id&&needsBothHands(_id))for(let _h=0;_h<2;_h++)if(hotbar[_h]&&hotbar[_h].id===_id)hotbar[_h]=null; /* dos manos: ambas vacías */syncInv();dragId=null}
  else if(invEl&&dragFromType==='inv'&&dragMoved){const ti=+invEl.dataset.inv;if(ti>=0&&ti!==dragFromIdx&&!inv[ti]){inv[ti]=inv[dragFromIdx];inv[dragFromIdx]=null;invSel=ti;syncInv()}dragId=null}
- else if(!dragMoved){if(dragFromType==='inv'){invSel=dragFromIdx;renderInventory()}else if(dragFromType==='hb')hbUse(dragFromIdx);dragId=null}
+ else if(!dragMoved){if(dragFromType==='inv'){invClickSlot(dragFromIdx)}else if(dragFromType==='hb')hbClickUse(dragFromIdx);dragId=null}
  else dragId=null;
  dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
 addEventListener('mousedown',e=>{if(typeof dismantleTarget!=='undefined'&&dismantleTarget&&e.target&&e.target.id!=='dismantleBtn'&&e.target.id!=='paintBtn'&&e.target.id!=='repairWallBtn'&&e.target.id!=='moveBtn'&&!(e.target.closest&&e.target.closest('#moveBtn'))&&!(e.target.closest&&e.target.closest('#dismantleBtn'))&&!(e.target.closest&&e.target.closest('#paintBtn'))&&!(e.target.closest&&e.target.closest('#repairWallBtn')))hideDismantle()});

@@ -9,7 +9,7 @@ sHit=()=>{nz(.1,.3,500);tn(90,.12,'sine',.35,40)},
 sDie=()=>{nz(.2,.25,600);tn(90,.3,'sawtooth',.1,40)},
 sScr=()=>{tn(520,.4,'sawtooth',.05,980);tn(540,.4,'square',.03,1000)},
 sGr=t=>{if(t===1)tn(300,.4,'sawtooth',.04,200);else if(t===2){tn(55,.8,'sine',.14,38);nz(.4,.08,300)}else{tn(70,.9,'sawtooth',.05,46);tn(74,.9,'sawtooth',.04,50)}},
-sHurt=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('mujerHerida'+(1+Math.floor(Math.random()*3)));else playAU('hombreHerido'+(1+Math.floor(Math.random()*2)))}catch(e){}},
+sHurt=(v)=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('mujerHerida'+(1+Math.floor(Math.random()*3)),v);else playAU('hombreHerido'+(1+Math.floor(Math.random()*2)),v)}catch(e){}},
 sErr=()=>{tn(160,.16,'square',.12,90);tn(110,.2,'square',.1,70)},
 sSpit=()=>{tn(300,.15,'sawtooth',.07,120);nz(.1,.15,1200,'highpass')},
 sCoin=()=>{tn(988,.07,'square',.1);setTimeout(()=>tn(1319,.3,'square',.1),70)},
@@ -35,6 +35,28 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
 function sEquip(){try{playAU('pick_item1')}catch(e){}}
 let _lastMoneySnd=0;
 function sMoney(){const n=Date.now();if(n-_lastMoneySnd<350)return;_lastMoneySnd=n;try{playAU('money')}catch(e){}}
+/* Mordedura al contacto cuerpo a cuerpo: solo zombis que golpean de
+   cerca (normal 0, corredor 1 y tanque 3); nada de jefe (5),
+   escupidor (4), explosivo (6) ni hinchado (2). Sorteo: 50 % suena
+   una de las dos mordeduras al azar y 50 % no suena, para que se oiga
+   el personaje herido. Anti-abuso: enfriamiento global de 1,9 s entre
+   mordeduras, así con una manada atacando suena una sola vez por
+   ventana y nunca dos a la vez (el archivo más largo dura 1,86 s).
+   Devuelvo true si sonó, para atenuar el herido a 45 % y que no se
+   tapen. */
+let _lastBiteSnd=0;
+const biteStats={played:0,zombieBite1:0,zombieBite2:0,sinMordedura:0,enfriamiento:0,excluidos:0};
+function sZombieBite(z){try{
+ if(!z||(z.t!==0&&z.t!==1&&z.t!==3)){biteStats.excluidos++;return false}
+ const n=Date.now();
+ if(n-_lastBiteSnd<1900){biteStats.enfriamiento++;return false}
+ if(Math.random()>=.5){biteStats.sinMordedura++;return false}
+ _lastBiteSnd=n;
+ const k=Math.random()<.5?'zombieBite1':'zombieBite2';
+ biteStats.played++;biteStats[k]++;
+ playAU(k,.9);
+ return true;
+}catch(e){return false}}
 function playMinarSound(){try{const k='minar'+(1+Math.floor(Math.random()*3));if(typeof SND!=='undefined'&&SND[k]){playAU(k);return}}catch(e){}sHit()}
 /* Grito de dolor/muerte del jugador: uno de los 4 audios, al azar. */
 const sScream=()=>{try{if(typeof myChar!=='undefined'&&myChar.sex==='F')playAU('screamFemale'+(1+Math.floor(Math.random()*2)));else playAU('scream'+(1+Math.floor(Math.random()*4)))}catch(e){playAU('scream'+(1+Math.floor(Math.random()*4)))}};

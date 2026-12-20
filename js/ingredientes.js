@@ -46,6 +46,26 @@ function ingredientesNodeUse(n){
  respawnScheduleGather(n.tx+','+n.ty,'superficie',n.kind);
  P.useT=.3;P.useKind='pick';sPickup();return true;
 }
+/* Colision de hongos: mi personaje no se para encima ni los
+   atraviesa, en los 5 tipos. Guardo sus tiles en un mapa para no
+   recorrer miles de nodos en cada paso. Un hongo ya recogido, en
+   espera de respawn, no bloquea porque no se ve; al volver a
+   dibujarse la cuenta se borra y la colision regresa sola. Solo
+   superficie: en cueva o zona de pruebas esos tiles son de otro
+   mapa y no deben bloquear. */
+let _hongoTiles=null,_hongoTilesRef=null,_hongoTilesN=-1;
+function hongoSolidAt(tx,ty){
+ if(typeof inCave!=='undefined'&&inCave)return false;
+ if(typeof inTestZone!=='undefined'&&inTestZone)return false;
+ if(typeof gatherNodes==='undefined')return false;
+ if(_hongoTilesRef!==gatherNodes||_hongoTilesN!==gatherNodes.length){
+  _hongoTiles=new Map();_hongoTilesRef=gatherNodes;_hongoTilesN=gatherNodes.length;
+  for(const n of gatherNodes)if(HONGO_TIPOS.includes(n.kind))_hongoTiles.set(n.tx+','+n.ty,n)}
+ const k=tx+','+ty;
+ if(!_hongoTiles.has(k))return false;
+ if(typeof gatherTaken!=='undefined'&&gatherTaken[k])return false;
+ return true;
+}
 /* Tamanos en el mundo con logica frente al personaje (32 px): hongos
    20 px (24 el grande), mas pequenos que el cangrejo de 26 px; cajas
    34 px, un poquito mas grandes; arbusto 46 px, el mas grande sin
@@ -66,11 +86,16 @@ function drawIngredienteNode(n,x,y){
   for(let i=0;i<nb;i++){X.fillStyle='#8a2a5a';X.beginPath();X.arc(x+pos[i][0],y+pos[i][1],3.4,0,6.3);X.fill();R2(pos[i][0]-1,pos[i][1]-2,2,2,'#e88ab8')}
   return true}
  if(n.kind==='cajaComida'||n.kind==='cajaPescados'){
-  if(typeof drawSpr14==='function'&&spr14Ready(n.kind)){sombraSpr14(x,y+7,16);return drawSpr14(X,n.kind,x,y+7,34)}
+  /* Mi caja de verduras un poco mas pequena en el mundo: 27 px, un
+     20 % menos que los 34 de antes; la de pescados queda igual. */
+  if(typeof drawSpr14==='function'&&spr14Ready(n.kind)){const _sz=n.kind==='cajaComida'?27:34;
+   sombraSpr14(x,y+7,n.kind==='cajaComida'?13:16);return drawSpr14(X,n.kind,x,y+7,_sz)}
+  if(n.kind==='cajaComida'){X.save();X.translate(x,y+7);X.scale(.8,.8);X.translate(-x,-(y+7))}
   R2(-14,-8,28,15,'#8a6238');R2(-14,-8,28,4,'#a87c48');R2(-14,3,28,4,'#6b4423');
   R2(-14,-8,3,15,'#6b4423');R2(11,-8,3,15,'#6b4423');R2(-2,-8,3,15,'#7a542e');
   if(n.kind==='cajaComida'){X.fillStyle='#4d8a3e';X.beginPath();X.ellipse(x-7,y-10,6,4,0,0,6.3);X.fill();X.fillStyle='#c8283c';X.beginPath();X.arc(x+2,y-10,4,0,6.3);X.fill();R2(7,-13,3,7,'#e8742c');R2(8,-16,2,4,'#4d8a3e')}
   else{drawCocinaArt(X,'pescadoMar',x-4,y-6,24,15);drawCocinaArt(X,'pescadoDulce',x+7,y-5,20,13)}
+  if(n.kind==='cajaComida')X.restore();
   return true}
  if(n.kind==='cangrejoMuerto'){
   if(typeof drawSpr14==='function'&&spr14Ready('cangrejoMuerto')){sombraSpr14(x,y+6,12);return drawSpr14(X,'cangrejoMuerto',x,y+6,26)}
@@ -120,11 +145,11 @@ function drawTreeExtras(tr,cx,cy,sh){
   X.strokeStyle='#8a6414';X.lineWidth=1;for(let i=-1;i<3;i++){X.beginPath();X.moveTo(px-5,py+i*4);X.lineTo(px+5,py+i*4);X.stroke()}
   X.fillStyle='#f0c84a';X.fillRect(px-1,py+8,2,4)}}
  if(nidoAt(tr.tx,tr.ty)){const px=x-14,py=y-40;
-  if(typeof drawSpr14==='function'&&spr14Ready('nidoArbol'))drawSpr14(X,'nidoArbol',px,py+8,24);
+  /* Mi nido en el arbol un poquito mas pequeno: 19 px, un 20 % menos que los 24 de antes. */if(typeof drawSpr14==='function'&&spr14Ready('nidoArbol'))drawSpr14(X,'nidoArbol',px,py+8,19);
   else{
-  X.fillStyle='#6b4a26';X.beginPath();X.ellipse(px,py,8,4.4,0,0,6.3);X.fill();
-  X.fillStyle='#8a6238';X.beginPath();X.ellipse(px,py-1.6,6.4,3.2,0,0,6.3);X.fill();
-  X.fillStyle='#efe0c0';X.beginPath();X.ellipse(px-2.4,py-2.6,2.4,3,0,0,6.3);X.ellipse(px+2.6,py-2.6,2.4,3,0,0,6.3);X.fill()}}
+  X.fillStyle='#6b4a26';X.beginPath();X.ellipse(px,py,6.4,3.5,0,0,6.3);X.fill();
+  X.fillStyle='#8a6238';X.beginPath();X.ellipse(px,py-1.3,5.1,2.6,0,0,6.3);X.fill();
+  X.fillStyle='#efe0c0';X.beginPath();X.ellipse(px-1.9,py-2.1,1.9,2.4,0,0,6.3);X.ellipse(px+2.1,py-2.1,1.9,2.4,0,0,6.3);X.fill()}}
  if(cactusFrutoAt(tr.tx,tr.ty)){
   /* Frutos mas arriba del cactus y mas sutiles: grupito pequeno
      cerca de la parte alta, sin gritar desde lejos. */
@@ -137,10 +162,10 @@ function drawTreeExtras(tr,cx,cy,sh){
 function drawNidosSuelo(cx,cy){
  for(const nd of nidosSuelo){const x=Math.round(nd.x-cx),y=Math.round(nd.y-cy);
   if(x<-30||x>VW+30||y<-30||y>VH+30)continue;
-  sombraSpr14(x,y+5,13);
-  if(typeof drawSpr14==='function'&&drawSpr14(X,nd.eggs>0?'nidoSueloHuevos':'nidoSueloVacio',x,y+5,27))continue;
-  X.fillStyle='#6b4a26';X.beginPath();X.ellipse(x,y,10,5.4,0,0,6.3);X.fill();
-  X.fillStyle='#8a6238';X.beginPath();X.ellipse(x,y-2,8,4,0,0,6.3);X.fill();
+  sombraSpr14(x,y+5,10); /* sombra acorde al nido mas pequeno */
+  if(typeof drawSpr14==='function'&&drawSpr14(X,nd.eggs>0?'nidoSueloHuevos':'nidoSueloVacio',x,y+5,22) /* nido en el suelo: 22 px, un 20 % menos que los 27 de antes */)continue;
+  X.fillStyle='#6b4a26';X.beginPath();X.ellipse(x,y,8,4.3,0,0,6.3);X.fill();
+  X.fillStyle='#8a6238';X.beginPath();X.ellipse(x,y-1.6,6.4,3.2,0,0,6.3);X.fill();
   if(nd.eggs>0)for(let i=0;i<nd.eggs;i++){const ex=x+(i-(nd.eggs-1)/2)*6;
    X.fillStyle='#efe0c0';X.beginPath();X.ellipse(ex,y-4,3,4,0,0,6.3);X.fill();
    X.fillStyle='#c8a878';X.fillRect(ex-1,y-5,2,2)}}
@@ -257,16 +282,21 @@ function drawLiveCrabs(cx,cy,dl){
   X.globalAlpha=1;X.restore()});
 }
 /* ---------- Veneno ---------- */
-function poisonPlayer(){P.poisonT=20;P.poisonDps=.7;P._poisonFxT=0;
+/* Mi veneno del velo gris quita 1 de vida por segundo y dura segun
+   la dificultad: 3 s en facil, 6 en normal y 12 en dificil, para
+   un dano total de -3, -6 y -12. Sin pista en la descripcion. */
+function poisonPlayer(){const total={FACIL:3,NORMAL:6,DIFICIL:12}[(typeof diff!=='undefined'?diff:'NORMAL')]||6;
+ P.poisonT=total;P.poisonDps=1;P._poisonFxT=0;
  const hb=document.getElementById('hpb');
  if(hb&&hb.parentElement)hb.parentElement.classList.add('poison-flash')}
 function poisonTick(dt){
  if(!P||!(P.poisonT>0))return;
+ const paso=Math.min(dt,P.poisonT); /* el ultimo paso no se pasa: el dano total queda exacto */
  P.poisonT-=dt;
  if(!godMode&&!calmMode&&!P.dead&&!P.dying){
-  P.hp-=(P.poisonDps||.7)*dt;P.hu=Math.max(P.hu,.12);
+  P.hp-=(P.poisonDps||1)*paso;P.hu=Math.max(P.hu,.12);
   P._poisonFxT=(P._poisonFxT||0)-dt;
-  if(P._poisonFxT<=0){P._poisonFxT=2;dmgNum(P.x,P.y-14,1,P);if(typeof sHurt==='function')sHurt()}
+  if(P._poisonFxT<=0){P._poisonFxT=1;dmgNum(P.x,P.y-14,1,P);if(typeof sHurt==='function')sHurt()}
   if(Math.random()<dt*9&&typeof Pa!=='undefined')Pa.push({x:P.x+rr(-9,9),y:P.y-rr(2,20),vx:rr(-8,8),vy:rr(-34,-16),l:rr(.4,.8),c:['#9a4ae8','#c07aff','#6a2ab8'][(Math.random()*3)|0],s:rr(2,3.4),k:'p'})}
  if(P.poisonT<=0){P.poisonT=0;const hb=document.getElementById('hpb');
   if(hb&&hb.parentElement)hb.parentElement.classList.remove('poison-flash')}

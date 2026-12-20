@@ -30,22 +30,90 @@ function barrelBoom(tx,ty){const x=tx*T+16,y=ty*T+16;M[ty][tx]=0;paintTile(tx,ty
     la piedra no arde, el hierro casi inmune (factor en WALL_MAT). */
  if(typeof damageWall==='function')for(let wy=ty-2;wy<=ty+2;wy++)for(let wx=tx-2;wx<=tx+2;wx++){const wd=Math.hypot(wx-tx,wy-ty);if(wd<=2.2)damageWall(wx,wy,90*(1-wd/3),'fuego')}
  blood(x,y,0,0,20,1);stamp(x,y,20,'#8a1020');shake=12;sBoom();flashLight(x,y,130)}
-function breakCrate(tx,ty,t){const x=tx*T+16,y=ty*T+16;M[ty][tx]=0;paintTile(tx,ty);
+
+/* Botin de cajas destruibles de madera (4), las unicas que dejo.
+   El Word CONTENEDORES_E_ITEMS.docx no define estas cajas (su Tabla
+   1 trae cofres, caja fuerte, maletin, costal, bolsa, caneca,
+   colocables y cajas de comida/pescados), asi que esta tabla es
+   mia, sobre el botin de siempre (venda/municion/cafe) mas manzana,
+   y con caja vacia: madera 35 % vacia. El contenido ya viene
+   asignado por la semilla en el plan de cada caja; al romperla solo
+   lo dejo caer al suelo, no lo sorteo en ese momento. Metal y
+   militar quedan como estaban. */
+function crateLoot(t,x,y,plan){
+ const loot=plan?plan.loot:(typeof crateLootSeeded==='function'
+  ?crateLootSeeded(t,caveRng((((typeof contentSeed!=='undefined'?contentSeed:7)^Math.imul(Math.floor(x/T)+1,2654435761)^Math.imul(Math.floor(y/T)+1,40503))>>>0)))
+  :null);
+ if(!loot){if(typeof showSign==='function')showSign('CAJA VACÍA',x,y-30,1400);return 0}
+ let n=0;
+ const drop=(kind,id,nn)=>{Pk.push({x:x+rr(-10,10),y:y+rr(-4,8),kind:kind,id:id,n:nn||1});n++};
+ if(loot.kind==='res'){for(let i=0;i<(loot.n||1);i++)drop('res',loot.id,1)}
+ else drop(loot.kind,loot.id,loot.n||1);
+ return n;
+}
+function breakCrate(tx,ty,t){const x=tx*T+16,y=ty*T+16;
+ const plan=t===4&&typeof cratePlanAt==='function'?cratePlanAt(tx,ty):null;
+ if(plan&&typeof crateState!=='undefined')crateState[plan.key]={dead:1};
+ M[ty][tx]=plan?plan.base:((typeof inCave!=='undefined'&&inCave)?82:0);paintTile(tx,ty);
  if(t===10){for(let i=0;i<14;i++)Pa.push({x,y,vx:rr(-140,140),vy:rr(-160,20),l:rr(.3,.6),c:['#5a6a7a','#7a8a9a','#8a9aab','#3a4a5a'][i%4],s:rr(2,4)});for(let i=0;i<6;i++)Pa.push({x,y,vx:rr(-200,200),vy:rr(-140,60),l:.18,c:'#ffe9a0',s:2});for(let i=0;i<5;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#8a8a8a',s:rr(4,6),k:'s'});if(Math.random()<.5)dropPickup(x,y,true)}
- else if(t===17){for(let i=0;i<10;i++)Pa.push({x,y,vx:rr(-120,120),vy:rr(-140,30),l:rr(.3,.6),c:['#a8804a','#c8a06a','#8a6a3a','#b8905a'][i%4],s:rr(2,4)});for(let i=0;i<4;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#c8a06a',s:rr(4,6),k:'s'});if(Math.random()<.6)dropPickup(x,y,true)}
  else if(t===18){for(let i=0;i<14;i++)Pa.push({x,y,vx:rr(-150,150),vy:rr(-160,30),l:rr(.35,.7),c:['#3a4a2a','#5a6a3a','#2a3a1a','#6a7a4a'][i%4],s:rr(2,4)});for(let i=0;i<6;i++)Pa.push({x,y,vx:rr(-200,200),vy:rr(-140,60),l:.18,c:'#ffe9a0',s:2});for(let i=0;i<5;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#8a8a8a',s:rr(4,6),k:'s'});if(Math.random()<.7)dropPickup(x,y,true)}
- else{for(let i=0;i<16;i++)Pa.push({x,y,vx:rr(-150,150),vy:rr(-170,30),l:rr(.35,.7),c:['#7a2b2b','#9a3b3b','#5a3a1a','#8a5a2e','#6b4a2a'][i%5],s:rr(2,4)});for(let i=0;i<5;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#a88a5a',s:rr(4,6),k:'s'});if(Math.random()<.5)dropPickup(x,y,true)}}
-/* Durabilidad de objetos: vida por tile. Madera 2, metal 4, barril 5.
-   Una bala hace 2 de daño; un puño hace 1. El barril explota con bala,
-   pero con el puño se destruye sin explotar (forma segura de quitarlo). */
-const TILE_HP={4:2,10:4,9:5,17:1,18:6};
+ else{for(let i=0;i<16;i++)Pa.push({x,y,vx:rr(-150,150),vy:rr(-170,30),l:rr(.35,.7),c:['#7a2b2b','#9a3b3b','#5a3a1a','#8a5a2e','#6b4a2a'][i%5],s:rr(2,4)});for(let i=0;i<5;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#a88a5a',s:rr(4,6),k:'s'});crateLoot(t,x,y,plan)}}
+/* Durabilidad de objetos: vida por tile. Caja de madera 34: son 5
+   punos de 7 de dano, y las armas blancas tardan menos segun su
+   dano (hacha de piedra 11 = 4 golpes, machete 30 = 2, hacha de
+   acero 37 = 1). Una sola bala basta para la madera (las balas
+   llegan con 99 contra ella). Metal 4, militar 6 y barril 5 quedan
+   como estaban: bala de 2, barril explota con bala y con el puno
+   se destruye sin explotar. */
+const TILE_HP={4:34,10:4,9:5,18:6};
+let crateDestroySoundI=0;
+function playCrateDestroySound(){
+ /* Alterno en orden fijo: candidato 2, candidato 3 y el
+    destroy_wood1 que deje en Drive; asi se oyen los tres por
+    turnos y ninguno se repite dos veces seguidas. */
+ const keys=['cajaDestruccion2','cajaDestruccion3','cajaDestruccion'];
+ playAU(keys[crateDestroySoundI++%keys.length]);
+}
+let crateHitT={};
+function crateNearTarget(){
+ /* Caja de madera pegada a mi (1 tile, tambien diagonal):
+    manda el cursor sobre la caja, o la del arco de apuntado. */
+ if(typeof P==='undefined'||!P)return null;
+ const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);let bt=null,btd=1e9;
+ const mwx=(typeof mx!=='undefined'?mx+camX:NaN),mwy=(typeof my!=='undefined'?my+camY:NaN);
+ for(let ty=pty-1;ty<=pty+1;ty++)for(let tx=ptx-1;tx<=ptx+1;tx++){
+  if(tx<0||ty<0||tx>=MW||ty>=MH)continue;const t=M[ty][tx];if(t!==4)continue;
+  if(dev==='kb'&&mwx>=tx*T&&mwx<tx*T+T&&mwy>=ty*T-6&&mwy<ty*T+T)return[tx,ty];
+  const dx=tx*T+16-P.x,dy=ty*T+16-P.y,d=Math.hypot(dx,dy);
+  let da=Math.abs(Math.atan2(dy,dx)-aim);if(da>Math.PI)da=2*Math.PI-da;
+  if(da<1.4&&d<btd){btd=d;bt=[tx,ty]}}
+ return bt;
+}
+function hitCrate(tx,ty,dmg,kind){
+ const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;
+ if(t!==4)return false;
+ const k=tx+','+ty,x=tx*T+16,y=ty*T+16;
+ const plan=typeof cratePlanAt==='function'?cratePlanAt(tx,ty):null;
+ const st=plan&&typeof crateState!=='undefined'?crateState[plan.key]:null;
+ if(!(k in tileHp))tileHp[k]=(st&&st.hp>0)?st.hp:TILE_HP[t];
+ tileHp[k]-=dmg;crateHitT[k]=performance.now();
+ if(plan&&typeof crateState!=='undefined'&&tileHp[k]>0)crateState[plan.key]={hp:tileHp[k]};
+ const cols=['#8a5a2e','#6b4a2a','#a8763a'];
+ for(let i=0;i<6;i++)Pa.push({x:x+rr(-10,10),y:y+rr(-8,6),vx:rr(-90,90),vy:rr(-110,10),l:rr(.25,.5),c:cols[i%3],s:rr(2,3.5)});
+ if(tileHp[k]<=0){delete tileHp[k];delete crateHitT[k];
+  playCrateDestroySound();
+  breakCrate(tx,ty,t);return true}
+ playAU(kind==='puno'?'cajaPuno':'cajaArma');
+ return true;
+}
 function breakBarrelQuiet(tx,ty){const x=tx*T+16,y=ty*T+16;M[ty][tx]=0;paintTile(tx,ty);
  for(let i=0;i<12;i++)Pa.push({x,y,vx:rr(-140,140),vy:rr(-150,30),l:rr(.3,.6),c:['#a02020','#c04040','#7a1010','#5a1010'][i%4],s:rr(2,4)});
  for(let i=0;i<4;i++)Pa.push({x,y,vx:rr(-40,40),vy:rr(-30,10),l:rr(.5,.9),c:'#8a8a8a',s:rr(4,6),k:'s'});
  if(Math.random()<.5)dropPickup(x,y)}
 function hitTileDmg(tx,ty,dmg){const t=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:0;
- if(t!==4&&t!==9&&t!==10&&t!==17&&t!==18)return false;
+ if(t!==4&&t!==9&&t!==10&&t!==18)return false;
  if(t===9&&dmg>=2){barrelBoom(tx,ty);delete tileHp[tx+','+ty];return true}
+ if(t===4)return hitCrate(tx,ty,dmg,'bala');
  const k=tx+','+ty;
  if(!(k in tileHp))tileHp[k]=TILE_HP[t];
  tileHp[k]-=dmg;

@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-19 10:22';
+const LAST_UPDATE_TEXT='2026-12-19 21:27';
 /* Tooltip de ítem sin tapar cursor ni icono: se
    coloca a la DERECHA del icono (o a la izquierda si no cabe en la
    ventana), nunca encima; el texto va justificado por CSS y el cartel

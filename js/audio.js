@@ -44,16 +44,32 @@ meteorito_entrada:'assets/audio/sounds/meteorito_entrada.ogg',meteorito_impacto:
 /* Sonidos que dejé en la carpeta sounds de Drive (2026-12-13):
    pick_item1 y money venían en MP3 y se convirtieron a OGG Vorbis;
    weapon_pickup e item_pickup1 ya eran OGG. */
-pick_item1:'assets/audio/sounds/pick_item1.ogg',weapon_pickup:'assets/audio/sounds/weapon_pickup.ogg',item_pickup1:'assets/audio/sounds/item_pickup1.ogg',money:'assets/audio/sounds/money.ogg'};
+pick_item1:'assets/audio/sounds/pick_item1.ogg',weapon_pickup:'assets/audio/sounds/weapon_pickup.ogg',item_pickup1:'assets/audio/sounds/item_pickup1.ogg',money:'assets/audio/sounds/money.ogg',
+/* Mordeduras de zombi que dejé en la carpeta sounds de Drive:
+   zombie_bite1.ogg (1,64 s) y zombie_bite2.ogg (1,86 s), Ogg Vorbis
+   reales; suenan al azar al contacto cuerpo a cuerpo, no siempre
+   (ver sZombieBite en sfx.js). */
+zombieBite1:'assets/audio/sounds/zombie_bite1.ogg',zombieBite2:'assets/audio/sounds/zombie_bite2.ogg',aranaAtaque:'assets/audio/sounds/arana_ataque.ogg',aranaMuerte:'assets/audio/sounds/arana_muerte.ogg',aranaEscupir:'assets/audio/sounds/arana_escupir.ogg',
+/* Cajas destruibles de madera: hit_wood1 y destroy_wood1 son los
+   sonidos que deje en la carpeta sounds de Drive, convertidos de MP3
+   a OGG. La destruccion alterna destroy_wood1 con los candidatos 2
+   (Bertsz, CC0) y 3 (AleXZavesa, CC BY 4.0) de Freesound. El puno
+   contra la caja es temporal, sintetizado por mi con golpe seco,
+   resonancia de panel hueco y crujidos de astillas, mientras elijo
+   el definitivo. Ver assets/CREDITS.txt. */
+cajaPuno:'assets/audio/sounds/caja_puno_temporal.ogg',cajaArma:'assets/audio/sounds/hit_wood1.ogg',
+cajaDestruccion:'assets/audio/sounds/destroy_wood1.ogg',
+cajaDestruccion2:'assets/audio/sounds/caja_destruccion2.ogg',
+cajaDestruccion3:'assets/audio/sounds/caja_destruccion3.ogg'};
 let AC,out,outMusic,outAmb,mute=false;
 const ac=()=>{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const cm=AC.createDynamicsCompressor();out=AC.createGain();out.gain.value=mute?0:vol;out.connect(cm);cm.connect(AC.destination);outMusic=AC.createGain();outMusic.gain.value=mute?0:volMusic;outMusic.connect(cm);outAmb=AC.createGain();outAmb.gain.value=mute?0:volAmb;outAmb.connect(cm);const dl=AC.createDelay(),fb=AC.createGain(),wt=AC.createGain();dl.delayTime.value=.14;fb.gain.value=.28;wt.gain.value=.16;out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wt);wt.connect(cm);
- const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),o=AC.createOscillator(),og=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=380;g.gain.value=.05;ambG=g;s.connect(f);f.connect(g);g.connect(outAmb);s.start();o.type='sine';o.frequency.value=48;og.gain.value=.05;ambOG=og;o.connect(og);og.connect(outAmb);o.start();const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),na=nb.getChannelData(0);for(let i=0;i<na.length;i++)na[i]=Math.random()*2-1;const rs=AC.createBufferSource();rs.buffer=nb;rs.loop=true;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=1400;const rg=AC.createGain();rg.gain.value=0;rainG=rg;rs.connect(rf);rf.connect(rg);rg.connect(AC.destination);rs.start();if(typeof setRainSound==='function')setRainSound()}AC.resume()};
-function tn(f,d,ty,v,f2,dest){if(!AC||mute)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||out||AC.destination);o.start();o.stop(t+d)}
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),o=AC.createOscillator(),og=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=380;g.gain.value=.05;ambG=g;s.connect(f);f.connect(g);g.connect(outAmb);s.start();o.type='sine';o.frequency.value=48;og.gain.value=.05;ambOG=og;o.connect(og);og.connect(outAmb);o.start();const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),na=nb.getChannelData(0);for(let i=0;i<na.length;i++)na[i]=Math.random()*2-1;const rs=AC.createBufferSource();rs.buffer=nb;rs.loop=true;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=1400;const rg=AC.createGain();rg.gain.value=0;rainG=rg;rs.connect(rf);rf.connect(rg);rg.connect(AC.destination);rs.start();if(typeof setRainSound==='function')setRainSound()}try{const _rp=AC.resume();if(_rp&&_rp.catch)_rp.catch(()=>{})}catch(e){}};
+function tn(f,d,ty,v,f2,dest){if(!AC||mute)return;if(AC.state!=='running'&&typeof reviveAudio==='function')reviveAudio(false);const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||out||AC.destination);o.start();o.stop(t+d)}
 /* Ruido reutilizable: un solo buffer de 2 s creado una vez; cada llamada
    reproduce un tramo con offset aleatorio y la misma envolvente lineal
    decreciente (antes el buffer se creaba y rellenaba en cada llamada). */
 let _nzBuf=null,_nzVoices=0;
-function nz(d,v,f,ty,dest){if(!AC||mute)return;if(_nzVoices>=32)return;
+function nz(d,v,f,ty,dest){if(!AC||mute)return;if(AC.state!=='running'&&typeof reviveAudio==='function')reviveAudio(false);if(_nzVoices>=32)return;
  if(!_nzBuf){const n=AC.sampleRate*2|0;_nzBuf=AC.createBuffer(1,n,AC.sampleRate);const a=_nzBuf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1}
  const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();
  fl.frequency.value=f;fl.type=ty||'lowpass';s.buffer=_nzBuf;

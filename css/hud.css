@@ -26,9 +26,9 @@
    derecho, uno arriba y otro abajo. Dentro va un solo icono segun
    clima y hora, la hora y el dia (u oleada). */
 #clockWrap{position:absolute;top:calc(1.2 * var(--u));right:calc(3.4 * var(--u));width:calc(13 * var(--u));height:calc(13 * var(--u));z-index:5;pointer-events:none}
-#clock{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff3d0,#efe0bd 58%,#e2cda0);border:calc(.32 * var(--u)) solid #b8862b;box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45),inset 0 0 0 calc(.14 * var(--u)) rgba(184,134,43,.45);color:#4a2f14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.15 * var(--u));text-shadow:none;box-sizing:border-box;padding-right:calc(2.3 * var(--u))}
+#clock{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff3d0,#efe0bd 58%,#e2cda0);border:calc(.32 * var(--u)) solid #b8862b;box-shadow:0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0,0,0,.45),inset 0 0 0 calc(.14 * var(--u)) rgba(184,134,43,.45);color:#4a2f14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.15 * var(--u));text-shadow:none;box-sizing:border-box;padding-right:calc(.8 * var(--u))} /* hora y dia mas al centro de la rueda: antes el relleno derecho de 2.3u los pegaba al borde izquierdo; con .8u quedan casi centrados sin tocar los botones */
 #clock[hidden]{display:none}
-#clockIco{display:flex;width:calc(3.55 * var(--u));height:calc(3.55 * var(--u));transform:translate(calc(.6 * var(--u)),calc(-.55 * var(--u)));margin-bottom:calc(-.45 * var(--u))} /* solecito/lluvia/nieve un poquito mas arriba, a la derecha y un pelin mas grande, sin tapar hora, dia ni botones */
+#clockIco{display:flex;width:calc(3.55 * var(--u));height:calc(3.55 * var(--u));transform:translate(calc(.1 * var(--u)),calc(-.8 * var(--u)));margin-bottom:calc(-.45 * var(--u))} /* Mi lunita/sol va un poquito mas arriba y otro poquito a la derecha en relacion con la rueda, sin tapar la hora ni salirse del circulo; al centrar hora/dia el contenido se corrio .75u a la derecha, asi que bajo mi desplazamiento en la misma medida y el icono queda donde estaba. */
 #clockIco svg{width:100%;height:100%}
 #clockT{font-family:var(--font-pixel);font-size:calc(1.95 * var(--u));line-height:1;color:#4a2f14}
 #clockDay{font-family:var(--font-pixel);font-size:calc(1.25 * var(--u));line-height:1;color:#6b4423;border-top:calc(.14 * var(--u)) solid #b8862b;padding-top:calc(.45 * var(--u));min-width:62%;text-align:center}
@@ -137,6 +137,12 @@ body.tone-sat #mmCv,body.tone-sat #bigMapCv,body.tone-sat #ccPortrait,body.tone-
 #mapBtn svg{width:100%;height:100%;display:block}
 #mapBtn:active{background:#ffd166;border-color:#6b4423;transform:scale(.92)}
 #mapBtn[hidden]{display:none}
+/* Con el menu de opciones abierto mi icono de mapa NO se oculta:
+   subo su contenedor por encima de la ventana de opciones (z 40) y
+   dejo solo el icono visible; reloj y engranaje quedan como estaban
+   (tapados por la ventana). */
+#wrap:has(#options:not([hidden])) #clockWrap{z-index:41}
+#wrap:has(#options:not([hidden])) #clock,#wrap:has(#options:not([hidden])) #gearBtn{visibility:hidden}
 #bigMap{position:absolute;inset:0;z-index:55;pointer-events:auto;background:rgba(26,13,5,.16);user-select:none;-webkit-user-select:none}
 #bigMap *{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 #bigMap[hidden]{display:none}
@@ -154,10 +160,10 @@ body.tone-sat #mmCv,body.tone-sat #bigMapCv,body.tone-sat #ccPortrait,body.tone-
 .bigMapLegendArrow{display:inline-block;width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));margin-right:calc(.35 * var(--u));vertical-align:-calc(.35 * var(--u))}
 .bigMapLegendArrow path{fill:#efe0bd;stroke:#4a2f14;stroke-width:1.2;stroke-linejoin:round}
 
-/* Barra de radiación: fondo negro, se llena de amarillo (2026-12-15) */
-#radRow::after{left:calc(2.8 * var(--u));top:calc(2.35 * var(--u));padding:calc(.18 * var(--u)) calc(.45 * var(--u));font-size:calc(.82 * var(--u));border-width:calc(.12 * var(--u))}
-.bar.rad-bar{background:linear-gradient(180deg,#1c1606,#0d0a03)}
-#radb{background:linear-gradient(180deg,#fff06a,#f5cf12 48%,#b98f04);width:0%}
+/* Mi radiación lleva su barrita amarilla de siempre, visible todo el
+   rato como salud, resistencia y hambre; el texto «RADIACIÓN: X%»
+   sale en el cartelito al poner el cursor encima de la fila. */
+#radb{background:linear-gradient(180deg,#ffe066,#f2c418 48%,#b8860b)}
 
 #bigMapCenter{position:absolute;left:0;top:50%;transform:translateY(-50%);font-family:var(--font-pixel);font-size:var(--fs-13,13px);color:var(--cream);background:linear-gradient(180deg,var(--brown-500),var(--brown-700));border:calc(.18 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(1.2 * var(--u));line-height:1;cursor:pointer;z-index:2}
 #bigMapCenter:hover{filter:brightness(1.3)}

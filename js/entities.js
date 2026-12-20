@@ -19,7 +19,7 @@ function dismemberChance(z,w){
   if(w==='bate'||w==='cuchilloCaza'||w==='cuchilloPiedra')return 0;
   let c=0.14; /* antes 0.28: se veían más mutilaciones que cadáveres */
   if(w===1)c+=0.10;else if(w===3)c+=0.12;else if(w===6)c+=0.10;else if(w===9)c+=0.10;else if(w===11)c+=0.20;else if(w===12)c+=0.05;
-  else if(w==='machete')c+=0.12;else if(w==='katana')c+=0.10;else if(w==='hachaCombate')c+=0.06;else if(w===4)c-=0.03;else if(w==='axe'||w==='hachaPiedra')c-=0.03;
+  else if(w==='machete')c+=0.12;else if(w==='katana')c+=0.10;else if(w==='hachaCombate')c+=0.06;else if(w===4)c-=0.03;else if(w==='hachaPiedra')c-=0.03;
   if(z.t===0||z.t===1)c+=0.03;else if(z.t===4)c+=0.02;else if(z.t===3)c-=0.04;else if(z.t===5)c-=0.06;
   return Math.max(0,Math.min(0.45,c));
 }
@@ -88,8 +88,8 @@ function tryPlayerDismember(z){
    A los deathDelay segundos sale el aviso de muerte. */
 function updDead(dt){
   deathT+=dt;
-  gameMin=(gameMin+dt)%1440;climateTick();if(typeof updateRainShelter==='function')updateRainShelter(dt)
-  if(!inCave&&weather==='rain'){const _rc=rainCatP();wxAcc+=dt*_rc.rate;while(wxAcc>=1&&Wx.length<_rc.cap){wxAcc--;const w=(typeof _wxFree!=='undefined'&&_wxFree.pop())||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=_rc.vx;w.vy=rr(_rc.vy0,_rc.vy1);w.k='r';Wx.push(w)}if(wxAcc>4)wxAcc=4;if(typeof thunderTick==='function')thunderTick(dt)}
+  gameMin=(gameMin+dt)%1440;climateTick();rainFadeTick(dt);if(typeof updateRainShelter==='function')updateRainShelter(dt)
+  if(!inCave&&(weather==='rain'||rainFade>0)){const _rc=rainCatP(),_rf=rainFadeE();wxAcc+=dt*_rc.rate*_rf;while(wxAcc>=1&&Wx.length<_rc.cap*_rf){wxAcc--;const w=(typeof _wxFree!=='undefined'&&_wxFree.pop())||{};w.x=camX+rr(0,VW);w.y=camY+rr(-10,VH+10);w.vx=_rc.vx;w.vy=rr(_rc.vy0,_rc.vy1);w.k='r';Wx.push(w)}if(wxAcc>4)wxAcc=4;if(typeof thunderTick==='function')thunderTick(dt)}
   /* el destello decae solo en flashTick (update.js) */
   if(weather==='snow'){wxAcc+=dt*150;while(wxAcc>=1&&Wx.length<200){wxAcc--;Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
   for(let i=Wx.length-1;i>=0;i--){const w=Wx[i];w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y>camY+VH+10){if(w.k==='r')Pa.push({x:w.x,y:camY+VH+8,vx:0,vy:0,l:.22,c:'rgba(190,214,222,.35)',s:1,k:'p'});Wx.splice(i,1)}}
@@ -107,7 +107,7 @@ function updDead(dt){
   for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
     for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;
      if(sol(b.x,b.y)){dead=true;if(b.boom&&typeof rocketBlast==='function')rocketBlast(b.x,b.y);else{const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T),tt=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:2;
-      if(tt===9||tt===4||tt===10||tt===17||tt===18)hitTileDmg(tx,ty,2)}}
+      if(tt===9||tt===4||tt===10||tt===18)hitTileDmg(tx,ty,tt===4?99:2)}}
      else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0&&Math.hypot(z.x-b.x,z.y-12-b.y)<ZT[z.t].r){if(b.boom&&typeof rocketBlast==='function'){rocketBlast(z.x,z.y-12);dead=true;break}z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,b.dmg,z);blood(z.x,z.y-12,b.vx,b.vy,9);b.hit.push(z);if(b.ignite)igniteZombie(z,5);if(z.hp<=0){z.dead=1;z.kb=b}if(b.pierce>0)b.pierce--;else dead=true;break}}}
     if(dead||b.l<=0)Bu.splice(i,1)}
   for(let i=Sp.length-1;i>=0;i--){const s2=Sp[i];s2.l-=dt;s2.x+=s2.vx*dt;s2.y+=s2.vy*dt;if(s2.l<=0||sol(s2.x,s2.y))Sp.splice(i,1)}

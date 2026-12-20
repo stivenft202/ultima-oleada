@@ -44,6 +44,17 @@ const RAIN_CATS=[
  {n:'torrencial',p:.18,seed:300,rate:1350,cap:460,vx:-46,vy0:520,vy1:760,len:8,al:.44,vol:1.12,splash:.9,th0:3,th1:9,far:.2},
  {n:'tormenta',p:.07,seed:380,rate:1750,cap:560,vx:-58,vy0:580,vy1:840,len:9,al:.48,vol:1.25,splash:1,th0:1.6,th1:5,far:.15}];
 let rainCat=1; /* categoria del episodio actual: 0 llovizna,1 normal,2 torrencial,3 tormenta */
+/* Mi lluvia empieza y cesa progresivamente: rainFade va de 0 a 1 al
+   empezar y de 1 a 0 al cesar, en 15 s llovizna, 20 s normal, 25 s
+   torrencial y 30 s tormenta. Escala densidad de gotas, salpicaduras,
+   granizo, velo oscuro y volumen; nada aparece ni se corta de golpe. */
+const RAIN_FADE_DUR=[15,20,25,30];
+let rainFade=0;
+function rainFadeE(){const f=Math.max(0,Math.min(1,rainFade));return f*f*(3-2*f)}
+function rainFadeTick(dt){const target=weather==='rain'?1:0;
+ if(rainFade===target)return;
+ const step=dt/(RAIN_FADE_DUR[rainCat]||20);
+ rainFade=target>rainFade?Math.min(target,rainFade+step):Math.max(target,rainFade-step)}
 function rollRainCat(r){let a=0;for(let i=0;i<4;i++){a+=RAIN_CATS[i].p;if(r<a)return i}return 1}
 function rainCatP(){return RAIN_CATS[rainCat]||RAIN_CATS[1]}
 /* Granizo (solo tormenta): tope bajo cayendo y en el suelo, vida corta
@@ -82,7 +93,14 @@ function pickWeather(){climateTick()}/* compatibilidad: ya no se sortea clima al
    en 5 (5-12.5 s) cambia varias veces al día. */
 function wxInterval(){const f=Math.pow(2,3-dynWx);return rr(20*f,50*f)}
 /* Lluvia continua (sin tandas): cada gota tiene su propia velocidad y nace en una altura al azar de toda la pantalla, no solo arriba. Al cambiar el clima se siembra la pantalla entera de gotas/copos para no esperar a que caigan desde arriba. */
-function seedWx(){Wx.length=0;wxAcc=0;hailFallN=0;if(typeof inCave!=='undefined'&&inCave)return;if(weather==='rain'){const c=rainCatP();for(let i=0;i<c.seed;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:c.vx,vy:rr(c.vy0,c.vy1),k:'r'})}else if(weather==='snow'){for(let i=0;i<150;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'})}}
+function seedWx(){wxAcc=0;if(typeof inCave!=='undefined'&&inCave){Wx.length=0;hailFallN=0;return}
+ if(weather==='snow'){Wx.length=0;hailFallN=0;for(let i=0;i<150;i++)Wx.push({x:camX+rr(0,VW),y:camY+rr(-10,VH+10),vx:rr(-15,15),vy:rr(30,60),k:'s'});return}
+ /* Lluvia que empieza, cambia de intensidad o cesa: conservo las gotas
+    que ya caen y dejo que rainFade suba o baje la densidad poco a
+    poco; solo quito copos de nieve si venia de nevar. La nieve queda
+    como estaba (siembra de una), no comparte este fundido. */
+ let wn=0;for(let i=0;i<Wx.length;i++){if(Wx[i].k!=='s')Wx[wn++]=Wx[i];else _wxFree.push(Wx[i])}Wx.length=wn;
+ if(weather!=='rain'||rainCat<3)hailFallN=0}
 function dayLight(){const h=gameMin/60,KF=[[0,.78,0],[1,.92,0],[5,.92,0],[6,.92,0],[7,.3,.16],[9,.06,.04],[12,0,0],[17,0,0],[18,.18,.18],[20,.55,.06],[22,.78,0],[24,.78,0]];let a=KF[0],b=KF[KF.length-1];for(let i=0;i<KF.length-1;i++){if(h>=KF[i][0]&&h<=KF[i+1][0]){a=KF[i];b=KF[i+1];break}}const t=(h-a[0])/((b[0]-a[0])||1),te=t*t*(3-2*t);return{dark:a[1]+(b[1]-a[1])*te,warm:a[2]+(b[2]-a[2])*te}}
 /* ---------- RUEDA DE CLIMA Y PANEL DE HORA — modo DIOS (barra) ---------- */
 /* Se abren desde la barra DIOS; el juego se pausa mientras la rueda o
@@ -108,7 +126,7 @@ function applyTimeEdit(){gameMin=timeEditH*60+timeEditM;renderTimeDisplay()}
 function timeAdjH(d){timeEditH=(timeEditH+d+24)%24;applyTimeEdit()}
 function timeAdjM(d){timeEditM=(timeEditM+d+60)%60;applyTimeEdit()}
 function openTimePanel(){if(!godMode||timePanelOpen||wxWheelOpen)return;if(st!=='play'&&st!=='shop')return;timePrevSt=st;st='timepanel';timePanelOpen=true;timeFocus='h';timeOrigMin=gameMin;timeEditH=Math.floor(gameMin/60)%24;timeEditM=Math.floor(gameMin)%60;renderTimeDisplay();$('timePanel').hidden=false}
-function closeTimePanel(apply){if(!timePanelOpen)return;if(!apply)gameMin=timeOrigMin;timePanelOpen=false;$('timePanel').hidden=true;st=timePrevSt}
+function closeTimePanel(apply){if(!timePanelOpen)return;if(!apply)gameMin=timeOrigMin;else if(typeof cricketsForceTonight==='function')cricketsForceTonight(); /* si pongo la hora a mano entre 20:00 y 02:00, fuerzo los grillos de esta noche */timePanelOpen=false;$('timePanel').hidden=true;st=timePrevSt}
 function makeBolt(){let x=rr(40,VW-40),y=0;const pts=[[x,y]];while(y<VH*.45){y+=rr(18,30);x+=rr(-22,22);x=Math.max(10,Math.min(VW-10,x));pts.push([x,y])}return pts}
 const reload=()=>{if(st==='play'&&P.rl<=0&&P.wi!==4){const w=WP[P.wi];if(P.ammo<effMag(P.wi)&&(godMode||resOf(P.wi)>0)){P.rl=effRel(P.wi);P.rlTot=P.rl;/* Cohete (3 s) y lanzallamas (2 s): la recarga va por RELOJ REAL, igual que su sonido, aunque bajen los FPS (el dt del juego se topa a 0,05 y la alargaba) */P.rlEndT=(P.wi===10||P.wi===11)?performance.now()+P.rl*1000:0;P.rlLastT=performance.now();playReload(P.wi)}else if(P.ammo<effMag(P.wi)){playNoAmmo();toast(gameMode==='supervivencia'?'SIN MUNICIÓN DE '+w.n:'SIN MUNICIÓN — compra en la tienda')}}};
 const pause=()=>{if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return;if(typeof hideDismantle==='function')hideDismantle();if(st==='play')openPause();else if(st==='pause'){if(!$('controls').hidden||!$('options').hidden||!$('help').hidden)backToPause();else closePause()}};
