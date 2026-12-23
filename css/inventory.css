@@ -66,10 +66,14 @@
 #invTip .hb-tip-title{display:block;margin-bottom:calc(.5 * var(--u))}
 #invTip .hb-tip-title:last-child{margin-bottom:0;text-align:center}
 #invTip .hb-tip-desc{display:block}
-#invCtx{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:26;min-width:calc(11 * var(--u))}
+#hbEquipCtx{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:27;min-width:calc(11 * var(--u));transform:translate(-50%,-100%)}
+#hbEquipCtx[hidden]{display:none}
+#hbEquipCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
+#hbEquipCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
+#invCtx{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:26;min-width:calc(11 * var(--u))}
 #invCtx[hidden]{display:none}
-#invCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
-#invCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
+#invCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer;transition:background .12s ease,color .12s ease,transform .12s ease}
+#invCtx button:hover{background:var(--gold-dark);color:var(--brown-900);transform:translateX(calc(.3 * var(--u)))}
 #invClose{position:absolute;top:calc(.85 * var(--u));right:calc(.85 * var(--u));width:calc(2.7 * var(--u));height:calc(2.7 * var(--u));font-family:var(--font-desc);font-weight:700;font-size:var(--fs-16);line-height:1;background:linear-gradient(180deg,var(--brown-300),var(--brown-500));color:var(--cream);border:calc(.2 * var(--u)) solid var(--brown-500);box-shadow:inset 0 0 0 calc(.1 * var(--u)) var(--gold-dark);cursor:pointer;z-index:5}
 #invTools{display:flex;justify-content:flex-end;gap:calc(.7 * var(--u));background:linear-gradient(180deg,var(--skin),var(--parchment-dark));border:calc(.2 * var(--u)) solid var(--brown-500);padding:calc(.5 * var(--u)) calc(.7 * var(--u))}
 #invTools button{width:calc(3.4 * var(--u));height:calc(3.4 * var(--u));padding:0;background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.2 * var(--u)) solid var(--brown-500);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -101,7 +105,7 @@
 .stat-box div{display:flex;justify-content:space-between;gap:calc(1 * var(--u));border-bottom:calc(.12 * var(--u)) solid var(--parchment-dark);padding:calc(.42 * var(--u)) 0}
 .stat-box div:last-child{border-bottom:none}
 .stat-box b{font-weight:700}
-#charCtx{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:27;min-width:calc(12 * var(--u))}
+#charCtx{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:27;min-width:calc(12 * var(--u))}
 #charCtx[hidden]{display:none}
 #charCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
 #charCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
@@ -285,10 +289,10 @@
 #invGodGrid::-webkit-scrollbar-track{background:var(--parchment-dark);border:calc(.12 * var(--u)) solid var(--brown-500)}
 #invGodGrid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:calc(.12 * var(--u)) solid var(--brown-500)}
 .god-inv-slot .inv-count{font-size:calc(1.5 * var(--u))}
-#godInvCtx{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:26;min-width:calc(13 * var(--u))}
+#godInvCtx{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.18 * var(--u)) solid var(--gold-dark);z-index:26;min-width:calc(13 * var(--u))}
 #godInvCtx[hidden]{display:none}
-#godInvCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer}
-#godInvCtx button:hover{background:var(--gold-dark);color:var(--brown-900)}
+#godInvCtx button{font-family:var(--font-desc);font-weight:600;font-size:var(--fs-16);background:none;border:none;color:var(--parchment);padding:calc(.55 * var(--u)) calc(1 * var(--u));text-align:left;cursor:pointer;transition:background .12s ease,color .12s ease,transform .12s ease}
+#godInvCtx button:hover{background:var(--gold-dark);color:var(--brown-900);transform:translateX(calc(.3 * var(--u)))}
 
 #chestGrid .inv-slot.chest-sel{outline:2px solid var(--gold,#c9a227);outline-offset:-2px}
 #chestTitle{cursor:grab}
@@ -305,3 +309,9 @@
    boton circular, AGREGAR TODOS y el selector quepan en la columna. */
 #inventory.god-on #invPreview{flex-basis:calc(6.8 * var(--u));margin-top:calc(.8 * var(--u))}
 #inventory.god-on #invSide{gap:calc(.6 * var(--u))}
+
+/* Mi cartel de objeto va POR ENCIMA de mi ventana de inventario
+   (z 18): con z 16 quedaba detras del panel y solo se veia el
+   texto que se salia por fuera de la ventana. Vale igual para mi
+   inventario normal y mi inventario DIOS, que comparten cartel. */
+#wrap #invTip{z-index:35}

@@ -6,11 +6,11 @@
    COCINA_IDS y así llegan a inventario y DIOS sin tocar esas listas. */
 const HONGO_TIPOS=['hongo','hongoTronco','hongoAzul','hongoCoral','hongoVelo'];
 Object.assign(COCINA_ITEMS,{
- hongoTronco:{n:'HONGO DE TRONCO',d:'Se puede comer crudo.',raw:4},
- hongoAzul:{n:'HONGO AZUL DE SOMBRA',d:'Se puede comer crudo.',raw:5},
- hongoCoral:{n:'HONGO CORAL',d:'Se puede comer crudo.',raw:6},
+ hongoTronco:{n:'HONGO DE TRONCO',d:'Se puede comer crudo · Hambre +4',raw:4},
+ hongoAzul:{n:'HONGO AZUL DE SOMBRA',d:'Se puede comer crudo · Hambre +5',raw:5},
+ hongoCoral:{n:'HONGO CORAL',d:'Se puede comer crudo · Hambre +6',raw:6},
  hongoVelo:{n:'HONGO DE VELO GRIS',d:'Se puede comer crudo.',raw:0,poison:true}});
-COCINA_ITEMS.hongo={n:'HONGO SILVESTRE',d:'Se puede comer crudo o para cocinar',raw:3};
+COCINA_ITEMS.hongo={n:'HONGO SILVESTRE',d:'Se puede comer crudo o para cocinar · Hambre +3',raw:3};
 for(const _id of HONGO_TIPOS.slice(1)){if(!COCINA_IDS.includes(_id))COCINA_IDS.push(_id);if(!COCINA_FOOD_IDS.includes(_id))COCINA_FOOD_IDS.push(_id)}
 /* Descripciones al día con la fuente real de cada ingrediente. */
 COCINA_ITEMS.baya.d='Deliciosa fruta del bosque. Hambre +6';
@@ -30,6 +30,40 @@ COCINA_ITEMS.miel.d='Ingrediente para cocinar.';
  const hacer=()=>{const base=COCINA_IMG.hongo;if(!base||!base.complete||!base.naturalWidth)return false;
   for(const id in filtros){if(COCINA_IMG[id])continue;const cv=document.createElement('canvas');cv.width=base.naturalWidth;cv.height=base.naturalHeight;const c=cv.getContext('2d');c.filter=filtros[id];c.drawImage(base,0,0);const im=new Image();im.src=cv.toDataURL('image/png');COCINA_IMG[id]=im;COCINA_ART_SRC[id]=im.src;if(typeof ITEM_ART!=='undefined')ITEM_ART[id]=im}
   return true};
+ if(!hacer()){const iv=setInterval(()=>{if(hacer())clearInterval(iv)},300);setTimeout(()=>clearInterval(iv),15000)}})();
+/* Arbusto sin bayas: al recogerlas el arbusto se queda en su sitio,
+   solo desaparecen los frutos rosados hasta que vuelve su respawn.
+   Genero la variante del mismo sprite cambiando los pixeles rosados
+   por verdes de hoja segun su brillo; la tierra de abajo no se toca
+   porque su azul va por debajo del verde y el de la baya por encima. */
+(function(){const hacer=()=>{const base=typeof SPR14!=='undefined'&&SPR14.arbustoBaya;
+  if(!base||!base.complete||!base.naturalWidth)return false;
+  if(SPR14.arbustoSinBayas)return true;
+  const cv=document.createElement('canvas');cv.width=base.naturalWidth;cv.height=base.naturalHeight;
+  const c=cv.getContext('2d');c.drawImage(base,0,0);
+  const img=c.getImageData(0,0,cv.width,cv.height),d=img.data;
+  const W=cv.width,H=cv.height,mascara=new Uint8Array(W*H);
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];
+   if(d[i+3]>10&&r>52&&r>g+24&&b>g)mascara[i/4]=1}
+  /* Dilato la mascara para llevarme tambien el contorno oscuro de
+     cada baya; si no, queda la forma redonda dibujada en verde. */
+  for(let paso=0;paso<3;paso++){const m2=Uint8Array.from(mascara);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!mascara[y*W+x])continue;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     const nx=x+dx,ny=y+dy;
+     if(nx>=0&&nx<W&&ny>=0&&ny<H&&d[(ny*W+nx)*4+3]>10)m2[ny*W+nx]=1}}
+   mascara.set(m2)}
+  const orig=Uint8ClampedArray.from(d);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   if(!mascara[y*W+x])continue;
+   const i=(y*W+x)*4,sx=W-1-x,si=(y*W+sx)*4;
+   if(orig[si+3]>10&&orig[si+1]>orig[si]&&!mascara[y*W+sx]){
+    d[i]=orig[si];d[i+1]=orig[si+1];d[i+2]=orig[si+2]}
+   else{const lum=(orig[i]+orig[i+1]+orig[i+2])/3;
+    const gv=Math.max(52,Math.min(172,52+lum*.68+((x*7+y*13)%23)-11));
+    d[i]=gv*.40;d[i+1]=gv;d[i+2]=gv*.28}}
+  c.putImageData(img,0,0);
+  const im=new Image();im.src=cv.toDataURL('image/png');SPR14.arbustoSinBayas=im;return true};
  if(!hacer()){const iv=setInterval(()=>{if(hacer())clearInterval(iv)},300);setTimeout(()=>clearInterval(iv),15000)}})();
 /* ---------- Nodos con fuente propia ---------- */
 const ING_NODE_KINDS=['arbustoBaya','cajaComida','cajaPescados','cangrejoMuerto'];
@@ -53,6 +87,23 @@ function ingredientesNodeUse(n){
    dibujarse la cuenta se borra y la colision regresa sola. Solo
    superficie: en cueva o zona de pruebas esos tiles son de otro
    mapa y no deben bloquear. */
+/* Colision del arbusto de bayas: es un arbusto grande de verdad,
+   asi que no me paro encima ni lo atravieso, tenga bayas o este en
+   espera de respawn. Solo cambia el fruto que se ve; el arbusto
+   sigue ocupando su tile. Guardo sus tiles en un conjunto para no
+   recorrer miles de nodos en cada paso. Solo superficie: en cueva
+   o zona de pruebas esos tiles son de otro mapa. */
+let _arbustoBayaTiles=null,_arbustoBayaRef=null,_arbustoBayaN=-1;
+function arbustoBayaSolidAt(tx,ty){
+ if(typeof inCave!=='undefined'&&inCave)return false;
+ if(typeof inTestZone!=='undefined'&&inTestZone)return false;
+ if(typeof gatherNodes==='undefined')return false;
+ if(_arbustoBayaRef!==gatherNodes||_arbustoBayaN!==gatherNodes.length){
+  _arbustoBayaTiles=new Set();_arbustoBayaRef=gatherNodes;_arbustoBayaN=gatherNodes.length;
+  for(const n of gatherNodes)if(n.kind==='arbustoBaya')_arbustoBayaTiles.add(n.tx+','+n.ty)}
+ if(typeof gatherTaken!=='undefined'&&gatherTaken['boom:'+tx+','+ty])return false; /* explotado: ni se ve ni bloquea */
+ return _arbustoBayaTiles.has(tx+','+ty);
+}
 let _hongoTiles=null,_hongoTilesRef=null,_hongoTilesN=-1;
 function hongoSolidAt(tx,ty){
  if(typeof inCave!=='undefined'&&inCave)return false;
@@ -72,17 +123,18 @@ function hongoSolidAt(tx,ty){
    abusar; panal 12 px, un poquito mas pequeno que antes; nido en
    arbol 24 px, frutos de cactus 13 px arriba del cactus y nido en el suelo 27 px. */
 function sombraSpr14(x,baseY,rx){X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,baseY-1,rx,Math.max(2,rx*.22),0,0,6.3);X.fill()}
-function drawIngredienteNode(n,x,y){
+function drawIngredienteNode(n,x,y,sinBayas){
  const R2=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x+a),Math.round(y+b),w,h)};
  if(HONGO_TIPOS.includes(n.kind)){
   if(n.kind!=='hongo'&&typeof drawSpr14==='function'&&spr14Ready(n.kind)){sombraSpr14(x,y+6,n.big?11:9);return drawSpr14(X,n.kind,x,y+6,n.big?24:20)}
   return drawCocinaArt(X,n.kind,x,y+6,n.big?26:21,n.big?26:21)}
  if(n.kind==='arbustoBaya'){
-  if(typeof drawSpr14==='function'&&spr14Ready('arbustoBaya')){sombraSpr14(x,y+7,19);return drawSpr14(X,'arbustoBaya',x,y+7,46)}
+  const _spr=sinBayas?'arbustoSinBayas':'arbustoBaya';
+  if(typeof drawSpr14==='function'&&spr14Ready(_spr)){sombraSpr14(x,y+7,19);return drawSpr14(X,_spr,x,y+7,46)}
   X.fillStyle='#2e5a26';X.beginPath();X.ellipse(x,y-4,15,10,0,0,6.3);X.fill();
   X.fillStyle='#3d7434';X.beginPath();X.ellipse(x-6,y-8,9,7,0,0,6.3);X.ellipse(x+7,y-7,8,6,0,0,6.3);X.fill();
   X.fillStyle='#4d8a3e';X.beginPath();X.ellipse(x,y-11,8,5,0,0,6.3);X.fill();
-  const nb=2+((hs(n.tx,n.ty,881)*2)|0),pos=[[-8,-8],[6,-11],[0,-4]];
+  const nb=sinBayas?0:2+((hs(n.tx,n.ty,881)*2)|0),pos=[[-8,-8],[6,-11],[0,-4]];
   for(let i=0;i<nb;i++){X.fillStyle='#8a2a5a';X.beginPath();X.arc(x+pos[i][0],y+pos[i][1],3.4,0,6.3);X.fill();R2(pos[i][0]-1,pos[i][1]-2,2,2,'#e88ab8')}
   return true}
  if(n.kind==='cajaComida'||n.kind==='cajaPescados'){
@@ -98,13 +150,26 @@ function drawIngredienteNode(n,x,y){
   if(n.kind==='cajaComida')X.restore();
   return true}
  if(n.kind==='cangrejoMuerto'){
-  if(typeof drawSpr14==='function'&&spr14Ready('cangrejoMuerto')){sombraSpr14(x,y+6,12);return drawSpr14(X,'cangrejoMuerto',x,y+6,26)}
-  X.save();X.translate(x,y);X.scale(.78,.78);X.translate(-x,-y);
-  X.fillStyle='#b85a30';X.beginPath();X.ellipse(x,y-2,9,5.5,0,0,6.3);X.fill();
-  X.fillStyle='#e8c8a8';X.beginPath();X.ellipse(x,y-2,6,3.4,0,0,6.3);X.fill();
-  X.strokeStyle='#a84a20';X.lineWidth=2;X.lineCap='round';
-  for(const s of[-1,1])for(let i=0;i<3;i++){X.beginPath();X.moveTo(x+s*7,y-3+i*2);X.lineTo(x+s*13,y-9+i*3);X.stroke()}
-  X.fillStyle='#c85a28';X.beginPath();X.arc(x-11,y-8,3.6,0,6.3);X.arc(x+11,y-8,3.6,0,6.3);X.fill();
+  /* Cadaver patas arriba: panza crema segmentada a la vista, patas
+     curvadas hacia arriba a los lados y pinzas levantadas; nada de
+     sprite de pie. Mismo cuadro de 26 px y misma sombra. */
+  sombraSpr14(x,y+6,12);
+  X.save();X.translate(x,y+2);X.lineCap='round';
+  X.strokeStyle='#a84a20';X.lineWidth=2.2;
+  for(const s of[-1,1])for(let i=0;i<3;i++){X.beginPath();
+   X.moveTo(s*7,-1+i*2.6);X.quadraticCurveTo(s*14,-4+i*2.2,s*12.5,-10+i*3.4);X.stroke();
+   X.strokeStyle='#c85a28';X.beginPath();
+   X.moveTo(s*12.5,-10+i*3.4);X.lineTo(s*10.5,-13+i*3.4);X.stroke();X.strokeStyle='#a84a20'}
+  for(const s of[-1,1]){X.strokeStyle='#a84a20';X.lineWidth=2.4;X.beginPath();
+   X.moveTo(s*6,-4);X.quadraticCurveTo(s*11,-8,s*10,-12);X.stroke();
+   X.fillStyle='#d8642c';X.beginPath();X.ellipse(s*10,-13.5,3.6,4.4,s*.5,0,6.3);X.fill();
+   X.fillStyle='#8a3a14';X.beginPath();X.moveTo(s*10,-17.5);X.lineTo(s*13.5,-19);X.lineTo(s*11,-14.5);X.closePath();X.fill()}
+  X.fillStyle='#b85a30';X.beginPath();X.ellipse(0,0,10,6.2,0,0,6.3);X.fill();
+  X.fillStyle='#f0dcbc';X.beginPath();X.ellipse(0,-.4,8.2,5,0,0,6.3);X.fill();
+  X.strokeStyle='#c8a878';X.lineWidth=1;
+  for(let i=-2;i<=2;i++){X.beginPath();X.moveTo(-6.5,i*2.2-.4);X.quadraticCurveTo(0,i*2.2+.8,6.5,i*2.2-.4);X.stroke()}
+  X.beginPath();X.moveTo(0,-5);X.lineTo(0,4.4);X.stroke();
+  X.fillStyle='#e8c8a8';X.beginPath();X.ellipse(0,-3.4,3.4,1.8,0,0,6.3);X.fill();
   X.restore();return true}
  return false;
 }
@@ -117,7 +182,15 @@ function nidoAt(tx,ty){const t=M[ty]&&M[ty][tx];if(t!==22&&t!==23)return false;c
  const sp=treeSpecies(t,tx,ty);if(!['roble','abedul','pino'].includes(sp))return false;
  return hs(tx,ty,887)<0.06&&respawnReadyAt(gatherTaken['nido:'+tx+','+ty])}
 function cactusFrutoAt(tx,ty){return M[ty]&&M[ty][tx]===33&&hs(tx,ty,889)<0.55&&respawnReadyAt(gatherTaken['cactus:'+tx+','+ty])}
-function treeExtraReady(tx,ty){return panalAt(tx,ty)||nidoAt(tx,ty)||cactusFrutoAt(tx,ty)}
+function treeExtraReady(tx,ty){
+ const hay=panalAt(tx,ty)||nidoAt(tx,ty)||cactusFrutoAt(tx,ty);
+ if(!hay)return false;
+ /* panal/nido/fruto cosechado dentro de base cerrada no reaparece;
+    lo que nunca coseché se queda aunque cierre la base encima.
+    Pregunto por la base solo en ese caso, no por cada árbol. */
+ const cosechado=gatherTaken['panal:'+tx+','+ty]||gatherTaken['nido:'+tx+','+ty]||gatherTaken['cactus:'+tx+','+ty];
+ if(cosechado&&typeof insidePlayerBase==='function'&&insidePlayerBase(tx,ty))return false;
+ return true}
 let nidosSuelo=[];
 function shakeExtra(tx,ty){let did=false;
  const golpe=(clave,need,cae)=>{let sh=extraShake[clave];if(!sh)sh=extraShake[clave]={n:0,need:need};sh.n++;did=true;if(sh.n>=sh.need){delete extraShake[clave];cae()}};
@@ -177,14 +250,15 @@ function ingredientesCandidates(cand){
    if(nd.eggs>0){if(!invCanAdd('huevo')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return}
     invAdd('huevo',nd.eggs);itemFeed('huevo',nd.eggs);nd.eggs=0;sPickup('huevo')}
    P.useT=.3;P.useKind='pick'})}
- for(const c of crabs){if(!c.vivo||c.hp<=0)continue;const dist=Math.hypot(P.x-c.x,P.y-c.y);
-  if(dist<40)cand('cangrejoVivo',dist,c.x,c.y-12,()=>{})}
+ /* El cangrejo vivo no es interactuable: sin candidato E, para que
+    no salga el botoncito encima ni robe la E al cadaver de detras.
+    La E sale solo en el nodo cangrejoMuerto, por recoleccion. */
 }
 /* ---------- Cangrejos vivos de playa ---------- */
 const CRAB_HP=40; /* un poco mas de defensa: antes 20 (2 martillazos de hierro o 1 tiro de pistola); ahora 3 martillazos o 2 tiros */
 function crabInit(c,i){if(c.vivo!==undefined){if(!c.hpMax){c.hpMax=CRAB_HP;if(c.hp>0)c.hp=CRAB_HP}return}c.vivo=true;c.hp=CRAB_HP;c.hpMax=CRAB_HP;c.hx=c.x;c.hy=c.y;c.idx=i;
  c.estado='quieto';c.t=rr(.6,2.4);c.dir=Math.random()*6.283;c.aggroT=0;c.atkT=0;c.ph2=Math.random()*6.283}
-function crabSand(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);return M[ty]&&M[ty][tx]===20}
+function crabSand(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);return M[ty]&&[20,32,13].includes(M[ty][tx])} /* arena de playa y de desierto */
 /* El cangrejo no se para encima de las cajas de pescados ni de comida:
    guardo sus tiles en un mapa y mido la distancia normalizada a la
    caja mas cercana; menor que 1 es estar encima de la caja. Una caja
@@ -221,13 +295,13 @@ function crabBulletHit(b){
  for(let i=0;i<crabs.length;i++){const c=crabs[i];crabInit(c,i);
   if(!c.vivo||c.hp<=0)continue;
   const dx=c.x-b.x,dy=(c.y-4)-b.y;
-  if(dx*dx+dy*dy<144)return crabHit(c,b.dmg||10)}
+  if((dx/16)**2+(dy/21)**2<1)return crabHit(c,b.dmg||10)}
  return false;
 }
 function crabsTick(dt){
  if(inCave||typeof crabs==='undefined')return;
  crabs.forEach((c,i)=>{crabInit(c,i);
-  if(c.hp<=0){if(respawnReadyAt(gatherTaken['cangrejoVivo:'+i])&&Math.hypot(P.x-c.hx,P.y-c.hy)>=460){
+  if(c.hp<=0){if(respawnReadyAt(gatherTaken['cangrejoVivo:'+i])&&Math.hypot(P.x-c.hx,P.y-c.hy)>=460&&!(typeof insidePlayerBase==='function'&&insidePlayerBase(Math.floor(c.hx/T),Math.floor(c.hy/T)))){ /* cangrejo dentro de base cerrada no revive */
    c.hp=CRAB_HP;c.x=c.hx;c.y=c.hy;c.aggroT=0;c.estado='quieto';delete gatherTaken['cangrejoVivo:'+i]}return}
   const dP=Math.hypot(P.x-c.x,P.y-c.y);if(dP>760)return; /* IA barata: solo cerca */
   c.atkT=Math.max(0,c.atkT-dt);c.ph2+=dt*10;
@@ -239,13 +313,14 @@ function crabsTick(dt){
    for(const giro of[0,.65,-.65,1.25,-1.25]){const co=Math.cos(giro),si=Math.sin(giro);
     const wx=vx*co-vy*si,wy=vx*si+vy*co,nx=c.x+wx*sp*dt,ny=c.y+wy*sp*dt;
     if(!crabSand(nx,ny))continue;
+    if(typeof arcillaSolidAt==='function'&&arcillaSolidAt(Math.floor(nx/T),Math.floor(ny/T))&&!arcillaSolidAt(Math.floor(c.x/T),Math.floor(c.y/T)))continue; /* el cangrejo tampoco se sube a un bloque de arcilla */
     const d1=crabCajaDist(nx,ny);
     if(d1<1&&!(d0<1&&d1>d0))continue;
     c.x=nx;c.y=ny;c.dir=Math.atan2(wy,wx);return true}
    return false};
   if(c.aggroT>0){c.aggroT-=dt;
    if(dP>26)mover((P.x-c.x)/dP,(P.y-c.y)/dP,52);
-   else if(c.atkT<=0){c.atkT=1.4;if(!godMode&&!P.dead){P.hp-=3;P.hu=.2;dmgNum(P.x,P.y-12,3,P);if(typeof sHurt==='function')sHurt()}}
+   else if(c.atkT<=0){c.atkT=1.4;if(!godMode&&!P.dead){P.hp-=3*factorPechera();P.hu=.2;dmgNum(P.x,P.y-12,3*factorPechera(),P);if(typeof sHurt==='function')sHurt()}}
    if(c.aggroT<=0)c.estado='vuelve';
    return}
   if(c.estado==='vuelve'){const dh=Math.hypot(c.hx-c.x,c.hy-c.y);
@@ -257,9 +332,9 @@ function crabsTick(dt){
   else{if(Math.hypot(c.x-c.hx,c.y-c.hy)>150)c.dir=Math.atan2(c.hy-c.y,c.hx-c.x);if(!mover(Math.cos(c.dir),Math.sin(c.dir),30)){c.dir+=2.4+Math.random()*1.4;c.t=Math.min(c.t,.7)}
    if(c.t<=0){c.estado='quieto';c.t=rr(.8,2.8)}}});
 }
-function drawLiveCrabs(cx,cy,dl){
+function drawLiveCrabs(cx,cy,dl,solo){
  const t=Date.now()/1000;
- crabs.forEach((c,i)=>{crabInit(c,i);if(c.hp<=0)return;
+ (solo==='ambiente'?[]:solo?[solo]:crabs).forEach((c,i)=>{crabInit(c,solo&&solo!=='ambiente'?crabs.indexOf(c):i);
   const x=Math.round(c.x-cx),y=Math.round(c.y-cy);
   if(x<-30||x>VW+30||y<-30||y>VH+30)return;
   const anda=c.estado==='camina'||c.aggroT>0||c.estado==='vuelve';
@@ -268,7 +343,7 @@ function drawLiveCrabs(cx,cy,dl){
   sombraSpr14(x,y+6,12);
   /* Sprite de 26 px: la misma escala chica que ya tenia, orientado
      hacia donde camina y con un balanceo leve al andar. */
-  if(typeof drawSpr14==='function'&&drawSpr14(X,'cangrejoVivo',x,y+6-Math.abs(paso)*.5,26,Math.cos(c.dir)<0)){X.globalAlpha=1;return}
+  if(typeof drawSpr14==='function'&&drawSpr14(X,'cangrejoVivo',x,y+6-Math.abs(paso)*.5,26,Math.cos(c.dir)<0)){X.globalAlpha=1;dibujarBarraCangrejo(c,x,y);return}
   X.save();X.translate(x,y);X.scale(.78,.78);X.translate(-x,-y);
   X.strokeStyle='#a84a20';X.lineWidth=2;X.lineCap='round';
   for(const s of[-1,1])for(let k=0;k<3;k++){X.beginPath();
@@ -279,7 +354,14 @@ function drawLiveCrabs(cx,cy,dl){
    X.fillStyle='#d8642c';X.beginPath();X.arc(px,py,4.4,0,6.3);X.fill();
    X.fillStyle='#8a3a14';X.beginPath();X.moveTo(px,py);X.lineTo(px+s*5,py-3.4);X.lineTo(px+s*1.4,py+1.4);X.closePath();X.fill()}
   X.fillStyle='#2a1a0e';X.fillRect(x-4,y-9,2.4,2.4);X.fillRect(x+2,y-9,2.4,2.4);
-  X.globalAlpha=1;X.restore()});
+  X.globalAlpha=1;X.restore();dibujarBarraCangrejo(c,x,y)});
+}
+/* Misma barrita que arañas, serpientes y ratas: solo herido, a cualquier distancia. */
+function dibujarBarraCangrejo(c,x,y){
+ if(!(c.hp<c.hpMax))return; /* barrita siempre que este herido, tambien de lejos */
+ const w=26,k=Math.max(0,c.hp/c.hpMax);
+ X.fillStyle='rgba(0,0,0,.55)';X.fillRect(x-w/2,y-18,w,4);
+ X.fillStyle=k>.4?'#7ac74f':'#e0483a';X.fillRect(x-w/2,y-18,w*k,4);
 }
 /* ---------- Veneno ---------- */
 /* Mi veneno del velo gris quita 1 de vida por segundo y dura segun

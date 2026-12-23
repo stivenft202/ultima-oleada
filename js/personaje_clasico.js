@@ -29,14 +29,17 @@ function axeSprite(id){
  if(stone){g.fillStyle='#6e6e76';g.fillRect(236,58,12,10);g.fillRect(242,96,14,10);g.fillRect(230,84,9,8)}
  _axeSpr[id]=cv;return cv;
 }
+let _pickSpr=null;
+function pickSprite(){if(_pickSpr)return _pickSpr;const cv=document.createElement('canvas');cv.width=240;cv.height=192;const g=cv.getContext('2d');g.fillStyle='#7a5a34';g.fillRect(24,84,192,24);g.fillStyle='#e8e8f0';g.fillRect(204,28,24,136);g.fillStyle='#ffffff';g.fillRect(204,28,6,136);g.fillStyle='#9a9aa2';g.fillRect(204,28,24,16);g.fillRect(204,148,24,16);_pickSpr=cv;return cv}
 let _axeDbg=null; /* última pose de tala dibujada (verificación) */
+let _hammerDbg=null; /* última pose de martillazo dibujada (verificación) */
 /* Mi bate sostenido es el mismo archivo del icono, no una imitacion
    por codigo: madera clara con vetas, mango negro acanalado y pomo.
    Lo giro para que el eje quede vertical en coordenadas locales y
    anclo el origen en el centro del mango negro; el giro de la
    direccion y del golpe lo sigue haciendo quien me dibuja, y las
    dos manos se pintan despues sobre ese mango. */
-const _batImg=(typeof Image!=='undefined')?(()=>{const im=new Image();im.src='assets/items/bate.webp';return im})():null;
+const _batImg=(typeof Image!=='undefined')?(()=>{const im=new Image();im.src='data:image/webp;base64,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';return im})():null;
 function dibujarBateIcono(c){
  if(!_batImg||!_batImg.complete||!_batImg.naturalWidth)return false;
  const k=24/223; /* largo total local: 24, igual en reposo y golpe */
@@ -44,7 +47,7 @@ function dibujarBateIcono(c){
  c.drawImage(_batImg,-40*k,-160*k,192*k,195*k);
  c.restore();return true;
 }
-function drawHair(c,cx,gy,s,o,d){const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+x*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=shade(hair,o.pl?.4:.35),hairD=shade(hair,o.pl?-.5:-.4),zm=o.zm?1:0;
+function drawHair(c,cx,gy,s,o,d){if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco){dibujarCascoFigura(c,cx,gy,s,d,x=>x,0,0,1);return} /* mi casco tapa el pelo */const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+x*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=shade(hair,o.pl?.4:.35),hairD=shade(hair,o.pl?-.5:-.4),zm=o.zm?1:0;
  if(zm){/* pelo escaso de zombi: mechones sueltos y calvas */
   R2(-6.2,-38.4,12.4,1.7,hairD);R2(-5.4,-38.6,2,2.6,hairD);R2(-0.8,-38.8,1.7,2.4,hairD);R2(3.4,-38.5,2,2.8,hairD);R2(-6.4,-36.8,1.4,2.6,hairD);R2(4.8,-35.4,1.4,2,hairD);return}
  if(hs===3){/* GORRA: cúpula con luz, botón, visera según la dirección y pelo por debajo */
@@ -222,7 +225,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){
  const sw=Math.sin(e.ph),liftAmp=zm?(e.t===1?4.4:3.4):(pl&&o.run?5:3.4),liftL=Math.max(0,sw)*liftAmp,liftR=Math.max(0,-sw)*liftAmp,bob=-Math.abs(sw)*(zm?0.9:(pl&&o.run?1.3:0.9)),hipY=-14+bob;const stride=zm?sw*1.8:0;
  /* Fase 4: inclinación del tronco al moverse (más al correr) y empuje
     hacia atrás al disparar. */
- const hurtK=pl?(o.hurt||0):0,useK=(pl&&o.use>=0&&!(o.axeT>=0&&o.axeT<.52))?Math.sin(o.use*Math.PI):0;
+ const hurtK=pl?(o.hurt||0):0,useK=(pl&&o.use>=0&&!(o.axeT>=0&&o.axeT<.52)&&!(o.hammerT>=0&&o.hammerT<.44))?Math.sin(o.use*Math.PI):0;
  const minePh=(pl&&o.mining!==undefined)?o.mining:-1;
  let mGx=0,mGy=0,mNx=1,mNy=0,mHx=0,mHy=0;
  const mineK=minePh<0?0:(minePh<=0.8?Math.sin(minePh/0.8*Math.PI/2):1-(minePh-0.8)/0.2*0.6);
@@ -240,7 +243,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){
     con la de norte/sur (la altura se ve hacia arriba y el alcance
     se desplaza en la dirección de mirada), para las 8 direcciones. */
  const axeT=(pl&&o.axeT!==undefined)?o.axeT:-1;
- const axeOn=axeT>=0&&axeT<.52&&minePh<0;
+ const axeOn=axeT>=0&&axeT<.62&&minePh<0; /* aguanto la pose hasta la cadencia: entre golpe y golpe no reaparecen las herramientas en reposo */
  let axePose=null;
  if(axeOn){
   const afx=Math.cos(o.a||0),afy=Math.sin(o.a||0);
@@ -251,8 +254,8 @@ function drawPersonFigure(c,cx,gy,s,e,o){
   const KGYF=[0,2,2,2,4,7,7,3];                    /* agarre: y += KGYF*afy */
   const KLX=[0,-2,-2,0,2,3.2,3.2,1];               /* inclinación torso x */
   const KCR=[0,0,0,.5,1.5,2.5,2.5,1];              /* agache */
-  let ki=0;while(ki<KT.length-2&&axeT>KT[ki+1])ki++;
-  let kk=(axeT-KT[ki])/(KT[ki+1]-KT[ki]);kk=Math.max(0,Math.min(1,kk));
+  let ki=0;while(ki<KT.length-2&&Math.min(axeT,.52)>KT[ki+1])ki++;
+  let kk=(Math.min(axeT,.52)-KT[ki])/(KT[ki+1]-KT[ki]);kk=Math.max(0,Math.min(1,kk));
   kk=(ki===3||ki===4)?kk*kk:kk*kk*(3-2*kk);        /* descenso: acelera */
   const L=(arr)=>arr[ki]+(arr[ki+1]-arr[ki])*kk;
   const th=L(KTH);
@@ -262,16 +265,37 @@ function drawPersonFigure(c,cx,gy,s,e,o){
   const phiY=afy>=0?phiS:phiN;
   const wy=Math.abs(afy)/(Math.abs(afx)+Math.abs(afy)||1);
   let dphi=phiY-phiX;while(dphi>180)dphi-=360;while(dphi<-180)dphi+=360;
-  const phi=(phiX+dphi*wy)*Math.PI/180;
-  axePose={th,phi,ux:Math.cos(phi),uy:Math.sin(phi),afx,afy,
-   gx:L(KGX)*afx,gy:-23+L(KGY)+L(KGYF)*afy,
-   leanX:L(KLX)*afx,leanY:afy*(ki>=5?1.6:0.6),crouch:L(KCR)};
+  /* Mirando hacia arriba uso siempre la pose norte pura: antes
+     mezclaba con la lateral y mover apenas el cursor cruzando el
+     norte barria el hacha de un lado al otro del cuerpo. */
+  const norte=d===0;
+  const phi=(norte?phiN:phiX+dphi*wy)*Math.PI/180;
+  axePose={th,phi,ux:Math.cos(phi),uy:Math.sin(phi),afx:norte?1:afx,afy,
+   gx:norte?0:L(KGX)*afx*.62,gy:-23+L(KGY)+L(KGYF)*(norte?-1:afy), /* agarre cerca del pecho: el filo llega al tronco sin estirarme los brazos */
+   leanX:norte?0:L(KLX)*afx,leanY:(norte?-1:afy)*(ki>=5?1.6:0.6),crouch:L(KCR)};
  }
  const lx=pl?((o.mvx||0)*(o.run?1.8:1)-Math.cos(o.a||0)*rec*0.9+(o.hurtX||0)*hurtK*2.2+Math.sin(hurtK*22)*hurtK*0.7):0;
  /* Fase 4: quieto respira; al usar algo se agacha un poco. */
  const bob2=bob+((pl&&o.idle)?Math.sin((o.t||0)*2)*0.45:0)+useK*1.6+mineK*3+(axePose?axePose.crouch:0);
  const B=(x,y,w,h,col)=>{if(pf&&w>10){const _c=x+w/2;w=9.8;x=_c-w/2}
   R2(x+lx+mineK*((o.mineDx||0)>=0?4:-4)+(axePose?axePose.leanX:0),y+bob2+(axePose?axePose.leanY:0),w,h,col)};
+ /* Brazo de largo fijo para pico, hacha y martillo: manga y
+    antebrazo miden siempre lo mismo y solo cambia el codo. */
+ function brazoFijoClasico(side,hx,hy,soloManga){
+  const sg=side===0?-1:1;
+  const shx=(pf?sgP*1.4:sg*6.6)+lx,shy=-24.6+bob2;
+  let dx=hx-shx,dy=hy-shy,d=Math.hypot(dx,dy)||1;
+  const maxD=9.8;
+  if(d>maxD){hx=shx+dx/d*maxD;hy=shy+dy/d*maxD;dx=hx-shx;dy=hy-shy;d=maxD}
+  const ux=dx/d,uy=dy/d;
+  let px=-uy,py=ux;
+  if(px*sg+py*.7<0){px=-px;py=-py}
+  const h=Math.sqrt(Math.max(0,25-(d/2)*(d/2)));
+  const ex=shx+dx/2+px*h,ey=shy+dy/2+py*h;
+  Ln2(shx,shy,ex,ey,shirt,3.7);Ln2(shx,shy-.6,ex,ey-.6,shirtL,1.2);
+  if(!soloManga)Ln2(ex,ey,hx,hy,skin,3.0); /* hacia arriba solo se ve parte del brazo, sin manos */
+  return[hx,hy];
+ }
  if(!o._fx)softSh(c,cx,gy,s*KS);
  /* Piernas: caminan con elevación y balanceo; la de zombi arrastra y una va rota */
  function leg(x,top,bottom,flip,lejos){const len=bottom-top,bs=zm?0:(o.bottomStyle||0);
@@ -405,12 +429,13 @@ function drawPersonFigure(c,cx,gy,s,e,o){
   if(d===2&&!o.beard){B(-1.9,-26.2,3.8,1.7,skinD);B(-1.2,-26.2,2.4,1.1,skin)}}
  /* Coraza visible sobre el torso si la lleva equipada. */
  if(pl&&o.armor){/* chaleco verde oliva militar como el icono de su ranura */
-  B(-7.6,-26.8,15.2,11.4,'#2e2f1a');B(-6.8,-26,13.6,10,'#5c5d3a');B(-6.8,-26,4.6,10,'#76774a');B(3,-26,3.8,10,'#434424');
-  if(d===2){B(-5.6,-24.6,11.2,2.6,'#6b6c42');B(-5.6,-24.6,11.2,.8,'#8f905e');B(-2.2,-24.6,.8,2.6,'#434424');B(1.4,-24.6,.8,2.6,'#434424');
-   B(-6.2,-20.4,5.4,3.6,'#2e2f1a');B(.8,-20.4,5.4,3.6,'#2e2f1a');
-   B(-5.8,-20,4.6,3,'#6b6c42');B(1.2,-20,4.6,3,'#5c5d3a');B(-5.8,-20,4.6,1.1,'#76774a');B(1.2,-20,4.6,1.1,'#6b6c42')}
-  else if(d===0){B(-5.6,-23.4,11.2,1,'#434424');B(-5.6,-20.6,11.2,1,'#434424')}
-  B(-6.8,-17.4,13.6,1.2,'#36371e');B(-8.6,-26.4,2.4,4,'#5c5d3a');B(6.2,-26.4,2.4,4,'#434424')}
+  const _pc=coloresPechera();
+  B(-7.6,-26.8,15.2,11.4,_pc.borde);B(-6.8,-26,13.6,10,_pc.base);B(-6.8,-26,4.6,10,_pc.luz);B(3,-26,3.8,10,_pc.sombra);
+  if(d===2){B(-5.6,-24.6,11.2,2.6,_pc.medio);B(-5.6,-24.6,11.2,.8,_pc.brillo);B(-2.2,-24.6,.8,2.6,_pc.sombra);B(1.4,-24.6,.8,2.6,_pc.sombra);
+   B(-6.2,-20.4,5.4,3.6,_pc.borde);B(.8,-20.4,5.4,3.6,_pc.borde);
+   B(-5.8,-20,4.6,3,_pc.medio);B(1.2,-20,4.6,3,_pc.base);B(-5.8,-20,4.6,1.1,_pc.luz);B(1.2,-20,4.6,1.1,_pc.medio)}
+  else if(d===0){B(-5.6,-23.4,11.2,1,_pc.sombra);B(-5.6,-20.6,11.2,1,_pc.sombra)}
+  B(-6.8,-17.4,13.6,1.2,_pc.borde);B(-8.6,-26.4,2.4,4,_pc.base);B(6.2,-26.4,2.4,4,_pc.sombra)}
  /* Brazo derecho con el arma detallada (gira con el apuntado) o puño */
  if(o.gun&&!axeOn){const rlp=pl?(o.rlp===undefined?-1:o.rlp):-1;
   /* Recarga del LANZACOHETES: dura los 3 s del sonido
@@ -496,7 +521,11 @@ function drawPersonFigure(c,cx,gy,s,e,o){
  if(ph<0.33)seg(q0,q1,ph/0.33);
  else if(ph<0.66){const k=(ph-0.33)/0.33;seg(q1,q2,k*k)}
  else if(ph<0.8){Ax=tx+ux*2;Ay=ty+uy*2}
- else seg(q2,q0,(ph-0.8)/0.2*0.5)}const dx2=Ax-Sx,dy2=Ay-Sy,hl=Math.hypot(dx2,dy2)||1;mNx=dx2/hl;mNy=dy2/hl;mHx=Ax;mHy=Ay;mGx=Ax-mNx*16;mGy=Ay-mNy*16}
+ else seg(q2,q0,(ph-0.8)/0.2*0.5)}const dx2=Ax-Sx,dy2=Ay-Sy,hl=Math.hypot(dx2,dy2)||1;mNx=dx2/hl;mNy=dy2/hl;mHx=Ax;mHy=Ay;mGx=Ax-mNx*16;mGy=Ay-mNy*16;
+ /* El agarre queda cerca del pecho: la punta del pico llega al borde de la mina sin que mis brazos crezcan hasta su centro. */
+ const _gcx=lx,_gcy=-23+bob2,_gdx=mGx-_gcx,_gdy=mGy-_gcy,_gd=Math.hypot(_gdx,_gdy)||1;
+ if(_gd>7.2){mGx=_gcx+_gdx/_gd*7.2;mGy=_gcy+_gdy/_gd*7.2}
+ mHx=mGx+mNx*16;mHy=mGy+mNy*16}
  /* Linterna negra en la mano que la lleva (la libre si hay arma). */
  if(pl&&!axeOn&&o.lampHand!==undefined&&o.lampHand>=0){const side=o.lampHand; /* siempre en la mano de su ranura  */const fx=(side===0?-11.5:11.5)+lx,fy=-16.5+bob2;const _lpx=Math.round(cx+TX(fx,fy)*s*KS),_lpy=Math.round(gy+fy*s*KS);if(pl&&!o.prev)_regLamp(_lpx+(o._regDx||0)+Math.cos(o.a||0)*9.65*s*KS,_lpy+(o._regDy||0)+Math.sin(o.a||0)*9.65*s*KS);if(false)_regLamp(_lpx+Math.cos(o.a||0)*9.65*s*KS,_lpy+Math.sin(o.a||0)*9.65*s*KS);c.save();c.translate(_lpx,_lpy);c.rotate(o.a||0);const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x*s*KS),Math.round(y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};F(-1.6,-1.6,3.2,3.2,skin);F(1,-1.3,6.5,2.6,'#141418');F(1,-1.3,6.5,.8,'#3a3a42');F(7.5,-1.7,2,3.4,'#1b1b1f');F(9.2,-1.1,.9,2.2,'#ffd166');c.restore()}
  /* Antorcha 1 que elegí (clásica de madera con tela
@@ -641,6 +670,43 @@ function drawPersonFigure(c,cx,gy,s,e,o){
    }
    R2(hx-1.7,hy-1.7,3.4,3.4,skin);R2(hx-1.7,hy-1.7,3.4,1,skinL);
    continue}
+  if((tid==='martillo'||tid==='martilloPiedra')&&o.hammerId===tid&&o.hammerHand===side&&o.hammerT>=0&&o.hammerT<.44){
+   /* Martillazo como clavar un clavo, con fuerza: alzo el martillo
+      sobre el hombro, aguanto un instante y lo bajo de golpe hacia
+      donde apunto; el impacto llega a los 170 ms y aguanto la pose
+      clavada antes de volver a reposo. El martillo mide siempre lo
+      mismo: es el mismo dibujo y la misma escala que en reposo,
+      solo giran y se mueven el agarre y el brazo, sin estirarlo. */
+   const _ht=o.hammerT,_a=o.hammerAim!==undefined?o.hammerAim:(o.a||0),_afx=Math.cos(_a),_afy=Math.sin(_a),_sg=side===0?-1:1;
+   const _sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},_lp=(a,b,k)=>a+(b-a)*k;
+   const _restX=(pf?_sg*7.2:_sg*11.5)+lx,_restY=-16.5+bob2;
+   const _cockX=lx-_afx*2+_sg*3,_cockY=-27+bob2+_afy*1;
+   const _impX=lx+_afx*8+_sg*1.5,_impY=-17+bob2+_afy*6;
+   let _th,_gx,_gy,_blend=1;
+   if(_ht<.11){const k=_sm(_ht/.11);_th=_lp(45,132,k);_gx=_lp(_restX,_cockX,k);_gy=_lp(_restY,_cockY,k);_blend=k}
+   else if(_ht<.13){_th=132+(_ht-.11)/.02*6;_gx=_cockX;_gy=_cockY}
+   else if(_ht<.17){const k=(_ht-.13)/.04,_e=k*k;_th=_lp(138,-32,_e);_gx=_lp(_cockX,_impX,_e);_gy=_lp(_cockY,_impY,_e)}
+   else if(_ht<.28){_th=-32;_gx=_impX;_gy=_impY}
+   else{const k=_sm((_ht-.28)/.16);_th=-32;_gx=_lp(_impX,_restX,k);_gy=_lp(_impY,_restY,k);_blend=1-k}
+   const _phiX=_afx>=0?-_th:180+_th;
+   const _phiN=_th>=80?-90-(_th-80)*.3:(_th>=20?-90+(80-_th)*.2:-78+(20-_th)*.18);
+   const _phiS=_th>=80?-55-(_th-80)*.4:(_th>=20?-55+(80-_th)*1.08:10+(20-_th)*1.0);
+   const _phiY=_afy>=0?_phiS:_phiN,_wy=Math.abs(_afy)/(Math.abs(_afx)+Math.abs(_afy)||1);
+   let _dphi=_phiY-_phiX;while(_dphi>180)_dphi-=360;while(_dphi<-180)_dphi+=360;
+   const _phi=(_phiX+_dphi*_wy)*Math.PI/180;
+   let _rot=_phi-Math.atan2(-12,_sg*6);while(_rot>Math.PI)_rot-=2*Math.PI;while(_rot<-Math.PI)_rot+=2*Math.PI;
+   _rot*=_blend;
+   const _hx=_gx+(_sg*4)*Math.cos(_rot)-(-9)*Math.sin(_rot),_hy=_gy+(_sg*4)*Math.sin(_rot)+(-9)*Math.cos(_rot);
+   if(_ht>=.12&&_ht<.24)for(const [_da,_al] of [[-.5,.30],[-.9,.16]]){
+    const _ta=_phi+_da;Ln2(_gx,_gy,_gx+Math.cos(_ta)*13,_gy+Math.sin(_ta)*13,'rgba(240,230,200,'+_al+')',2)}
+   brazoFijoClasico(side,_gx,_gy);
+   c.save();c.translate(Math.round(cx+TX(_gx,_gy)*s*KS),Math.round(gy+_gy*s*KS));c.scale(s*KS,s*KS);c.rotate(_rot);
+   drawHeldTool(c,tid,side,o.t);c.restore();R2(_gx-1.6,_gy-1.6,3.2,3.2,skin);
+   window._hammerDbg=_hammerDbg={t:_ht,th:Math.round(_th),phi:Math.round(_phi*180/Math.PI),rot:Math.round(_rot*180/Math.PI),
+    grip:[Math.round(_gx*10)/10,Math.round(_gy*10)/10],
+    head:[Math.round(_hx*10)/10,Math.round(_hy*10)/10],
+    lenPx:Math.hypot(_hx-_gx,_hy-_gy)*s*KS,scale:s*KS,id:tid,hand:side};
+   continue}
   if(tid&&(PICK_COL[tid]||['axe','hachaPiedra','hachaHierro','hachaAcero','martillo','martilloPiedra','mechero','dinamita','granada','machete','bate','hachaCombate','katana','cuchilloCaza','cuchilloPiedra'].includes(tid))){
    let fx=(pf?sgP*7.2:(side===0?-11.5:11.5))+lx,fy=-16.5+bob2;
    /* Reparando un muro (2026-12-13): la mano del martillo golpea hacia
@@ -684,20 +750,62 @@ function drawPersonFigure(c,cx,gy,s,e,o){
   drawHair(c,cx,gy,s,o,d);
   if(d===0&&pl0){B(-5.5,-29.2,11,2.9,skinD);B(-2,-28.6,4,2.3,skin)} /* nuca: sin franja de cara al mirar arriba */
   if(d8===1||d8===7){B(fx8>0?5.6:-7.2,-32.6,1.6,3.4,skin);B(fx8>0?6.4:-7.2,-31.4,0.9,2,skinD)} /* oreja del lado hacia donde gira */}
- if(pl&&minePh>=0){Ln2(-6+lx,-24+bob2,mGx,mGy,shirt,4);Ln2(6+lx,-24+bob2,mGx,mGy,shirt,4);Ln2(0+mineK*((o.mineDx||0)>=0?2.5:-2.5),-22+bob2,mGx,mGy,skin,3);R2(mGx-1.8,mGy-1.8,3.6,3.6,skin);const spr=pickSprite(),sc=s*KS/8;c.save();c.translate(Math.round(cx+mGx*s*KS),Math.round(gy+mGy*s*KS));c.rotate(Math.round(Math.atan2(mNy,mNx)/0.03)*0.03);c.imageSmoothingEnabled=true;c.drawImage(spr,-88*sc,-96*sc,240*sc,192*sc);c.restore()}
+ if(pl&&minePh>=0){
+  /* Dos manos separadas en el mango y brazos de largo fijo. Al
+     minar hacia arriba redibujo el pelo despues del pico: la base
+     del mango queda tapada por mi cabeza. */
+  const _sgn=mNx>=0?1:-1;
+  const _pico=soloPunta=>{const spr=pickSprite(),sc=s*KS/8;c.save();
+   /* Hacia arriba recorto el sprite a su punta y limito el dibujo
+      a lo que sobresale por encima de mi cabeza: sin mango. */
+   if(soloPunta){c.beginPath();c.rect(0,0,c.canvas.width,gy+(-38.6+bob2)*s*KS);c.clip()}
+   c.translate(Math.round(cx+mGx*s*KS),Math.round(gy+mGy*s*KS));c.rotate(Math.round(Math.atan2(mNy,mNx)/0.03)*0.03);c.imageSmoothingEnabled=true;
+   if(soloPunta)c.drawImage(spr,200,0,40,192,112*sc,-96*sc,40*sc,192*sc);
+   else c.drawImage(spr,-88*sc,-96*sc,240*sc,192*sc);
+   c.restore()};
+  if(d===0){
+   /* Hacia arriba: pico, cabeza tapando su base y brazos por
+      delante de la cabeza, solo la manga, sin manos. */
+   _pico(true);drawHair(c,cx,gy,s,o,d);
+   brazoFijoClasico(0,mGx-_sgn*mNx*2.4,mGy-_sgn*mNy*2.4,true);
+   brazoFijoClasico(1,mGx+_sgn*mNx*2.4,mGy+_sgn*mNy*2.4,true);
+  }else{
+   const _a0=brazoFijoClasico(0,mGx-_sgn*mNx*2.4,mGy-_sgn*mNy*2.4);
+   const _a1=brazoFijoClasico(1,mGx+_sgn*mNx*2.4,mGy+_sgn*mNy*2.4);
+   _pico();
+   R2(_a0[0]-1.8,_a0[1]-1.8,3.6,3.6,skin);R2(_a1[0]-1.8,_a1[1]-1.8,3.6,3.6,skin);
+  }
+ }
  if(axeOn){const ap=axePose,Gx=ap.gx+lx,Gy=ap.gy+bob2;
   const h1x=Gx-ap.ux*3.4,h1y=Gy-ap.uy*3.4,h2x=Gx+ap.ux*3.4,h2y=Gy+ap.uy*3.4;
   const shLx=-6.4+lx+ap.leanX,shRx=6.4+lx+ap.leanX,shY=-24.8+bob2+ap.leanY;
   /* ambos brazos agarran el mango, haya lo que haya en la otra mano */
-  Ln2(shLx,shY,ap.afx>=0?h1x:h2x,ap.afx>=0?h1y:h2y,shirt,3.6);
-  Ln2(shRx,shY,ap.afx>=0?h2x:h1x,ap.afx>=0?h2y:h1y,shirt,3.6);
-  Ln2(shLx,shY-0.6,ap.afx>=0?h1x:h2x,(ap.afx>=0?h1y:h2y)-0.6,shirtL,1.2);
-  Ln2(shRx,shY-0.6,ap.afx>=0?h2x:h1x,(ap.afx>=0?h2y:h1y)-0.6,shirtL,1.2);
-  const spr=axeSprite(o.axeId||'axe'),sc=s*KS/8;
-  c.save();c.translate(Math.round(cx+TX(Gx,Gy)*s*KS),Math.round(gy+Gy*s*KS));c.rotate(ap.phi);
-  c.imageSmoothingEnabled=true;c.drawImage(spr,-76*sc,-80*sc,288*sc,160*sc);c.restore();
-  R2(h1x-1.8,h1y-1.8,3.6,3.6,skin);R2(h1x-1.8,h1y-1.8,3.6,1.1,skinL);
-  R2(h2x-1.8,h2y-1.8,3.6,3.6,skin);R2(h2x-1.8,h2y-1.8,3.6,1.1,skinL);
+  const _hacha=soloHoja=>{const spr=axeSprite(o.axeId||'axe'),sc=s*KS/8;
+   c.save();
+   /* Hacia arriba recorto el sprite a la hoja con un pedacito
+      muy pequeno de mango y limito el dibujo a lo que sobresale
+      por encima de mi cabeza: la hoja no flota, queda unida al
+      borde superior de mi cabeza sin verse el mango largo. */
+   if(soloHoja){c.beginPath();c.rect(0,0,c.canvas.width,gy+(-38.6+bob2+ap.leanY)*s*KS);c.clip()}
+   c.translate(Math.round(cx+TX(Gx,Gy)*s*KS),Math.round(gy+Gy*s*KS));c.rotate(ap.phi);
+   c.imageSmoothingEnabled=true;
+   if(soloHoja)c.drawImage(spr,86,0,202,160,10*sc,-80*sc,202*sc,160*sc);
+   else c.drawImage(spr,-76*sc,-80*sc,288*sc,160*sc);
+   c.restore();return sc};
+  let sc;
+  if(d===0){
+   /* Talando hacia arriba: hacha, cabeza tapando parte de ella y
+      brazos por delante de la cabeza, solo la manga, sin manos. */
+   sc=_hacha(true);drawHair(c,cx,gy,s,o,d);
+   brazoFijoClasico(0,ap.afx>=0?h1x:h2x,ap.afx>=0?h1y:h2y,true);
+   brazoFijoClasico(1,ap.afx>=0?h2x:h1x,ap.afx>=0?h2y:h1y,true);
+  }else{
+   brazoFijoClasico(0,ap.afx>=0?h1x:h2x,ap.afx>=0?h1y:h2y);
+   brazoFijoClasico(1,ap.afx>=0?h2x:h1x,ap.afx>=0?h2y:h1y);
+   sc=_hacha();
+   R2(h1x-1.8,h1y-1.8,3.6,3.6,skin);R2(h1x-1.8,h1y-1.8,3.6,1.1,skinL);
+   R2(h2x-1.8,h2y-1.8,3.6,3.6,skin);R2(h2x-1.8,h2y-1.8,3.6,1.1,skinL);
+  }
   _axeDbg={t:axeT,th:Math.round(ap.th),phi:Math.round(ap.phi*180/Math.PI),
    grip:[Math.round(Gx*10)/10,Math.round(Gy*10)/10],
    head:[Math.round((Gx+ap.ux*21)*10)/10,Math.round((Gy+ap.uy*21)*10)/10],
@@ -708,8 +816,8 @@ function drawCorpse(sx,sy){const o=myChar;
  R(sx-14,sy-2,28,5,'rgba(0,0,0,.35)');
  R(sx-14,sy-6,16,7,o.pants);R(sx-14,sy-6,16,2,paL);R(sx-12,sy-6,4,4,'#1a1a22');
  R(sx+2,sy-6,14,8,o.shirt);R(sx+2,sy-6,14,2,shL);R(sx+2,sy-1,14,1,shD);R(sx+6,sy-4,4,3,shD);
- if(typeof eqArmor!=='undefined'&&eqArmor){R(sx+2,sy-6,14,8,'#5c5d3a');R(sx+2,sy-6,14,2,'#76774a');R(sx+2,sy-1,14,1,'#36371e');R(sx+6,sy-4,4,3,'#434424')} /* el chaleco verde tambien se me ve muerto */
- R(sx+16,sy-7,8,8,o.skin);R(sx+16,sy-7,8,2,skL);R(sx+16,sy-7,8,3,o.hair);
+ if((typeof eqArmor!=='undefined'&&eqArmor)||(typeof eqPechera!=='undefined'&&eqPechera)){const _pc=coloresPechera();R(sx+2,sy-6,14,8,_pc.base);R(sx+2,sy-6,14,2,_pc.luz);R(sx+2,sy-1,14,1,_pc.borde);R(sx+6,sy-4,4,3,_pc.sombra)} /* mi pechera o chaleco tambien se me ve muerto */
+ R(sx+16,sy-7,8,8,o.skin);R(sx+16,sy-7,8,2,skL);R(sx+16,sy-7,8,3,(typeof eqCasco!=='undefined'&&eqCasco)?ARMADURAS[eqCasco].col:o.hair);if(typeof eqCasco!=='undefined'&&eqCasco)R(sx+15,sy-4,10,1,ARMADURAS[eqCasco].sombra);
  R(sx+20,sy-4,2,1,'#111');R(sx+17,sy-2,3,1,skD)}
 function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,540);c.translate(180,540);c.scale(1.32,1.04);c.translate(-180,-540);const U=3;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*U,y*U,w*U,h*U)};const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0]*U,pts[0][1]*U);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]*U,pts[i][1]*U);c.closePath();c.fill()};
  const skin=ch.skin,skinL=shade(skin,.22),skinD=shade(skin,-.3),shirt=ch.shirt,shirtL=shade(shirt,.28),shirtD=shade(shirt,-.35),shirtO=shade(shirt,-.55),pants=ch.pants,pantsL=shade(pants,.28),pantsD=shade(pants,-.35),hair=ch.hair,hairL=shade(hair,.3),hairD=shade(hair,-.35);
@@ -760,27 +868,55 @@ function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.i
  else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
  else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[77,40],[74,52],[77,64],[72,74],[67,64],[70,50],[69,28],[51,28],[50,50],[53,64],[48,74],[43,64],[46,52],[43,40]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,38],[72,50],[74,62],[71,70],[68,62],[69,48],[68,27],[52,27],[51,48],[52,62],[49,70],[46,62],[48,50],[46,38]],hair);R(46,17,10,3,hairL);R(47,30,2,10,hairL);R(48,42,2,10,hairL);R(47,54,2,8,hairD);R(71,30,2,10,hairD);R(70,42,2,10,hairD);R(71,54,2,8,hairL)}
  else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
- else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}}
+ else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}retratoArmadura(R,P)}
 
 /* Muerto clasico: el cadaver de siempre con mi apariencia clasica. */
 function muertoClasico(sx,sy){drawCorpse(sx,sy)}
-/* Durmiendo clasico: cabeza y hombros sobre la cama con mis
-   colores clasicos, en las dos rotaciones de la cama. */
+/* Caido boca arriba por una explosion, con mi ropa clasica: ojos
+   abiertos si me voy a levantar, cerrados si mori. */
+function caidoClasico(sx,sy,ojosCerrados){const o=myChar;
+ const skD=shade(o.skin,-.3),shL=shade(o.shirt,.25),shD=shade(o.shirt,-.35),paL=shade(o.pants,.25),paD=shade(o.pants,-.3);
+ /* Tumbado de verdad: giro mi cuerpo boca arriba en el suelo. */
+ X.save();X.translate(sx,sy-14);X.rotate(Math.PI/2);X.scale(.75,.75);X.translate(-sx,-(sy-14)); /* mismo factor .75 de mi sprite caminando: caido no sale mas grande */
+ X.fillStyle='rgba(0,0,0,.32)';X.beginPath();X.ellipse(sx,sy-26,18,30,0,0,7);X.fill();
+ R(sx-10,sy-26,9,21,paD);R(sx+1,sy-26,9,21,paD);
+ R(sx-9,sy-26,7,20,o.pants);R(sx+2,sy-26,7,20,o.pants);
+ R(sx-9,sy-26,2,20,paL);R(sx+2,sy-26,2,20,paL);
+ R(sx-10,sy-6,9,6,'#3a2812');R(sx+1,sy-6,9,6,'#3a2812');
+ R(sx-10,sy-6,9,2,'#8a6a42');R(sx+1,sy-6,9,2,'#8a6a42'); /* suelas mirando al cielo */
+ R(sx-17,sy-42,6,15,shD);R(sx+11,sy-42,6,15,shD);
+ R(sx-16,sy-42,4,10,o.shirt);R(sx+12,sy-42,4,10,o.shirt);
+ R(sx-16,sy-29,4,7,o.skin);R(sx+12,sy-29,4,7,o.skin);
+ R(sx-11,sy-44,22,19,shD);R(sx-10,sy-44,20,18,o.shirt);R(sx-10,sy-44,20,3,shL);
+ R(sx-1,sy-41,2,12,shD);R(sx-10,sy-27,20,3,'#2a2018');R(sx-2,sy-27,4,3,'#d9b13b');
+ if((typeof eqArmor!=='undefined'&&eqArmor)||(typeof eqPechera!=='undefined'&&eqPechera)){const _pc=coloresPechera();R(sx-10,sy-44,20,17,_pc.base);R(sx-10,sy-44,20,3,_pc.luz);R(sx-8,sy-38,6,6,_pc.sombra);R(sx+2,sy-38,6,6,_pc.sombra);R(sx-10,sy-28,20,2,_pc.borde)}
+ if(o.sex==='F'){R(sx-10,sy-56,4,17,o.hair);R(sx+6,sy-56,4,17,o.hair)}
+ R(sx-8,sy-56,16,14,skD);R(sx-7,sy-56,14,13,o.skin);
+ R(sx-8,sy-56,16,5,o.hair);R(sx-8,sy-52,3,7,o.hair);R(sx+5,sy-52,3,7,o.hair);
+ if(ojosCerrados){R(sx-5,sy-48,3,1,'#141210');R(sx+2,sy-48,3,1,'#141210')}
+ else{R(sx-5,sy-49,2,2,'#141210');R(sx+3,sy-49,2,2,'#141210')}
+ R(sx-1,sy-47,2,3,skD);R(sx-2,sy-44,4,1,'#8a5a38');
+ if(o.beard){R(sx-6,sy-45,12,4,o.hair);R(sx-2,sy-44,4,1,o.skin)}
+ if(o.glasses){R(sx-6,sy-50,5,4,'rgba(20,18,16,.85)');R(sx+1,sy-50,5,4,'rgba(20,18,16,.85)')}X.restore()}
 function durmiendoClasico(cx,cy){const s=sleepSeq;if(!s)return;const b=s.bed;
  const x=Math.round(b.tx*T-cx),y=Math.round(b.ty*T-cy);const o=myChar;
- const open=sleepEyesOpen();const skin=o.skin,skinD=shade(skin,-.3),hair=o.hair;
- if(b.rot){R(x+9,y+6,14,13,skinD);R(x+10,y+7,12,11,skin);R(x+9,y+5,14,5,hair);
-  R(x+9,y+9,3,5,hair);R(x+20,y+9,3,5,hair);
-  if(open){R(x+13,y+12,2,2,'#141210');R(x+18,y+12,2,2,'#141210')}
-  else{R(x+12,y+13,3,1,'#141210');R(x+18,y+13,3,1,'#141210')}
-  R(x+14,y+16,5,2,'#8a5a38');R(x+8,y+20,16,7,(typeof eqArmor!=='undefined'&&eqArmor?'#5c5d3a':o.shirt));
-  R(x+5,y+26,22,34,'#8a4a3a');R(x+5,y+26,22,4,'#a05a48')}
- else{R(x+6,y+9,13,14,skinD);R(x+7,y+10,11,12,skin);R(x+5,y+9,5,14,hair);
-  R(x+7,y+8,11,4,hair);
-  if(open){R(x+11,y+14,2,2,'#141210');R(x+15,y+14,2,2,'#141210')}
-  else{R(x+10,y+15,3,1,'#141210');R(x+15,y+15,3,1,'#141210')}
-  R(x+12,y+19,5,2,'#8a5a38');R(x+20,y+10,7,12,(typeof eqArmor!=='undefined'&&eqArmor?'#5c5d3a':o.shirt));
-  R(x+26,y+7,34,18,'#8a4a3a');R(x+26,y+7,4,18,'#a05a48')}}
+ /* No dibujo un personaje nuevo para dormir: cojo exactamente mi
+    sprite clasico de siempre, con su misma medida (escala 1), lo
+    reubico sobre mi cama y dejo mi mitad inferior debajo de
+    la sabana azul que mi cama ya trae, separada por capas. Solo se
+    me ven la cabecita y parte del pecho. */
+ const cierre=s.phase==='lie'?Math.max(0,Math.min(1,s.t/1.2)):s.phase==='wake'?Math.max(0,Math.min(1,1-s.t)):1;
+ const figura=(fx,gy)=>{drawPersonFigure(X,fx,gy,1,{dir:2,ph:0,dm:{}},{...o,dir8:4,lean:0,squash:1,gun:0,pl:1,idle:1,t:0,tool0:null,tool1:null,armor:((typeof eqArmor!=='undefined'&&eqArmor)||(typeof eqPechera!=='undefined'&&eqPechera))?1:0,activeHand:1});
+  if(cierre>0){R(fx-3,gy-25,2,Math.max(1,Math.round(2*cierre)),o.skin);R(fx+1,gy-25,2,Math.max(1,Math.round(2*cierre)),o.skin);
+   if(cierre>.55){R(fx-3,gy-24,2,1,'#141210');R(fx+1,gy-24,2,1,'#141210')}}};
+ /* Mi mitad inferior queda debajo de la sabana azul que mi cama
+    ya trae: recorto mi sprite a mi cama y redibujo encima solo la
+    franja de esa sabana existente, sin pintar nada nuevo. */
+ X.save();X.beginPath();
+ if(b.rot){X.rect(x+2,y+3,28,58);X.clip();figura(x+16,y+37)}
+ else{X.rect(x+3,y+2,58,28);X.clip();X.translate(x+32,y+16);X.rotate(-Math.PI/2);figura(0,6)}
+ X.restore();
+ if(typeof drawBedBlanketLayer==='function')drawBedBlanketLayer(b,cx,cy)}
 window.PersonajeClasico={dibujar:drawPersonFigure,retrato:drawBigCharTo,
- muerto:muertoClasico,durmiendo:durmiendoClasico};
+ muerto:muertoClasico,caido:caidoClasico,durmiendo:durmiendoClasico};
 })();

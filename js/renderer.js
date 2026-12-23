@@ -56,8 +56,8 @@ function drawFlameAt(x,y,w,h,seed){const t=performance.now()/1000;const fl=Math.
    (simulación de fluidos, MIT; receta nuestra en
    llama_zombi_pixelbolt_receta.json). UNA sola llama unida de un solo
    emisor, nunca 3 llamitas: 16 frames de 192x192 en rejilla 8x2, un
-   frame cada 110 ms (ciclo de 1,76 s; antes 70 ms/1,12 s se leía
-   demasiado rápido, también en pantallas de 144 Hz: el frame va por
+   frame cada 190 ms (ciclo de 3,04 s; a 110 ms se leía
+   acelerada, como a x5, también en pantallas de 144 Hz: el frame va por
    reloj real performance.now, no por conteo de frames, así que a
    144 FPS NO se acelera; solo se bajó el ritmo natural), cada zombi
    empieza en otro
@@ -461,14 +461,18 @@ function drawRadFog(cx,cy){
  }
  X.globalAlpha=1;X.imageSmoothingEnabled=false;
 }
+let llamaJugadorModo='llamitas'; /* mi llama: 'llamitas' o 'una', para comparar */
 function drawBurnFlames(sx,sy,scale,seed,featherBase){
  const s=scale||1;
- disc(X,sx,sy-16,Math.round(18*s),'rgba(232,116,44,.16)');
+ disc(X,sx,sy-16,Math.round((featherBase?18:11)*s),'rgba(232,116,44,.16)');
  const im=burnFlameImg();
  if(!im||!im.complete||!im.naturalWidth)return; /* aún cargando: solo resplandor */
  const off=Math.floor((((seed||0)*0.61803)%1+1)%1*16);
- const f=(Math.floor(performance.now()/110)+off)%16; /* 110 ms/frame por reloj real: igual a 60 que a 144 FPS */
- const w=86*s,h=46*s,fx=(f%8)*192,fy=Math.floor(f/8)*192;
+ const f=(Math.floor(performance.now()/190)+off)%16; /* 190 ms/frame por reloj real: ritmo normal de llama, igual a 60 que a 144 FPS; a 110 se leia acelerada */
+ /* En cuerpos mi llama va un 40% menos ancha para no sobrepasar
+    mucho mi sprite ni el del enemigo; en fogata y antorcha dejo
+    el ancho de siempre. */
+ const w=(featherBase?86:86*.6)*s,h=46*s,fx=(f%8)*192,fy=Math.floor(f/8)*192;
  const dx=Math.round(sx-w/2),dy=Math.round(sy-10*s-h),dw=Math.round(w),dh=Math.round(h);
  X.imageSmoothingEnabled=false;
  X.drawImage(im,fx,fy,192,192,dx,dy,dw,dh);
@@ -595,11 +599,20 @@ const ZOMBI_NORMAL_VARIANTES=[
   {nombre:'Camisa a cuadros, calva con mechones laterales',
    camisa:'#8c4a3a',camisaL:'#aa6a52',camisaD:'#66342a',camisaDD:'#4a241c',
    pantalon:'#5a4a6e',pantalonL:'#7a6a8c',pantalonD:'#40344e',
-   pelo:'#5a4a3a',peloL:'#7c6a54',parche:'#a89a6a',torso:'cuadros',cabello:'calva'}
+   pelo:'#5a4a3a',peloL:'#7c6a54',parche:'#a89a6a',torso:'cuadros',cabello:'calva'},
+  {nombre:'Militar: uniforme verde, casco y chaleco',
+   camisa:'#4a5d3a',camisaL:'#64784c',camisaD:'#35452a',camisaDD:'#27331e',
+   pantalon:'#3e4f30',pantalonL:'#556843',pantalonD:'#2c3a22',
+   pelo:'#2c2c2c',peloL:'#4a4a4a',parche:'#6e7a52',torso:'militar',cabello:'casco'},
+  {nombre:'Cazador: chaqueta de cuadros y gorra',
+   camisa:'#7a4a2c',camisaL:'#9c653c',camisaD:'#5d3820',camisaDD:'#422812',
+   pantalon:'#4c4234',pantalonL:'#665a48',pantalonD:'#362e24',
+   pelo:'#6e6258',peloL:'#8c8074',parche:'#8a6a4a',torso:'cuadros',cabello:'gorra',
+   gorra:'#5d4a2c',gorraL:'#7c653c',gorraD:'#422f1a'}
 ];
 
 function drawZombieNormalVariante(c,cx,gy,s,e,variante){
-  const V=ZOMBI_NORMAL_VARIANTES[Math.min(5,Math.max(0,(variante|0)-1))]||ZOMBI_NORMAL_VARIANTES[0];
+  const V=ZOMBI_NORMAL_VARIANTES[Math.min(ZOMBI_NORMAL_VARIANTES.length-1,Math.max(0,(variante|0)-1))]||ZOMBI_NORMAL_VARIANTES[0];
   const {P,shadow}=_zVarHelper(c,cx,gy,s);
   /* Mi cuerpo tambien gira en 8 direcciones, como el del jugador:
      de perfil se estrecha y de espaldas no se ven el parche ni la
@@ -829,8 +842,8 @@ function zombieLook(t,variante){
  if(t===4){const V=ZOMBI_ESCUPIDOR_VARIANTES[v3-1];return{skin:'#b8d86a',shirt:V.camisa,shirtL:V.camisaL,shirtD:V.camisaD,pants:V.pantalon,hair:V.pelo,accent:'#5ee82a',capucha:V.capucha,scale:.95,v:v3}}
  if(t===5)return{skin:'#8fa87a',shirt:'#6e0c18',shirtL:'#9c2434',shirtD:'#42060f',pants:'#1a1a22',hair:'#2a0a0a',accent:'#c9a227',scale:1.55,v:v3};
  if(t===6)return{skin:'#d86a2a',belly:'#e8742c',shirt:'#23232c',shirtL:'#3c3c48',shirtD:'#14141a',pants:'#6e4a2c',hair:'#3a1c0c',accent:'#ffd166',scale:1.12,v:v3};
- const V=ZOMBI_NORMAL_VARIANTES[Math.min(6,Math.max(1,variante||1))-1];
- return{skin:'#9cbc64',shirt:V.camisa,shirtL:V.camisaL,shirtD:V.camisaD,pants:V.pantalon,hair:V.pelo,accent:V.parche,gorra:V.gorra,torso:V.torso,cabello:V.cabello,scale:1,v:Math.min(6,Math.max(1,variante||1))};
+ const V=ZOMBI_NORMAL_VARIANTES[Math.min(ZOMBI_NORMAL_VARIANTES.length,Math.max(1,variante||1))-1];
+ return{skin:'#9cbc64',shirt:V.camisa,shirtL:V.camisaL,shirtD:V.camisaD,pants:V.pantalon,hair:V.pelo,accent:V.parche,gorra:V.gorra,torso:V.torso,cabello:V.cabello,scale:1,v:Math.min(ZOMBI_NORMAL_VARIANTES.length,Math.max(1,variante||1))};
 }
 /* Cadáver completo de un zombi muerto en el suelo: cuerpo tumbado
    horizontal con la ropa, el cabello y el tamaño de su aspecto vivo,
@@ -1482,7 +1495,7 @@ function drawAmbience(cx,cy,dl){
  const t=Date.now()/1000;
  if(typeof drawNidosSuelo==='function'&&!inCave)drawNidosSuelo(cx,cy);
  if(typeof drawPoisonFx==='function')drawPoisonFx(cx,cy);
- if(typeof drawLiveCrabs==='function')drawLiveCrabs(cx,cy,dl);if(typeof drawAranas==='function')drawAranas(cx,cy,dl);else for(const c of crabs){const x=c.x+Math.sin(t*c.sp*.35+c.ph)*36-cx,y=c.y+Math.cos(t*c.sp*.25+c.ph)*6-cy;if(x<-24||x>VW+24||y<-24||y>VH+24)continue;const a=1-dl.dark*.75;X.globalAlpha=a;R(Math.round(x)-3,Math.round(y)-2,6,4,'#c85a28');R(Math.round(x)-4,Math.round(y)-3,2,2,'#e8742c');R(Math.round(x)+2,Math.round(y)-3,2,2,'#e8742c');R(Math.round(x)-5,Math.round(y),3,1,'#a84a20');R(Math.round(x)+2,Math.round(y),3,1,'#a84a20');X.globalAlpha=1}
+ if(typeof drawLiveCrabs==='function')drawLiveCrabs(cx,cy,dl,'ambiente');if(typeof drawAranas==='function')drawAranas(cx,cy,dl,'ambiente');if(typeof drawSerpientes==='function')drawSerpientes(cx,cy,dl,'ambiente');if(typeof drawRatas==='function')drawRatas(cx,cy,dl,'ambiente');if(typeof drawEscorpiones==='function')drawEscorpiones(cx,cy,dl,'ambiente');else for(const c of crabs){const x=c.x+Math.sin(t*c.sp*.35+c.ph)*36-cx,y=c.y+Math.cos(t*c.sp*.25+c.ph)*6-cy;if(x<-24||x>VW+24||y<-24||y>VH+24)continue;const a=1-dl.dark*.75;X.globalAlpha=a;R(Math.round(x)-3,Math.round(y)-2,6,4,'#c85a28');R(Math.round(x)-4,Math.round(y)-3,2,2,'#e8742c');R(Math.round(x)+2,Math.round(y)-3,2,2,'#e8742c');R(Math.round(x)-5,Math.round(y),3,1,'#a84a20');R(Math.round(x)+2,Math.round(y),3,1,'#a84a20');X.globalAlpha=1}
  for(const f of fishSpots){const ph=(t*.45+f.ph)%2.6;if(ph>=.8)continue;const px=f.x+ph*60-24-cx,py=f.y-Math.sin(ph/.8*3.14159)*16-cy;if(px<-24||px>VW+24||py<-24||py>VH+24)continue;const a=(1-dl.dark*.75)*(ph<.15?ph/.15:1);X.globalAlpha=a;R(Math.round(px)-3,Math.round(py)-1,6,2,'#9ac8e8');R(Math.round(px)+3,Math.round(py)-1,2,2,'#7ab8e8');X.globalAlpha=1}
  if(dl.dark<.3)for(const b of butterflies){const fl=Math.sin(t*9+b.ph)>0;const x=b.x+Math.sin(t*.9+b.ph)*22-cx,y=b.y+Math.cos(t*1.3+b.ph)*12-cy;if(x<-16||x>VW+16||y<-16||y>VH+16)continue;R(Math.round(x)-3,Math.round(y)-2,3,3,b.col);R(Math.round(x)+1,Math.round(y)-2,3,3,b.col);if(fl)R(Math.round(x)-1,Math.round(y)-3,2,2,'#ffffff')}
  if(dl.dark>.3)for(const f of fireflies){const a=.35+.65*Math.abs(Math.sin(t*1.8+f.ph));const x=f.x+Math.sin(t*.5+f.ph)*14-cx,y=f.y+Math.cos(t*.7+f.ph)*10-cy;if(x<-12||x>VW+12||y<-12||y>VH+12)continue;X.globalAlpha=a;disc(X,Math.round(x),Math.round(y),2,'#d8ff7a');X.globalAlpha=1}
@@ -1629,18 +1642,25 @@ function collectTufts(cx,cy){
  /* Hierba bajo colocables: al poner una
     fogata sobre una mata, esa hierba desaparece y el tile queda libre
     (la llama nunca queda debajo de una hierbita). Misma regla para
-    cama, mesa, lavabo, antorcha de suelo y montoncitos recogibles.
+    cama, mesa, antorcha de suelo y montoncitos recogibles.
     Muros/puertas/baldosas ya no tenían matas: su tile no es hierba. */
  const _blocked=new Set();
  const _blk=(x,y)=>{if(x>=tx0&&x<=tx1&&y>=ty0&&y<=ty1)_blocked.add(x+y*MW)};
  if(typeof placedCampfires!=='undefined')for(const c of placedCampfires)_blk(c.tx,c.ty);
  if(typeof placedFlags!=='undefined')for(const f of placedFlags)_blk(f.tx,f.ty);
  if(typeof placedBeds!=='undefined')for(const b of placedBeds){if(typeof bedTiles==='function')for(const[bx,by]of bedTiles(b.tx,b.ty,b.rot))_blk(bx,by);else _blk(b.tx,b.ty)}
- if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}
+ if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_blk(w.tx,w.ty);if(w.rot)_blk(w.tx,w.ty+1);else _blk(w.tx+1,w.ty)}
  if(typeof placedFurnaces!=='undefined')for(const w of placedFurnaces){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}if(typeof placedKitchens!=='undefined')for(const w of placedKitchens){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)} /* el horno faltaba (2026-12-14): la hierba alta crecía encima de sus dos tiles */
- if(typeof placedLavabos!=='undefined')for(const l of placedLavabos)_blk(l.tx,l.ty);if(typeof placedStorage!=='undefined')for(const s of placedStorage)_blk(s.tx,s.ty);
+ if(typeof placedStorage!=='undefined')for(const s of placedStorage)_blk(s.tx,s.ty);if(typeof placedBarriles!=='undefined')for(const b of placedBarriles)_blk(b.tx,b.ty+1);if(typeof placedArmarios!=='undefined')for(const a of placedArmarios){_blk(a.tx,a.ty);_blk(a.tx,a.ty+1)}
  if(typeof placedTorches!=='undefined')for(const t of placedTorches)if(t.cave===-1&&t.ground)_blk(t.tx,t.ty);
  if(typeof gatherNodes!=='undefined')for(const n of gatherNodes)_blk(n.tx,n.ty);
+ /* Arbustos de bayas visibles en pantalla: sus tiles ya no tienen
+    matas propias, pero las del tile de abajo suben y tapaban el
+    arbusto y sus bayas. Guardo solo los de la vista para quitar
+    esas matas sin recorrer todos los nodos por cada hierbita. */
+ const _arbustosBaya=[];
+ if(typeof gatherNodes!=='undefined')for(const n of gatherNodes)
+  if(n.kind==='arbustoBaya'&&n.tx>=tx0-1&&n.tx<=tx1+1&&n.ty>=ty0-1&&n.ty<=ty1+1)_arbustosBaya.push(n);
  _tuftEnts.length=0;_tuftEnts.push(P);
  for(let i=0;i<Z.length;i++){const z=Z[i];if(!z.dead&&z.x>cx-70&&z.x<cx+VW+70&&z.y>cy-70&&z.y<cy+VH+70)_tuftEnts.push(z)}
  let n=0;
@@ -1656,8 +1676,9 @@ function collectTufts(cx,cy){
    const _rect=(ox,oy,w)=>{if(f.x>=ox*T-3&&f.x<=(ox+w)*T+3&&f.y>=oy*T&&f.y<=(oy+1)*T+15)_sobre=true};
    if(typeof placedFurnaces!=='undefined')for(const w of placedFurnaces)_rect(w.tx,w.ty,2);
    if(typeof placedKitchens!=='undefined')for(const w of placedKitchens)_rect(w.tx,w.ty,2);
-   if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches)_rect(w.tx,w.ty,2);
+   if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_rect(w.tx,w.ty,w.rot?1:2);if(w.rot)_rect(w.tx,w.ty+1,1)}
    if(typeof placedStorage!=='undefined')for(const w of placedStorage)_rect(w.tx,w.ty,1);
+   for(const n of _arbustosBaya)_rect(n.tx,n.ty,1); /* la hierbita de delante no tapa el arbusto ni las bayas */
    if(_sobre)continue;
    let bend=0,bd2=1e12,bdx=0,_ff=0;
    for(let i=0;i<_tuftEnts.length;i++){const e=_tuftEnts[i],dx=f.x-e.x;if(dx>34||dx<-34)continue;const dy=f.y-e.y;if(dy>34||dy<-34)continue;const d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;bdx=dx}}
@@ -2027,12 +2048,33 @@ function hoverAt(x,y,r){return typeof mx!=='undefined'&&Math.hypot(mx-x,my-y)<r}
    cursor, sin necesidad de pasar el ratón por encima. */
 function nearPlayer(wx,wy,maxD){return typeof P!=='undefined'&&P&&!P.dead&&Math.hypot(P.x-wx,P.y-wy)<=(maxD||2.4*T)}
 function hoverRing(x,y,rx,ry){glowLight(X,x,y-3,Math.max(rx,ry)*1.9,'255,240,190',.32);X.strokeStyle='rgba(255,243,208,.9)';X.lineWidth=2;X.beginPath();X.ellipse(x,y,rx,ry,0,0,6.3);X.stroke()}
+/* Mi unico boton E en todo el juego: el cafecito que puse en el
+   barril, 16x16 crema con borde cafe, letra Oswald cafe y el mismo
+   balanceo suave. Lo uso en botin, recursos, barril y carteles para
+   que no convivan dos E distintas; el aviso general de ayuda en
+   hud.css lleva este mismo aspecto. */
+let _eQueue=null;
+function drawEButton(x,y){
+ /* Mi boton E va en capa superior: durante el render lo encolo y
+    lo pinto despues de hierbitas, arboles y muros. Antes se
+    dibujaba con el objeto y la hierbita de delante lo tapaba. */
+ if(_eQueue){_eQueue.push([x,y]);return}
+ const bob=Math.sin(Date.now()/220)*1.6;
+ /* Con mando conectado mi aviso del suelo y de objetos es la A verde
+    de Xbox animada, no la E de teclado. */
+ if(typeof PD!=='undefined'&&PD.connected){X.fillStyle='#171717';X.beginPath();X.arc(x,y+bob,9,0,7);X.fill();X.fillStyle='#107c10';X.beginPath();X.arc(x,y+bob,7.5,0,7);X.fill();X.fillStyle='rgba(255,255,255,.35)';X.beginPath();X.ellipse(x-2.5,y-3+bob,3,1.8,-.6,0,7);X.fill();X.fillStyle='#ffffff';X.font='700 9px Oswald,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('A',x,y+.5+bob);X.textBaseline='alphabetic';return}
+ X.fillStyle='#efe0bd';X.fillRect(x-8,y-8+bob,16,16);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(x-7,y-7+bob,14,14);X.fillStyle='#4a2f14';X.font='700 9px Oswald,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText('E',x,y+.5+bob);X.textBaseline='alphabetic'}
 /* Resaltado de objetos del terreno que faltaban: baldosas, muros, puertas,
    antorchas puestas y de cueva, cofres, llaves, rocas, cajas y demás objetos
    de tile. Los recogibles, minas, troncos y objetos del suelo ya tenían su
    anillo; los árboles conservan su regla de resplandecer solo si se puede
    hacer algo con ellos. */
-const HOVER_TILES=new Set([4,5,6,9,10,14,15,16,17,18,25,26,27,28,29,34,35,36,45,46,47,51,52,53,56,57,60,61,62,63,64,65,80,81,84,85,86,87,88,90,91,92,93,98,99,101,102,103,104,105,107,108,110,113,114,115,116,117,118,119,120,122]);
+/* Fuera del selector la decoracion caminable sin interaccion: arbusto
+   (6), escombros (16) y monton de basura (60), como las flores (7).
+   El cuadro crema promete que se puede hacer algo; en esos tiles no
+   hay E ni clic que valga y solo confunde. El arbusto de bayas es un
+   nodo aparte (arbustoBaya) y conserva su anillo y su E. */
+const HOVER_TILES=new Set([4,5,9,10,14,15,17,18,25,26,27,28,29,34,35,36,45,46,47,51,52,53,56,57,61,62,63,64,65,80,81,84,85,86,87,88,90,91,92,93,73,98,99,101,102,103,104,105,107,108,110,113,114,115,116,117,118,119,120,122]);
 let _torchCursorHidden=false, _torchPreviewOn=false;
 function drawTorchGhost(cx,cy){
  _torchPreviewOn=false;
@@ -2073,7 +2115,6 @@ function drawTorchGhost(cx,cy){
  X.strokeStyle=ok?'#7ae08a':'#ff6a6a';X.lineWidth=2;X.strokeRect(gx+1,gy+1,T-2,T-2);
  const fy=gy+13;R(gx+14,fy+2,4,15,'#4a2f16');R(gx+13,fy+1,6,3,'#6a4a2a');R(gx+14,fy-4,4,6,ok?'#e8742c':'#8a8a8a');R(gx+15,fy-6,2,4,ok?'#ffd166':'#b0b0b0');
 }
-function drawLavabos(cx,cy){if(typeof placedLavabos==='undefined'||inCave)return;for(const l of placedLavabos){const x=Math.round(l.tx*T-cx),y=Math.round(l.ty*T-cy);if(x<-60||x>VW+60||y<-60||y>VH+60)continue;if(nearPlayer(l.tx*T+16,l.ty*T+16)||hoverAt(x+16,y+16,26))hoverRing(x+16,y+24,18,7);if(drawSpr55Fit(X,'lavabo',x+16,y+30,30,28))continue;R(x+3,y+12,26,9,'#f2efe8');R(x+3,y+12,26,3,'#ffffff');R(x+6,y+15,20,4,'#cfd8dc');R(x+13,y+21,6,7,'#d8d4ca');R(x+14,y+4,3,8,'#b8b4aa');R(x+14,y+4,9,3,'#b8b4aa');R(x+21,y+7,3,3,'#9a968c')}}
 /* Fogata colocada (2026-12-12): 4 troncos cortos en cruz sobre ceniza,
    llama Pixelbolt (hoja que aprobé) cuando arde, texto fijo
    TRONCOS: n / 3 sin encender, icono de encender con 3 troncos
@@ -2128,11 +2169,43 @@ function _campSign(sx,sy,text,small){
 }
 /* Bandera de base colocada: mástil de palo con banderín de su color
    ondeando suave, resaltada al acercarse o pasar el cursor. */
+const _flagTintCache={};
+function flagTintedSprite(colorIdx,cols){
+ if(_flagTintCache[colorIdx])return _flagTintCache[colorIdx];
+ if(typeof spr55Ready!=='function'||!spr55Ready('bandera'))return null;
+ const src=SPR55['bandera'],cv=document.createElement('canvas');
+ cv.width=src.naturalWidth;cv.height=src.naturalHeight;
+ const g=cv.getContext('2d');g.drawImage(src,0,0);
+ let img;try{img=g.getImageData(0,0,cv.width,cv.height)}catch(e){return null}
+ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ const dark=hex(cols[0]),light=hex(cols[1]),d=img.data;
+ /* Tiño solo la tela roja saturada de mi sprite y conservo su
+    sombreado; el mástil marrón y las piedras quedan intactos. Así
+    CAMBIAR COLOR se ve en el mundo sin montar otro banderín encima. */
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i],gg=d[i+1],b=d[i+2];
+  if(d[i+3]<100||r<90||r<gg*1.65||r<b*1.65)continue;
+  const t=Math.max(0,Math.min(1,(r-90)/130));
+  d[i]=Math.round(dark[0]+(light[0]-dark[0])*t);
+  d[i+1]=Math.round(dark[1]+(light[1]-dark[1])*t);
+  d[i+2]=Math.round(dark[2]+(light[2]-dark[2])*t);
+ }
+ g.putImageData(img,0,0);_flagTintCache[colorIdx]=cv;return cv;
+}
 function drawFlagAt(sx,sy,colorIdx,alpha){
  X.save();if(alpha!==undefined)X.globalAlpha=alpha;
  const cols=(typeof FLAG_COLORS!=='undefined'&&FLAG_COLORS[colorIdx])||['#1e3a8a','#2e56c8'];
  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(sx,sy+3,11,4,0,0,6.3);X.fill();
- if(drawSpr55Fit(X,'bandera',sx,sy+5,30,38)){const wav2=Math.round(Math.sin(Date.now()/280+sx)*1.5);X.fillStyle=cols[0];X.beginPath();X.moveTo(sx+1,sy-31);X.lineTo(sx+17,sy-26+wav2);X.lineTo(sx+1,sy-19);X.closePath();X.fill();X.fillStyle=cols[1];X.beginPath();X.moveTo(sx+1,sy-31);X.lineTo(sx+17,sy-26+wav2);X.lineTo(sx+1,sy-25);X.closePath();X.fill();X.restore();return}
+ /* Mi sprite ya trae su banderín: lo tiño de mi color elegido en vez
+    de montarle otro por código encima, que se veía duplicado. */
+ const tinted=flagTintedSprite(colorIdx||0,cols);
+ if(tinted){
+  const s=Math.min(30/tinted.width,38/tinted.height);
+  const w=Math.max(1,Math.round(tinted.width*s)),h=Math.max(1,Math.round(tinted.height*s));
+  X.imageSmoothingEnabled=false;X.drawImage(tinted,Math.round(sx-w/2),Math.round(sy+5-h),w,h);
+  X.restore();return;
+ }
+ if(drawSpr55Fit(X,'bandera',sx,sy+5,30,38)){X.restore();return}
  R(sx-7,sy+1,14,4,'#8a8174');R(sx-5,sy-1,10,3,'#a89d8c');
  R(sx-1,sy-30,3,32,'#6b4423');R(sx-1,sy-30,1,32,'#8a5f30');
  R(sx-2,sy-34,5,5,'#d9b13b');R(sx-1,sy-33,3,2,'#ffe9a0');
@@ -2211,19 +2284,34 @@ function drawGatherNodes(cx,cy){
  if(inTestZone){drawCaveMines(cx,cy);drawTestZone(cx,cy);return}
  if(typeof gatherNodes==='undefined')return;
  let _nearNode=null,_nearD=2.4*T;
- for(const n of gatherNodes){const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearD){_nearD=d;_nearNode=n}}
+ /* Primero descarto por distancia: revisar el respawn de mis 5.139 nodos dos veces por fotograma me costaba ~10 ms; solo el cercano necesita la revisión. */
+ for(const n of gatherNodes){const dx=P.x-n.x,dy=P.y-n.y;if(dx>_nearD||dx<-_nearD||dy>_nearD||dy<-_nearD)continue;const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;const d=Math.hypot(dx,dy);if(d<_nearD){_nearD=d;_nearNode=n}}
  for(const n of gatherNodes){
-  const k=n.tx+','+n.ty;if(!respawnSurfaceGatherReady(n,k))continue;
-  const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-40||x>VW+40||y<-40||y>VH+40)continue;
+  /* Fuera de pantalla no reviso ni dibujo: la cuenta de respawn se
+     revisa al entrar en pantalla, y si estoy cerca sigue esperando
+     como siempre. */
+  const _sx=Math.round(n.x-cx),_sy=Math.round(n.y-cy);
+  if(_sx<-40||_sx>VW+40||_sy<-40||_sy>VH+40)continue;
+  const k=n.tx+','+n.ty;const _listo=respawnSurfaceGatherReady(n,k);
+  /* El arbusto de bayas en espera de respawn se sigue viendo, solo
+     sin los frutos rosados y sin anillo ni E: desaparecen las
+     bayas, no todo el arbusto. Al cumplirse su tiempo y alejarme,
+     vuelven las bayas y la E como siempre. */
+  const _sinBayas=n.kind==='arbustoBaya'&&!_listo;
+  if(!_listo&&typeof gatherTaken!=='undefined'&&gatherTaken['boom:'+k])continue; /* arbusto explotado: desaparece entero bajo el humo, no queda sin bayas */
+  if(_listo&&typeof gatherTaken!=='undefined'&&gatherTaken['boom:'+k])delete gatherTaken['boom:'+k];
+  if(!_listo&&!_sinBayas)continue;
+  const x=_sx,y=_sy;
   const hov=hoverAt(x,y,26);
   /* Las rocas de piedra y marmol las dibujo un 40 % mas pequenas que
      el tamano anterior en el mundo (grande 29x26 a 17x16, normal
      23x21 a 14x13), con su sombra acorde; su tile, colision, minado
      y el resaltado con E no cambian. */
   const _roca=n.kind==='piedra'||n.kind==='marmol';
-  X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,_roca?(n.big?7:5):(n.big?15:10),3,0,0,6.3);X.fill();
+  const _arcilla=n.kind==='arcilla'; /* bloques de arcilla un 45 % mas pequenos: normal 29x26 a 16x14, grande 36x32 a 20x18, sombra y anillo acordes; recoger con E y respawn no cambian */
+  X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x,y+4,_roca?(n.big?7:5):_arcilla?(n.big?8:6):(n.big?15:10),3,0,0,6.3);X.fill();
   const _nspr={piedra:'piedra',marmol:'marmol',arena:'arena',arcilla:'arcilla',cemento:'cemento',yesca:'yesca',paloMadera:'palo',fibra:'fibra'}[n.kind];
-  const _ndrew=(typeof drawIngredienteNode==='function'&&drawIngredienteNode(n,x,y))?true:_nspr?drawSpr55Fit(X,_nspr,x,y+6,_roca?(n.big?17:14):(n.big?36:29),_roca?(n.big?16:13):(n.big?32:26)):(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[n.kind]&&typeof drawCocinaArt==='function'?drawCocinaArt(X,n.kind,x,y+6,n.kind==='ave'?20:(n.big?36:29),n.kind==='ave'?18:(n.big?32:26)):false);
+  const _ndrew=(typeof drawIngredienteNode==='function'&&drawIngredienteNode(n,x,y,_sinBayas))?true:_nspr?drawSpr55Fit(X,_nspr,x,y+6,_roca?(n.big?17:14):_arcilla?(n.big?20:16):(n.big?36:29),_roca?(n.big?16:13):_arcilla?(n.big?18:14):(n.big?32:26)):(typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[n.kind]&&typeof drawCocinaArt==='function'?drawCocinaArt(X,n.kind,x,y+6,n.kind==='ave'?20:(n.big?36:29),n.kind==='ave'?18:(n.big?32:26)):false);
   if(!_ndrew){if(n.kind==='piedra'){/* 3 variedades (2026-12-13): pequeña, mediana y
      mediana de otra forma; la variedad sale del tile, estable. */
    const v=(n.tx*31+n.ty*17)%3;
@@ -2238,7 +2326,7 @@ function drawGatherNodes(cx,cy){
    X.strokeStyle='#9a9a92';X.lineWidth=1;X.beginPath();X.moveTo(x-9,y-2);X.lineTo(x-3,y-8);X.lineTo(x+2,y-4);X.moveTo(x+1,y-12);X.lineTo(x+5,y-6);X.stroke();
    R(x+7,y-3,3,2,'#f4f4ec');if(n.big){R(x+5,y-10,9,7,'#d2d2c8');R(x+5,y-10,9,2,'#eeeee4')}}
   else if(n.kind==='arena'){X.fillStyle='#c9a85e';X.beginPath();X.ellipse(x,y+1,14,6,0,0,6.3);X.fill();X.fillStyle='#e8d49a';X.beginPath();X.ellipse(x-2,y-3,9,5,0,0,6.3);X.fill();X.fillStyle='#f4e4ae';X.beginPath();X.ellipse(x-3,y-5,5,3,0,0,6.3);X.fill();R(x+5,y-2,3,2,'#fff0c0');R(x-9,y,2,2,'#fff0c0');if(n.big){X.fillStyle='#d9c27a';X.beginPath();X.ellipse(x+10,y+2,7,4,0,0,6.3);X.fill()}}
-  else if(n.kind==='arcilla'){X.fillStyle='#7e4526';X.beginPath();X.ellipse(x,y+2,13,5,0,0,6.3);X.fill();R(x-11,y-3,22,6,'#9a5a3a');R(x-8,y-7,15,5,'#b06a44');R(x-4,y-10,8,4,'#c47a50');R(x-2,y-9,3,2,'#e0a878');R(x+6,y-4,3,2,'#8a4f30');if(n.big){R(x+4,y-9,9,6,'#a05f3c');R(x+6,y-11,5,3,'#c47a50')}}
+  else if(n.kind==='arcilla'){X.fillStyle='#7e4526';X.beginPath();X.ellipse(x,y+1,7,3,0,0,6.3);X.fill();R(x-6,y-2,12,3,'#9a5a3a');R(x-4,y-4,8,3,'#b06a44');R(x-2,y-6,4,2,'#c47a50');R(x-1,y-5,2,1,'#e0a878');R(x+3,y-2,2,1,'#8a4f30');if(n.big){R(x+2,y-5,5,3,'#a05f3c');R(x+3,y-6,3,2,'#c47a50')}}
   else if(n.kind==='cemento'){R(x-9,y-3,18,7,'#a8a8a2');R(x-6,y-7,12,5,'#bcbcb4');R(x-2,y-5,4,3,'#d0d0c8');if(n.big)R(x+3,y-10,8,6,'#b0b0a8')}
   else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894');R(x+6,y-5,3,3,'#8a7a3a');if(n.big){R(x-13,y-5,3,6,'#8a7a3a');R(x+10,y-5,3,6,'#8a7a3a');R(x-1,y-15,3,5,'#e8d894')}}
   else if(n.kind==='paloMadera'){/* un solo palito delgado mediano, café oscuro, tumbado en diagonal */
@@ -2256,8 +2344,8 @@ function drawGatherNodes(cx,cy){
    else if(v===2){R(x-2,y-14,3,15,g1);R(x-8,y-9,3,10,g2);R(x+5,y-9,3,10,g2);R(x-4,y-17,7,4,tip);R(x-9,y-12,3,3,g2);R(x+6,y-12,3,3,tip)}
    else{R(x-7,y-5,14,6,'#527a3a');R(x-5,y-11,3,7,g2);R(x+1,y-13,3,9,g1);R(x-1,y-9,3,3,tip);R(x+4,y-7,3,3,g2)}}
   }
-  if(hov||n===_nearNode)hoverRing(x,y+2,n.big?19:16,7);
-  if(n.kind==='paloMadera'&&n===_nearNode&&Math.hypot(P.x-n.x,P.y-n.y)<52){const bob=Math.sin(Date.now()/220)*1.6;X.fillStyle='#efe0bd';X.fillRect(x-8,y-26+bob,16,16);X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(x-7,y-25+bob,14,14);X.fillStyle='#4a2f14';X.font='700 11px Oswald,sans-serif';X.textAlign='center';X.fillText('E',x,y-14+bob)}
+  if(!_sinBayas&&(hov||n===_nearNode))hoverRing(x,y+2,_arcilla?(n.big?11:9):(n.big?19:16),_arcilla?5:7);
+  if(n.kind==='paloMadera'&&n===_nearNode&&Math.hypot(P.x-n.x,P.y-n.y)<52)drawEButton(x,y-18)
  }
  if(typeof drawSurfaceMines==='function')drawSurfaceMines(cx,cy);
 }
@@ -2286,7 +2374,7 @@ function drawSurfaceMines(cx,cy){
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){drawMinePickIcon(x,y)}}
  }
 }
-function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;const _cspr={piedra:'piedra',arena:'arena',yesca:'yesca',arcilla:'arcilla'}[n.kind];if(_cspr&&drawSpr55Fit(X,_cspr,x,y+6,n.kind==='piedra'?14:29,n.kind==='piedra'?13:26)){} /* la roca de cueva va al mismo tamano nuevo que la normal de superficie */else if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-10,y-3,20,7,'#b07850');R(x-7,y-8,12,6,'#c89068');R(x-3,y-12,6,5,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
+function drawCaveGather(cx,cy){if(typeof curGather==='undefined')return;let _nearCave=null,_nearCD=2.4*T;for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<_nearCD){_nearCD=d;_nearCave=n}}for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(!respawnCaveGatherReady(k))continue;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;const _cspr={piedra:'piedra',arena:'arena',yesca:'yesca',arcilla:'arcilla'}[n.kind];if(_cspr&&drawSpr55Fit(X,_cspr,x,y+6,n.kind==='piedra'?14:n.kind==='arcilla'?16:29,n.kind==='piedra'?13:n.kind==='arcilla'?14:26) /* arcilla de cueva tambien un 45 % mas pequena: 29x26 a 16x14 */){} /* la roca de cueva va al mismo tamano nuevo que la normal de superficie */else if(n.kind==='piedra'){R(x-10,y-4,20,8,'#8a8a8a');R(x-7,y-9,12,6,'#a8a8a8');R(x-2,y-13,6,5,'#c8c8c8')}else if(n.kind==='arena'){R(x-11,y-3,22,6,'#d8c890');R(x-8,y-7,14,5,'#e8d8a0');R(x-4,y-10,7,4,'#f0e0b0')}else if(n.kind==='yesca'){R(x-11,y,22,4,'#7a6a30');R(x-8,y-4,16,5,'#a8944a');R(x-7,y-9,3,7,'#c9b86a');R(x-2,y-12,3,9,'#d8c87a');R(x+3,y-9,3,7,'#a8944a');R(x-4,y-6,3,3,'#e8d894')}else{R(x-6,y-2,11,4,'#b07850');R(x-4,y-4,7,3,'#c89068');R(x-2,y-7,3,3,'#d8a078')}if(hoverAt(x,y,30)||n===_nearCave)hoverRing(x,y+3,20,8)}}
 function drawCaveMines(cx,cy){
  if(typeof curMines==='undefined')return;
  const COL={cobre:'#c87a3a',carbon:'#2a2a30',hierro:'#c8c8d0',plata:'#e8e8f4',acero:'#9ab0c4',oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#4a4a66'};
@@ -2302,6 +2390,8 @@ function drawCaveMines(cx,cy){
   else{R(x-8,y-7,5,4,c);R(x+3,y-5,4,3,c);R(x-2,y-11,4,3,c)}}
   if(hoverAt(x,y,30)){hoverRing(x,y+3,20,8);if(!(typeof mining!=='undefined'&&mining&&mining.mine===m)){drawMinePickIcon(x,y)}}
  }
+ /* Brillo de mis vetas valiosas en la cara visible de la pared. */
+ if(typeof drawExcavVetas==='function')drawExcavVetas(cx,cy);
  /* Cofres y llaves de cueva: también se resaltan con el cursor. */
  if(typeof curChests!=='undefined')for(const c of curChests){const x=Math.round(c.tx*T+16-cx),y=Math.round(c.ty*T+16-cy);if(x<-50||x>VW+50||y<-50||y>VH+50)continue;if(hoverAt(x,y,28))hoverRing(x,y+4,20,8)}
 }
@@ -2316,16 +2406,27 @@ function drawTestZone(cx,cy){
  for(const k in testTreeSpecies){const[tx,ty]=k.split(',').map(Number);
   label(TEST_TREE_LABEL[testTreeSpecies[k]]||testTreeSpecies[k],tx*T+16-cx,ty*T+44-cy)}
  for(const m of curMines)label(TEST_MINE_LABEL[m.type]||m.type,m.x-cx,m.y+24-cy);
+ /* Titulos de las dos zonas y nombre de cada carril sobre su entrada,
+    girado para que quepa en los 3 tiles de ancho. */
+ X.font='700 13px Oswald,sans-serif';
+ label('ZONA DE ÁRBOLES Y OBJETOS',88*T+16-cx,6*T-cy);
+ label('CARRILES DE ENEMIGOS · entra por el hueco de arriba de cada carril',50*T+16-cx,(TEST_LANE_TOP-1)*T+8-cy);
+ X.font='700 9px Oswald,sans-serif';
+ if(typeof testLanes!=='undefined')for(const ln of testLanes){
+  const x=(ln.x0+1)*T+16-cx,y=(TEST_LANE_TOP-2)*T+16-cy;
+  if(x<-40||x>VW+40||y<-140||y>VH+40)continue;
+  X.save();X.translate(x,y);X.rotate(-Math.PI/2);
+  X.fillStyle='rgba(26,13,5,.75)';const w=X.measureText(ln.def.nombre).width+8;
+  X.fillRect(-w/2,-6,w,12);X.fillStyle='#efe0bd';X.fillText(ln.def.nombre,0,3);X.restore()}
  for(const s of testSigns){const x=Math.round(s.tx*T+16-cx),y=Math.round(s.ty*T+16-cy);
   if(x<-70||x>VW+70||y<-70||y>VH+70)continue;
-  R(x-2,y-2,4,16,'#6b4423');R(x-16,y-20,32,18,'#efe0bd');
-  X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(x-15,y-19,30,16);
+  const sw=Math.max(32,X.measureText(s.label).width+12);
+  R(x-2,y-2,4,16,'#6b4423');R(x-sw/2,y-20,sw,18,'#efe0bd');
+  X.strokeStyle='#6b4423';X.lineWidth=2;X.strokeRect(x-sw/2+1,y-19,sw-2,16);
   X.fillStyle='#4a2f14';X.font='700 8px Oswald,sans-serif';X.fillText(s.label,x,y-8);
   X.font='700 9px Oswald,sans-serif';
   const near=P&&Math.hypot(P.x-(s.tx*T+16),P.y-(s.ty*T+16))<=56;
-  if(near){X.fillStyle='#efe0bd';X.fillRect(x-9,y-44,18,18);
-   X.strokeStyle='#6b4423';X.strokeRect(x-8,y-43,16,16);
-   X.fillStyle='#4a2f14';X.font='700 12px Oswald,sans-serif';X.fillText('E',x,y-30);
+  if(near){drawEButton(x,y-36);
    X.font='700 9px Oswald,sans-serif'}
   if(hoverAt(x,y-8,30))hoverRing(x,y+8,20,8)}
  X.restore();
@@ -2438,7 +2539,7 @@ function drawCrateDamage(cx,cy){
  }
 }
 
-function render(){
+function render(){_eQueue=[];
  shake*=.85;const ox=(Math.random()-.5)*shake,oy=(Math.random()-.5)*shake;
  /* Cámara suave (2026-12-09): antes camX/camY eran la posición
     exacta del personaje redondeada a píxel entero cada cuadro; a
@@ -2450,7 +2551,14 @@ function render(){
     mueve y la cámara se queda QUIETA. Saltos grandes (teleport,
     carga, entrar/salir de cueva) se pegan al instante. La sacudida
     (shake) sigue aplicándose aparte, sin tocar la simulación. */
- {const _tx2=Math.max(0,Math.min(MW*T-VW,P.x-VW/2)),_ty2=Math.max(0,Math.min(MH*T-VH,P.y-12-VH/2));
+ {const _ip=(typeof interiorPequeno==='function'&&interiorPequeno());
+  /* En un interior chico sigo a mi personaje con el zoom que
+     traia de afuera y dejo aire negro alrededor del mapa: asi
+     la interfaz cae sobre ese margen y no sobre lo esencial. */
+  const _pad=_ip?6*T:0;
+  const _clampInterior=(v,mapa,vista)=>mapa+_pad*2<=vista?(mapa-vista)/2:Math.max(-_pad,Math.min(mapa+_pad-vista,v));
+  const _tx2=_ip?_clampInterior(P.x-VW/2,MW*T,VW):Math.max(0,Math.min(MW*T-VW,P.x-VW/2));
+  const _ty2=_ip?_clampInterior(P.y-12-VH/2,MH*T,VH):Math.max(0,Math.min(MH*T-VH,P.y-12-VH/2));
   const _dx=_tx2-camX,_dy=_ty2-camY;
   if(Math.abs(_dx)>VW*.6||Math.abs(_dy)>VH*.6){camX=_tx2;camY=_ty2}
   else{const _now=performance.now();const _dt=Math.min(.05,Math.max(0,(_now-(_camT||_now))/1000));_camT=_now;
@@ -2458,7 +2566,8 @@ function render(){
    camX+=_dx*_k;camY+=_dy*_k;
    if(Math.abs(_tx2-camX)<.05)camX=_tx2;
    if(Math.abs(_ty2-camY)<.05)camY=_ty2}}
- const cx=Math.round(camX+ox),cy=Math.round(camY+oy);const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawRadPools==='function')drawRadPools(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,true); /* goteo cueva: sombra y ondita en capa suelo */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
+ const cx=Math.round(camX+ox),cy=Math.round(camY+oy);
+ X.fillStyle='#000';X.fillRect(0,0,VW,VH); /* vacio negro fuera del mapa, sin fantasmas del cuadro anterior */const _pon=(typeof _perf!=='undefined'&&_perf.on);let _t0=0;if(_pon)_t0=performance.now();drawMapChunks(cx,cy);if(_pon)_perf.sec.chunks=performance.now()-_t0;drawDecals(cx,cy);if(typeof drawPuddles==='function')drawPuddles(cx,cy);if(typeof drawRadPools==='function')drawRadPools(cx,cy);if(typeof drawLeaves==='function')drawLeaves(cx,cy,true); /* hojas en el suelo: capa suelo, DEBAJO de personaje/zombis (2026-12-12) */if(typeof drawCaveDrips==='function')drawCaveDrips(cx,cy,true); /* goteo cueva: sombra y ondita en capa suelo */if(typeof drawDynamiteGround==='function')drawDynamiteGround(); /* dinamita: capa suelo, antes que personaje/zombis (2026-12-10) */if(typeof drawWallFire==='function')drawWallFire(cx,cy);const lx=P.x-cx,ly=P.y-12-cy;
  /* Espuma y olas de playa (muestra 2026-12-14): capa suelo, antes que personaje/zombis. */
  if(_pon)_t0=performance.now();
  drawSeaFoam(cx,cy);
@@ -2466,7 +2575,7 @@ function render(){
  drawWaterShimmer(cx,cy);drawCaveRiverAnim(cx,cy);
  for(const L of Limbs)drawLimb(L,cx,cy); /* mutilados SIEMPRE en capa de abajo: sobre el suelo, bajo nodos, objetos Y-sort, personaje y zombis  */for(const cp of (typeof corpses!=='undefined'?corpses:[]))drawZombieCorpse(cp,cx,cy);
  drawGatherNodes(cx,cy);drawCrateDamage(cx,cy);
-if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: capa suelo; la roca va en drawables por profundidad */drawBeds(cx,cy);drawLavabos(cx,cy);if(typeof drawCampfires==='function')drawCampfires(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')PersonajePortero.durmiendo(cx,cy);
+if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: capa suelo; la roca va en drawables por profundidad */drawBeds(cx,cy);if(typeof drawCampfires==='function')drawCampfires(cx,cy);if(typeof trapoMode!=='undefined'&&trapoMode&&st==='play'){R(mx-9,my-6,18,12,'#e8e4da');R(mx-9,my-6,18,3,'#f7f4ec');R(mx-9,my+3,18,3,'#c9c4b8')}if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk')PersonajePortero.durmiendo(cx,cy);
  /* Ondas del estanque: anillos que se expanden y se desvanecen. */
  _E.length=0;_E.push(P);for(let i=0;i<Z.length;i++)_E.push(Z[i]);const E=_E.sort((a,b)=>a.y-b.y);
  const tufts=collectTufts(cx,cy);let ti=0;
@@ -2575,7 +2684,11 @@ if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: c
     X.fillStyle='#e07b16';X.fillRect(dx-2,dy,4,7);X.fillStyle='#f5a623';X.fillRect(dx-2,dy,4,4);
     X.fillStyle='#ffc93c';X.fillRect(dx-1,dy-3,2,5);X.fillStyle='#fff7c2';X.fillRect(dx-1,dy,2,3)}}};
  for(const lg of leafGround){const lx=Math.round(lg.x-cx),ly=Math.round(lg.y-cy);if(lx<-8||ly<-8||lx>VW+8||ly>VH+8)continue;if(typeof floorAt==='function'&&floorAt(Math.floor(lg.x/T),Math.floor(lg.y/T)))continue;X.globalAlpha=Math.min(1,lg.l);X.fillStyle=lg.c;X.fillRect(lx,ly,3,2);X.globalAlpha=1}
- const drawables=_drawables;drawables.length=0;for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&(M[fty][ftx]===90||M[fty][ftx]===92)){if(e.y<fty*T+12)sy=Math.min(sy,fty*T+10);else sy=Math.max(sy,(fty+1)*T+1)}let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=sy;d.e=e;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=null;drawables.push(d)}for(const pk of Pk){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=pk.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=pk.y;d.ob.pk=pk;d.ob.lp=null;d.furn=0;drawables.push(d)}for(const lp of (inCave?[]:logPiles)){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=lp.y+6;d.e=null;d.wb=null;d.prop=null;d.ob.y=lp.y;d.ob.pk=null;d.ob.lp=lp;drawables.push(d)}if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const wb of placedWorkbenches){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(wb.ty+1)*T;d.e=null;d.ob=null;d.wb=wb;d.furn=0;d.prop=null;d.storage=null;drawables.push(d)}if(typeof placedFurnaces!=='undefined'&&!inCave)for(const fu of placedFurnaces){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(fu.ty+1)*T;d.e=null;d.ob=null;d.wb=fu;d.furn=1;d.prop=null;d.storage=null;drawables.push(d)}if(typeof placedKitchens!=='undefined'&&!inCave)for(const kc of placedKitchens){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(kc.ty+1)*T;d.e=null;d.ob=null;d.wb=kc;d.furn=2;d.prop=null;d.storage=null;drawables.push(d)}if(typeof placedStorage!=='undefined'&&!inCave)for(const stg of placedStorage){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(stg.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=stg;drawables.push(d)}for(const rp of ruinProps){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(rp.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.prop=rp;d.storage=null;drawables.push(d)}if(!inCave&&typeof bunker!=='undefined'&&bunker&&(bunker.x+bunker.w)*T-cx>-60&&bunker.x*T-cx<VW+60&&(bunker.y+bunker.h)*T-cy>-60&&bunker.y*T-cy<VH+60)drawables.push({sy:(bunker.y+bunker.h)*T,bk:1});
+ /* Orden de profundidad con huecos reutilizados: cada hueco se
+    limpia entero al asignarlo. Si el botin heredaba el barril o el
+    almacen del hueco anterior, el bucle dibujaba ese colocado y
+    saltaba el botin: E visible y recogible, sprite invisible. */
+ const drawables=_drawables;drawables.length=0;for(const e of E){let sy=e.y+22;const ftx=Math.floor(e.x/T),fty=Math.floor((e.y+14)/T);if(M[fty]&&(M[fty][ftx]===90||M[fty][ftx]===92)){if(e.y<fty*T+12)sy=Math.min(sy,fty*T+10);else sy=Math.max(sy,(fty+1)*T+1)}let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=sy;d.e=e;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=null;d.barril=null;d.armario=null;drawables.push(d)}for(const pk of Pk){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=pk.y+6;d.e=null;d.wb=null;d.prop=null;d.storage=null;d.barril=null;d.armario=null;d.ob.y=pk.y;d.ob.pk=pk;d.ob.lp=null;d.furn=0;drawables.push(d)}for(const lp of (inCave?[]:logPiles)){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}if(!d.ob)d.ob={y:0,pk:null,lp:null};d.sy=lp.y+6;d.e=null;d.wb=null;d.furn=0;d.prop=null;d.storage=null;d.barril=null;d.armario=null;d.ob.y=lp.y;d.ob.pk=null;d.ob.lp=lp;drawables.push(d)}if(typeof placedWorkbenches!=='undefined'&&!inCave)for(const wb of placedWorkbenches){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(wb.ty+(wb.rot?2:1))*T;d.e=null;d.ob=null;d.wb=wb;d.furn=0;d.prop=null;d.storage=null;d.barril=null;d.armario=null;drawables.push(d)}if(typeof placedFurnaces!=='undefined'&&!inCave)for(const fu of placedFurnaces){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(fu.ty+1)*T;d.e=null;d.ob=null;d.wb=fu;d.furn=1;d.prop=null;d.storage=null;d.barril=null;d.armario=null;drawables.push(d)}if(typeof placedKitchens!=='undefined'&&!inCave)for(const kc of placedKitchens){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null,wb:null};_drawPool[drawables.length]=d}d.sy=(kc.ty+1)*T;d.e=null;d.ob=null;d.wb=kc;d.furn=2;d.prop=null;d.storage=null;d.barril=null;d.armario=null;drawables.push(d)}if(typeof placedStorage!=='undefined'&&!inCave)for(const stg of placedStorage){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(stg.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=stg;d.barril=null;d.armario=null;drawables.push(d)}if(typeof placedBarriles!=='undefined'&&!inCave)for(const br of placedBarriles){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(br.ty+2)*T;d.e=null;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=null;d.barril=br;d.armario=null;drawables.push(d)}if(typeof placedArmarios!=='undefined'&&!inCave)for(const ar of placedArmarios){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(ar.ty+2)*T;d.e=null;d.ob=null;d.wb=null;d.furn=0;d.prop=null;d.storage=null;d.barril=null;d.armario=ar;drawables.push(d)}for(const rp of ruinProps){let d=_drawPool[drawables.length];if(!d){d={sy:0,e:null,ob:null};_drawPool[drawables.length]=d}d.sy=(rp.ty+1)*T;d.e=null;d.ob=null;d.wb=null;d.furn=0;d.prop=rp;d.storage=null;d.barril=null;d.armario=null;drawables.push(d)}if(!inCave&&typeof bunker!=='undefined'&&bunker&&(bunker.x+bunker.w)*T-cx>-60&&bunker.x*T-cx<VW+60&&(bunker.y+bunker.h)*T-cy>-60&&bunker.y*T-cy<VH+60)drawables.push({sy:(bunker.y+bunker.h)*T,bk:1});
  /* Roca del meteorito en orden de profundidad (tapaba la cabeza del jugador estando al sur). CAUSA RAÍZ:
     se dibujaba en dos pasadas comparando solo con P.y y con el umbral
     m.y+d*T*.55, el DOBLE de la base real de la roca (baseY=m.y+r*.55
@@ -2585,23 +2698,95 @@ if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: c
     más, ordenado por su base sur contra los pies de cada entidad
     (sy=e.y+22): al sur de la roca el personaje se ve COMPLETO delante,
     al norte queda detrás, y lo mismo vale para cada zombi. */
- if(!inCave&&typeof riverSourceRocks!=='undefined')for(const _sr of riverSourceRocks){if(_sr.x>cx-70&&_sr.x<cx+VW+70&&_sr.y>cy-70&&_sr.y<cy+VH+70)drawables.push({sy:_sr.y,srcRock:_sr})}if(!inCave&&typeof placedFlags!=='undefined')for(const _fl of placedFlags)drawables.push({sy:(_fl.ty+1)*T,flag:_fl});if(!inCave&&typeof placedMeteors!=='undefined')for(const _mt of placedMeteors){const _r=_mt.d*T/2;if(_mt.x+_r*1.4>cx&&_mt.x-_r*1.4<cx+VW&&_mt.y+_r*1.2>cy&&_mt.y-_r*1.6<cy+VH)drawables.push({sy:_mt.y+_r*.55,meteor:_mt})}drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.prop||d.bk){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}} /* hierba detrás de la reja/edificio no la tapa; la de delante se dibuja después y tapa la base */if(d.flag){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}const _fx=Math.round(d.flag.tx*T+16-cx),_fy=Math.round(d.flag.ty*T+26-cy);if(nearPlayer(d.flag.tx*T+16,d.flag.ty*T+16)||hoverAt(_fx,_fy-14,30))hoverRing(_fx,_fy+2,17,7);drawFlagAt(_fx,_fy,d.flag.color||0,1);continue}if(d.meteor){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}drawMeteorRock(d.meteor,cx,cy);continue}if(d.srcRock){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}X.save();X.translate(-cx,-cy);paintRiverSourceRock(X,d.srcRock);X.restore();continue}if(d.bk){drawBunkerExterior(cx,cy);continue}if(d.prop){drawRuinProp(d.prop.tx,d.prop.ty);continue}if(d.storage){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}drawStorageAt(d.storage.tx,d.storage.ty,cx,cy,1,d.storage);continue}if(d.wb){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++} /* hierbitas de detras van antes del colocable grande: si no, las restantes se dibujaban al final encima de cocina/mesa/horno; las de delante (y mayor) siguen tapando la base y el personaje detras queda tapado por el objeto */if(d.furn===2)drawKitchenAt(d.wb.tx,d.wb.ty,cx,cy,1);else if(d.furn)drawFurnaceAt(d.wb.tx,d.wb.ty,cx,cy,1,d.wb);else drawWorkbenchAt(d.wb.tx,d.wb.ty,cx,cy,1);continue}if(d.ob){drawObj(d.ob);continue}const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
+ if(!inCave&&typeof riverSourceRocks!=='undefined')for(const _sr of riverSourceRocks){if(_sr.x>cx-70&&_sr.x<cx+VW+70&&_sr.y>cy-70&&_sr.y<cy+VH+70)drawables.push({sy:_sr.y,srcRock:_sr})}if(!inCave&&typeof placedFlags!=='undefined')for(const _fl of placedFlags)drawables.push({sy:(_fl.ty+1)*T,flag:_fl});if(!inCave&&typeof placedMeteors!=='undefined')for(const _mt of placedMeteors){const _r=_mt.d*T/2;if(_mt.x+_r*1.4>cx&&_mt.x-_r*1.4<cx+VW&&_mt.y+_r*1.2>cy&&_mt.y-_r*1.6<cy+VH)drawables.push({sy:_mt.y+_r*.55,meteor:_mt})}/* Mis aranas entran en el orden de profundidad por su base, igual
+   que el personaje: detras de un arbol la copa las tapa y delante
+   se ven completas. Antes se dibujaban al final en la capa de
+   ambiente y parecia que caminaban encima de las copas. */
+ if(typeof Aranas!=='undefined')for(const a of Aranas)drawables.push({sy:a.y+10,arana:a});
+ /* Igual con serpientes, ratas, escorpiones y cangrejos: en la capa
+    de ambiente se pintaban encima de copas y muros aunque estuvieran
+    detras. Ahora cada animal entra por su base en el orden de
+    profundidad, como el personaje y los zombis. */
+ if(typeof Serpientes!=='undefined')for(const a of Serpientes){drawables.push({sy:a.y+8,animalDraw:'drawSerpientes',animalObj:a});if(a.estado==='aprieta'&&typeof P!=='undefined'&&P)drawables.push({sy:P.y+26,boaFrente:a})} /* enroscandome: la mitad de adelante va encima de mis piernas */
+ if(typeof Ratas!=='undefined')for(const a of Ratas)drawables.push({sy:a.y+5,animalDraw:'drawRatas',animalObj:a});
+ if(typeof Escorpiones!=='undefined')for(const a of Escorpiones)drawables.push({sy:a.y+5,animalDraw:'drawEscorpiones',animalObj:a});
+ if(typeof Palomas!=='undefined')for(const a of Palomas)if(a.estado!=='ausente')drawables.push({sy:a.y+6+(a.z||0)*2.2,animalDraw:'drawPalomas',animalObj:a}); /* volando va por encima de copas y muros */
+ if(typeof crabs!=='undefined')for(const c of crabs)if(c.hp===undefined||c.hp>0)drawables.push({sy:c.y+6,animalDraw:'drawLiveCrabs',animalObj:c});
+ if(typeof armasDrawables==='function')armasDrawables(drawables,cx,cy);
+ drawables.sort((a,b)=>a.sy-b.sy);for(const d of drawables){while(wi<walls.length&&walls[wi].y<=d.sy){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}if(d.prop||d.bk){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}} /* hierba detrás de la reja/edificio no la tapa; la de delante se dibuja después y tapa la base */if(d.flag){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}const _fx=Math.round(d.flag.tx*T+16-cx),_fy=Math.round(d.flag.ty*T+26-cy);if(nearPlayer(d.flag.tx*T+16,d.flag.ty*T+16)||hoverAt(_fx,_fy-14,30))hoverRing(_fx,_fy+2,17,7);drawFlagAt(_fx,_fy,d.flag.color||0,1);continue}if(d.meteor){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}drawMeteorRock(d.meteor,cx,cy);continue}if(d.srcRock){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}X.save();X.translate(-cx,-cy);paintRiverSourceRock(X,d.srcRock);X.restore();continue}if(d.armasProp){drawArmasProp(d,cx,cy);continue}if(d.bk){drawBunkerExterior(cx,cy);continue}if(d.prop){drawRuinProp(d.prop.tx,d.prop.ty);continue}if(d.storage){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}drawStorageAt(d.storage.tx,d.storage.ty,cx,cy,1,d.storage);continue}if(d.barril){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}drawBarrilAt(d.barril.tx,d.barril.ty,cx,cy,1,d.barril);continue}if(d.armario&&placedArmarios.includes(d.armario)){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}drawArmarioAt(d.armario.tx,d.armario.ty,cx,cy,1,d.armario);continue}if(d.wb){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++} /* hierbitas de detras van antes del colocable grande: si no, las restantes se dibujaban al final encima de cocina/mesa/horno; las de delante (y mayor) siguen tapando la base y el personaje detras queda tapado por el objeto */if(d.furn===2)drawKitchenAt(d.wb.tx,d.wb.ty,cx,cy,1);else if(d.furn)drawFurnaceAt(d.wb.tx,d.wb.ty,cx,cy,1,d.wb);else drawWorkbenchAt(d.wb.tx,d.wb.ty,cx,cy,1,d.wb.rot||0,d.wb.kind);continue}if(d.boaFrente){if(typeof drawBoaFrente==='function')drawBoaFrente(cx,cy,dayLight(),d.boaFrente);continue}if(d.animalDraw){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}window[d.animalDraw](cx,cy,dayLight(),d.animalObj);continue}if(d.arana){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}while(tri<trees.length&&trees[tri].y<=d.sy){drawTree(trees[tri]);tri++}if(typeof drawAranas==='function')drawAranas(cx,cy,dayLight(),d.arana);continue}if(d.ob){while(ti<tufts.length&&tufts[ti].y<=d.sy){drawTuft(tufts[ti],cx,cy);ti++}drawObj(d.ob);continue} /* mi botin tambien avanza las hierbitas: sin esto todas se dibujaban al final encima del botin */const e=d.e;while(ti<tufts.length&&tufts[ti].y<=e.y){drawTuft(tufts[ti],cx,cy);ti++}
   while(tri<trees.length&&trees[tri].y<=e.y){drawTree(trees[tri]);tri++}
   const sx=Math.round(e.x-cx),sy=Math.round(e.y-cy);
-  if(e===P){if(P.dead){PersonajePortero.muerto(sx,sy)}else if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk'){}else{const _isW=id=>typeof isWeaponId==='function'&&isWeaponId(id);const _gHand=(hotbar[activeHand]&&_isW(hotbar[activeHand].id))?activeHand:hotbar.findIndex(s=>s&&_isW(s.id));const _gWi=_gHand>=0&&typeof hbWi==='function'?hbWi(hotbar[_gHand].id):P.wi;person(P,sx,sy,{...myChar,dir8:P.dir8,lean:P.faceLean+(P._starveFx>0?Math.sin((1-P._starveFx)*Math.PI)*2.2:0),squash:P.faceSq*(P._starveFx>0?1-Math.sin((1-P._starveFx)*Math.PI)*.14:1),gun:_gHand>=0?1:0,a:(typeof wallRepairProc!=='undefined'&&wallRepairProc)?Math.atan2(wallRepairProc.ty*T+16-P.y,wallRepairProc.tx*T+16-P.x):aim,repair:(typeof wallRepairProc!=='undefined'&&wallRepairProc)?{hand:wallRepairProc.hand,ph:((performance.now()-wallRepairProc.t0)/450)%1,dx:(wallRepairProc.tx*T+16-P.x)/(Math.hypot(wallRepairProc.tx*T+16-P.x,wallRepairProc.ty*T+16-P.y)||1),dy:(wallRepairProc.ty*T+16-P.y)/(Math.hypot(wallRepairProc.tx*T+16-P.x,wallRepairProc.ty*T+16-P.y)||1)}:null,lampHand:(hotbar[0]&&hotbar[0].id==='lamp')?0:(hotbar[1]&&hotbar[1].id==='lamp')?1:-1,torchHand:(hotbar[0]&&hotbar[0].id==='antorcha')?0:(hotbar[1]&&hotbar[1].id==='antorcha')?1:-1,tool0:hotbar[0]?hotbar[0].id:null,tool1:hotbar[1]?hotbar[1].id:null,gunHand:_gHand,armor:P.arm,hit:P.hu>0,pl:1,run:P.runF||0,rec:P.rec||0,rlp:P.rl>0?1-P.rl/(P.rlTot||1):-1,wi:_gWi,mvx:P.mvx||0,mvy:P.mvy||0,hurt:P.hurtT>0?P.hurtT/.35:0,hurtX:P.hurtX||0,idle:(!P.mvx&&!P.mvy&&!P.mining)?1:0,t:performance.now()/1000,use:P.useT>0?1-P.useT/(P.useKind==='repair'?6:P.useKind==='chest'?.6:P.useKind==='med'?.5:P.useKind==='swap'?.35:.3):-1,useKind:P.useKind||'',mining:P.mining?P.mining.ph:undefined,mineDx:(typeof mining!=='undefined'&&mining)?(mining.mine.x-camX-sx)/0.75:undefined,mineDy:(typeof mining!=='undefined'&&mining)?(mining.mine.y-camY-sy)/0.75:undefined,axeT:(typeof P._axeT0==='number')?(performance.now()-P._axeT0)/1000:-1,axeId:P._axeId||null,knifeT:(typeof P._knifeT0==='number')?(performance.now()-P._knifeT0)/1000:-1,knifeId:P._knifeId||null,knifeHand:(P._knifeHand===0?0:1),knifeAim:(typeof P._knifeAim==='number'?P._knifeAim:aim),swingT:(typeof P._swingT0==='number')?(performance.now()-P._swingT0)/1000:-1,swingId:P._swingId||null,swingAim:(typeof P._swingAim==='number'?P._swingAim:aim),swingHand:(P._swingHand===0?0:1),punchT:(typeof P._punchT0==='number')?(performance.now()-P._punchT0)/1000:-1,punchHand:(P._punchHand===0?0:P._punchHand===2?2:1),punchAim:(typeof P._punchAim==='number'?P._punchAim:aim),activeHand:activeHand})}} 
-  else if(e.t===1)runner(e,sx,sy);else if(e.t===2)bloater(e,sx,sy);else if(e.t===3)tank(e,sx,sy);else if(e.t===5)boss(e,sx,sy);else if(e.t===4)spitter(e,sx,sy);else if(e.t===6)explosive(e,sx,sy);else drawZombieNormalVariante(X,sx,sy,1,e,e.variante||(e.variante=1+Math.floor(Math.random()*6)));if(e.burnT>0){/* Llama por fases (2026-12-11): solo el zombi; el jugador
+  if(e===P){if(P.dead&&P.caidoMuerto){PersonajePortero.caido(sx,sy,true)}else if(P.dead){PersonajePortero.muerto(sx,sy)}else if(P.caidoT>0){PersonajePortero.caido(sx,sy,false)}else if(typeof sleepSeq!=='undefined'&&sleepSeq&&sleepSeq.phase!=='walk'){}else{const _isW=id=>typeof isWeaponId==='function'&&isWeaponId(id);const _gHand=(hotbar[activeHand]&&_isW(hotbar[activeHand].id))?activeHand:hotbar.findIndex(s=>s&&_isW(s.id));const _gWi=_gHand>=0&&typeof hbWi==='function'?hbWi(hotbar[_gHand].id):P.wi;person(P,sx,sy,{...myChar,dir8:P.dir8,lean:P.faceLean+(P._starveFx>0?Math.sin((1-P._starveFx)*Math.PI)*2.2:0),squash:P.faceSq*(P._starveFx>0?1-Math.sin((1-P._starveFx)*Math.PI)*.14:1),gun:_gHand>=0?1:0,a:(typeof wallRepairProc!=='undefined'&&wallRepairProc)?Math.atan2(wallRepairProc.ty*T+16-P.y,wallRepairProc.tx*T+16-P.x):aim,repair:(typeof wallRepairProc!=='undefined'&&wallRepairProc)?{hand:wallRepairProc.hand,ph:((performance.now()-wallRepairProc.t0)/450)%1,dx:(wallRepairProc.tx*T+16-P.x)/(Math.hypot(wallRepairProc.tx*T+16-P.x,wallRepairProc.ty*T+16-P.y)||1),dy:(wallRepairProc.ty*T+16-P.y)/(Math.hypot(wallRepairProc.tx*T+16-P.x,wallRepairProc.ty*T+16-P.y)||1)}:null,lampHand:(hotbar[0]&&hotbar[0].id==='lamp')?0:(hotbar[1]&&hotbar[1].id==='lamp')?1:-1,torchHand:(hotbar[0]&&hotbar[0].id==='antorcha')?0:(hotbar[1]&&hotbar[1].id==='antorcha')?1:-1,tool0:hotbar[0]?hotbar[0].id:null,tool1:hotbar[1]?hotbar[1].id:null,gunHand:_gHand,armor:(P.arm||(typeof eqPechera!=='undefined'&&eqPechera))?1:0,hit:P.hu>0,pl:1,run:P.runF||0,rec:P.rec||0,rlp:P.rl>0?1-P.rl/(P.rlTot||1):-1,wi:_gWi,mvx:P.mvx||0,mvy:P.mvy||0,hurt:P.hurtT>0?P.hurtT/.35:0,hurtX:P.hurtX||0,idle:(!P.mvx&&!P.mvy&&!P.mining)?1:0,t:performance.now()/1000,use:P.useT>0?1-P.useT/(P.useKind==='repair'?6:P.useKind==='chest'?.6:P.useKind==='med'?.5:P.useKind==='swap'?.35:P.useKind==='hammer'?.44:.3):-1,useKind:P.useKind||'',mining:P.mining?P.mining.ph:undefined,mineDx:(typeof mining!=='undefined'&&mining)?(mining.mine.x-camX-sx)/0.75:undefined,mineDy:(typeof mining!=='undefined'&&mining)?(mining.mine.y-camY-sy)/0.75:undefined,axeT:(typeof P._axeT0==='number')?(performance.now()-P._axeT0)/1000:-1,axeId:P._axeId||null,knifeT:(typeof P._knifeT0==='number')?(performance.now()-P._knifeT0)/1000:-1,knifeId:P._knifeId||null,knifeHand:(P._knifeHand===0?0:1),knifeAim:(typeof P._knifeAim==='number'?P._knifeAim:aim),swingT:(typeof P._swingT0==='number')?(performance.now()-P._swingT0)/1000:-1,swingId:P._swingId||null,swingAim:(typeof P._swingAim==='number'?P._swingAim:aim),swingHand:(P._swingHand===0?0:1),hammerT:(typeof P._hammerT==='number')?P._hammerT:-1,hammerId:P._hammerId||null,hammerHand:(P._hammerHand===0?0:1),hammerAim:(typeof P._hammerAim==='number'?P._hammerAim:aim),punchT:(typeof P._punchT0==='number')?(performance.now()-P._punchT0)/1000:-1,punchHand:(P._punchHand===0?0:P._punchHand===2?2:1),punchAim:(typeof P._punchAim==='number'?P._punchAim:aim),activeHand:activeHand})}} 
+  else if(e.t===1)runner(e,sx,sy);else if(e.t===2)bloater(e,sx,sy);else if(e.t===3)tank(e,sx,sy);else if(e.t===5)boss(e,sx,sy);else if(e.t===4)spitter(e,sx,sy);else if(e.t===6)explosive(e,sx,sy);else if(e.cabanaDormido){drawZombieCorpse({x:e.x,y:e.y,t:0,variante:8,rot:0.35,dm:{arm:0,leg:0,head:0}},camX,camY)}else{drawZombieNormalVariante(X,sx,sy,1,e,e.variante||(e.variante=1+Math.floor(Math.random()*6)));if(e.militar)drawMilitarOverlay(e,sx,sy)}if(e.burnT>0){/* Llama por fases (2026-12-11): solo el zombi; el jugador
    ardiendo sigue con la llama de siempre (x1, sin fases). */
-   const _bs=e===P?1:(e.t===3||e.t===5?1.35:1),_ph=e===P?1:(e.burnPhase===1?.55:e.burnPhase===3?1.22:1);drawBurnFlames(sx,sy,_bs*_ph,e.x)}}
+   const _bs=e===P?1:(e.t===3||e.t===5?1.35:1),_ph=e===P?1:(e.burnPhase===1?.55:e.burnPhase===3?1.22:1);e._flameSeed===undefined&&(e._flameSeed=e.x);
+   if(e===P&&llamaJugadorModo==='llamitas'){
+    /* Mis 4 llamitas Pixelbolt muy pequenitas, pegadas a mi
+       cabello, hombro, cadera y pierna, a velocidad normal
+       (190 ms por cuadro, igual que la llama unica). Sigo mi
+       inclinacion y mi estrechez al girar, y mi balanceo al
+       caminar, para que ninguna quede flotando fuera de mi
+       cuerpo en ninguna direccion. */
+    const _sq=P.faceSq||1,_lean=P.faceLean||0;
+    const _bob=-Math.abs(Math.sin(P.ph||0))*(P.runF?1:0.7);
+    const _lx=ox=>Math.round(sx+_lean*1.1+ox*_sq);
+    drawBurnFlames(_lx(-2),Math.round(sy-22+_bob),.28,e._flameSeed+11);
+    drawBurnFlames(_lx(4.5),Math.round(sy-11+_bob),.26,e._flameSeed+23);
+    drawBurnFlames(_lx(-4.5),Math.round(sy-4+_bob*.5),.24,e._flameSeed+41);
+    drawBurnFlames(_lx(3.5),Math.round(sy+2),.22,e._flameSeed+53);
+   }else drawBurnFlames(sx,sy,_bs*_ph,e._flameSeed) /* semilla fija por cuerpo: si uso mi x al caminar, el cuadro salta decenas de veces por segundo y se lee x5 */}}
  while(ti<tufts.length){drawTuft(tufts[ti],cx,cy);ti++}
  while(tri<trees.length){drawTree(trees[tri]);tri++}while(wi<walls.length){drawWallFront(walls[wi].tx,walls[wi].ty);wi++}
+ {const _eq=_eQueue;_eQueue=null;if(_eq)for(const _e of _eq)drawEButton(_e[0],_e[1])} /* mis E encima de la hierbita */
+ if(typeof drawRioBotella==='function')drawRioBotella(cx,cy); /* mi botella sobre el rio, con mi E/A encima */
  function drawObj(ob){if(ob.lp){const lp=ob.lp,lx=Math.round(lp.x-cx),ly=Math.round(lp.y-cy);if(lx<-40||ly<-40||lx>VW+40||ly>VH+40)return;if(hoverAt(lx,ly,26))hoverRing(lx,ly+3,22,8);if(drawSpr55Fit(X,'troncos',lx,ly+7,38,26)){if(lp.sticks>0)drawSpr55Fit(X,'palo',lx+2,ly+13,26,16);return}const wc=TREE_WOOD[lp.sp]||'#6b4423';X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(lx,ly+4,20,4,0,0,6.3);X.fill();for(let i=0;i<lp.n;i++){const ox=(i%3-1)*13,oy=(i<3?0:-6);X.fillStyle=wc;X.fillRect(lx+ox-7,ly+oy-3,14,6);X.fillStyle='#e8d8b0';X.fillRect(lx+ox-9,ly+oy-4,4,8);X.fillStyle=wc;X.fillRect(lx+ox-8,ly+oy-1,2,2)}if(lp.sticks>0){/* un solo palo delgado visible entre los troncos (da 3-4) */X.save();X.translate(lx+2,ly+8);X.rotate(-.18);X.fillStyle='#4e3418';X.fillRect(-14,-2,28,4);X.fillStyle='#7a5a34';X.fillRect(-14,-2,28,2);X.fillStyle='#d8b878';X.fillRect(12,-2,3,4);X.restore()}return}const pk=ob.pk;const px=Math.round(pk.x-cx),py=Math.round(pk.y-cy);
+  /* Icono E sobre el botin mas cercano: se recoge solo con E. */
+  if(typeof P!=='undefined'&&P&&!P.dead&&Math.hypot(P.x-pk.x,P.y-pk.y)<48&&Pk.every(o=>o===pk||Math.hypot(P.x-o.x,P.y-o.y)>=Math.hypot(P.x-pk.x,P.y-pk.y))){
+   drawEButton(px,py-20)}
+  if(pk.excBloque){/* bloquecito de veta caido en el tunel: dos o tres
+     pedacitos del mineral con su sombra, se recoge con E o A */
+   const _bc={menaOro:'#ffd166',cristalCuarzo:'#9ad8e8',obsidiana:'#9a8ae8',diamante:'#bfeaff'}[pk.id]||'#c8c8d0';
+   X.fillStyle='rgba(0,0,0,.30)';X.beginPath();X.ellipse(px,py+6,11,3.5,0,0,6.3);X.fill();
+   R(px-7,py-3,8,7,_bc);R(px-7,py-3,8,2,'#ffffff');R(px-1,py-1,2,5,'rgba(0,0,0,.28)');
+   R(px+2,py+1,6,5,_bc);R(px+2,py+1,6,2,'#ffffff');
+   R(px-3,py+3,5,4,_bc);
+   if(hoverAt(px,py,22))hoverRing(px,py+3,15,6);return}
   if(pk.kind==='res'&&typeof COCINA_ITEMS!=='undefined'&&COCINA_ITEMS[pk.id]){/* carne de ave, fruto de cactus y miel silvestre mas pequenos en el suelo, proporcionados con el personaje: la miel la bajo de 24x22 a 18x17 (un 25 % menos de ancho) solo ya caida, sin tocar su recogida ni su icono */const _dw=pk.id==='ave'?17:pk.id==='frutoCactus'?15:pk.id==='miel'?18:24,_dh=pk.id==='ave'?15:pk.id==='frutoCactus'?14:pk.id==='miel'?17:22;X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(px,py+5,_dw*.42,3,0,0,6.3);X.fill();if(drawCocinaArt(X,pk.id,px,py+7,_dw,_dh)){if(hoverAt(px,py,22))hoverRing(px,py+3,15,6);return}}
-  const _dspr=pk.kind==='hp'||pk.kind==='med2'?'venda':pk.kind==='coffee'?'termo':pk.kind==='ammo'?'municion':pk.kind==='money'?'dinero':pk.kind==='res'?({resina:'resina',log:'troncos',ladrillo:'ladrillo',yesca:'yesca',piedra:'piedra',manzana:'manzana',pera:'pera',naranja:'naranja',limon:'limon',mango:'mango',cereza:'cerezas',coco:'coco',platano:'platano',frutaLunar:'fruta_lunar'}[pk.id]||null):null;
-  if(_dspr){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(px,py+5,pk.id==='manzana'?7.5:10,3,0,0,6.3);X.fill();
-   /* La manzana ya caida al suelo la dibujo de 24x22 a 18x17 (un 25 %
-      menos de ancho), con su sombrita acorde; en el arbol y en el
-      inventario queda como siempre y la recogida no cambia. */
-   if(drawSpr55Fit(X,_dspr,px,py+7,pk.id==='log'?34:pk.id==='manzana'?18:24,pk.id==='log'?24:pk.id==='manzana'?17:22)){
+  if(pk.kind==='res'&&pk.id==='pluma'){/* plumas caidas: dos plumitas grises cruzadas con su sombra */
+   X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(px,py+6,12,3.4,0,0,6.3);X.fill();
+   for(const[ox,rot]of[[-4,-.7],[5,.55]]){X.save();X.translate(px+ox,py+1);X.rotate(rot);
+    const _fg=X.createLinearGradient(0,-11,0,9);_fg.addColorStop(0,'#d7dce4');_fg.addColorStop(1,'#8f97a5');
+    X.fillStyle=_fg;X.strokeStyle='#6d7582';X.lineWidth=.8;
+    X.beginPath();X.moveTo(0,-12);X.quadraticCurveTo(5,-4,3.4,6);X.quadraticCurveTo(1.6,10,0,11);
+    X.quadraticCurveTo(-1.6,10,-3.4,6);X.quadraticCurveTo(-5,-4,0,-12);X.closePath();X.fill();X.stroke();
+    X.strokeStyle='#7a828f';X.lineWidth=1;X.beginPath();X.moveTo(0,-11);X.lineTo(0,12);X.stroke();
+    X.lineWidth=.7;for(let i=0;i<5;i++){X.beginPath();X.moveTo(0,-8+i*3.6);X.lineTo(3.4,-10+i*3.6);X.moveTo(0,-8+i*3.6);X.lineTo(-3.4,-10+i*3.6);X.stroke()}
+    X.restore()}
+   if(hoverAt(px,py,22))hoverRing(px,py+3,15,6);return}
+  const _dspr=pk.kind==='hp'||pk.kind==='med2'?'venda':pk.kind==='coffee'?'termo':pk.kind==='ammo'?'municion':pk.kind==='money'?'dinero':pk.kind==='res'?({resina:'resina',log:'troncos',ladrillo:'ladrillo',yesca:'yesca',piedra:'piedra',telarana:'telarana',venenoArana:'venenoArana',carneSerpiente:'carneSerpiente',pielSerpiente:'pielSerpiente',carneRata:'carneRata',colaRata:'colaRata',carneEscorpion:'carneEscorpion',aguijon:'aguijon',antidoto:'antidoto',med:'venda',med2:'venda',manzana:'manzana',pera:'pera',naranja:'naranja',limon:'limon',mango:'mango',cereza:'cerezas',coco:'coco',platano:'platano',frutaLunar:'fruta_lunar'}[pk.id]||null):null;
+  if(_dspr){/* El aguijon caido lo dibujo muy pequeno, como la punta de
+     cola que es, y la telarana y la cola de rata con su icono propio:
+     ningun botin animal cae al cuadrado gris de mineral. */
+   const _pw=pk.kind==='ammo'?13:pk.id==='log'?34:pk.id==='aguijon'?14:(pk.id==='manzana'||pk.id==='naranja')?18:24; /* mis balas en el suelo mucho mas pequenas: 13 px, no 24 */
+   const _ph=pk.kind==='ammo'?12:pk.id==='log'?24:pk.id==='aguijon'?13:(pk.id==='manzana'||pk.id==='naranja')?17:22;
+   /* Botin de caja: lo dibujo como montoncito de tres sprites con
+      su sombra, no una sola pieza plana. Una bala sola entre la
+      hierba no se veia y la caja parecia vacia con solo la E; el
+      montoncito se lee de un vistazo y sigue siendo un solo botin
+      que se recoge con E. */
+   if(pk.crate){
+    X.fillStyle='rgba(0,0,0,.30)';X.beginPath();X.ellipse(px,py+6,17,4,0,0,6.3);X.fill();
+    const _sep=pk.kind==='ammo'?6:10;
+    const _ok=drawSpr55Fit(X,_dspr,px-_sep,py+5,_pw,_ph)
+     &&drawSpr55Fit(X,_dspr,px+_sep,py+4,_pw,_ph)
+     &&drawSpr55Fit(X,_dspr,px,py+9,_pw,_ph);
+    if(_ok){if(hoverAt(px,py,26))hoverRing(px,py+4,19,7);return}}
+   X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(px,py+5,pk.id==='aguijon'?5:(pk.id==='manzana'||pk.id==='naranja')?7.5:10,pk.id==='aguijon'?2:3,0,0,6.3);X.fill();
+   /* La manzana y la naranja ya caidas al suelo las dibujo de 24x22
+      a 18x17 (un 25 % menos de ancho), con su sombrita acorde; en el
+      arbol y en el inventario quedan como siempre y la recogida no
+      cambia. */
+   if(drawSpr55Fit(X,_dspr,px,py+7,_pw,_ph)){
     if(pk.id==='log'){X.save();X.font='700 8px Oswald,sans-serif';X.textAlign='center';X.fillStyle='#fff3d0';X.strokeStyle='rgba(26,13,5,.85)';X.lineWidth=3;X.strokeText('x'+(pk.n||1),px,py+16);X.fillText('x'+(pk.n||1),px,py+16);X.restore()}
     if(hoverAt(px,py,22))hoverRing(px,py+3,15,6);return}}
   if(pk.kind==='hp'||pk.kind==='med2'){R(px-5,py-5,10,10,'#f0f0f0');R(px-5,py-5,10,2,'#ffffff');R(px-5,py+3,10,2,'#b8b8b8');R(px-1,py-3,2,6,'#1e7a1e');R(px-3,py-1,6,2,'#1e7a1e');R(px-1,py-3,2,2,'#2a9a2a');if(pk.kind==='med2'){R(px-5,py-7,10,2,'#d9b13b')}}
@@ -2629,6 +2814,7 @@ if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: c
  if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;const fx=_mz?_mz.x-cx:P.x-cx+Math.cos(aim)*18,fy=_mz?_mz.y-cy:P.y-12-cy+Math.sin(aim)*18;disc(X,Math.round(fx),Math.round(fy),7,'rgba(255,243,176,.35)');Ln(fx-8,fy,fx+8,fy,'#fff3b0',2);Ln(fx,fy-8,fx,fy+8,'#fff3b0',2);Ln(fx-5,fy-5,fx+5,fy+5,'#ffe9a0',1);Ln(fx-5,fy+5,fx+5,fy-5,'#ffe9a0',1);R(Math.round(fx)-2,Math.round(fy)-2,4,4,'#ffffff');if(typeof WP!=='undefined'&&WP[P.wi]&&WP[P.wi].kind==='flame')drawFlameJet(fx,fy,aim)}
  /* Sombras de nubes: manchas suaves ancladas al mundo, a la deriva
     lenta (antes eran círculos duros pegados a la pantalla). */
+ if(typeof drawArmasFx==='function')drawArmasFx(cx,cy);
  const _dl=inTestZone?{dark:0,warm:0}:dayLight();/* zona de pruebas: siempre de día */
  if(!inCave&&!inTestZone&&_dl.dark<0.5){if(_pon)_t0=performance.now();const ct=Date.now()/1000;for(let i=0;i<6;i++){const wx=((i*1730+ct*7)%(MW*T+900))-450,wy=(i*2900+700)%(MH*T)+Math.sin(ct*.05+i*1.7)*70;const _sx=Math.round(wx-cx),_sy=Math.round(wy-cy);if(_sx+560<0||_sx>VW||_sy+280<0||_sy>VH)continue;X.drawImage(cloudShadowSpr,_sx,_sy,560,280)}if(_pon)_perf.sec.clouds=performance.now()-_t0;}
  /* Flecha al zombi más cercano fuera de pantalla (solo si quedan ≤3). */
@@ -2638,12 +2824,12 @@ if(typeof drawMeteorCraters==='function')drawMeteorCraters(cx,cy); /* cráter: c
    if(sx<0||sx>VW||sy<0||sy>VH){const ax=Math.max(24,Math.min(VW-24,sx)),ay=Math.max(24,Math.min(VH-24,sy)),a=Math.atan2(sy-ay,sx-ax);
     X.fillStyle='#ff2a2a';X.beginPath();X.moveTo(ax+Math.cos(a)*14,ay+Math.sin(a)*14);X.lineTo(ax+Math.cos(a+2.5)*10,ay+Math.sin(a+2.5)*10);X.lineTo(ax+Math.cos(a-2.5)*10,ay+Math.sin(a-2.5)*10);X.closePath();X.fill()}}}
  if(!inCave&&(weather==='rain'||rainFade>0)){X.fillStyle='rgba(50,60,80,'+(.15*rainFadeE())+')';X.fillRect(0,0,VW,VH)}else if(!inCave&&weather==='snow'){X.fillStyle='rgba(210,220,240,.10)';X.fillRect(0,0,VW,VH)}
- if(_pon)_t0=performance.now();const dl=_dl;let darkBase=Math.max(dl.dark,(!inCave&&(weather==='rain'||rainFade>0))?.3*rainFadeE():0);if(inCave)darkBase=Math.max(darkBase,(typeof inBunker!=='undefined'&&inBunker)?.60:.88);if(dl.warm>0&&weather!=='rain'){X.fillStyle='rgba(255,140,50,'+dl.warm+')';X.fillRect(0,0,VW,VH)}if(darkBase>0.02){const darkEff=darkBase*(flash>0?1-flash*.65:1);lc.clearRect(0,0,VW,VH);lc.fillStyle='rgba(8,6,18,'+darkEff+')';lc.fillRect(0,0,VW,VH);lc.globalCompositeOperation='destination-out';/* Con la linterna encendida dejo el circulo alrededor de mi cuerpo apenas perceptible: radio 44 tanto en superficie (antes 135) como en cueva (antes 95), con alfa .55/.60. Lo que ilumina de verdad es el haz direccional de abajo, que sale del reflector como siempre. Mi radio natural sin linterna y el de la antorcha no cambian. *//* Mi radio natural se achica entre mas oscura la noche: al anochecer
+ if(_pon)_t0=performance.now();const dl=_dl;let darkBase=Math.max(dl.dark,(!inCave&&(weather==='rain'||rainFade>0))?.3*rainFadeE():0);if(inCave)darkBase=Math.max(darkBase,(typeof inSotano!=='undefined'&&inSotano)?.97:(typeof inCabana!=='undefined'&&inCabana)?.45:(typeof inBunker!=='undefined'&&inBunker)?.60:.88);if(dl.warm>0&&weather!=='rain'){X.fillStyle='rgba(255,140,50,'+dl.warm+')';X.fillRect(0,0,VW,VH)}if(darkBase>0.02){const darkEff=darkBase*(flash>0?1-flash*.65:1);lc.clearRect(0,0,VW,VH);lc.fillStyle='rgba(8,6,18,'+darkEff+')';lc.fillRect(0,0,VW,VH);lc.globalCompositeOperation='destination-out';/* Con la linterna encendida dejo el circulo alrededor de mi cuerpo apenas perceptible: radio 44 tanto en superficie (antes 135) como en cueva (antes 95), con alfa .55/.60. Lo que ilumina de verdad es el haz direccional de abajo, que sale del reflector como siempre. Mi radio natural sin linterna y el de la antorcha no cambian. *//* Mi radio natural se achica entre mas oscura la noche: al anochecer
     (dark .18) veo a 98, a las 20:00 (dark .55) a 70, a las 22:00
     (dark .78) a 53 y en noche profunda (dark .92) a 42, solo mi
     entorno inmediato. La antorcha en mano da 128 siempre, asi que
     fabricarla vale la pena. En cueva mi base es 58. */
-   const _natR=inCave?58:Math.max(42,Math.round(112-76*darkBase));
+   const _natR=(typeof inSotano!=='undefined'&&inSotano)?34:inCave?58:Math.max(42,Math.round(112-76*darkBase));
    punchLight(lc,lx,ly,(P.lamp&&P.lampOn!==0)?44:_natR,(P.lamp&&P.lampOn!==0)?(inCave?0.60:0.55):(inCave?0.62:0.55));if(P.lamp&&P.lampOn!==0){const _lw=(_lampW&&performance.now()-_lampW.t<250)?_lampW:null,_bx=_lw?_lw.x:lx,_by=_lw?_lw.y:ly;lc.save();lc.translate(_bx,_by);lc.rotate(aim);const bg=lc.createLinearGradient(0,0,inCave?202:262,0);bg.addColorStop(0,'rgba(255,255,255,'+(inCave?.72:.62)+')'); /* haz reforzado apenas para que protagonice tras reducir el circulo (2026-12-16) */bg.addColorStop(1,'rgba(255,255,255,0)');lc.fillStyle=bg;lc.beginPath();lc.moveTo(0,0);lc.lineTo(inCave?202:262,inCave?-42:-52);lc.lineTo(inCave?202:262,inCave?42:52);lc.closePath();lc.fill();lc.restore()}if(P.fl>0){const _mz=(typeof _muzzleW!=='undefined'&&_muzzleW)?_muzzleW:null;punchLight(lc,_mz?_mz.x-cx:lx+Math.cos(aim)*18,_mz?_mz.y-cy:ly+Math.sin(aim)*18,90,0.8)}
 if(torchIsLit()&&((hotbar[0]&&hotbar[0].id==='antorcha')||(hotbar[1]&&hotbar[1].id==='antorcha'))){const _tw=(_torchW&&performance.now()-_torchW.t<250)?_torchW:null;punchLight(lc,_tw?_tw.x:lx,_tw?_tw.y:ly,128+Math.sin(Date.now()/100)*6,.86)}
 if(P.mecheroOn&&((hotbar[0]&&hotbar[0].id==='mechero')||(hotbar[1]&&hotbar[1].id==='mechero')))punchLight(lc,lx,ly,58+Math.sin(Date.now()/90)*4,.8);
@@ -2686,8 +2872,10 @@ if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(
     cruz. Con mando se conserva su mira.
     OJO: son dos ramas independientes, no un if/else: si se apaga la de
     teclado con un else, se encendería la de mando por accidente. */
- if(dev==='kb'){if(!_torchPreviewOn){R(mx-5,my,4,1,'#fff');R(mx+2,my,4,1,'#fff');R(mx,my-5,1,4,'#fff');R(mx,my+2,1,4,'#fff')}}
- else{const rx=lx+Math.cos(aim)*60,ry=ly+Math.sin(aim)*60;R(rx-3,ry,7,1,'#fff');R(rx,ry-3,1,7,'#fff')}
+ /* Mi crucecita es mi cursor libre: con mouse va donde esta el mouse
+    y con mando donde lo llevo con el stick derecho, por toda la
+    pantalla. Ya no queda atada a un radio alrededor de mi personaje. */
+ if(!(typeof PD!=='undefined'&&PD.connected&&dev==='pad')&&!_torchPreviewOn){R(mx-5,my,4,1,'#fff');R(mx+2,my,4,1,'#fff');R(mx,my-5,1,4,'#fff');R(mx,my+2,1,4,'#fff')}
  /* HUD (Fase F): escribir solo cuando el valor cambia; los iconos de canvas
     solo se redibujan cuando cambia el arma o el tipo. Mismos valores que antes. */
  _barW(_elHp,P.hp);_barW(_elSt,P.st);_hudH('hungerRow',gameMode!=='supervivencia');_hudH('radRow',gameMode!=='supervivencia');if(gameMode==='supervivencia'){_barW(_elHg,Math.max(0,Math.min(100,P.hunger===undefined?100:P.hunger)));
@@ -2697,7 +2885,7 @@ if(typeof placedTorches!=='undefined')for(const pt of placedTorches){if(inCave?(
  if(_exp){_hudT('wammoMag','x'+invCount(_exp));_hudT('wammoRes','');_wammoDisp('none')}
  else if(P.wi===4){_hudT('wammoMag','');_hudT('wammoRes','');_wammoDisp('none')}
  else if(P.rl>0){_hudT('wammoMag','RECARGANDO…');_hudT('wammoRes','');_wammoDisp('none')}
- else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',''+resOf(P.wi));_wammoDisp('')}
+ else{_hudT('wammoMag',P.ammo+'/'+effMag(P.wi));_hudT('wammoRes',P._ammoInf?'∞':''+resOf(P.wi));_wammoDisp('')}
  _hudH('streak',gameMode==='supervivencia'||streak<3);_hudT('streak','RACHA x'+streak);
  _hudT('clockDay',gameMode==='supervivencia'?'Día: '+survDay:'Oleada: '+wave);_hudT('mnT','$ '+money);_hudT('zcT','Zombis: '+((waveTotal-waveSpawned)+Z.length));_hudH('zc',gameMode==='supervivencia');_hudH('kl',gameMode==='supervivencia');_hudH('mn',gameMode==='supervivencia');
  _hudH('hotbar',st!=='play'&&st!=='inventory');if(st!=='play'&&st!=='inventory')_hudH('hbTip',true);
@@ -2724,6 +2912,32 @@ let _mmRefFlashUntil=0; /* confirmación visual breve al ponerla en zona aún no
 function mmMarkExplored(px,py){if(inCave||(typeof inBunker!=='undefined'&&inBunker)||(typeof inTestZone!=='undefined'&&inTestZone))return;for(let j=-15;j<=15;j+=5)for(let i=-15;i<=15;i+=5){if(i*i+j*j<=225)mmExplored.add(Math.floor((px+i)/5)+','+Math.floor((py+j)/5))}}
 function mmIsExplored(tx,ty,px,py){return Math.hypot(tx-px,ty-py)<=15||mmExplored.has(Math.floor(tx/5)+','+Math.floor(ty/5))}
 const MM_RADII=[18,36,72];
+/* Mi desierto en mis mapas va en arena beige suave, con ovalos
+   anchos de sombra muy suave y apenas unos puntitos minimos,
+   como mi referencia. Solo pinto mi mapa grande y mi minimapa;
+   mi terreno de juego no se toca. */
+function desertMapColor(tx,ty){
+ /* Rejilla amplia de ovalos: cada centro se corre un poco con mi
+    semilla fija para que no queden en filas perfectas. */
+ const cw=34,ch=17,gx=Math.floor(tx/cw),gy=Math.floor(ty/ch);
+ let f=0;
+ for(let j=gy-1;j<=gy+1;j++)for(let i=gx-1;i<=gx+1;i++){
+  const cx=(i+.5+(hs(i,j,913)-.5)*.55)*cw;
+  const cy=(j+.5+(hs(i,j,914)-.5)*.55)*ch;
+  const rx=11+hs(i,j,915)*7,ry=4.2+hs(i,j,916)*2.3;
+  const d=((tx-cx)/rx)*((tx-cx)/rx)+((ty-cy)/ry)*((ty-cy)/ry);
+  if(d<1){const k=1-d;f=Math.max(f,k*k*(3-2*k))}
+ }
+ const base=[223,189,130],sombra=[207,169,111];
+ let r=base[0]+(sombra[0]-base[0])*f*.72;
+ let g=base[1]+(sombra[1]-base[1])*f*.72;
+ let bl=base[2]+(sombra[2]-base[2])*f*.72;
+ /* Puntitos minimos y muy escasos, claros u oscuros, sin lunares. */
+ const p=hs(tx,ty,917);
+ if(p<.0035){r-=18;g-=15;bl-=10}
+ else if(p>.9965){r+=17;g+=15;bl+=10}
+ return 'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(bl)+')';
+}
 function mmTileColor(tx,ty){
  /* Fuera del mapa es mar (antes el índice BM se salía y podía salir
     hierba en la esquina del minimapa). */
@@ -2735,6 +2949,8 @@ function mmTileColor(tx,ty){
   return 'rgb('+Math.round(A[0]+(B[0]-A[0])*f)+','+Math.round(A[1]+(B[1]-A[1])*f)+','+Math.round(A[2]+(B[2]-A[2])*f)+')'};
  if(typeof inBunker!=='undefined'&&inBunker){return({111:'#8a8f88',112:'#2c2f33',113:'#ffcf3f',114:'#d9c9a0',115:'#c89858',116:'#5a6a4a',117:'#ffd75e',118:'#7ae08a',119:'#ff8c1a',120:'#efe0bd',125:'#ffe98a',126:'#d9b13b'})[t]||'#1c120a'}
  if(inCave){if(t===99)return'#d9a441';if(t===82)return'#6b5a43';return'#1c120a'}
+ if(t===141)return'#6e3a2c'; /* techo de tejas viejas de mi cabana */
+ if(t===142)return'#4a341e'; /* su puerta, en el borde sur */
  if(t===109)return'#565b61';if(t===110)return'#efe0bd';if(t===122)return'#8a8174';if(t===121)return'#9aa0a8';if(t===123)return'#ffd166';if(t===124)return'#7ae08a';
  /* Mar con degradado por profundidad (campo firmado en 850): azul
     oscuro bonito lejos, turquesa somero junto a la costa. */
@@ -2772,7 +2988,7 @@ function mmTileColor(tx,ty){
  if(t===129)return'#b8e83e';if(t===127)return'#a8904a';if(t===128)return'#85683c';
  if(t===130)return'#8a7f72';if(t===131)return'#655c50';
  if(t===20)return'#eec987'; /* arena de playa del terreno */
- if(t===32)return typeof drySoilColAt==='function'?drySoilColAt(tx*T+16,ty*T+16,'sand'):'#e0bd72';
+ if(t===32)return (typeof enPlayaProfunda==='function'&&enPlayaProfunda(tx,ty))?'#eec987':desertMapColor(tx,ty); /* 32 colado en playa profunda: color de playa; en mi desierto, beige suave con ovalos en mis mapas */
  if(t===1||t===13||t===58||t===59||t===60)return'#6b5a42'; /* sendero/tierra reales */
  /* Ciudad con su color real (antes caía a hierba de pradera). */
  if(t===11||t===14||t===15||t===56||t===57||t===61||t===62||t===63)return'#3a3a3e';
@@ -2788,7 +3004,7 @@ function mmTileColor(tx,ty){
  if(bm===6)return typeof drySoilColAt==='function'?drySoilColAt(tx*T+16,ty*T+16,'dirt'):'#6b5a42';
  const h=hs(tx,ty,777);
  if(bm===3)return h<.33?'#2cb564':h<.66?'#23a357':'#38c474';
- if(bm===1)return h<.33?'#e3c476':h<.66?'#d6b566':'#eed188';
+ if(bm===1)return desertMapColor(tx,ty);
  const verde=bm===4?(h<.33?'#357a4e':h<.66?'#2d6b44':'#3f8a5a')
                   :(h<.33?'#6cb84a':h<.66?'#5fa642':'#7cc456');
  /* Tierrita de pradera y bosque tal cual la pinto en el terreno:
@@ -2798,6 +3014,22 @@ function mmTileColor(tx,ty){
   if(f>0)return _mix(verde,'#8a6a42',Math.min(.88,f*.88));
  }
  return verde;
+}
+/* Mi cabana en los mapas se dibuja con su forma de verdad, no
+   con un icono: huella 12x9, techo de tejas con su cumbrera,
+   franja de pared de madera abajo y la puerta al sur. */
+function drawCabanaMapa(g,x,y,w,h){
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+1,y+h-1,w,2);
+ g.fillStyle='#6e3a2c';g.fillRect(x,y,w,h);
+ g.fillStyle='#8a4c38';g.fillRect(x,y,w,Math.max(1,h*.14));
+ if(h>=9){g.fillStyle='#4c281e';
+  for(let i=1;i<=3;i++)g.fillRect(x,y+h*.18*i,w,1)}
+ g.fillStyle='#4c281e';g.fillRect(x,y+h*.42,w,Math.max(1,h*.07));
+ g.fillStyle='#7a5a38';g.fillRect(x,y+h*.78,w,h*.22);
+ if(w>=14){g.fillStyle='#65482c';
+  for(let i=1;i<6;i++)g.fillRect(x+w*i/6,y+h*.78,1,h*.22)}
+ g.fillStyle='#2e1f10';g.fillRect(x+w*.42,y+h*.78,Math.max(2,w*.09),h*.22);
+ g.strokeStyle='#2a1a0c';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
 }
 function drawMinimap(){
  const wrap=$('mmWrap');if(!wrap)return;
@@ -2826,24 +3058,38 @@ function drawMinimap(){
   g.fillStyle='#f2e3c2';g.fillRect(sx-sr/2-1,sy-sr/2-1,sr+2,sr+2);
   g.fillStyle='#c026ff';g.fillRect(sx-sr/2,sy-sr/2,sr,sr);
  }
+ /* Mi cabana con su forma 12x9 sobre el terreno del minimapa. */
+ if(!inCave&&typeof armasState!=='undefined'&&armasState&&armasState.cabin){
+  const c=armasState.cabin,i=c.x-px,j=c.y-py;
+  if(i< R&&j< R&&i+12>-R&&j+9>-R)
+   drawCabanaMapa(g,(i+R)*cell,(j+R)*cell,12*cell,9*cell);
+ }
  /* Escaleras visibles como punto dorado; SOLO la de la mina garantizada
     (cave.guaranteed, regenerada desde la semilla al cargar) va en verde
     claro y un poco mas grande, para encontrarla de un vistazo. */
  let lad;
  if(typeof inBunker!=='undefined'&&inBunker){lad=[[[19,26],false],[[36,3],false]]}else if(inCave){lad=[];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const t=M[py+j]&&M[py+j][px+i];if(t===98||t===99)lad.push([[px+i,py+j],false])} /* TODAS las escaleras de mano dentro de cueva/mina en amarillo (2026-12-10); el verde claro es solo la garantizada en superficie */
   if(!lad.length)lad=[[caveLadderBase,false],[caveLadderBase2,false]]}
- else lad=CAVES.flatMap(c=>c.l2?[[c.l1,!!c.guaranteed],[c.l2,false]]:[[c.l1,!!c.guaranteed]]);
- for(const[L,guar]of lad){if(!L)continue;const i=L[0]-px,j=L[1]-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;
+ else lad=CAVES.flatMap(c=>{const _f=typeof esEscaleraLaberinto==='function';return c.l2?[[c.l1,!!c.guaranteed,_f&&esEscaleraLaberinto(c.l1[0],c.l1[1])],[c.l2,false,_f&&esEscaleraLaberinto(c.l2[0],c.l2[1])]]:[[c.l1,!!c.guaranteed,_f&&esEscaleraLaberinto(c.l1[0],c.l1[1])]]});
+ for(const[L,guar,turq]of lad){if(!L)continue;const i=L[0]-px,j=L[1]-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;
   const sx=Math.round((i+R)*cell),sy=Math.round((j+R)*cell);
-  if(guar){g.fillStyle='#2a4a14';g.fillRect(sx-3,sy-3,7,7);g.fillStyle='#8aff5e';g.fillRect(sx-2,sy-2,5,5)}
+  /* La del laberinto del lanzallamas va turquesa brillante y un
+     poquito mas grande que las demas, sin exagerar. */
+  if(turq){g.fillStyle='#063f3b';g.fillRect(sx-4,sy-4,8,8);g.fillStyle='#00e5d4';g.fillRect(sx-3,sy-3,6,6)}
+  else if(guar){g.fillStyle='#2a4a14';g.fillRect(sx-3,sy-3,7,7);g.fillStyle='#8aff5e';g.fillRect(sx-2,sy-2,5,5)}
   else{g.fillStyle='#ffd75e';g.fillRect(sx-1,sy-1,3,3)}}
  /* Búnker en superficie: marcador acero con borde crema en su centro. */
  if(!inCave&&typeof bunker!=='undefined'&&bunker){const i=bunker.x+5-px,j=bunker.y+3-py;if(Math.abs(i)<=R&&Math.abs(j)<=R){const sx=Math.round((i+R+.5)*cell),sy=Math.round((j+R+.5)*cell);g.fillStyle='#efe0bd';g.fillRect(sx-6,sy-6,12,12);g.fillStyle='#565b61';g.fillRect(sx-5,sy-5,10,10);g.fillStyle='#efe0bd';g.fillRect(sx-1,sy+1,3,4)}}
- /* Minas como punto naranja (solo en cueva). */
- if((inCave||inTestZone)&&typeof curMines!=='undefined'){g.fillStyle='#ff8c1a';for(const m of curMines){if(typeof mineResLeft==='function'&&mineResLeft(m).r<=0)continue;const i=Math.floor(m.x/T)-px,j=Math.floor(m.y/T)-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;g.beginPath();g.arc((i+R+.5)*cell,(j+R+.5)*cell,Math.max(2,cell*.45),0,7);g.fill()}}
- /* Colocables de la base (mesa/cama/lavabo) como punto claro. */
+ /* Minas como punto naranja con borde oscuro para que se lea sobre
+    cualquier suelo: en cueva las de curMines y en superficie las de
+    surfaceMines, de cualquier mineral. Si una mina se agota, su
+    punto desaparece hasta que respawnee. */
+ const _minasMapa=(inCave||inTestZone)?(typeof curMines!=='undefined'?curMines:[])
+  :((typeof inBunker!=='undefined'&&inBunker)?[]:(typeof surfaceMines!=='undefined'?surfaceMines:[]));
+ for(const m of _minasMapa){if(typeof mineResLeft==='function'&&mineResLeft(m).r<=0)continue;const i=Math.floor(m.x/T)-px,j=Math.floor(m.y/T)-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;const _sx=(i+R+.5)*cell,_sy=(j+R+.5)*cell,_sr=Math.max(2.2,cell*.5);g.fillStyle='#5a2c08';g.beginPath();g.arc(_sx,_sy,_sr+1,0,7);g.fill();g.fillStyle='#ff8c1a';g.beginPath();g.arc(_sx,_sy,_sr,0,7);g.fill()}
+ /* Colocables de la base (mesa/cama) como punto claro. */
  g.fillStyle='#e8d8b0';
- if(!inCave)for(const _arr of[(typeof placedWorkbenches!=='undefined'?placedWorkbenches:[]),(typeof placedBeds!=='undefined'?placedBeds:[]),(typeof placedLavabos!=='undefined'?placedLavabos:[]),(typeof placedFurnaces!=='undefined'?placedFurnaces:[]),(typeof placedKitchens!=='undefined'?placedKitchens:[])])
+ if(!inCave)for(const _arr of[(typeof placedWorkbenches!=='undefined'?placedWorkbenches:[]),(typeof placedBeds!=='undefined'?placedBeds:[]),(typeof placedFurnaces!=='undefined'?placedFurnaces:[]),(typeof placedKitchens!=='undefined'?placedKitchens:[])])
   for(const _o of _arr){const i=_o.tx-px,j=_o.ty-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;g.fillRect(Math.round((i+R)*cell),Math.round((j+R)*cell),Math.max(2,Math.ceil(cell)),Math.max(2,Math.ceil(cell)))}
  if(!inCave&&typeof placedStorage!=='undefined')for(const s of placedStorage){const i=s.tx-px,j=s.ty-py;if(Math.abs(i)>R||Math.abs(j)>R)continue;g.fillStyle=(typeof STORAGE_COLORS!=='undefined'&&STORAGE_COLORS[s.color])?STORAGE_COLORS[s.color].light:'#e8d8b0';g.fillRect(Math.round((i+R)*cell),Math.round((j+R)*cell),Math.max(2,Math.ceil(cell)),Math.max(2,Math.ceil(cell)))}
  /* Enemigos en tiempo real. */
@@ -2959,7 +3205,7 @@ function drawMinimap(){
    referencia respeta lo explorado). Las
    construcciones del jugador van encima con su color: muros, puertas
    y baldosas ya salen en el terreno; mesa, horno, caja, cofre,
-   bandera, fogata, cama, lavabo, antorchas y meteoritos se marcan.
+   bandera, fogata, cama, antorchas y meteoritos se marcan.
    Abrir el mapa PAUSA el juego de verdad (main.js no llama upd ni
    pad): zombis, reloj y hambre quedan congelados. La flechita del
    jugador apunta hacia donde mira su cabeza (aim), no hacia donde
@@ -2971,8 +3217,11 @@ function drawMinimap(){
    y SIEMPRE se abre con el zoom lo más alejado (zoom 1, isla entera),
    aunque antes se hubiera acercado. Leyenda: Tú (flechita del
    minimapa), Tu base solo si hay bandera colocada (con varias, el
-   color de la primera) y Cuevas (cuadrado amarillo). */
+   color de la primera), Cuevas (cuadrado amarillo) y Minas
+   (cuadrado naranja, solo las de superficie; los zombis no salen
+   en este mapa, solo en el minimapa). */
 let bigMapOpen=false,bigMapZoom=1,bigMapCX=0,bigMapCY=0,bigMapView=null;
+let _bigMapVista=null; /* ultima posicion y zoom vistos en esta partida */
 let _bigMapBase=null,_bigMapDrag=null,_bigMapBaseKey=null,_bigMapSafes=[];
 /* Mar del mapa grande en UN solo tono continuo:
    el azul de dentro y el de fuera (lo que sobra a los lados) son el
@@ -2984,7 +3233,7 @@ const BIGMAP_SEA='#1a5f9e'; /* azul vivo, uno solo dentro/fuera (2026-12-17) */
    calculado y un fillRect de 1x1. Ahora guardo la base en cache y
    solo la reconstruyo si el terreno cambio de verdad (huella de
    tiles + biomas + material de muros + pintura de pisos); las
-   marcas vivas (jugador, enemigos, banderas, construcciones) se
+   marcas vivas (jugador, minas, banderas, construcciones) se
    siguen dibujando en cada apertura. Y cuando toca construir,
    escribo los pixeles de una vez con ImageData y colores ya
    parseados, sin 722.500 cambios de fillStyle. Mismos colores. */
@@ -3061,8 +3310,9 @@ function drawBigMap(){
  bigMapView={scale:scale,scaleX:scaleX,scaleY:scaleY,stretch:stretch,dx:dx,dy:dy,W:W,H:H};
  g.drawImage(base,dx,dy,base.width*scaleX,base.height*scaleY);
  const X=tx=>dx+tx*scaleX,Y=ty=>dy+ty*scaleY;
- const mark=(tx,ty,w,h,col,inner)=>{
-  const mw=Math.max(w*scaleX,6*dpr),mh=Math.max(h*scaleY,6*dpr);
+ const mark=(tx,ty,w,h,col,inner,minPx)=>{
+  const _min=(minPx||6)*dpr;
+  const mw=Math.max(w*scaleX,_min),mh=Math.max(h*scaleY,_min);
   const cx=X(tx+w/2),cy=Y(ty+h/2);
   if(cx<-20||cy<-20||cx>W+20||cy>H+20)return;
   g.fillStyle='#2a1a0c';g.fillRect(cx-mw/2-1,cy-mh/2-1,mw+2,mh+2);
@@ -3071,29 +3321,45 @@ function drawBigMap(){
    g.fillRect(cx-iw/2,cy-ih/2,iw,ih)}};
  /* Escaleras y búnker, como en el minimapa. */
  if(typeof CAVES!=='undefined')for(const c of CAVES){
-  if(c.l1)mark(c.l1[0],c.l1[1],1,1,c.guaranteed?'#8aff5e':'#ffd75e');
-  if(c.l2)mark(c.l2[0],c.l2[1],1,1,'#ffd75e')}
+  const _turq1=typeof esEscaleraLaberinto==='function'&&esEscaleraLaberinto(c.l1[0],c.l1[1]);
+  if(c.l1)mark(c.l1[0],c.l1[1],1,1,_turq1?'#00e5d4':c.guaranteed?'#8aff5e':'#ffd75e',null,_turq1?8:6);
+  const _turq2=c.l2&&typeof esEscaleraLaberinto==='function'&&esEscaleraLaberinto(c.l2[0],c.l2[1]);
+  if(c.l2)mark(c.l2[0],c.l2[1],1,1,_turq2?'#00e5d4':'#ffd75e',null,_turq2?8:6)}
  if(typeof bunker!=='undefined'&&bunker)mark(bunker.x,bunker.y,11,7,'#565b61','#efe0bd');
+ /* Mi cabana con su forma 12x9; de lejos se agranda un poquito
+    para que se lea el techo sin volverse un icono. */
+ if(typeof armasState!=='undefined'&&armasState&&armasState.cabin){
+  const c=armasState.cabin;
+  let w=12*scaleX,h=9*scaleY;
+  const minW=20*dpr;
+  if(w<minW){h*=minW/w;w=minW}
+  drawCabanaMapa(g,X(c.x+6)-w/2,Y(c.y+4.5)-h/2,w,h);
+ }
  /* Cajas fuertes moradas de ruinas (tile 104), como en el minimapa:
     posiciones guardadas al construir la base, sin re-escanear los
     722.500 tiles en cada dibujo/zoom/arrastre. */
  for(let i=0;i<_bigMapSafes.length;i+=2)mark(_bigMapSafes[i],_bigMapSafes[i+1],1,1,'#c026ff')
+ /* Minas de superficie de cualquier mineral en naranja, igual que en
+    el minimapa; las de cueva no salen aqui porque este mapa es la
+    superficie. Si una mina se agota, su marca desaparece hasta que
+    respawnee. */
+ if(typeof surfaceMines!=='undefined')for(const m of surfaceMines){
+  if(typeof mineResLeft==='function'&&mineResLeft(m).r<=0)continue;
+  mark(m.tx,m.ty,1,1,'#ff8c1a','#ffd166')}
  /* Construcciones colocadas por el jugador. */
  const arr={placedWorkbenches:(typeof placedWorkbenches!=='undefined'?placedWorkbenches:[]),
   placedFurnaces:(typeof placedFurnaces!=='undefined'?placedFurnaces:[]),
   placedKitchens:(typeof placedKitchens!=='undefined'?placedKitchens:[]),
   placedBeds:(typeof placedBeds!=='undefined'?placedBeds:[]),
-  placedLavabos:(typeof placedLavabos!=='undefined'?placedLavabos:[]),
   placedStorage:(typeof placedStorage!=='undefined'?placedStorage:[]),
   placedCampfires:(typeof placedCampfires!=='undefined'?placedCampfires:[]),
   placedTorches:(typeof placedTorches!=='undefined'?placedTorches:[]),
   placedMeteors:(typeof placedMeteors!=='undefined'?placedMeteors:[]),
   placedFlags:(typeof placedFlags!=='undefined'?placedFlags:[])};
- for(const o of arr.placedWorkbenches)mark(o.tx,o.ty,2,1,'#e8d8b0','#8a5f30');
+ for(const o of arr.placedWorkbenches)mark(o.tx,o.ty,o.rot?1:2,o.rot?2:1,'#e8d8b0','#8a5f30');
  for(const o of arr.placedFurnaces)mark(o.tx,o.ty,2,1,'#565b61','#ff8c1a');
  for(const o of arr.placedKitchens)mark(o.tx,o.ty,2,1,'#e8d8b0','#c84a3a');
  for(const o of arr.placedBeds)mark(o.tx,o.ty,o.rot?1:2,o.rot?2:1,'#e8d8b0','#7aa85e');
- for(const o of arr.placedLavabos)mark(o.tx,o.ty,1,1,'#e8d8b0','#7ab8c4');
  for(const s of arr.placedStorage)
   mark(s.tx,s.ty,1,1,(typeof STORAGE_COLORS!=='undefined'&&STORAGE_COLORS[s.color])?STORAGE_COLORS[s.color].light:'#e8d8b0',
        s.kind==='cofre'?'#ffd166':null);
@@ -3107,11 +3373,8 @@ function drawBigMap(){
    g.fillStyle='#efe0bd';g.fillRect(cx-ss/2-2,cy-ss/2-2,ss+4,ss+4);
    g.fillStyle=cols[0];g.fillRect(cx-ss/2,cy-ss/2,ss,ss)}
   else mark(f.tx,f.ty,1,1,cols[0])}
- /* Enemigos congelados por la pausa, puntos rojos como el minimapa. */
- if(!inCave&&typeof Z!=='undefined'){g.fillStyle='#e02b20';
-  for(const z of Z){const cx=X(z.x/T),cy=Y(z.y/T);
-   if(cx<-10||cy<-10||cx>W+10||cy>H+10)continue;
-   g.beginPath();g.arc(cx,cy,Math.max(2.5*dpr,scaleY*.45),0,7);g.fill()}}
+ /* Los enemigos zombi no salen en el mapa grande: sus puntos rojos
+    viven solo en el minimapa, en tiempo real. */
  /* Banderita roja de referencia, solo si ya se pasó por esa zona. */
  if(mmRef&&!inCave&&mmRef.seen){
   const sx=X(mmRef.tx+.5),sy=Y(mmRef.ty+.5),u=dpr;
@@ -3127,21 +3390,34 @@ function drawBigMap(){
  g.fillStyle='#fff3d0';g.fill();g.strokeStyle='#4a2f14';g.lineWidth=1.6*u;g.stroke();
  g.restore();
 }
+/* Mi cartelito del mapa grande muestra los botones que estoy usando:
+   con mando conectado, los de Xbox; sin mando, teclado y mouse. */
+function updateBigMapHint(){const el=$('bigMapHint');if(!el)return;
+ const txt=(typeof PD!=='undefined'&&PD.connected)?'LT / RT: acercar o alejar<br>Stick izquierdo: mover<br>Stick derecho: cursor<br>A: CENTRAR \u00b7 B / R3: cerrar':'Ruedita: acercar<br>Arrastra: mover<br>CENTRAR: tu zona<br>M / ESC: cerrar';
+ if(el.innerHTML!==txt)el.innerHTML=txt}
 function openBigMap(){
  if(bigMapOpen||!P||st!=='play')return false;
  if(typeof anyOverlayOpen==='function'&&anyOverlayOpen())return false;
  if(typeof hideGameTooltips==='function')hideGameTooltips();
  ['mmRefQuit','mmBaseTip'].forEach(id=>{const el=$(id);if(el)el.style.display='none'});
  bigMapOpen=true;
- bigMapZoom=1; /* siempre lo más alejado al abrir, aunque antes se acercara */
  bigMapBuildBase(); /* base en cache; se reconstruye solo si el terreno cambio */
- bigMapCX=_bigMapBase.width/2-.5;bigMapCY=_bigMapBase.height/2-.5;
+ /* Regreso a la ultima posicion y zoom que deje vistos en esta
+    partida; la primera vez abro alejado y centrado como siempre. */
+ const _clave=(typeof mapSeed!=='undefined'?mapSeed:0)+':'+(typeof gameMode!=='undefined'?gameMode:'');
+ if(_bigMapVista&&_bigMapVista.clave===_clave){
+  bigMapZoom=_bigMapVista.zoom;bigMapCX=_bigMapVista.cx;bigMapCY=_bigMapVista.cy;
+ }else{
+  bigMapZoom=1;bigMapCX=_bigMapBase.width/2-.5;bigMapCY=_bigMapBase.height/2-.5;
+ }
  updateBigMapLegend(); /* Tu base solo con bandera; color de la primera */
+ updateBigMapHint();
  const el=$('bigMap');if(el)el.hidden=false;
  if(typeof playAU==='function')playAU('mapaAbrir',.9); /* pergamino real */
  drawBigMap();return true}
 function closeBigMap(){
  if(!bigMapOpen)return false;
+ _bigMapVista={clave:(typeof mapSeed!=='undefined'?mapSeed:0)+':'+(typeof gameMode!=='undefined'?gameMode:''),zoom:bigMapZoom,cx:bigMapCX,cy:bigMapCY}; /* guardo donde deje la vista */
  bigMapOpen=false;_bigMapDrag=null;
  const el=$('bigMap');if(el)el.hidden=true;
  const w=$('wrap');if(w)w.focus();return true}

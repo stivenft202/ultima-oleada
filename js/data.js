@@ -11,7 +11,7 @@ const ZT=[{hp:60,sp:[30,46],dmg:12,r:9,m:10},{hp:35,sp:[95,120],dmg:22,r:8,m:20}
    pierce=cuántos zombis extra perfora la bala (rifle). */
 const WP=[{n:'PISTOLA',dmg:34,mag:12,spd:560,rate:.55,spread:.05,pel:1,rel:1.1,res:48,ammo:'balasPistola',hands:1,snd:'pistolShot'},{n:'ESCOPETA',dmg:55,mag:6,spd:520,rate:.7,spread:0,pel:2,rel:1.4,res:12,price:150,ammo:'cartuchosEscopeta',hands:2,snd:'shotgunShot'},{n:'SUBFUSIL',dmg:18,mag:30,spd:600,rate:.09,spread:.08,pel:1,rel:1.2,res:60,price:200,ammo:'balasSubfusil',hands:2,snd:'subShot'},{n:'RIFLE',dmg:70,mag:8,spd:800,rate:.9,spread:.02,pel:1,rel:1.5,res:16,price:250,pierce:2,ammo:'balasRifle',hands:2,snd:'rifleShot'} /* disparo del rifle = rifle-shot.ogg, su sonido propio (2026-12-12; la recarga sí sigue siendo la de la escopeta) */,{n:'PUÑO',dmg:7,mag:0,spd:0,rate:.42,spread:0,pel:0,rel:0,res:0,hands:0},{n:'REVÓLVER',dmg:45,mag:6,spd:620,rate:.6,spread:.04,pel:1,rel:1.3,res:24,ammo:'balasRevolver',hands:1,snd:'revolver_disparo'} /* el revólver lo llevo a una mano: la otra queda libre y el tooltip sale de aquí */,{n:'FUSIL DE CAZA',dmg:85,mag:5,spd:850,rate:1.1,spread:.02,pel:1,rel:1.6,res:15,pierce:1,ammo:'balasCaza',hands:2,snd:'fusil_caza_disparo'},{n:'AMETRALLADORA LIGERA',dmg:22,mag:60,spd:640,rate:.08,spread:.1,pel:1,rel:2,res:120,ammo:'balasLMG',hands:2,snd:'ametralladora_disparo'},{n:'PISTOLA DE BENGALAS',dmg:25,mag:1,spd:420,rate:1,spread:.03,pel:1,rel:1.2,res:6,ammo:'bengala',hands:2,ignite:1,snd:'bengala_disparo'},{n:'ESCOPETA RECORTADA',dmg:42,mag:2,spd:480,rate:.8,spread:.12,pel:3,rel:1.5,res:8,ammo:'cartuchosRecortada',hands:2,snd:'escopeta_recortada_disparo'},{n:'LANZALLAMAS',dmg:12,mag:100,spd:0,rate:.12,spread:0,pel:1,rel:2,res:100,ammo:'combustible',hands:2,kind:'flame',snd:'flame'},{n:'LANZACOHETES',dmg:300,mag:1,spd:380,rate:1.8,spread:.02,pel:1,rel:3,res:4,ammo:'cohete',hands:2,boom:150,snd:'rocket'},{n:'BALLESTA',dmg:60,mag:5,spd:700,rate:1,spread:.01,pel:1,rel:1.4,res:20,pierce:1,ammo:'flechas',hands:2,snd:'ballesta_disparo'}];
 /* En supervivencia la reserva de cada arma es su munición en el inventario. */
-function resOf(wi){if(!WP[wi]||!WP[wi].ammo)return 0;return gameMode==='supervivencia'?invCount(WP[wi].ammo):P.res[wi]}
+function resOf(wi){if(!WP[wi]||!WP[wi].ammo)return 0;if(P&&P._ammoInf)return Infinity;return gameMode==='supervivencia'?invCount(WP[wi].ammo):P.res[wi]}
 const WICON=['pistol','esc','smg','rif','fist','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta'];
 /* Arma -> su munición (loot de caja fuerte: siempre arma + su munición). */
 const WEAPON_AMMO={pistol:'balasPistola',esc:'cartuchosEscopeta',smg:'balasSubfusil',rif:'balasRifle',revolver:'balasRevolver',fusilCaza:'balasCaza',ametralladora:'balasLMG',bengalas:'bengala',recortada:'cartuchosRecortada',lanzallamas:'combustible',lanzacohetes:'cohete',ballesta:'flechas'};
@@ -40,7 +40,10 @@ function loadVolPrefs(){try{if(typeof localStorage!=='undefined'){const s=localS
    a un subterráneo, al salir al menú o al morir (y con mute/volumen 0). */
 function rainShouldSound(){if(typeof sleepMute!=='undefined'&&sleepMute)return false;if(typeof weather==='undefined'||(weather!=='rain'&&!(typeof rainFade!=='undefined'&&rainFade>0.02)))return false;if(typeof inCave!=='undefined'&&inCave)return false;if(mute||volAmb<=0)return false;if(typeof st!=='undefined'&&(st==='menu'||st==='dead'||st==='dying'))return false;if(typeof P!=='undefined'&&P&&(P.dead||P.dying))return false;return true}
 let rainAmb=null,rainFileBad=false,rainTryT=0;
-function setRainSound(){const should=rainShouldSound();const _rv=((typeof rainCatP==='function')?rainCatP().vol:1)*((typeof rainFadeE==='function')?rainFadeE():1);/* volumen al ritmo del fundido de la lluvia */const target=should?0.16*volAmb*_rv:0;/* volumen segun categoria: llovizna suave, tormenta mas fuerte sin saturar */
+/* Dentro de la habitacion de pruebas no toco el bucle de lluvia:
+   el ambiente que sonaba fuera sigue sonando dentro y al salir el
+   controlador retoma con el clima restaurado, sin duplicar nada. */
+function setRainSound(){if(typeof inTestZone!=='undefined'&&inTestZone)return;const should=rainShouldSound();const _rv=((typeof rainCatP==='function')?rainCatP().vol:1)*((typeof rainFadeE==='function')?rainFadeE():1);/* volumen al ritmo del fundido de la lluvia */const target=should?0.16*volAmb*_rv:0;/* volumen segun categoria: llovizna suave, tormenta mas fuerte sin saturar */
  /* Lluvia real Rain1 (audio/ambient): bucle con volumen de ambiente. Si el
     archivo no carga, se cae al ruido generado por WebAudio. */
  if(!rainFileBad&&typeof Audio!=='undefined'&&typeof RAIN_AMB!=='undefined'){try{if(!rainAmb){rainAmb=new Audio(RAIN_AMB);rainAmb.loop=true;rainAmb.preload='auto';rainAmb.onerror=()=>{rainFileBad=true}}rainAmb.volume=should?Math.min(1,.85*volAmb*_rv):0;if(should){if(rainAmb.paused&&Date.now()-rainTryT>600){rainTryT=Date.now();const p=rainAmb.play();if(p&&p.catch)p.catch(()=>{})}}else if(!rainAmb.paused)rainAmb.pause();if(rainG)rainG.gain.value=0;return}catch(e){rainFileBad=true}}
@@ -207,7 +210,7 @@ const CHEST_LOOT_TIERS=[
  ],
  [ /* raros */
   {id:'menaOro',n:2,w:12},{id:'obsidiana',n:1,w:9},{id:'picoHierro',n:1,w:9},{id:'hachaHierro',n:1,w:3},{id:'hachaAcero',n:1,w:1}, /* hachas raras en cofres (cajas de herramientas, 2026-12-13) */
-  {id:'picoPlata',n:1,w:7},{id:'lamp',n:1,w:7},{id:'balasRifle',n:6,w:6},{id:'revolver',n:1,w:4},{id:'machete',n:1,w:4},{id:'ballesta',n:1,w:3},{id:'fusilCaza',n:1,w:2},{id:'katana',n:1,w:2},{id:'balasLMG',n:20,w:4},{id:'cohete',n:2,w:2},{id:'flechas',n:20,w:3},{id:'trapo',n:1,w:5},{id:'diamante',n:1,w:3},{id:'dinero',n:100,w:9},
+  {id:'picoPlata',n:1,w:7},{id:'lamp',n:1,w:7},{id:'balasRifle',n:6,w:6},{id:'revolver',n:1,w:4},{id:'machete',n:1,w:4},{id:'ballesta',n:1,w:3},{id:'katana',n:1,w:2},{id:'balasLMG',n:20,w:4},{id:'cohete',n:2,w:2},{id:'flechas',n:20,w:3},{id:'trapo',n:1,w:5},{id:'diamante',n:1,w:3},{id:'cascoMilitar',n:1,w:3},{id:'dinero',n:100,w:9},
  ],
 ];
 const CHEST_TYPES={
@@ -216,7 +219,7 @@ const CHEST_TYPES={
 /* Contenido del cofre: 9 ranuras (3x3), cantidad totalmente aleatoria:
    a veces vacío (poco), a veces 2-3, a veces más. Una vez generado no se
    vuelve a llenar nunca. */
-function rollChestContents(chest){
+function rollChestContents(chest){if(typeof armasChestSlots==='function'){const _au=armasChestSlots(chest);if(_au)return _au}
  const size=(typeof curCave!=='undefined'&&curCave)?curCave.size:2;
  let tw=size>=4?[.48,.36,.16]:size===3?[.55,.33,.12]:[.62,.30,.08];
  if(chest&&chest.type>=2)tw=[tw[0]-.08,tw[1]+.02,tw[2]+.06];
@@ -392,15 +395,16 @@ try{
 }catch(e){}
 
 /* ---------- BOTÍN DE RUINAS (solo con E, 2026-12-09) ----------
-   Costal/bolsa/caneca: un solo tipo, directo con E + cartel crema.
-   Caja fuerte/maletín: mini inventario con armas Y munición, además
-   dinero, botiquines y granadas, en cantidades al azar. El estado
-   vacío persiste en ruinLoot (save.js): no hay rebotín al recargar. */
+   Costal/bolsa: un solo tipo, directo con E + cartel crema.
+   Caja fuerte/maletín/caneca de basura: mini inventario con varios
+   objetos; la caneca trae basura util y no desaparece al revisarla
+   ni al vaciarla. El estado persiste en ruinLoot (save.js): no hay
+   rebotín al recargar. */
 function ruinKey(i,j){return i+','+j}
-/* Solo botín directo (costal/bolsa/caneca): al recogerlo vuelve a
-   suelo de ruinas. Los contenedores (caja/maletín) NUNCA pasan por
+/* Solo botín directo (costal/bolsa): al recogerlo vuelve a suelo de
+   ruinas. Los contenedores (caja/maletín/caneca) NUNCA pasan por
    aquí: persisten en el mundo y se reabren aunque estén vacíos. */
-function ruinMarkEmpty(i,j){ruinLoot[ruinKey(i,j)]={empty:1};if(M[j]&&M[j][i]>=101&&M[j][i]<=103){M[j][i]=13;paintTile(i,j)}}
+function ruinMarkEmpty(i,j){ruinLoot[ruinKey(i,j)]={empty:1};if(M[j]&&M[j][i]>=101&&M[j][i]<=102){M[j][i]=13;paintTile(i,j)}}
 function ruinDirect(i,j,id,n,label){
  if(id==='dinero'){money+=n;itemFeed('money',n)}
  else{
@@ -411,13 +415,13 @@ function ruinDirect(i,j,id,n,label){
  showSign(label+' x'+n,i*T+16,j*T);
  ruinMarkEmpty(i,j);
 }
-function rollRuinContainer(kind){
+function rollRuinContainer(kind,i,j){
  const slots=Array(9).fill(null);let p=0;
  const put=(id,n)=>{if(p<9)slots[p++]={id:id,n:n}};
  const ri=(a,b)=>a+((Math.random()*(b-a+1))|0);
  /* [arma, su munición, peso por rareza, cantidad de munición]. Común 10,
     raro 6, super raro 3. Las de cuerpo a cuerpo no llevan munición. */
- const weapons=[['pistol','balasPistola',10,18],['esc','cartuchosEscopeta',6,10],['smg','balasSubfusil',6,24],['rif','balasRifle',3,10],['revolver','balasRevolver',10,12],['fusilCaza','balasCaza',6,8],['ametralladora','balasLMG',3,30],['recortada','cartuchosRecortada',6,6],['bengalas','bengala',6,4],['lanzallamas','combustible',3,60],['lanzacohetes','cohete',3,3],['ballesta','flechas',6,20],['machete',null,10,0],['bate',null,10,0],['cuchilloCaza',null,10,0],['hachaCombate',null,6,0],['katana',null,3,0]];
+ const weapons=[['pistol','balasPistola',10,18],['esc','cartuchosEscopeta',6,10],['smg','balasSubfusil',6,24],['rif','balasRifle',3,10],['revolver','balasRevolver',10,12],['recortada','cartuchosRecortada',6,6],['lanzacohetes','cohete',3,3],['ballesta','flechas',6,20],['machete',null,10,0],['bate',null,10,0],['cuchilloCaza',null,10,0],['hachaCombate',null,6,0],['katana',null,3,0]];
  let _tw=0;weapons.forEach(a=>_tw+=a[2]);let _r=Math.random()*_tw;const _we=weapons.find(a=>{ _r-=a[2];return _r<=0})||weapons[0];const w=_we[0],it=_we;
  if(kind==='caja'){
   put(w,1); /* arma */
@@ -431,6 +435,27 @@ function rollRuinContainer(kind){
   const _arP=diff==='FACIL'?.16:diff==='DIFICIL'?.07:.11; /* diff = dificultad; DIFF es la tabla */
   if(Math.random()<_arP)put('antiRads',1);
   if(Math.random()<.20)put('antidoto',1); /* antidoto en algunos contenedores: caja fuerte 20 % */
+  if(Math.random()<.35)put('botellaVacia',ri(1,2)); /* botella vacia en algunos contenedores */
+  if(Math.random()<.20)put('cascoMilitar',1); /* casco militar en algunas cajas fuertes */
+ }else if(kind==='caneca'){ /* caneca de basura: varios objetos pobres pero utiles, sin armas */
+  /* Mi contenido nace determinista por semilla+posicion: la misma
+     caneca nace igual en partida nueva con la misma semilla, y al
+     abrirla queda guardado en sus ranuras sin re-sortear. */
+  const rng=caveRng(((contentSeed^0xca9eca)^Math.imul((i||0)+1,374761393)^Math.imul((j||0)+1,668265263))>>>0);
+  const ciudad=(typeof BM!=='undefined'&&BM[(j||0)*MW+(i||0)]===2);
+  const tabla=[['trapo_sucio',1,1,ciudad?10:18],['piedra',2,4,ciudad?6:14],['paloMadera',1,2,12],['fibra',2,3,10],
+   ['carbon',1,2,ciudad?4:9],['yesca',1,2,8],['ladrillo',1,2,ciudad?3:7],['ceramica',1,1,6],
+   ['manzana',1,1,ciudad?10:6],['coffee',1,1,ciudad?10:5],['balasPistola',4,10,ciudad?12:8],['med',1,1,6],
+   ['granada',1,1,2],['med2',1,1,1],['botellaVacia',1,2,ciudad?16:12]];
+  if(gameMode!=='supervivencia')tabla.push(['dinero',5,20,ciudad?12:7]); /* en supervivencia tampoco da dinero */
+  const nPilas=(ciudad?3:2)+((rng()*(ciudad?3:3))|0); /* ruinas 2-4 pilas, ciudad 3-5 */
+  const pool=tabla.slice();
+  for(let q=0;q<nPilas&&pool.length;q++){
+   let tot=0;pool.forEach(a=>tot+=a[3]);let r=rng()*tot,idx=0;
+   while(idx<pool.length-1&&(r-=pool[idx][3])>0)idx++;
+   const o=pool.splice(idx,1)[0];
+   put(o[0],o[1]+((rng()*(o[2]-o[1]+1))|0));
+  }
  }else{ /* maletín: SIN armas (regla del Word: armas solo en cofres o cajas fuertes, 2026-12-11) */
   put('granada',ri(2,4));
   if(gameMode!=='supervivencia')put('dinero',ri(10,50)); /* ni el maletin */
@@ -441,6 +466,8 @@ function rollRuinContainer(kind){
   const _arP2=diff==='FACIL'?.12:diff==='DIFICIL'?.05:.08;
   if(Math.random()<_arP2)put('antiRads',1);
   if(Math.random()<.15)put('antidoto',1); /* y en maletines, 15 % */
+  if(Math.random()<.40)put('botellaVacia',ri(1,2));
+  if(Math.random()<.12)put('cascoMilitar',1); /* y en algun maletin */
  }
  /* barajar posiciones */
  for(let i=slots.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=slots[i];slots[i]=slots[j];slots[j]=t}
@@ -449,15 +476,20 @@ function rollRuinContainer(kind){
 function openRuinContainer(i,j,kind){
  if(miniInv||safeLockOpen)return;
  const k=ruinKey(i,j);
- if(!ruinLoot[k]||!Array.isArray(ruinLoot[k].slots))ruinLoot[k]={kind:kind,slots:rollRuinContainer(kind)};
- ruinLoot[k].kind=kind;delete ruinLoot[k].empty;
+ if(!ruinLoot[k]||!Array.isArray(ruinLoot[k].slots)){
+  /* Caneca ya saqueada en una partida vieja (cuando desaparecia):
+     reaparece vacia, sin rebotin. Lo mismo protege caja/maletin. */
+  if(ruinLoot[k]&&ruinLoot[k].empty)ruinLoot[k]={kind:kind,slots:Array(9).fill(null)};
+  else ruinLoot[k]={kind:kind,slots:rollRuinContainer(kind,i,j)};
+ }
+ ruinLoot[k].kind=kind;ruinLoot[k].tile=M[j][i];delete ruinLoot[k].empty;
  /* La caja fuerte no se abre sin más: primero la cerradura de
     rueditas. Una vez desbloqueada ya no vuelve a pedir la clave. */
  if(kind==='caja'&&!ruinLoot[k].unlocked){openSafeLock(i,j);return}
  P.useT=.5;P.useKind='chest';sPickup();
  /* Sin onChange de vaciado: el contenedor se queda en el mundo y
     se reabre con lo que tenga o aunque esté vacío (sin cartel). */
- openMiniInv(kind==='caja'?'CAJA FUERTE #'+safeId(i,j):'MALETIN',ruinLoot[k].slots,null);
+ openMiniInv(kind==='caja'?'CAJA FUERTE #'+safeId(i,j):kind==='caneca'?'CANECA':'MALETIN',ruinLoot[k].slots,null);
 }
 /* Clave de cada caja fuerte: 4 dígitos, aleatoria por caja pero
    determinista por semilla+posición (la nota del suelo siempre
@@ -552,12 +584,8 @@ const INTERACTABLES={
  99:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1]){exitCave(2);return}if(!caveLadderBase||px!==caveLadderBase[0]||py!==caveLadderBase[1])return;if(curCave&&curCave.guaranteed&&curFloor>1)ascendCave();else exitCave(1)}},
  101:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:2+((Math.random()*4)|0)};ruinDirect(i,j,'cemento',ruinLoot[k].n,'Cemento aglutinante')}},
  102:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:3+((Math.random()*4)|0)};ruinDirect(i,j,'ladrillo',ruinLoot[k].n,'Ladrillos')}},
- 103:{use(i,j){const k=ruinKey(i,j);
-   if(!ruinLoot[k]||!ruinLoot[k].id||(gameMode==='supervivencia'&&ruinLoot[k].id==='dinero')){let opts=[['dinero',5,25,'Dinero'],['med',1,1,'Botiquín'],['balasPistola',6,14,'Balas de pistola'],['piedra',2,4,'Piedra'],['granada',1,2,'Granada verde']];
-    if(gameMode==='supervivencia')opts=opts.filter(o=>o[0]!=='dinero'); /* la caneca tampoco da dinero en supervivencia */
-    const o=opts[(Math.random()*opts.length)|0];
-    ruinLoot[k]={id:o[0],n:o[1]+((Math.random()*(o[2]-o[1]+1))|0),label:o[3]}}
-   ruinDirect(i,j,ruinLoot[k].id,ruinLoot[k].n,ruinLoot[k].label)}},
+ 103:{use(i,j){openRuinContainer(i,j,'caneca')}},
+ 73:{use(i,j){openRuinContainer(i,j,'caneca')}},
  104:{use(i,j){openRuinContainer(i,j,'caja')}},
  105:{use(i,j){openRuinContainer(i,j,'maletin')}},
  106:{use(i,j){/* legado: contenedor vacío de partidas viejas; se abre vacío, sin cartel */
@@ -621,7 +649,7 @@ const INTERACTABLES={
     if(i===11&&j===8){put('smg',1);put('balasSubfusil',24)}
     else if(i===33&&j===2){put('dinamita',2);put('mechero',1)}
     else if(i===36&&j===24){put('med',1);put('granada',1);put('balasPistola',12)}
-    else{put('med',1);put('balasPistola',12);if(gameMode!=='supervivencia')put('dinero',30)}
+    else{put('med',1);put('balasPistola',12);put('cascoMilitar',1);if(gameMode!=='supervivencia')put('dinero',30)} /* caja militar del bunker con casco */
     bunkerState.loot[k]={slots:slots};
    }
    openMiniInv('CAJA MILITAR',bunkerState.loot[k].slots,null)}},
@@ -630,7 +658,7 @@ const INTERACTABLES={
 let fruitShake={},resinShake={};
 function dropFruits(tx,ty){const f=fruitOf(tx,ty);if(!f)return;const n=fruitDropCount(tx,ty);for(let i=0;i<n;i++)Pk.push({x:tx*T+16+rr(-14,14),y:ty*T+30+rr(-4,10),kind:'res',id:f,n:1});fruitHarvested[tx+','+ty]=respawnAt('fruta',f);delete fruitShake[tx+','+ty]}
 function dropResin(tx,ty){const n=resinOf(tx,ty);if(!n)return;Pk.push({x:tx*T+16+rr(-10,10),y:ty*T+34+rr(-2,8),kind:'res',id:'resina',n:n});resinHarvested[tx+','+ty]=respawnAt('fruta','resina');delete resinShake[tx+','+ty]}
-function shakeFruit(tx,ty,force){const k=tx+','+ty;let did=false;
+function shakeFruit(tx,ty,force){const k=tx+','+ty;let did=false;if(typeof serpienteArbolInteract==='function')serpienteArbolInteract(tx,ty);
  if(fruitReady(tx,ty)){let sh=fruitShake[k];if(!sh)sh=fruitShake[k]={n:0,need:4+Math.floor(Math.random()*3)};sh.n++;did=true;if(sh.n>=sh.need){dropFruits(tx,ty);sPickup()}}
  if(typeof resinReady==='function'&&resinReady(tx,ty)){let rs=resinShake[k];if(!rs)rs=resinShake[k]={n:0,need:4+Math.floor(Math.random()*3)};rs.n++;did=true;if(rs.n>=rs.need){dropResin(tx,ty);sPickup()}}
  if(typeof shakeExtra==='function'&&shakeExtra(tx,ty))did=true;
@@ -705,10 +733,13 @@ function tryMine(){
    siempre: puertas/trampillas del bunker (110/119/120/122) mandan
    sobre muebles pegados. Picar minerales sigue sin ser con E. */
 function interactTarget(){
- if(!P||P.dead)return null;
+ if(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)return null; /* con mi barril abierto no sale otra E */
+ if(typeof armarioWinOpen!=='undefined'&&armarioWinOpen)return null; /* con mi armario abierto tampoco */
+ if(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)return null; /* con mi mesa abierta tampoco */
+ if(!P||P.dead||P.caidoT>0||P.boaT>0)return null; /* caido o enroscado: sin E ni icono */
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
  let best=null,bs=1e9;
- const cand=(kind,score,x,y,act)=>{if(score<bs){bs=score;best={kind:kind,score:score,x:x,y:y,act:act}}};
+ const cand=(kind,score,x,y,act,sub)=>{if(score<bs){bs=score;best={kind:kind,score:score,x:x,y:y,act:act,sub:sub}}};
  if(typeof dyns!=='undefined')for(const d of dyns){
   if(d.lit||(typeof dynHere==='function'&&!dynHere(d)))continue;
   const dist=Math.hypot(P.x-d.x,P.y-d.y);
@@ -724,18 +755,15 @@ function interactTarget(){
   cand('tile',dist,i*T+16,j*T-((t===98||t===99)?34:4),()=>INTERACTABLES[t].use(i,j));
  }
  if(typeof placedInteractTarget==='function'){const pt=placedInteractTarget();
-  if(pt)cand('colocado',pt.dist,pt.x,pt.y,()=>tryPlacedInteract(pt));}
+  if(pt)cand('colocado',pt.dist,pt.x,pt.y,()=>tryPlacedInteract(pt),pt.kind);}
  if(typeof logPiles!=='undefined'&&!inCave)for(const lp of logPiles){
   const dist=Math.hypot(P.x-lp.x,P.y-lp.y);
   if(dist<44)cand('troncos',dist,lp.x,lp.y-6,()=>tryPickupLogs(lp));
  }
- if(!inCave&&typeof Pk!=='undefined')for(const pk of Pk){
-  if(pk.kind!=='res'||(pk.id!=='piedra'&&pk.id!=='resina'))continue;
+ if(typeof Pk!=='undefined')for(const pk of Pk){
+  /* Todo botin u objeto en el suelo: solo con E, nunca al pisarlo. */
   const dist=Math.hypot(P.x-pk.x,P.y-pk.y);
-  if(pk.id==='piedra'&&dist<44)cand('piedra',dist,pk.x,pk.y-10,()=>tryPickupStones(pk));
-  else if(pk.id==='resina'&&dist<48)cand('resinaSuelo',dist,pk.x,pk.y-10,()=>{
-   if(!invCanAdd('resina')){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44);return}
-   invAdd('resina',pk.n||1);itemFeed('resina',pk.n||1);Pk.splice(Pk.indexOf(pk),1);P.useT=.3;P.useKind='pick';sPickup('resina')});
+  if(dist<48)cand('botinSuelo',dist,pk.x,pk.y-10,()=>tryPickupGround(pk));
  }
  if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
   const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
@@ -743,12 +771,14 @@ function interactTarget(){
   const dist=Math.hypot(P.x-n.x,P.y-n.y);
   if(dist<48)cand('recoleccionCueva',dist,n.x,n.y-10,()=>tryCaveGather(n));
  }
+ if(typeof rioBotellaCandidates==='function')rioBotellaCandidates(cand);
+ if(typeof armasCandidates==='function')armasCandidates(cand);
  if(!inCave&&typeof ingredientesCandidates==='function')ingredientesCandidates(cand);
  if(!inCave&&typeof gatherNodes!=='undefined')for(const n of gatherNodes){
   const k=n.tx+','+n.ty;
   if(respawnGatherPending(k))continue;
   const dist=Math.hypot(P.x-n.x,P.y-n.y);
-  if(dist<46)cand('recoleccion',dist,n.x,n.y-10,()=>tryGatherNode(n));
+  if(dist<46)cand('recoleccion',dist,n.x,n.y-10,()=>tryGatherNode(n),n.kind); /* guardo el tipo para no duplicar mi E en el palo de madera */
  }
  for(let j=pty-1;j<=pty+1;j++)for(let i=ptx-1;i<=ptx+1;i++){
   if(!fruitReady(i,j)&&!(typeof resinReady==='function'&&resinReady(i,j))&&!(typeof treeExtraReady==='function'&&treeExtraReady(i,j)))continue;
@@ -791,6 +821,10 @@ function showSign(text,wx,wy,ms){
  if(signT)clearTimeout(signT);
  signT=setTimeout(()=>{el.classList.remove('show');signAnchor=null},(typeof ms==='number'&&ms>0)?ms:4200);
 }
+/* Oculto el cartelito del terreno de inmediato y cancelo su
+   temporizador: al abrir cualquier ventana o inventario no debe
+   quedar encima, y al cerrarla no reaparece solo. */
+function hideSign(){const el=$('sign');if(el)el.classList.remove('show');if(signT){clearTimeout(signT);signT=null}signAnchor=null}
 function updateSignPos(){
  const el=$('sign');if(!el||!signAnchor||!el.classList.contains('show'))return;
  el.style.left=((signAnchor[0]-camX)/VW*100)+'%';

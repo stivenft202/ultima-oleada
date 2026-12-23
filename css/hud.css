@@ -126,10 +126,10 @@ body.tone-sat #mmCv,body.tone-sat #bigMapCv,body.tone-sat #ccPortrait,body.tone-
    pone main.js cada frame proyectando el mundo a pantalla. */
 #helpIcon{position:absolute;left:0;top:0;z-index:18;pointer-events:none;transform:translate(-50%,calc(-100% - .15 * var(--u)))}
 #helpIcon[hidden]{display:none}
-/* Botoncito E animado: fondo pergamino crema del juego y letra cafe oscura, misma animacion y tamano. */
-#helpIconKey{display:flex;align-items:center;justify-content:center;min-width:calc(2.6 * var(--u));height:calc(2.6 * var(--u));padding:0 calc(.5 * var(--u));background:#efe0bd;border:calc(.22 * var(--u)) solid #6b4423;border-bottom-width:calc(.45 * var(--u));border-radius:calc(.45 * var(--u));color:#4a2f14;font-family:var(--font-pixel);font-size:calc(1.35 * var(--u));line-height:1;text-shadow:none;box-shadow:0 calc(.35 * var(--u)) calc(.7 * var(--u)) rgba(0,0,0,.55);animation:helpIconFloat 1.6s ease-in-out infinite}
+/* Mi unico boton E tambien en el aviso general: cafecito como el del barril, cuadrado crema, borde cafe, letra Oswald cafe y balanceo suave, sin la E negra anterior de fuente pixel. */
+#helpIconKey{display:flex;align-items:center;justify-content:center;min-width:calc(2.5 * var(--u));height:calc(2.5 * var(--u));padding:0 calc(.35 * var(--u));background:#efe0bd;border:calc(.31 * var(--u)) solid #6b4423;border-radius:0;color:#4a2f14;font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.4 * var(--u));line-height:1;text-shadow:none;box-shadow:none;animation:helpIconFloat 1.38s ease-in-out infinite}
 #helpIconKey canvas{width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));background:transparent}
-@keyframes helpIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(calc(-.45 * var(--u))) scale(1.05)}}
+@keyframes helpIconFloat{0%,100%{transform:translateY(calc(.25 * var(--u)))}50%{transform:translateY(calc(-.25 * var(--u)))}}
 
 /* Mapa grande (M): el boton ya no es el texto MAPA de abajo; es el
    gemelo circular del reloj (arriba). */

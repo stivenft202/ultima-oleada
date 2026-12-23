@@ -149,6 +149,28 @@ function crateLootSeeded(tile,rng){
  if(q<.90)return{kind:'coffee',n:1};
  return{kind:'res',id:'manzana',n:1+((rng()*2)|0)};
 }
+/* Reparto justo por zona: con pocas cajas por zona y partida (playa
+   9-13, ruinas 15-19 en normal) el azar puro dejaba semillas con la
+   mayoria vacias aunque mi probabilidad es 35 % en todas. Reasigno
+   solo el botin de las candidatas ya creadas con un patron parejo:
+   cualquier cantidad activa segun dificultad queda 35 % vacias
+   mas/menos una caja, en cada zona y cada semilla. Posiciones,
+   claves y cantidades no cambian: guardar/cargar sigue calzando. */
+function balanceCrateLoot(entries,rng){
+ const groups={};
+ for(const e of entries)(groups[e.zone]||(groups[e.zone]=[])).push(e);
+ for(const zone in groups){
+  const g=groups[zone],phase=rng();
+  const kinds=g.filter(e=>e.loot).map(e=>e.loot);
+  for(let i=kinds.length-1;i>0;i--){const j=(rng()*(i+1))|0;const t=kinds[i];kinds[i]=kinds[j];kinds[j]=t}
+  let ki=0;
+  g.forEach((e,i)=>{
+   if(Math.floor((i+1)*.35+phase)>Math.floor(i*.35+phase)){e.loot=null;return}
+   if(ki<kinds.length)e.loot=kinds[ki++];
+   else{let first=true;e.loot=crateLootSeeded(e.tile,()=>first?(first=false,.99):rng())}
+  });
+ }
+}
 function crateKeyAt(tx,ty){
  if(typeof inCave!=='undefined'&&inCave&&typeof curCave!=='undefined'&&curCave)
   return 'c:'+curCave.idx+':'+(curFloor||1)+':'+tx+','+ty;
@@ -263,9 +285,10 @@ function makeSurfaceCratePlan(){
  }
  shuffle(beachPool);
  takeSeparated(beachPool,4,'playa',beachCounts,beachCounts.FACIL*2,8);
+ balanceCrateLoot(CRATE_PLAN,rng);
  return CRATE_PLAN;
 }
-const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,94,95,96,97,108,127,128,129];
+const WALK_T=[0,1,6,7,11,12,13,16,20,32,38,41,44,48,49,50,54,55,58,59,60,80,82,88,89,94,95,96,97,108,127,128,129,132,135,140,144,147,152,153,155];
 /* --- TILES NUEVOS DE LA CIUDAD (v2026-11-23e) --- */
 /* 45 valla de madera, 46 valla de metal, 47 valla de ladrillo (sólidas);
    48 caminito de piedra, 49 baldosa de plaza, 50 baldosa agrietada
@@ -914,6 +937,13 @@ function streetOrient(tx,ty){
 /* Suelo que corresponde a cada tile de objeto: el objeto se asienta
    sobre el suelo DE SU BIOMA, nunca sobre hierba prestada. Devuelve
    'grass' | 'sand' | 'swamp' | 'concrete' | 'asphalt' | 'dirt'. */
+/* Playa profunda segun el campo firmado: lejos del frente de bioma
+   el suelo restaurado es playa 20, nunca arena de desierto 32 ni
+   pantano 41 sueltos junto al agua (una palmera quitada por caer en
+   la forma suave del agua dejaba ese cuadrado amarillo colado). */
+function enPlayaProfunda(tx,ty){return MAPN>600&&coastField&&coastSandField&&coastField[ty*MW+tx]<coastSandField[ty*MW+tx]-1.5}
+function sueloRestaurado(x,y){if(enPlayaProfunda(x,y))return 20;
+ const soil=groundSoil(x,y);return soil==='sand'?32:soil==='swamp'?41:0}
 function groundSoil(tx,ty){
  const t=M[ty][tx];
  /* Ruinas manda: todo objeto en el bioma RUINAS (BM 6) o propio de
@@ -1270,24 +1300,27 @@ function genRuins(extraCx,extraCy){
    tipo y desbloqueo, y se puede reabrir siempre. Compatibilidad:
    partidas viejas con {empty:1} cargan con el contenedor presente,
    vacío y (si era caja) ya desbloqueado, sin rebotín.
-   Botín directo (101-103) ya recogido: vuelve a suelo de ruinas. */
+   Botín directo (101-102) ya recogido: vuelve a suelo de ruinas.
+   Caneca (103 ruinas / 73 ciudad): contenedor, nunca desaparece. */
 function applyRuinLootState(){
  for(const k in ruinLoot){
   const st=ruinLoot[k];if(!st)continue;
   const p=k.split(','),x=+p[0],y=+p[1];
   const t=M[y]&&M[y][x];
-  if(t===104||t===105){
-   st.kind=t===104?'caja':'maletin';
+  if(t===104||t===105||t===103||t===73){
+   st.kind=t===104?'caja':t===105?'maletin':'caneca';st.tile=t;
    if(!Array.isArray(st.slots))st.slots=Array(9).fill(null);
    if(st.empty&&t===104)st.unlocked=1; /* caja vieja ya vaciada: no vuelve a pedir clave */
    delete st.empty;
-  }else if(Array.isArray(st.slots)&&(st.kind==='caja'||st.kind==='maletin')){
+  }else if((Array.isArray(st.slots)||st.empty)&&(st.kind==='caja'||st.kind==='maletin'||st.kind==='caneca')){
    /* Partida vieja: si la regeneracion movio el contenedor (p. ej. la
       tercera caja de antes), se restaura en su sitio con su botin:
-      nunca se borra lo del jugador. */
-   M[y][x]=st.kind==='caja'?104:105;paintTile(x,y);
+      nunca se borra lo del jugador. La caneca ya saqueada cuando
+      desaparecia reaparece vacia en su tile (103 ruinas / 73 ciudad). */
+   if(!Array.isArray(st.slots))st.slots=Array(9).fill(null);
+   M[y][x]=st.kind==='caja'?104:st.kind==='maletin'?105:(st.tile===73?73:103);paintTile(x,y);
    if(st.empty&&st.kind==='caja')st.unlocked=1;delete st.empty;
-  }else if((t>=101&&t<=103)&&st.empty){
+  }else if((t>=101&&t<=102)&&st.empty){
    M[y][x]=13;paintTile(x,y);
   }
  }
@@ -1499,7 +1532,7 @@ function cleanLooseGround(keepBM){
       if(!nfSame){
        let best='grass',bv=-1;
        for(const k in tally)if(tally[k]>bv){bv=tally[k];best=k}
-       row[x]=best==='sand'?32:best==='swamp'?41:best==='rad'?128:best==='dirt'?13:0;
+       row[x]=enPlayaProfunda(x,y)?20:best==='sand'?32:best==='swamp'?41:best==='rad'?128:best==='dirt'?13:0;
        if(best==='grass'&&!keepBM)BM[y*MW+x]=0;
        changed++}
      }
@@ -1598,7 +1631,11 @@ function _cloneMapState(){
   seaShells:seaShells,seaStars:seaStars,seaPrints:seaPrints,grassBlobs:grassBlobs,
   CAVES:cl(CAVES),pilotLadder:cl(pilotLadder),pilotLadder2:cl(pilotLadder2),
   pilotSpawn:cl(pilotSpawn),caveEntrance:cl(caveEntrance),caveEntrance2:cl(caveEntrance2),
-  bunker:cl(bunker)
+  bunker:cl(bunker),
+  /* Mis armas unicas viajan con la foto del mapa: sin esto, al
+     reusar un mapa guardado la cabana quedaba con el sitio de
+     la partida anterior aunque el terreno fuera el de esta. */
+  armasState:cl(typeof armasState!=='undefined'?armasState:null)
  };
 }
 function _restoreMapState(s){
@@ -1632,6 +1669,9 @@ function _restoreMapState(s){
  caveLadderBase=null;caveLadderBase2=null;caveStart=null;caveStart2=null;
  caveZombieSpots=[];caveCache={};curCave=null;curCaveRiver=null;caveState={};
  bunker=cl(s.bunker);inBunker=false;bunkerState=bunkerFreshState();
+ if(typeof armasState!=='undefined'){armasState=cl(s.armasState||null);
+  if(typeof inCabana!=='undefined')inCabana=false;
+  if(typeof inSotano!=='undefined')inSotano=false}
  inCave=false;chunkCache.clear();
 }
 function _mapCacheStore(key){
@@ -2973,7 +3013,15 @@ function _buildMapContenido(){
  const sandSpots=[],grassSpots2=[];
  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(M[y][x]===20)sandSpots.push([x,y]);else if(M[y][x]===0)grassSpots2.push([x,y])}
  const amb=worldProfile.ambient;
- for(let i=0;i<amb.crabs&&sandSpots.length;i++){const s=sandSpots[(rnd()*sandSpots.length)|0];crabs.push({x:s[0]*T+16,y:s[1]*T+16,sp:.5+rnd(),ph:rnd()*6.28})}
+ const desertSpots=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(BM[y*MW+x]===1&&(M[y][x]===32||M[y][x]===13))desertSpots.push([x,y]);
+ for(let i=0;i<amb.crabs&&sandSpots.length;i++){const s=sandSpots[(rnd()*sandSpots.length)|0];crabs.push({x:s[0]*T+16,y:s[1]*T+16,sp:.5+rnd(),ph:rnd()*6.28,zona:'playa'})}
+ /* Cangrejos tambien en el desierto: varios, repartidos por semilla
+    y separados entre si para que se vean al cruzarlo. */
+ let crabDes=0,crabGuard=0;
+ while(crabDes<14&&desertSpots.length&&crabGuard++<4000){const s=desertSpots[(rnd()*desertSpots.length)|0];
+  const cx2=s[0]*T+16,cy2=s[1]*T+16;
+  if(crabs.some(c=>c.zona==='desierto'&&Math.hypot(c.x-cx2,c.y-cy2)<9*T))continue;
+  crabs.push({x:cx2,y:cy2,sp:.5+rnd(),ph:rnd()*6.28,zona:'desierto'});crabDes++}
  for(let i=0;i<amb.fish;i++){let fx,fy;
   if(MAPN>600&&coastPts.length){const q=coastPts[(rnd()*coastPts.length)|0],d=20+rnd()*60;fx=q[0]+q[2]*d;fy=q[1]+q[3]*d}
   else{const a=rnd()*6.283185307,r=islandR(a)+15+rnd()*50;fx=islandCX+Math.cos(a)*r;fy=islandCY+Math.sin(a)*r}
@@ -3055,9 +3103,9 @@ function _buildMapContenido(){
      manglar, bambú ni platanera), en todos los biomas menos playa (2)
      y desierto (1). Abundantes sin abusar: ~1 de cada 3 árboles aptos
      intenta dejar un palo, con distancia mínima entre nodos. */
-  {const trees=[];for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=M[y][x];if(t!==22&&t!==23&&t!==42)continue;const b=BM[y*MW+x];if(b===1||b===2)continue;const sp=(typeof treeSpecies==='function')?treeSpecies(t,x,y):'';if(sp==='abedul'||sp==='bambu'||sp==='palmera'||sp==='datilera'||sp==='platano'||sp==='saguaro'||sp==='manglar')continue;trees.push([x,y])}
+  {const trees=[];for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=M[y][x];if(t!==22&&t!==23&&t!==42)continue;const b=BM[y*MW+x];if(b===1||b===2)continue;const sp=(typeof treeSpecies==='function')?treeSpecies(t,x,y):'';if(sp==='abedul'||sp==='bambu'||sp==='palmera'||sp==='datilera'||sp==='platano'||sp==='saguaro'||sp==='manglar')continue;trees.push([x,y,b])}
    for(let i=trees.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const tmp=trees[i];trees[i]=trees[j];trees[j]=tmp}
-   let placed=0;for(const [tx2,ty2] of trees){if(placed>=420)break;if(rnd()<0.62)continue;
+   let placed=0;for(const [tx2,ty2,tb] of trees){if(placed>=470)break;/* En mi pradera, bosque y jungla dejo un poquito mas de palos que en el resto, sin exagerar: esos arboles intentan mas seguido. */if(rnd()<(tb===0?0.55:tb===3?0.47:tb===4?0.58:0.62))continue;
     for(let tries=0;tries<8;tries++){const a=rnd()*6.283,d=2+rnd()*1.4;const nx=Math.round(tx2+Math.cos(a)*d),ny=Math.round(ty2+Math.sin(a)*d);
      if(nx<2||ny<2||nx>=MW-2||ny>=MH-2)continue;const dd=Math.hypot(nx-tx2,ny-ty2);if(dd<1.8||dd>3.4)continue;
      const b2=BM[ny*MW+nx];if(b2===1||b2===2)continue;if(!landOk(nx,ny)||M[ny][nx]===20||M[ny][nx]===32)continue;
@@ -3069,7 +3117,7 @@ function _buildMapFinal(){
     (río, arroyo, lago, pozas, mar) pueden morder la baldosa vecina; si el
     centro o la base del objeto cae en agua, vuelve a ser suelo. El faro y
     el naufragio (28/29) quedan fuera: viven en la costa a propósito. */
- {const OBJ_T=new Set([3,4,5,6,7,9,10,17,18,21,22,23,25,26,27,30,31,33,42]);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!OBJ_T.has(M[y][x]))continue;const cxp=x*T+16;if(typeof waterPx==='function'&&(waterPx(cxp,y*T+16)||waterPx(cxp,y*T+30)||waterPx(x*T+6,y*T+30)||waterPx(x*T+26,y*T+30))){const soil=groundSoil(x,y);M[y][x]=soil==='sand'?32:soil==='swamp'?41:0}}}
+ {const OBJ_T=new Set([3,4,5,6,7,9,10,17,18,21,22,23,25,26,27,30,31,33,42]);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!OBJ_T.has(M[y][x]))continue;const cxp=x*T+16;if(typeof waterPx==='function'&&(waterPx(cxp,y*T+16)||waterPx(cxp,y*T+30)||waterPx(x*T+6,y*T+30)||waterPx(x*T+26,y*T+30))){M[y][x]=sueloRestaurado(x,y)}}}
  /* Conectividad: todo el terreno debe ser alcanzable desde el spawn
     (sin bolsas aisladas donde se atasquen los zombis). Los árboles y
     cactus se cuentan como pasables (se rodea el tronco dentro del tile). */
@@ -3124,7 +3172,7 @@ function _buildMapFinal(){
       const u=M[j2]&&M[j2][i2];
       if(u===32||u===33||(u===13&&BM&&BM[y*MW+x]===1))s32++;else if(u===41||u===42)s41++;else if(u===44||u===36||u===35||u===48||u===49||u===50)s44++;
      }
-     M[ny][nx]=s32>=3?32:s41>=3?41:s44>=3?44:0;openedAny=true;openedThisPass.add(ny*MW+nx);return true;
+     M[ny][nx]=enPlayaProfunda(nx,ny)?20:s32>=3?32:s41>=3?41:s44>=3?44:0;openedAny=true;openedThisPass.add(ny*MW+nx);return true;
     }}
     return false;
    };
@@ -3139,7 +3187,7 @@ function _buildMapFinal(){
   if(!openedAny&&!rocked)break;
   flood();
  }
- {const OBJ_T2=new Set([3,4,5,6,7,9,10,17,18,21,22,23,25,26,27,30,31,33,42]);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!OBJ_T2.has(M[y][x]))continue;const cxp=x*T+16;if(typeof waterPx==='function'&&(waterPx(cxp,y*T+16)||waterPx(cxp,y*T+30)||waterPx(x*T+6,y*T+30)||waterPx(x*T+26,y*T+30))){const soil=groundSoil(x,y);M[y][x]=soil==='sand'?32:soil==='swamp'?41:0}}}
+ {const OBJ_T2=new Set([3,4,5,6,7,9,10,17,18,21,22,23,25,26,27,30,31,33,42]);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!OBJ_T2.has(M[y][x]))continue;const cxp=x*T+16;if(typeof waterPx==='function'&&(waterPx(cxp,y*T+16)||waterPx(cxp,y*T+30)||waterPx(x*T+6,y*T+30)||waterPx(x*T+26,y*T+30))){M[y][x]=sueloRestaurado(x,y)}}}
  /* Columnas y estatuas mínimas por mapa: se ponen DESPUÉS del reparador
     de bolsillos, porque este puede quitar alguna al abrir una ruina
     sellada. La estatua va en hierba junto a un muro; las columnas, en
@@ -3203,6 +3251,8 @@ function _buildMapFinal(){
   genRadZone();
  }
  genBunker(); /* búnker piloto al norte de la escalera verde (solo supervivencia) */
+ if(typeof genArmasUnicas==='function')genArmasUnicas(); /* mis armas unicas y sus sitios */
+ if(typeof genExcavacion==='function')genExcavacion(); /* mi cueva de excavacion, solo semilla 20261222 */
  landTiles=landTiles.filter(t=>WALK_T.includes(M[t[1]][t[0]]));
  /* Limpieza final de montoncitos: el terreno pudo cambiar después de
     sembrarlos (búnker, ruinas, conectividad); ninguno queda fuera de
@@ -3221,7 +3271,9 @@ function _buildMapFinal(){
     (limpiezas de búnker/conectividad dejaban hierba en banda de arena
     y el minimapa no coincidía con el terreno). */
  if(MAPN>600&&coastField)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-  const t=M[y][x];if(t!==0&&t!==20&&t!==19)continue;
+  const t=M[y][x];
+  if((t===32||t===33||t===41||t===127||t===128)&&enPlayaProfunda(x,y)){M[y][x]=20;continue}
+  if(t!==0&&t!==20&&t!==19)continue;
   const f=coastField[y*MW+x];
   M[y][x]=f<=0?19:(f<=coastSandField[y*MW+x]?20:0);
  }
@@ -3460,7 +3512,7 @@ function paintRiverSources(x0,y0,x1,y1){
  }
 }
 
-const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof meteorSolidAt==='function'&&meteorSolidAt(x,y))return true; /* roca del meteorito: nadie la pisa, se rodea */const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===127||t===128||t===129||t===111||t===114||t===118||t===119||t===122||t===124)return false;return t>=2};
+const sol=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof meteorSolidAt==='function'&&meteorSolidAt(x,y))return true;if(typeof armasCampSolid==='function'&&armasCampSolid(tx,ty))return true; /* roca del meteorito: nadie la pisa, se rodea */const t=M[ty][tx];if(t===3||t===21||t===22||t===23||t===30||t===31||t===33||t===42){const lx=x-tx*T,ly=y-ty*T;return lx>10&&lx<22&&ly>16&&ly<30}if(t===6||t===7||t===11||t===12||t===13||t===16||t===20||t===32||t===38||t===41||t===44||t===48||t===49||t===50||t===54||t===55||t===58||t===59||t===60||t===80||t===82||t===88||t===89||t===91||t===93||t===94||t===95||t===96||t===97||t===108||t===127||t===128||t===129||t===111||t===114||t===118||t===119||t===122||t===124||t===132||t===135||t===140||t===144||t===147||t===152||t===153||t===155)return false;return t>=2};
 /* ---------- MAPA POR TROZOS (chunks, v2026-11-23c) ---------- */
 /* El mapa ya NO se prerenderiza entero en dos lienzos gigantes (eso
    limitaba el tamaño por memoria y por el tope del lienzo del navegador,
@@ -3808,9 +3860,8 @@ function paintGrassCarpet(ox,oy){
  const _blk=(x,y)=>_blocked.add(x+y*MW);
  if(typeof placedCampfires!=='undefined')for(const c of placedCampfires)_blk(c.tx,c.ty);
  if(typeof placedBeds!=='undefined')for(const b of placedBeds)_blk(b.tx,b.ty);
- if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}
+ if(typeof placedWorkbenches!=='undefined')for(const w of placedWorkbenches){_blk(w.tx,w.ty);if(w.rot)_blk(w.tx,w.ty+1);else _blk(w.tx+1,w.ty)}
  if(typeof placedFurnaces!=='undefined')for(const w of placedFurnaces){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}if(typeof placedKitchens!=='undefined')for(const w of placedKitchens){_blk(w.tx,w.ty);_blk(w.tx+1,w.ty)}
- if(typeof placedLavabos!=='undefined')for(const l of placedLavabos)_blk(l.tx,l.ty);
  if(typeof placedStorage!=='undefined')for(const s of placedStorage)_blk(s.tx,s.ty);
  let cells=0,blades=0;
  mc.imageSmoothingEnabled=false;
@@ -3865,11 +3916,11 @@ function paintChunk(cx,cy){
  const prevMc=mc;mc=c;
  try{
   mc.save();mc.translate(-ox,-oy);
-  if(inTestZone){mc.fillStyle='#3d5a2e';mc.fillRect(ox,oy,CHPX,CHPX)}else if(!inCave){paintSeaAndIsland(ox,oy,ox+CHPX,oy+CHPX);if(typeof paintAutotileChunk==='function')paintAutotileChunk(cx,cy);paintWaterBodies(ox,oy,ox+CHPX,oy+CHPX)} /* PRUEBAS: suelo autotile horneado en el chunk, bajo objetos y forma suave del agua */
+  if(inTestZone){mc.fillStyle='#3d5a2e';mc.fillRect(ox,oy,CHPX,CHPX)}else if(!inCave){paintSeaAndIsland(ox,oy,ox+CHPX,oy+CHPX);paintWaterBodies(ox,oy,ox+CHPX,oy+CHPX)} /* pinto el suelo normal y despues la forma suave del agua, bajo los objetos */
   const x0=cx*CH,tx1=Math.min(MW-1,(cx+1)*CH-1);
   const y0=cy*CH,ty1=Math.min(MH-1,(cy+1)*CH+2);
   for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)paintTileDraw(tx,ty);
-  if(!inCave&&!inTestZone){paintDirtPatches(ox,oy);paintGrassCarpet(ox,oy);paintCoastEcotone(ox,oy,ox+CHPX,oy+CHPX);paintShorePlants(ox,oy,ox+CHPX,oy+CHPX);paintRiverSources(ox,oy,ox+CHPX,oy+CHPX);if(typeof paintBordePPChunk==='function')paintBordePPChunk(cx,cy);for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)if(M[ty][tx]===98)paintObject(tx,ty)} /* tras los tiles: lenguas de costa y orilla; la escalera se repinta encima completa, nunca semitransparente bajo el ecotono (2026-12-15) */
+  if(!inCave&&!inTestZone){paintDirtPatches(ox,oy);paintGrassCarpet(ox,oy);paintCoastEcotone(ox,oy,ox+CHPX,oy+CHPX);paintShorePlants(ox,oy,ox+CHPX,oy+CHPX);paintRiverSources(ox,oy,ox+CHPX,oy+CHPX);for(let ty=y0;ty<=ty1;ty++)for(let tx=x0;tx<=tx1;tx++)if(M[ty][tx]===98)paintObject(tx,ty)} /* tras los tiles: lenguas de costa y orilla; la escalera se repinta encima completa, nunca semitransparente bajo el ecotono (2026-12-15) */
   if(inCave)paintCaveRiver(ox,oy,ox+CHPX,oy+CHPX);
   mc.restore();
  }finally{mc=prevMc}
@@ -4569,6 +4620,7 @@ function _groundFamKey(tx,ty){
  if(tx<0||ty<0||tx>=MW||ty>=MH||!M[ty])return null;
  const t=M[ty][tx];
  if(t===19||t===37||t===38||t===39||t===40||t===43||t===100)return null; /* agua: forma suave */
+ if(enPlayaProfunda(tx,ty))return null; /* playa profunda: manda la forma suave, sin dientes de arena seca */
  if(t===20&&!(MAPN>600&&coastField&&coastField[ty*MW+tx]>coastSandField[ty*MW+tx]+1.2))return null; /* arena de costa: curva suave; arena interior de ríos/arroyos sí entra en la mezcla */
  if(t>=90&&t<=97)return null; /* muros/puertas/baldosas colocadas */
  if(t===13||t===1)return'dirt'; /* tierra de mina/sendero: marrón, nunca arena amarilla (marco en la mini-zona, 2026-12-12) */
@@ -4800,6 +4852,7 @@ function paintGroundBlend(tx,ty){
  }
 }
 function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
+ if(t>=132&&typeof paintArmasTile==='function'){paintArmasTile(tx,ty);return}
  if(t===83){/* pared de cueva con el color de su mini-bioma */
   const TH=CAVE_THEMES[inCave?curTheme:0];
   const fl=tt=>tt===82||tt===84||tt===85||tt===86||tt===87||tt===88||tt===89||tt===4||tt===17;
@@ -4861,7 +4914,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
  if(t===129){/* suelo bajo el charco radiactivo: el agua entera y
     animada la dibuja drawRadPools; aquí solo tierra quemada con
     motas, sin elipse ni rectángulos por tile (rompecabezas). */
-  if(!(typeof autotileFamily==='function'&&autotileFamily(tx,ty)))paintDryGroundBase(tx,ty,'rad');
+  paintDryGroundBase(tx,ty,'rad');
   for(let k=0;k<7;k++)R2(mc,x+(hsU(tx,ty,k+6260)*29|0),y+(hsU(tx,ty,k+6270)*29|0),2,2,k%3?'#655232':'#96804e');
   mc.fillStyle='rgba(150,170,64,.12)';
   mc.beginPath();mc.ellipse(x+16,y+16,13,8,hs(tx,ty,6220),0,6.29);mc.fill();
@@ -4880,12 +4933,10 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   _cut(c=>lakePath(c,0));_cut(c=>riverPoly(c,0));
   if(streamRows.length)_cut(c=>streamPoly(c,0));
   for(const p of swampPools)_cut(c=>poolPath(c,p,0));
-  if(typeof autotileFamily==='function'&&autotileFamily(tx,ty)){/* PRUEBAS: base autotile ya puesta */}
-  else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
+  if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
   else paintGrassBase(tx,ty);
   mc.restore()}
-  else if(soil==='sand'&&t!==32&&t!==33&&MAPN>600&&coastField&&coastField[ty*MW+tx]<=coastSandField[ty*MW+tx]+0.1){/* banda de costa: sin base cuadrada, mandan la forma suave y el ecotono (2026-12-16) */}
-  else if(typeof autotileFamily==='function'&&autotileFamily(tx,ty)){/* PRUEBAS: base autotile ya puesta; los detalles de abajo se quedan */}
+  else if((soil==='sand'&&t!==32&&t!==33&&MAPN>600&&coastField&&coastField[ty*MW+tx]<=coastSandField[ty*MW+tx]+0.1)||enPlayaProfunda(tx,ty)){/* banda de costa y playa profunda: sin base cuadrada aunque una partida vieja traiga un 32/33 colado; mandan la forma suave y el ecotono */}
  else if(soil==='sand'||soil==='swamp'||soil==='dirt'||soil==='rad')paintDryGroundBase(tx,ty,soil);
  else if(soil==='grass'&&!g)paintGrassBase(tx,ty);
  else if(g)paintDryGroundBase(tx,ty,'dirt');
@@ -5151,7 +5202,7 @@ function paintGround(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T,g=t===1;
   /* briznas secas horneadas: hierba quemada, no verde sano */
   for(let k=0;k<3;k++){if(hsU(tx,ty,6295+k)>.55){const bx=x+4+(hsU(tx,ty,6298+k)*24|0),by=y+8+(hsU(tx,ty,6301+k)*20|0);
    R2(mc,bx,by-4,1,4,k%2?'#b8a85e':'#8a8a4a');R2(mc,bx+2,by-3,1,3,'#a89858')}}}
- if(!pureWater&&!(typeof autotileFamily==='function'&&autotileFamily(tx,ty)))paintGroundBlend(tx,ty); /* franja dentada + manchas; en PRUEBAS la transición la hace el autotile */
+ if(!pureWater)paintGroundBlend(tx,ty); /* franja dentada y manchas de transicion del suelo normal */
  if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);
 }
 /* Pinta el objeto de un tile (árbol, edificio, caja, coche...). */
@@ -5273,7 +5324,7 @@ function fruitOf(tx,ty){
  return h<0.2?'manzana':h<0.38?'pera':h<0.55?'naranja':h<0.68?'limon':h<0.83?'mango':'cereza';
 }
 function fruitTotalMin(){return (typeof survDay!=='undefined'?(survDay-1)*1440:0)+(typeof gameMin!=='undefined'?gameMin:0)}
-function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;return respawnReadyAt(fruitHarvested[tx+','+ty])}
+function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;const at=fruitHarvested[tx+','+ty];if(!respawnReadyAt(at))return false;/* solo si ya coseché y venció la cuenta pregunto por mi base: preguntarlo por cada árbol en cada fotograma me costaba milisegundos */if(at&&typeof insidePlayerBase==='function'&&insidePlayerBase(tx,ty))return false; /* fruta cosechada dentro de base cerrada no vuelve */return true}
 /* RESINA:
    pino, ciprés, mezquite, álamo y abedul. Gotitas ámbar doradas/
    anaranjadas con brillo en el tronco, visibles solo con resina lista.
@@ -5283,7 +5334,7 @@ function fruitReady(tx,ty){const f=fruitOf(tx,ty);if(!f)return false;return resp
 const RESIN_SPECIES={pino:2,cipres:2,mezquite:1,alamo:1,abedul:1};
 let resinHarvested={};
 function resinOf(tx,ty){const t=M[ty]&&M[ty][tx];if(!TREE_TILES.includes(t))return 0;const sp=treeSpecies(t,tx,ty);return RESIN_SPECIES[sp]||0}
-function resinReady(tx,ty){if(!resinOf(tx,ty))return false;return respawnReadyAt(resinHarvested[tx+','+ty])}
+function resinReady(tx,ty){if(!resinOf(tx,ty))return false;const at=resinHarvested[tx+','+ty];if(!respawnReadyAt(at))return false;if(at&&typeof insidePlayerBase==='function'&&insidePlayerBase(tx,ty))return false; /* resina cosechada dentro de base cerrada no vuelve */return true}
 const treeSprites={};
 let _noFlowers=false;
 /* Árboles nuevos (2026-12-07, rama arboles-nuevos): 16 PNG transparentes
@@ -5830,10 +5881,12 @@ function paintObject(tx,ty){const t=M[ty][tx],x=tx*T,y=ty*T;
  if(t===88){/* llave de cobre */
   if(drawSpr55Fit(mc,'llave_cobre',x+16,y+24,26,18))return;
   R2(mc,x+8,y+15,4,4,'#d9b13b');R2(mc,x+12,y+16,10,2,'#d9b13b');R2(mc,x+19,y+18,2,3,'#d9b13b');R2(mc,x+22,y+18,2,3,'#d9b13b')}
- if(t===98){/* escalera de mano superficial: brazos completos, sin rectángulos negros en la base */
+ if(t===98){/* escalera de mano superficial: brazos completos, sin rectángulos negros en la base. La que baja al laberinto del lanzallamas va en turquesa brillante. */
+  const _turquesa=typeof esEscaleraLaberinto==='function'&&esEscaleraLaberinto(tx,ty);
+  const _osc=_turquesa?'#087f78':'#4c5157',_cla=_turquesa?'#00e5d4':'#aeb4ba';
   R2(mc,x+3,y+3,26,26,'#120b06');R2(mc,x+6,y+6,20,20,'#050302');
-  R2(mc,x+9,y-7,4,38,'#4c5157');R2(mc,x+9,y-7,3,38,'#aeb4ba');R2(mc,x+19,y-7,4,38,'#4c5157');R2(mc,x+19,y-7,3,38,'#aeb4ba');
-  for(let k=0;k<4;k++){R2(mc,x+9,y+5+k*7,14,3,'#aeb4ba');R2(mc,x+9,y+7+k*7,14,1,'#4c5157');if(k%2===0)R2(mc,x+13,y+5+k*7,3,2,'#b06a32')}}
+  R2(mc,x+9,y-7,4,38,_osc);R2(mc,x+9,y-7,3,38,_cla);R2(mc,x+19,y-7,4,38,_osc);R2(mc,x+19,y-7,3,38,_cla);
+  for(let k=0;k<4;k++){R2(mc,x+9,y+5+k*7,14,3,_cla);R2(mc,x+9,y+7+k*7,14,1,_osc);if(k%2===0)R2(mc,x+13,y+5+k*7,3,2,_turquesa?'#8ffff2':'#b06a32')}}
  if(t===99){/* escalera interior vertical: se usa solo desde la base de suelo */
   R2(mc,x+9,y,4,32,'#4c5157');R2(mc,x+9,y,3,32,'#aeb4ba');R2(mc,x+19,y,4,32,'#4c5157');R2(mc,x+19,y,3,32,'#aeb4ba');for(let k=0;k<4;k++)R2(mc,x+9,y+4+k*8,14,3,'#aeb4ba');if(!(M[ty-1]&&M[ty-1][tx]===99)){R2(mc,x+7,y-3,8,4,'#aeb4ba');R2(mc,x+17,y-3,8,4,'#aeb4ba')}if(!(M[ty+1]&&M[ty+1][tx]===99))R2(mc,x+6,y+29,20,3,'rgba(0,0,0,.35)')}
  if(t===89){/* salida interior antigua: baldosas oscuras */
@@ -5851,7 +5904,34 @@ function paintTileDraw(tx,ty){const t=M[ty][tx];
  if(typeof inBunker!=='undefined'&&inBunker){paintBunkerTile(tx,ty);return}
  if(t===109||t===110||t===122||t===121||t===123||t===124){M[ty][tx]=0;paintGround(tx,ty);M[ty][tx]=t;if(t===122)paintBunkerHatchOut(tx,ty);return} /* valla: se dibuja alta con Y-sort, no horneada */ /* el edificio se dibuja por frame con Y-sort */
  if(inCave){if(t===43||t===4||t===17){M[ty][tx]=82;paintGround(tx,ty);M[ty][tx]=t}else paintGround(tx,ty);paintObject(tx,ty);return}
- if(t===90||t===91||t===92||t===93){const soil=groundSoil(tx,ty);R2(mc,tx*T,ty*T,T,T,(typeof inTestZone!=='undefined'&&inTestZone)?'#7a7a7e':soil==='sand'?'#d9c27a':soil==='swamp'?'#3a3a2e':'#4a5a34');if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2||wr===4;if(t===90&&prof){const isP=(a,b)=>M[b]&&M[b][a]===90&&[1,2,4].includes(wallRot[a+','+b]);R2(mc,x,y,32,32,'#80572c');const B=5;if(!isP(tx,ty-1))R2(mc,x,y,32,B,'#9b6b35');if(!isP(tx,ty+1))R2(mc,x,y+32-B,32,B,'#9b6b35');if(!isP(tx-1,ty))R2(mc,x,y,B,32,'#9b6b35');if(!isP(tx+1,ty))R2(mc,x+32-B,y,B,32,'#9b6b35')}else if(t===90){R2(mc,x,y,32,12,'#80572c');R2(mc,x,y,32,4,'#9b6b35');R2(mc,x,y+10,32,2,'#9b6b35');R2(mc,x,y+12,32,20,'#6b4423');R2(mc,x+4,y+14,5,16,'#a8763a');R2(mc,x+11,y+14,5,16,'#8a5f30');R2(mc,x+18,y+14,5,16,'#a8763a');R2(mc,x+25,y+14,4,16,'#8a5f30');R2(mc,x,y+20,32,3,'#4a2f14');R2(mc,x,y+29,32,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(!lfF)R2(mc,x,y,4,12,'#9b6b35');if(!rtF)R2(mc,x+28,y,4,12,'#9b6b35');if(typeof bloodStains!=='undefined'&&bloodStains.wall[tx+','+ty])for(const p of stainSplatter(tx,ty))R2(mc,x+p[0],y+10+p[1],p[2],p[3],'#7a0e1c')}else if(t===91){R2(mc,x+2,y+24,28,4,'#6b4423');R2(mc,x+4,y+20,20,4,'#8a5f30');R2(mc,x+7,y+16,13,4,'#a8763a');R2(mc,x+3,y+27,6,3,'#4a2f14');R2(mc,x+23,y+27,6,3,'#4a2f14')}return}
+ if(t===90||t===91||t===92||t===93){
+  /* El suelo bajo mi muro, mi puerta o sus escombros es el suelo
+     de verdad de mi bioma, el mismo cesped, arena o pantano de
+     alrededor: antes pintaba un color plano y al explotar el muro
+     quedaba una franja verde simple con bordes rectos de tile. */
+  if(typeof inTestZone!=='undefined'&&inTestZone)R2(mc,tx*T,ty*T,T,T,'#7a7a7e');
+  else if(typeof floorUnder!=='undefined'&&floorUnder[tx+','+ty])drawFloorPiece(tx,ty,floorUnder[tx+','+ty]);
+  else paintGround(tx,ty);const x=tx*T,y=ty*T;const wr=wallRot[tx+','+ty]||0;const prof=wr===1||wr===2||wr===4;if(t===90&&prof){const isP=(a,b)=>M[b]&&M[b][a]===90&&[1,2,4].includes(wallRot[a+','+b]);R2(mc,x,y,32,32,'#80572c');const B=5;if(!isP(tx,ty-1))R2(mc,x,y,32,B,'#9b6b35');if(!isP(tx,ty+1))R2(mc,x,y+32-B,32,B,'#9b6b35');if(!isP(tx-1,ty))R2(mc,x,y,B,32,'#9b6b35');if(!isP(tx+1,ty))R2(mc,x+32-B,y,B,32,'#9b6b35')}else if(t===90){R2(mc,x,y,32,12,'#80572c');R2(mc,x,y,32,4,'#9b6b35');R2(mc,x,y+10,32,2,'#9b6b35');R2(mc,x,y+12,32,20,'#6b4423');R2(mc,x+4,y+14,5,16,'#a8763a');R2(mc,x+11,y+14,5,16,'#8a5f30');R2(mc,x+18,y+14,5,16,'#a8763a');R2(mc,x+25,y+14,4,16,'#8a5f30');R2(mc,x,y+20,32,3,'#4a2f14');R2(mc,x,y+29,32,3,'#4a2f14');const lfF=M[ty][tx-1]===90&&!wallRot[(tx-1)+','+ty],rtF=M[ty][tx+1]===90&&!wallRot[(tx+1)+','+ty];if(!lfF)R2(mc,x,y,4,12,'#9b6b35');if(!rtF)R2(mc,x+28,y,4,12,'#9b6b35');if(typeof bloodStains!=='undefined'&&bloodStains.wall[tx+','+ty])for(const p of stainSplatter(tx,ty))R2(mc,x+p[0],y+10+p[1],p[2],p[3],'#7a0e1c')}else if(t===91){
+   /* Escombros de mi material sobre el suelo de mi bioma, con
+      manchas negras y tierrita irregular de la explosion o la
+      caida: motitas sueltas por semilla, sin circulos, sin
+      rectangulos y sin lineas rectas de tile. */
+   for(let k=0;k<16;k++){
+    const sx=x+2+(hs(tx,ty,k+3100)*27|0),sy=y+3+(hs(tx,ty,k+3200)*26|0);
+    R2(mc,sx,sy,2+(hs(tx,ty,k+3300)*4|0),1+(hs(tx,ty,k+3400)*2|0),
+     k%3===0?'#1c1a16':k%3===1?'rgba(28,24,18,.75)':'rgba(92,68,44,.8)');
+    if(k%4===0)R2(mc,sx+2,sy+2,2,1,'rgba(20,18,14,.6)');
+   }
+   const _mat=(typeof wallMatAt==='function')?wallMatAt(tx,ty):'madera';
+   const _pal={madera:['#6b4423','#8a5f30','#a8763a','#4a2f14'],
+    piedra:['#6e6a62','#8a857a','#a39d90','#4c4842'],
+    ladrillo:['#8a4526','#b85a38','#d07a52','#5e2e18'],
+    hierro:['#3c4048','#565c66','#7a828e','#262a30']}[_mat]||['#6b4423','#8a5f30','#a8763a','#4a2f14'];
+   R2(mc,x+2,y+24,28,4,_pal[0]);R2(mc,x+4,y+20,20,4,_pal[1]);
+   R2(mc,x+7,y+16,13,4,_pal[2]);R2(mc,x+3,y+27,6,3,_pal[3]);R2(mc,x+23,y+27,6,3,_pal[3]);
+   R2(mc,x+6,y+13,5,3,_pal[1]);R2(mc,x+18,y+12,4,3,_pal[2]);
+   R2(mc,x+11,y+22,3,2,_pal[3]);R2(mc,x+22,y+19,3,2,_pal[0]);
+  }return}
  if(t===19||t===20){
   /* Nada por tile (líneas cuadradas
      en el mar). El mar, el agua somera y la arena salen solo de la
@@ -6079,19 +6159,21 @@ function buildCaveMap(cave,floor){
    for(const [x,y] of candK){if(keys.length>=lockedCh.length)break;if(chests.every(c=>Math.hypot(c.tx-x,c.ty-y)>=20)&&keys.every(c=>Math.hypot(c[0]-x,c[1]-y)>=15)){g[y][x]=88;keys.push([x,y])}}
   }
  }
- /* Minas por rareza (2026-12-05): la mayoría de cuevas tiene minas.
-    Grupos que a veces comparten cueva y a veces no: A cobre/carbón/hierro,
-    B plata/acero/oro, C cristal/obsidiana (muy pocas cuevas, pocas minas).
-    El diamante no tiene mina propia: sale muy raro de la de obsidiana. */
+ /* Minas por rareza: la mayoría de cuevas tiene minas en sus caminos.
+    Grupos que a veces comparten cueva y a veces no: A cobre/carbón/hierro
+    y B plata/acero. Mis 3 minerales mas valiosos (oro, cristal de cuarzo
+    y obsidiana) ya no salen en minas de los caminos: viven en vetas
+    dentro de la pared y solo los saco abriendo tuneles con el pico en
+    ciertas cuevas (lo reparte excavacion.js). El diamante sigue sin
+    mina propia: sale muy raro al sacar obsidiana de una veta. */
  const mines=[];let mineTier=0;
- {const th=cave.theme||0;let wA=.62,wB=.24,wC=.06;
-  if(th===3){wC=.12;wB=.20}else if(th===4||th===2){wC=.10;wB=.22}
+ {const wA=.62,wB=.24;
   const roll=rng();
-  if(roll<wA)mineTier=1;else if(roll<wA+wB)mineTier=2;else if(roll<wA+wB+wC)mineTier=3;
+  if(roll<wA)mineTier=1;else if(roll<wA+wB)mineTier=2;
   if(mineTier){
-   const GROUPS={1:['cobre','carbon','hierro'],2:['plata','acero','oro'],3:['cristal','obsidiana']};
+   const GROUPS={1:['cobre','carbon','hierro'],2:['plata','acero']};
    let types=GROUPS[mineTier].slice();
-   const share=mineTier===1?0.55:mineTier===2?0.45:0.4;
+   const share=mineTier===1?0.55:0.45;
    if(rng()>=share){const nT=rng()<0.75?1:2;types=types.sort(()=>rng()-.5).slice(0,Math.min(nT,types.length))}
    const candM=[];
    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
@@ -6119,13 +6201,15 @@ function buildCaveMap(cave,floor){
    }
   }
  }
- if(cave.guarantee&&!mines.some(m=>m.type===cave.guarantee)){if(mines.length){const t0=mines[0].type;for(const m of mines)if(m.type===t0)m.type=cave.guarantee}else{const cm2=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(g[y][x]!==82)continue;let wl=false;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(g[y+dy]&&g[y+dy][x+dx]===83)wl=true;if(wl)cm2.push([x,y])}if(cm2.length){cm2.sort((a,b)=>Math.hypot(a[0]-cm2[0][0],a[1]-cm2[0][1])-Math.hypot(b[0]-cm2[0][0],b[1]-cm2[0][1]));let nG=0;for(const [mx,my] of cm2){if(nG>=3)break;if(mines.some(m=>m.tx===mx&&m.ty===my))continue;mines.push({tx:mx,ty:my,x:mx*T+16,y:my*T+20,type:cave.guarantee,hits:4,res:mineCyclesFor(cave.guarantee)});nG++}}}}
+ /* La garantia de oro/cristal/obsidiana no pone mina en el camino: esa
+    cueva queda marcada para vetas excavables en excavacion.js. */
+ if(cave.guarantee&&!['oro','cristal','obsidiana'].includes(cave.guarantee)&&!mines.some(m=>m.type===cave.guarantee)){if(mines.length){const t0=mines[0].type;for(const m of mines)if(m.type===t0)m.type=cave.guarantee}else{const cm2=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(g[y][x]!==82)continue;let wl=false;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(g[y+dy]&&g[y+dy][x+dx]===83)wl=true;if(wl)cm2.push([x,y])}if(cm2.length){cm2.sort((a,b)=>Math.hypot(a[0]-cm2[0][0],a[1]-cm2[0][1])-Math.hypot(b[0]-cm2[0][0],b[1]-cm2[0][1]));let nG=0;for(const [mx,my] of cm2){if(nG>=3)break;if(mines.some(m=>m.tx===mx&&m.ty===my))continue;mines.push({tx:mx,ty:my,x:mx*T+16,y:my*T+20,type:cave.guarantee,hits:4,res:mineCyclesFor(cave.guarantee)});nG++}}}}
  const gather=[];{const nP=4+((rng()*7)|0),nA=rng()<0.6?2+((rng()*4)|0):0,nC=rng()<0.5?1+((rng()*3)|0):0,nY=rng()<0.85?2+((rng()*4)|0):0; /* yesca también en cuevas (2026-12-12) */const sp2=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(g[y][x]!==82)continue;const d1=dist.get(x+','+y);if(d1===undefined||d1<8)continue;sp2.push([x,y])}sp2.sort(()=>rng()-.5);const put=(kind,n)=>{for(const [x,y] of sp2){if(gather.filter(gg=>gg.kind===kind).length>=n)break;if(gather.some(gg=>Math.hypot(gg.tx-x,gg.ty-y)<4))continue;gather.push({kind,tx:x,ty:y,x:x*T+16,y:y*T+20})}};put('piedra',nP);put('arena',nA);put('arcilla',nC);put('yesca',nY)}
  const cand=[];for(const [k,d] of dist){if(d<20)continue;const [x,y]=k.split(',').map(Number);if(g[y][x]!==82)continue;let open=true;for(let j=-1;j<=1&&open;j++)for(let i=-1;i<=1;i++)if(!g[y+j]||g[y+j][x+i]!==82)open=false;if(open)cand.push([x,y,d])}
  cand.sort((p,q)=>q[2]-p[2]);const spots=[];
- /* Minerales muy raros = más enemigos cuidándolos, sin abusar: +2 en
-    cuevas del grupo B y +3 en las del C, con guardianes cerca de las minas. */
- const bonusZ=mineTier===3?3:mineTier===2?2:0;const maxZ=6+cave.size*3+bonusZ;
+ /* Minerales raros del grupo B = mas enemigos cuidandolos, sin abusar:
+    +2 en esas cuevas, con guardianes cerca de las minas. */
+ const bonusZ=mineTier===2?2:0;const maxZ=6+cave.size*3+bonusZ;
  if(bonusZ){const rareMines=mines.filter(m=>mineTier>=2);const guards=cand.filter(c=>rareMines.some(m=>Math.hypot(m.tx-c[0],m.ty-c[1])<=12));for(const c of guards){if(spots.length>=bonusZ)break;if(spots.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>=10))spots.push([c[0],c[1]])}}
  for(const c of cand){if(spots.length>=maxZ)break;if(spots.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>=16))spots.push([c[0],c[1]])}
  /* Antorchas encendidas (90% de las cuevas): pocas, separadas entre sí,
@@ -6225,7 +6309,13 @@ function buildCaveMap(cave,floor){
     if(placed>=max)break;
    }
   }
+  balanceCrateLoot(caveCrates,crng);
  }
+ /* Cierro el perimetro con pared: algunos generadores (automata,
+    ruido, voronoi) carvaban suelo hasta el borde del mapa y se
+    podia caminar hasta el vacio de fuera de la cueva. */
+ for(let x=0;x<W;x++){g[0][x]=83;g[H-1][x]=83}
+ for(let y=0;y<H;y++){g[y][0]=83;g[y][W-1]=83}
  return{g,b1,b2,down,downDist,floor,W,H,spots,river,mines,mineTier,chests:caveChests,gather,crates:caveCrates,torches:torches.map(([x,y])=>({x:x*T+16,y:(y-1)*T+7,ph:rng()*6.283}))};
 }
 /* Río subterráneo continuo: la misma forma procedural genera las
@@ -6291,6 +6381,7 @@ function applyCaveFloor(floor,spawnTile,nearMine){
  const _sk=cave.guaranteed?cave.idx+':'+floor:cave.idx;
  const _st=caveState[_sk]||(caveState[_sk]=caveZombieSpots.map(()=>({alive:Math.random()<0.7,at:0})));
  caveZombieSpots.forEach((sp0,si)=>{const st2=_st[si];if(!st2||(!st2.alive&&st2.at>_now))return;st2.alive=true;const sp=caveFloor(sp0[0],sp0[1]);const c=ZT[0];Z.push({x:sp[0]*T+16,y:sp[1]*T+16,t:0,hp:c.hp*DIFF[diff].hp,sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0,variante:1+Math.floor(rnd()*6),caveSpot:si})});
+ if(typeof armasCaveEnter==='function')armasCaveEnter(built);
  Wx=[];setRainSound();setCaveAmbience();
  toast(cave.guaranteed?('MINA — PISO '+floor+' DE 3'):'SUBTERRÁNEO — sal por la escalera');
 }
@@ -6353,31 +6444,131 @@ function exitCave(which){
    jugador entra; cartel fuera para entrar con E y dentro para salir).
    Varios carteles devuelven con E al refugio (posición al entrar). */
 let inTestZone=false,testReturn=null,testSigns=[],testPen=null,testTreeSpecies={},testSavedTree=null,testSavedPk=null,testSavedPlaced=null,testFallSeq=0;
+let testLanes=[],testSavedAnimals=null,testSavedWeather=null;
 const TEST_TREE_SPECIES=['roble','jacaranda','alamo','abedul','pino','cipres','sauce','manglar','palmera','datilera','platano','bambu','ceiba','caoba','mezquite','saguaro'];
 const TEST_MINE_TYPES=['cobre','carbon','hierro','plata','acero','oro','cristal','obsidiana'];
 const TEST_TREE_TILE={palmera:21,datilera:21,pino:23,bambu:31,saguaro:33,platano:30,manglar:42,cipres:42,sauce:42};
+/* Carriles de enemigos: uno por enemigo y variante del juego, en el
+   orden en que quedan de izquierda a derecha. Cada carril mide 3
+   tiles de ancho y todo el alto de la zona de carriles, que va
+   debajo de la zona grande de arboles y objetos. */
+const TEST_LANE_DEFS=[
+ {clave:'zombi1',nombre:'ZOMBI 1',t:0,variante:1},{clave:'zombi2',nombre:'ZOMBI 2',t:0,variante:2},
+ {clave:'zombi3',nombre:'ZOMBI 3',t:0,variante:3},{clave:'zombi4',nombre:'ZOMBI 4',t:0,variante:4},
+ {clave:'zombi5',nombre:'ZOMBI 5',t:0,variante:5},{clave:'zombi6',nombre:'ZOMBI 6',t:0,variante:6},
+ {clave:'corredor',nombre:'CORREDOR',t:1},{clave:'gordo',nombre:'GORDO',t:2},
+ {clave:'tanque',nombre:'TANQUE',t:3},{clave:'escupidor',nombre:'ESCUPIDOR',t:4},
+ {clave:'explosivo',nombre:'EXPLOSIVO',t:6},{clave:'jefe',nombre:'JEFE',t:5},
+ {clave:'aranaMadre',nombre:'ARAÑA MADRE',animal:'arana',tipo:'madre'},
+ {clave:'aranaArena',nombre:'ARAÑA DE ARENA',animal:'arana',tipo:'arena',suelo:13},
+ {clave:'serpVerde',nombre:'SERPIENTE VERDE',animal:'serpiente',tipo:'verde'},
+ {clave:'serpCoral',nombre:'SERPIENTE CORAL',animal:'serpiente',tipo:'coral'},
+ {clave:'boa',nombre:'BOA DORADA',animal:'serpiente',tipo:'boa'},
+ {clave:'rata',nombre:'RATA COMÚN',animal:'rata',tipo:'comun'},
+ {clave:'rataMutante',nombre:'RATA MUTANTE',animal:'rata',tipo:'mutante'},
+ {clave:'escorpionDorado',nombre:'ESCORPIÓN DORADO',animal:'escorpion',tipo:'dorado',suelo:13},
+ {clave:'escorpionNegro',nombre:'ESCORPIÓN NEGRO',animal:'escorpion',tipo:'negro',suelo:13},
+ {clave:'cangrejo',nombre:'CANGREJO',animal:'cangrejo',suelo:20},
+ {clave:'paloma',nombre:'PALOMA GRIS',animal:'paloma'}];
+const TEST_LANE_TOP=36,TEST_LANE_Y0=37,TEST_LANE_Y1=61; /* muro superior, primer y ultimo tile util del carril */
 function buildTestZone(){
- const W=110,H=44,g=[],bm=new Uint8Array(W*H);
+ const W=114,H=64,g=[],bm=new Uint8Array(W*H);
  for(let y=0;y<H;y++){g.push(new Array(W).fill(95))} /* suelo todo gris: baldosa de cemento (95), sin hierba  */
  for(let x=0;x<W;x++){g[0][x]=90;g[H-1][x]=90}
  for(let y=0;y<H;y++){g[y][0]=90;g[y][W-1]=90}
+ /* Zona grande de arriba (fuera de los carriles): arboles en dos
+    filas, minas y mucho espacio libre a la derecha y abajo para
+    probar arboles y cualquier objeto colocado. */
  testTreeSpecies={};
- for(let row=0;row<2;row++)for(let i=0;i<16;i++){const sp=TEST_TREE_SPECIES[i],tx=6+i*4,ty=row?17:10;
+ for(let row=0;row<2;row++)for(let i=0;i<16;i++){const sp=TEST_TREE_SPECIES[i],tx=6+i*4,ty=row?15:8;
   g[ty][tx]=TEST_TREE_TILE[sp]||22;testTreeSpecies[tx+','+ty]=sp}
- const mines=TEST_MINE_TYPES.map((type,i)=>{const tx=8+i*5,ty=25;
+ const mines=TEST_MINE_TYPES.map((type,i)=>{const tx=8+i*5,ty=23;
   return{tx,ty,x:tx*T+16,y:ty*T+20,type,hits:3,res:mineCyclesFor(type),key:'tz:'+tx+','+ty}});
- testPen={x0:76,y0:6,x1:105,y1:37};
- for(let x=testPen.x0;x<=testPen.x1;x++){g[testPen.y0][x]=90;g[testPen.y1][x]=90}
- for(let y=testPen.y0;y<=testPen.y1;y++){g[y][testPen.x0]=90;g[y][testPen.x1]=90}
- testSigns=[{tx:4,ty:4,kind:'home',label:'REFUGIO'},{tx:36,ty:4,kind:'home',label:'REFUGIO'},
-  {tx:68,ty:4,kind:'home',label:'REFUGIO'},{tx:4,ty:40,kind:'home',label:'REFUGIO'},
-  {tx:68,ty:40,kind:'home',label:'REFUGIO'},{tx:73,ty:21,kind:'enter',label:'ENTRAR'},
-  {tx:79,ty:21,kind:'exit',label:'SALIR'}];
+ /* Zona de carriles debajo: muro superior con una entrada de 1 tile
+    al centro de cada carril, divisiones de muro entre carriles y
+    muro inferior. El enemigo nace al inicio del carril (abajo). */
+ testLanes=TEST_LANE_DEFS.map((def,i)=>({def,i,x0:7+i*4,x1:9+i*4,ent:null,deadT:0}));
+ for(const ln of testLanes){
+  if(ln.def.suelo)for(let y=TEST_LANE_Y0;y<=TEST_LANE_Y1;y++)for(let x=ln.x0;x<=ln.x1;x++)g[y][x]=ln.def.suelo;
+  for(let y=TEST_LANE_TOP;y<=TEST_LANE_Y1+1;y++)g[y][ln.x1+1]=90; /* division derecha */
+ }
+ for(let x=6;x<=94;x++)g[TEST_LANE_TOP][x]=90;
+ for(const ln of testLanes)g[TEST_LANE_TOP][ln.x0+1]=95; /* entrada del carril */
+ for(let y=TEST_LANE_TOP;y<=TEST_LANE_Y1+1;y++)g[y][6]=90;
+ for(let x=6;x<=94;x++)g[TEST_LANE_Y1+1][x]=90;
+ testPen={x0:6,y0:TEST_LANE_TOP,x1:98,y1:TEST_LANE_Y1+1};
+ testSigns=[{tx:4,ty:4,kind:'home',label:'REFUGIO'},{tx:68,ty:4,kind:'home',label:'REFUGIO'},
+  {tx:104,ty:4,kind:'home',label:'REFUGIO'},{tx:4,ty:32,kind:'home',label:'REFUGIO'},
+  {tx:104,ty:32,kind:'home',label:'REFUGIO'},{tx:10,ty:30,kind:'options',label:'OPCIONES'}];
  return{M:g,MW:W,MH:H,BM:bm,mines};
 }
 function testPlayerInPen(){if(!inTestZone||!testPen||!P)return false;
  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);
  return tx>testPen.x0&&tx<testPen.x1&&ty>testPen.y0&&ty<testPen.y1}
+function testLaneSpawn(ln){
+ const def=ln.def,x=(ln.x0+1)*T+16,y=(TEST_LANE_Y1-1)*T+16; /* inicio del carril: abajo del todo */
+ ln.deadT=0;
+ if(def.t!==undefined){const c=ZT[def.t];
+  const z={x,y,t:def.t,hp:c.hp*DIFF[diff].hp,hpMax:c.hp*DIFF[diff].hp,
+   sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:0,side:1,g:rr(2,8),lc:99,lg:0,
+   slow:0,sc:rr(1,2),dm:{arm:0,leg:0,head:0},lastW:0,variante:def.variante||1,
+   test:true,testLane:ln.i,wT:rr(0,3),wA:rnd()*6.283};
+  Z.push(z);ln.ent=z;return z}
+ if(def.animal==='cangrejo'){
+  const c={x,y,sp:.8,ph:0,zona:'playa',idx:9999,testLane:ln.i};
+  crabs.push(c);crabInit(c,9999);c.idx=9999;c.hx=x;c.hy=y;ln.ent=c;return c}
+ const nido={id:'carril:'+def.clave,tipo:def.tipo,x,y,cueva:-1,
+  pared:false,gx:x,gy:y,ex:x,ey:y,arbol:null};
+ let ent=null;
+ if(def.animal==='arana'){if(!AranaNidos.some(n=>n.id===nido.id))AranaNidos.push(nido);
+  ent=aranaNueva(nido);Aranas.push(ent)}
+ else if(def.animal==='serpiente'){if(!SerpNidos.some(n=>n.id===nido.id))SerpNidos.push(nido);
+  ent=serpNueva(nido);Serpientes.push(ent)}
+ else if(def.animal==='rata'){if(!RataNidos.some(n=>n.id===nido.id))RataNidos.push(nido);
+  ent=rataNueva(nido);Ratas.push(ent)}
+ else if(def.animal==='escorpion'){if(!EscorpionNidos.some(n=>n.id===nido.id))EscorpionNidos.push(nido);
+  ent=escNuevo(nido);Escorpiones.push(ent)}
+ else if(def.animal==='paloma'){const g={id:'carril:paloma',zona:'pradera',x,y,n:1};
+  ent=palNueva(g,0);ent.id='carril:paloma:0';ent.grupo='carril:paloma';Palomas.push(ent)}
+ if(ent){ent.hx=x;ent.hy=y;ent.testLane=ln.i}
+ ln.ent=ent;return ent}
+/* Los muros divisorios son solidos de verdad y cada enemigo usa su
+   IA normal: la colision de siempre lo contiene en su carril, sin
+   sistemas extra. Solo reviso si murio para que al segundo aparezca
+   otro del mismo tipo al inicio de su carril; el cadaver y su botin
+   quedan donde cayeron. */
+function testLanesTick(dt){
+ if(!inTestZone||!testLanes.length)return;
+ for(const ln of testLanes){const e=ln.ent;if(!e){testLaneSpawn(ln);continue}
+  const muerto=e.dead||e.muerta||e.hp<=0||e.vivo===false;
+  if(muerto){ln.deadT+=dt;if(ln.deadT>=1)testLaneSpawn(ln)}}}
+/* Cartelito de opciones de la habitacion: 4 opciones, por ahora solo
+   la primera usable (todas las armas con municion infinita). */
+const TEST_ALL_WEAPONS=['pistol','esc','smg','rif','revolver','fusilCaza','ametralladora',
+ 'bengalas','recortada','lanzallamas','lanzacohetes','ballesta','hachaPiedra','hachaHierro',
+ 'hachaAcero','hachaCombate','martilloPiedra','martillo','picoCobre','picoHierro','machete',
+ 'bate','katana','cuchilloCaza','cuchilloPiedra','granada','dinamita'];
+function testGrantAllWeapons(){
+ const faltan=[];
+ for(const id of TEST_ALL_WEAPONS){
+  if(typeof invHas==='function'&&invHas(id))continue;
+  if(!invAdd(id,1))faltan.push(id)}
+ /* Municion infinita de verdad: no ocupa ranuras, el contador de
+    reserva se ve como infinito y ni disparar, ni recargar, ni
+    lanzar granadas o dinamita la gastan. */
+ P._ammoInf=true;
+ if(P.own)WP.forEach((w,i)=>{P.own[i]=1;if(P.mag)P.mag[i]=w.mag||0});
+ if(P.mag&&P.wi!==undefined)P.ammo=P.mag[P.wi];
+ if(typeof syncInv==='function')syncInv();
+ toast(faltan.length?('ARMAS AGREGADAS · MUNICIÓN ∞ · NO CABIERON '+faltan.length+' (inventario lleno)')
+  :'TODAS LAS ARMAS EN TU INVENTARIO · MUNICIÓN ∞');
+ return faltan}
+function openTestOptions(){const el=$('testOpts');if(!el)return;
+ if(typeof hideSign==='function')hideSign();el.hidden=false}
+function closeTestOptions(){const el=$('testOpts');if(el)el.hidden=true}
+(function(){const b=$('testOptWeapons'),c=$('testOptsClose');
+ if(b)b.addEventListener('click',()=>{testGrantAllWeapons();closeTestOptions()});
+ if(c)c.addEventListener('click',closeTestOptions)})();
 function enterTestZone(){
  if(inTestZone)return;
  if(inCave){exitCave(1);setTimeout(enterTestZone,900);return}
@@ -6390,49 +6581,80 @@ function enterTestZone(){
  surfaceState={M,MW,MH,BM,px:P.x,py:P.y,z:Z};
  testReturn={x:P.x,y:P.y};testSavedPk={pk:Pk,logs:logPiles,leaf:leafGround};
  /* Los objetos colocados de la superficie se apartan: dentro se puede
-    colocar cualquier objeto (mesa, cama, lavabo, antorchas...) sin que
+    colocar cualquier objeto (mesa, cama, antorchas...) sin que
     se filtren al mundo al salir; la zona se regenera fresca. */
- testSavedPlaced={beds:placedBeds.slice(),lavabos:placedLavabos.slice(),mesas:placedWorkbenches.slice(),torches:placedTorches.slice(),
+ testSavedPlaced={beds:placedBeds.slice(),mesas:placedWorkbenches.slice(),torches:placedTorches.slice(),
   floorVar:Object.assign({},floorVar),floorBase:Object.assign({},floorBase),floorUnder:Object.assign({},floorUnder),
-  wallRot:Object.assign({},wallRot),wallHp:Object.assign({},wallHp),wallMax:Object.assign({},wallMax),wallOff:Object.assign({},wallOff)};
- placedBeds.length=0;placedLavabos.length=0;placedWorkbenches.length=0;placedTorches.length=0;
+  wallRot:Object.assign({},wallRot),wallHp:Object.assign({},wallHp),wallMax:Object.assign({},wallMax),wallOff:Object.assign({},wallOff),
+  wallMat:Object.assign({},wallMat)};
+ placedBeds.length=0;placedWorkbenches.length=0;placedTorches.length=0;
+ /* El estado de muros de la superficie queda apartado en la copia de
+    arriba y dentro arranco limpio: los muros de la habitacion son de
+    hierro, el mejor material del juego (700 de vida y dureza 42,
+    frente a 120 y 10 de la madera), y no se mezclan con los de fuera
+    ni al guardar la partida estando dentro. */
+ wallMat={};wallHp={};wallMax={};wallRot={};wallOff={};
+ /* Los animales del mundo tambien se apartan con sus nidos: dentro
+    solo viven los de los carriles y al salir todo vuelve igual. */
+ testSavedAnimals={Aranas,AranaNidos,Serpientes,SerpNidos,Ratas,RataNidos,
+  Escorpiones,EscorpionNidos,crabs};
+ Aranas=[];AranaNidos=[];Serpientes=[];SerpNidos=[];Ratas=[];RataNidos=[];
+ Escorpiones=[];EscorpionNidos=[];crabs=[];
  testFallSeq=0; /* las 3 caídas rotan 1,2,3 dentro para probarlas */
  M=built.M;MW=built.MW;MH=built.MH;BM=built.BM;
  inTestZone=true;curMines=built.mines;curGather=[];curChests=[];curChestMap={};
+ for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++)if(M[ty][tx]===90)wallMat[tx+','+ty]='hierro';
  Bu=[];Sp=[];Bo=[];Pk=[];logPiles=[];leafGround=[];
  if(typeof constructMode!=='undefined'&&constructMode&&typeof exitConstructMode==='function')exitConstructMode();
  buildMode=false;doorMode=false;floorMode=null;
- weather='sunny';wxManual=true;wxManualDay=wxDayIndex();Wx=[];setRainSound();
+ /* Aparto el clima de fuera y dentro siempre hace sol, pero el sonido
+    de ambiente no se corta: lluvia, mar y grillos siguen como estaban
+    y al salir restauro el clima para que todo vuelva igual. */
+ testSavedWeather={weather,wxManual,wxManualDay,rainCat,rainFade};
+ weather='sunny';wxManual=true;wxManualDay=wxDayIndex();Wx=[];
  Z=[];
- const types=[0,1,2,4,6,3];
- types.forEach((t,ti)=>{for(let n=0;n<3;n++){const i=ti*3+n,c=ZT[t];
-  Z.push({x:(82+(i%6)*4)*T+16,y:(12+Math.floor(i/6)*8)*T+16,t,hp:c.hp*DIFF[diff].hp,
-   sp:rr(c.sp[0],c.sp[1]),ph:rnd()*6,at:0,kx:0,ky:0,f:0,dir:2,side:1,g:rr(2,8),lc:99,lg:0,
-   slow:0,sc:0,dm:{arm:0,leg:0,head:0},lastW:0,variante:t===5?0:n+1,test:true,wT:rr(0,3),wA:rnd()*6.283})}});
+ for(const ln of testLanes)testLaneSpawn(ln);
  P.x=6*T+16;P.y=30*T+16;camX=P.x-VW/2;camY=P.y-VH/2;
- chunkCache.clear();toast('ZONA DE PRUEBAS · carteles E para volver al refugio');
+ chunkCache.clear();toast('ZONA DE PRUEBAS · carriles de enemigos abajo · carteles E para volver');
 }
 function exitTestZone(){
  if(!inTestZone||!surfaceState)return;
+ closeTestOptions();
  for(const k in testTreeSpecies){delete treeState[k];delete fruitHarvested[k];delete fruitShake[k];
   const sv=testSavedTree&&testSavedTree[k];
   if(sv){if(sv.st)treeState[k]=sv.st;if(sv.fr!==undefined)fruitHarvested[k]=sv.fr;if(sv.sh)fruitShake[k]=sv.sh}}
  for(const k in mineState)if(k.startsWith('tz:'))delete mineState[k];
+ /* limpio las marcas de muerte de los carriles para que no toquen
+    el respawn normal de los animales del mundo */
+ for(const st of [typeof aranasState!=='undefined'?aranasState:null,
+   typeof serpientesState!=='undefined'?serpientesState:null,
+   typeof ratasState!=='undefined'?ratasState:null,
+   typeof escorpionesState!=='undefined'?escorpionesState:null])
+  if(st&&st.muertas)for(const k in st.muertas)if(k.startsWith('carril:'))delete st.muertas[k];
+ if(typeof gatherTaken!=='undefined')delete gatherTaken['cangrejoVivo:9999'];
  M=surfaceState.M;MW=surfaceState.MW;MH=surfaceState.MH;BM=surfaceState.BM;
  Z=surfaceState.z;Pk=testSavedPk?testSavedPk.pk:[];logPiles=testSavedPk?testSavedPk.logs:[];
  leafGround=testSavedPk?testSavedPk.leaf:[];
+ if(testSavedAnimals){Aranas=testSavedAnimals.Aranas;AranaNidos=testSavedAnimals.AranaNidos;
+  Serpientes=testSavedAnimals.Serpientes;SerpNidos=testSavedAnimals.SerpNidos;
+  Ratas=testSavedAnimals.Ratas;RataNidos=testSavedAnimals.RataNidos;
+  Escorpiones=testSavedAnimals.Escorpiones;EscorpionNidos=testSavedAnimals.EscorpionNidos;
+  crabs=testSavedAnimals.crabs;testSavedAnimals=null}
  if(testSavedPlaced){placedBeds.length=0;placedBeds.push(...testSavedPlaced.beds);
-  placedLavabos.length=0;placedLavabos.push(...testSavedPlaced.lavabos);
   placedWorkbenches.length=0;placedWorkbenches.push(...testSavedPlaced.mesas);
   placedTorches.length=0;placedTorches.push(...testSavedPlaced.torches);
   floorVar=testSavedPlaced.floorVar;floorBase=testSavedPlaced.floorBase;floorUnder=testSavedPlaced.floorUnder;
   wallRot=testSavedPlaced.wallRot;wallHp=testSavedPlaced.wallHp;wallMax=testSavedPlaced.wallMax;wallOff=testSavedPlaced.wallOff;
+  wallMat=testSavedPlaced.wallMat||{};
   testSavedPlaced=null}
  P.x=testReturn.x;P.y=testReturn.y;camX=P.x-VW/2;camY=P.y-VH/2;
- inTestZone=false;surfaceState=null;testReturn=null;testSigns=[];testPen=null;
+ inTestZone=false;surfaceState=null;testReturn=null;testSigns=[];testPen=null;testLanes=[];
  curMines=[];Bu=[];Sp=[];Bo=[];chunkCache.clear();
  if(typeof clearMiningState==='function')clearMiningState();
- wxManual=false;climateTick();toast('DE VUELTA EN TU REFUGIO');
+ if(testSavedWeather){weather=testSavedWeather.weather;wxManual=testSavedWeather.wxManual;
+  wxManualDay=testSavedWeather.wxManualDay;rainCat=testSavedWeather.rainCat;rainFade=testSavedWeather.rainFade;
+  testSavedWeather=null;seedWx()}else wxManual=false;
+ climateTick();setRainSound();toast('DE VUELTA EN TU REFUGIO');
 }
 function tryTestSign(chosen){
  if(!inTestZone||!P)return false;
@@ -6440,8 +6662,7 @@ function tryTestSign(chosen){
  if(!best)for(const s of testSigns){const d=Math.hypot(P.x-(s.tx*T+16),P.y-(s.ty*T+16));if(d<bd){bd=d;best=s}}
  if(!best||bd>56)return false;
  if(best.kind==='home')exitTestZone();
- else if(best.kind==='enter'){P.x=83*T+16;P.y=21*T+16;sPickup()}
- else{P.x=71*T+16;P.y=21*T+16;sPickup()}
+ else if(best.kind==='options')openTestOptions();
  return true;
 }
 

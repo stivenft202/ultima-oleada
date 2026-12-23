@@ -116,7 +116,7 @@ function drawKitchenAt(tx,ty,cx,cy,alpha){const x=Math.round(tx*T-cx),y=Math.rou
 /* Mi cocina sigue ocupando 2 tiles de ancho por 1 de alto en huella y colocación, pero el dibujo va más pequeño (54x39 en vez de 72x52) y centrado, con margen dentro de sus dos tiles: no se sale a los tiles vecinos ni tapa lo de atrás como antes. La vista previa al colocarla o moverla usa esta misma función, así que también sale achicada. */
 X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+32,y+30,24,4,0,0,6.3);X.fill();if(alpha>=1&&st==='play'&&typeof hoverRing==='function'&&((typeof mx!=='undefined'&&mx>=x&&mx<x+64&&my>=y-10&&my<y+32)||(typeof nearPlayer==='function'&&nearPlayer(tx*T+32,ty*T+16,2.6*T))))hoverRing(x+32,y+30,28,7);if(!drawCocinaArt(X,'cocina',x+32,y+32,54,39)){X.fillStyle='#8a8f96';X.fillRect(x+5,y+5,26,25);X.fillStyle='#e8cf9e';X.fillRect(x+32,y+5,27,25)}X.restore()}
 function nearKitchen(){const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);return placedKitchens.find(k=>mesaTiles(k.tx,k.ty).some(([x,y])=>Math.max(Math.abs(x-ptx),Math.abs(y-pty))<=1))||null}
-function tryKitchenInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||constructMode||moveObj||cocinaWinOpen)return false;const k=chosen||nearKitchen();if(!k)return false;openKitchenWin(k);return true}
+function tryKitchenInteract(chosen){if(st!=='play'||gameMode!=='supervivencia'||inCave||moveObj||cocinaWinOpen)return false;const k=chosen||nearKitchen();if(!k)return false;openKitchenWin(k);return true}
 /* Al pulsar E suena la tapa de la olla (1 s) y a los 0,8 s se abre
    la ventana, como mesa y horno con su sonido primero. */
 let cocinaCur=null,cocinaSel=0,cocinaQty=1,cocinaOutQty=1;

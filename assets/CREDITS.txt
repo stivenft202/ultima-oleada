@@ -171,3 +171,62 @@ Arañas (2026-12-19), todos CC0 verificados en Freesound:
 - Muerte: "Step on a slug (Splat!) 2" de Breviceps mezclado con el
   chillido bajado de tono.
   https://freesound.org/people/Breviceps/sounds/447930/
+
+Serpientes (2026-12-19), todos CC0 verificados en Freesound:
+- Siseo de aviso: "Rattle_Snake.wav" de 7h3_lark
+  https://freesound.org/people/7h3_lark/sounds/268580/
+  Recortado a 2,2 s con fundidos (serpiente_siseo.ogg).
+- Mordida: "Reptiles - Snake; Mexican Black Kingsnake, Short Hiss
+  and Lunge" de TheKingOfGeeks360
+  https://freesound.org/people/TheKingOfGeeks360/sounds/846337/
+- Arrastre en loop: "Dry Grass Rustle.wav" de
+  TheSupremeMuffinPooter, recortado con crossfade para loop sin
+  costura (serpiente_arrastre_loop.ogg).
+  https://freesound.org/people/TheSupremeMuffinPooter/sounds/525268/
+- Muerte: siseo de 7h3_lark bajado de tono mezclado con
+  "Step on a slug (Splat!) 2" de Breviceps (CC0).
+
+Ratas (2026-12-20), todos CC0 verificados en Freesound:
+- Chillido: "Rat.ogg" de egomassive
+  https://freesound.org/people/egomassive/sounds/536753/
+- Mordida: "rat-squeak.wav" de toefur, recortado a 0,85 s
+  https://freesound.org/people/toefur/sounds/288941/
+- Patitas en loop: "Fast moving feet" de tylerholtman,
+  recortado con crossfade para loop sin costura
+  (rata_patitas_loop.ogg).
+  https://freesound.org/people/tylerholtman/sounds/785302/
+- Muerte: "ratSqueak.wav" de Zabuhailo bajado de tono
+  https://freesound.org/people/Zabuhailo/sounds/143125/
+
+Martillo y pico contra animales (2026-12-20), elegidos de los
+candidatos de Freesound (martillo 2 y pico 3), ambos CC0:
+- martillo_hit_animal.ogg: "Meat Slime Hit Layer 1" de qubodup
+  https://freesound.org/people/qubodup/sounds/877025/
+  Escucha previa convertida a OGG Vorbis. Suena solo al golpear
+  un animal con martillo de piedra o de hierro.
+- pico_hit_animal.ogg: "Slicing through flesh" de NeoSpica
+  https://freesound.org/people/NeoSpica/sounds/504615/
+  Escucha previa convertida a OGG Vorbis, recortado el silencio
+  inicial de 0,04 s. Suena solo al golpear un animal con pico
+  de cobre o de hierro.
+
+Paloma gris (arrullo y aleteo): "pigeon walking and cooing.wav" y
+"pigeons flying wings noise.wav" de 5ro4 (Alva Majo), Freesound
+701282 y 701283, https://freesound.org/people/5ro4/sounds/701282/
+y https://freesound.org/people/5ro4/sounds/701283/
+Licencia: Creative Commons 0 (CC0 1.0), uso comercial sin crédito
+obligatorio, verificada el 2026-12-23 en las páginas de Freesound.
+Recortes: arrullo 19,7-24,6 s con fundidos; aleteo 0-3,5 s.
+
+
+Botella llenandose en el rio: "Filling up a water bottle.wav"
+de asagatov (Freesound 323003),
+https://freesound.org/people/asagatov/sounds/323003/
+Licencia: Creative Commons 0 (CC0 1.0), uso comercial sin credito
+obligatorio, verificada el 2026-12-23 en la pagina de Freesound.
+Recorte 8-10 s de la escucha previa HQ, normalizado y con fundidos
+(botella_llenar_rio.ogg, 2 s).
+
+Yunque (martilleo al abrir el yunque): "Blacksmith Hammer" de Kastenfrosch, Freesound 521972
+  https://freesound.org/people/Kastenfrosch/sounds/521972/ — Creative Commons 0 (CC0), uso comercial permitido.
+  Verificado el 2026-12-23; preview convertida a OGG (yunque_martillo.ogg).

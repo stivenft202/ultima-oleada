@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;if(!(typeof bigMapOpen!=='undefined'&&bigMapOpen))pad();if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof audioWatchdog==='function')audioWatchdog();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* mapa o ventanita DIOS abierta = pausa real: no corren zombis, reloj ni hambre (2026-12-15) */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
+let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;pad(); /* leo mi mando tambien con el mapa abierto: R3 y B deben poder cerrarlo */if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof audioWatchdog==='function')audioWatchdog();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* Con mi mapa, mi mesa de trabajo basica o una ventanita DIOS abierta dejo el mundo en pausa real: no corren enemigos, reloj ni hambre, y al cerrar todo sigue. */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
 /* FPS (INSERT): contador barato; el texto solo se escribe si está visible y cambió. */
 let showFPS=false,_fpsN=0,_fpsT=0,_fpsVal=0,_fpsShown=-1;
 function fpsTick(t){if(!_fpsT)_fpsT=t;_fpsN++;const el=t-_fpsT;if(el>=500){_fpsVal=Math.round(_fpsN*1000/el);_fpsN=0;_fpsT=t;if(showFPS&&_fpsVal!==_fpsShown){_fpsShown=_fpsVal;const e=document.getElementById('fpsTxt');if(e)e.textContent=_fpsVal+' FPS'}}}
@@ -215,7 +215,7 @@ function startWorldAsync(seed,biome,mode){
   if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.genAt=performance.now();
   try{
    await buildMapAsync(seed,850,p=>setP(Math.round(5+p*0.9)));
-   newGame(seed,biome,mode,{charCreate:true,mapReady:true});openCharCreate(true); /* al empezar elijo clasico o nuevo en dos pestañas */
+   newGame(seed,biome,mode,{charCreate:true,mapReady:true});openCharCreate(true); /* al empezar creo mi personaje con el creador nuevo en la isla, sin pestañas */
   }finally{
    setP(100);
    if(typeof window!=='undefined'&&window.__worldGenLog)window.__worldGenLog.doneAt=performance.now();
@@ -281,8 +281,8 @@ function endCineIntro(skipped){
    tecla de acción (o el botón del mando si está activo) flotando
    suave. Es un elemento DOM proyectado cada frame desde el mundo a
    pantalla (camX/camY/VW/VH, así sigue el zoom de cámara). Se oculta
-   al alejarse, al abrir cualquier menú (regla de la casa) y en modos
-   de colocar/construir. La eleccion es la misma de la accion E
+   al alejarse y al abrir cualquier menú (regla de la casa); en modo
+   construccion tambien sale, en todos los objetos interactuables. La eleccion es la misma de la accion E
    (interactTarget en data.js): el mas cercano entre dinamita, tiles
    (puertas, cofres, escaleras...), colocados, suelo, recoleccion y
    arbol frutal. */
@@ -295,12 +295,10 @@ function helpIconTarget(){
   if(typeof safeLockOpen!=='undefined'&&safeLockOpen)return null;
   if(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)return null;
   if(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)return null;
-  if(typeof constructMode!=='undefined'&&constructMode)return null;
+  /* En modo construccion mi E cafecita tambien sale en todos los objetos al acercarme. */
   if(typeof moveObj!=='undefined'&&moveObj)return null;
   if(typeof bedMode!=='undefined'&&bedMode)return null;
   if(typeof mesaMode!=='undefined'&&mesaMode)return null;
-  if(typeof lavaboMode!=='undefined'&&lavaboMode)return null;
-  if(typeof buildMode!=='undefined'&&buildMode)return null;
   if(typeof sleepSeq!=='undefined'&&sleepSeq)return null;
   for(const id of ['pause','options','controls','menu','shop','biome','cine','inventory','chestInv','safeLock','sleepWin','workbenchWin','furnaceWin','storageWin','paintWin','floorPaintWin','godInv','godTp','godMenu','survSave','discardPop','dead','help','wxWheel','timePanel']){
    const e=$(id);if(e&&!e.hidden)return null}
@@ -310,16 +308,39 @@ function helpIconTarget(){
      carteles de la zona de pruebas ya dibujan su propio E en canvas. */
   if(typeof interactTarget!=='function')return null;
   const t=interactTarget();
-  if(!t||t.kind==='cartelPrueba')return null;
+  if(!t||t.kind==='cartelPrueba'||t.sub==='barril'||t.sub==='armario')return null;
+  if(t.kind==='colocado'&&typeof PD!=='undefined'&&PD.connected)return null; /* mi barril y mi armario ya dibujan su E pegadito */
+  /* Mi botin del suelo y mi palo de madera ya dibujan la E cafecita
+     estandar en canvas (drawEButton): si dejo tambien este icono
+     general, la piedra y todo el botin salen con dos E. */
+  if(t.kind==='botinSuelo'||t.kind==='rioBotella'||(t.kind==='recoleccion'&&t.sub==='paloMadera'))return null; /* mi botella del rio ya dibuja su E/A en canvas */
   return [t.x,t.y];
  }catch(e){return null}
 }
+let _padPromptBuilt=false;
+function updatePadBasePrompt(){
+ const el=$('padBasePrompt');if(!el)return null;
+ /* Solo con mando conectado y al lado/frente de mi objeto de base:
+    A Usar y X Mover / Desmontar animados al mismo tiempo. */
+ const on=typeof PD!=='undefined'&&PD.connected&&st==='play'&&P&&!P.dead&&!(typeof invOpen!=='undefined'&&invOpen)&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof padOptionsOpen==='function'&&padOptionsOpen())&&!(typeof padPlaceModeActive==='function'&&padPlaceModeActive())&&!(typeof padWindowOpen==='function'&&padWindowOpen());
+ const t=on&&typeof padBaseTarget==='function'?padBaseTarget():null;
+ if(!t){if(!el.hidden)el.hidden=true;return null}
+ if(!_padPromptBuilt){_padPromptBuilt=true;el.innerHTML='';
+  const mk=(btn,txt)=>{const chip=document.createElement('span');chip.className='pad-base-chip';if(typeof padBtnCanvas==='function')chip.appendChild(padBtnCanvas(btn));const sp=document.createElement('span');sp.textContent=txt;chip.appendChild(sp);el.appendChild(chip)};
+  mk(typeof PAD_BIND!=='undefined'?PAD_BIND.action:0,'Usar');
+  mk(typeof PAD_BIND!=='undefined'?PAD_BIND.options:2,'Mover / Desmontar');}
+ el.style.left=((t.x-camX)/VW*100)+'%';
+ el.style.top=((t.y-camY)/VH*100)+'%';
+ if(el.hidden)el.hidden=false;
+ return t;
+}
 function updateHelpIcon(){
  const el=$('helpIcon');if(!el)return;
+ if(updatePadBasePrompt()){if(!el.hidden)el.hidden=true;return} /* sin duplicar la A sobre mi objeto de base */
  const target=helpIconTarget();
  if(!target){if(!el.hidden)el.hidden=true;return}
  const keyEl=$('helpIconKey');
- const usePad=(typeof dev!=='undefined'&&dev==='pad'&&typeof PD!=='undefined'&&PD.connected&&typeof PAD_BIND!=='undefined');
+ const usePad=(typeof PD!=='undefined'&&PD.connected&&typeof PAD_BIND!=='undefined'); /* con mando conectado mi aviso es la A, aunque haya tocado el mouse */
  const mode=usePad?('pad:'+PAD_BIND.action):('key:'+(typeof BIND!=='undefined'?BIND.action:'KeyE'));
  if(mode!==_helpIconMode){_helpIconMode=mode;
   if(usePad&&typeof padBtnCanvas==='function'){keyEl.textContent='';keyEl.appendChild(padBtnCanvas(PAD_BIND.action))}

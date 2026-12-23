@@ -1,11 +1,11 @@
 /* personaje_portero.js — Mi portero de personajes.
-   Al empezar partida elijo en el creador: clasico o nuevo. Desde
-   que doy LISTO, solo el sistema elegido dibuja mi personaje en
-   mundo, retrato, ventana, miniatura, muerto y durmiendo; el otro
-   queda completamente deshabilitado para esa partida y no hay
-   forma de cambiarlo despues. La eleccion viaja en la partida
-   guardada (myChar.sistema), asi que al cargar entra solo el
-   elegido, sin pestañas. Una partida vieja sin marca es clasica.
+   Las partidas nuevas se crean con el creador nuevo, sin
+   pestañas. El dibujo clasico se queda solo para cargar
+   partidas viejas hechas con el: segun la marca guardada
+   (myChar.sistema) solo ese sistema dibuja mi personaje en
+   mundo, retrato, ventana, miniatura, muerto y durmiendo, y
+   no hay forma de cambiarlo despues. Una partida vieja sin
+   marca es clasica.
    Cuento los dibujos del jugador por sistema para poder probar
    que el deshabilitado no dibuja ni una vez tras confirmar. */
 (function(){
@@ -33,6 +33,7 @@ window.PersonajePortero={
  },
  retrato:function(cv,ch){conteo[sistema()]++;return activo().retrato(cv,ch)},
  muerto:function(sx,sy){conteo[sistema()]++;return activo().muerto(sx,sy)},
+ caido:function(sx,sy,ojosCerrados){conteo[sistema()]++;return activo().caido(sx,sy,ojosCerrados)},
  durmiendo:function(cx,cy){conteo[sistema()]++;return activo().durmiendo(cx,cy)}
 };
 })();

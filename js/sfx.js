@@ -33,6 +33,9 @@ sPunch=()=>{if(Math.random()<.5)sPunchA();else sPunchB()};
    (money, con freno de 350 ms para que matar varios zombis seguidos
    no lo repita como metralleta). */
 function sEquip(){try{playAU('pick_item1')}catch(e){}}
+/* Al guardar suena mi sonidito alegre: arpegio mayor suave de unas
+   2,4 s, sin archivo nuevo y respetando mi volumen de efectos. */
+function sSaveHappy(){try{if(typeof ac==='function')ac();const notas=[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5];notas.forEach((f,i)=>setTimeout(()=>{tn(f,i===notas.length-1?1.1:.42,'triangle',.16);tn(f*2,i===notas.length-1?.9:.3,'sine',.045)},i*190))}catch(e){}}
 let _lastMoneySnd=0;
 function sMoney(){const n=Date.now();if(n-_lastMoneySnd<350)return;_lastMoneySnd=n;try{playAU('money')}catch(e){}}
 /* Mordedura al contacto cuerpo a cuerpo: solo zombis que golpean de
@@ -157,6 +160,10 @@ function playShot(wi){const w=typeof WP!=='undefined'?WP[wi]:null;const snd=w&&w
  if(snd&&typeof SND!=='undefined'&&SND[snd]){playAU(snd,SHOT_VOL);return}
  if(wi===0)playAU('pistolShot',SHOT_VOL);else if(wi===1)playAU('shotgunShot',SHOT_VOL);else if(wi===2)playAU('subShot',SHOT_VOL);else if(wi===3)playAU('rifleShot',SHOT_VOL);else sShot()} /* rifle = rifle-shot.ogg, sonido propio (2026-12-12; la recarga sí es la de la escopeta) */
 function playReload(wi){const _rs={5:'revolver_recarga',6:'fusil_caza_recarga',7:'ametralladora_recarga',9:'escopeta_recortada_recarga',10:'lanzallamas_recarga',11:'lanzacohetes_recarga',12:'ballesta_recarga'}; /* lanzallamas: su recarga propia de 2 s  */if(_rs[wi]){playAU(_rs[wi]);return}if(wi===0)playAU('pistolReload');else if(wi===1||wi===3)playAU('shotgunReload');else if(wi===2)playAU('subReload');else sRel()} /* recarga del rifle = la de la escopeta, mismo archivo shotgunReload.ogg (2026-12-12; antes caía al sonido sintético sRel) */
+/* Bate contra animal: alterno al azar entre mis dos sonidos
+   bate_hit_animal1 y bate_hit_animal2. Contra zombi sigue el de
+   siempre y al aire los de balanceo. */
+function playBateAnimal(){playAU(Math.random()<.5?'bate_hit_animal1':'bate_hit_animal2')}
 function playMeleeSnd(id){const _m={machete:'machete_corte',katana:'katana_corte',cuchilloCaza:'cuchillo_caza',cuchilloPiedra:'cuchillo_caza',hachaCombate:'hacha_golpe'};if(id==='bate'){/* Balanceo en el aire: alterna al azar entre Aire 2 y Aire 3 (qubodup, CC0). El hit NO suena aquí: meleeSwing ya sabe si golpea y solo llama esto cuando NO impacta; si impacta suena bate_hit_enemigo1 en su lugar (2026-12-17). */playAU(Math.random()<.5?'bate_aire2':'bate_aire3');return}if(_m[id])playAU(_m[id])}
 let noAmmoLast=0;
 function playNoAmmo(){try{const now=Date.now();if(now-noAmmoLast<500)return;noAmmoLast=now;playAU('noAmmo')}catch(e){}}

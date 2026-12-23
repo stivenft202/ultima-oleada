@@ -1,14 +1,8 @@
-2026-12-19 21:27:49
-- Pase todo lo de pruebas a produccion: personaje nuevo con creador de dos pestanas (clasico y nuevo), puños por mano seleccionada, numeros de daño, mordeduras, inventario DIOS infinito, cajas de madera destruibles, contenedores movibles, antidoto nuevo, aranas enemigas de bioma y cueva (Madre de pantano y Arana de arena) y antorchas en cualquier pared frontal de la base
+2026-12-23 18:16:06
+- Paso todo lo de pruebas a produccion: animales y paloma gris, zombis vagando, mando Xbox completo, dormir 1 a 4 horas a x3 o x5, las 4 armas unicas con cabana de cazador, excavacion de cuevas con vetas de oro, cristal y obsidiana, inventario DIOS funcional, yunque con cascos y pecheras de cada mineral, llamas que solo apaga la lluvia fuerte y mi desierto beige en mapa grande y minimapa
 
-2026-12-19 21:24:15
-- Antorchas en mi base: ya puedo colocarlas en cualquier pared frontal que haya construido, sin necesitar una pared delante y otra detras simulando altura ni solo en el tile mas alto. En paredes de perfil no se puede y tampoco encima de otra antorcha; la vista previa sale verde en la frontal libre y roja en la de perfil u ocupada
-- Las antorchas de cueva quedan intactas, con su mismo sistema de siempre en la cara frontal de la cueva
-- Verificado jugando en file:// con verificar_antorchas_base.js sin errores: base cerrada con 10 antorchas puestas con clics reales (fila norte con pared detras, pared sur simple, fila de afuera y pared frontal suelta), rechazo en perfil y encima de otra, quitar con clic derecho y reponer, guardar y cargar sin duplicar, y capturas de dia, de noche y de pared frontal simple
+2026-12-23 18:09:26
+- Mi desierto en mi mapa grande y mi minimapa ahora va en arena beige suave, con ovalos anchos de sombra muy suave y apenas unos puntitos minimos, como mi referencia. Solo cambian mis mapas; mi terreno de juego queda intacto
 
-
-2026-12-19 21:12:56
-- Aranas con aspecto detallado: la Madre de pantano lleva manchas irregulares, pelos en el borde, brillo humedo, ojos turquesa brillantes, colmillos claros y saco de huevos texturizado; la Arana de arena lleva rayas segmentadas con luz y sombra, pelusa, pinzas negras grandes, ojos naranjas y granos de arena pegados. Las patas de ambas tienen franjas claras y oscuras con la articulacion marcada y garrita en el pie, la sombra es suave y el abdomen se aplasta un poquito al caminar. El monticulo de la enterrada tiene capas, granos, piedritas y grietas
-- Solo cambia el dibujo: animacion de idle, caminar, correr, girar, atacar, salto, enterrada y cadaver, colisiones, balance, aparicion por semilla y sonidos quedan como estaban. Verificado en file:// sin errores con capturas antes/despues y video de animacion; dibujar las aranas cuesta unos 0,5 ms
-
-
+2026-12-23 18:06:34
+- Quito las manchitas y lunares de mi desierto en mi mapa grande y mi minimapa: queda mi dorado limpio con sombras suaves de duna y la saturacion bajada solo un poquito. Solo cambian mis mapas; mi terreno de juego queda intacto

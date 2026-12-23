@@ -5,13 +5,17 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-19 21:27';
+const LAST_UPDATE_TEXT='2026-12-20 11:09:38';
 /* Tooltip de ítem sin tapar cursor ni icono: se
    coloca a la DERECHA del icono (o a la izquierda si no cabe en la
    ventana), nunca encima; el texto va justificado por CSS y el cartel
    es más angosto para que las palabras bajen de renglón. */
 function placeItemTip(tip,anchor,host){if(!tip||!anchor)return;tip.style.transform='none';tip.hidden=false;
- const hr=host?host.getBoundingClientRect():{left:0,top:0};
+ /* Convierto contra el contenedor donde vive el cartel, no contra
+    la ventana que me pasan: mi cartel del inventario vive en el
+    contenedor general y restarle la ventana lo corria a la
+    izquierda, tapando ranuras. */
+ const hr=tip.offsetParent?tip.offsetParent.getBoundingClientRect():(host?host.getBoundingClientRect():{left:0,top:0});
  const r=anchor.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
  let x=r.right+10;if(x+w>window.innerWidth-6)x=r.left-w-10;
  x=Math.max(6,Math.min(x,window.innerWidth-w-6));
@@ -51,6 +55,12 @@ try{const _cz=parseInt(localStorage.getItem('ultima_oleada_cam_zoom'),10);if(_cz
    fitView conserva el CENTRO de la vista al cambiar VW/VH, con lo que el
    jugador (centrado) no se desplaza: solo crece/encoge el mundo. */
 let camZoomCur=CAM_ZOOMS[camZoomLvl+4],_camZoomAnim=null;
+/* Interiores pequenos: entro con el mismo zoom que traia en el
+   exterior, sin alejar la camara por mi cuenta. El margen negro
+   lo da el recorrido de la camara alrededor del mapa, para que
+   el minimapa, las barritas y la barra de abajo no tapen lo
+   esencial. Regla para todo interior chico que haga. */
+function interiorPequeno(){return typeof inCabana!=='undefined'&&(inCabana||inSotano)&&MW<=22&&MH<=16}
 function camZoomFactor(){return camZoomCur}
 function camZoomTarget(){return CAM_ZOOMS[camZoomLvl+4]}
 function syncCamZoomUI(){try{const zi=$('camZoomIn'),zo=$('camZoomOut');if(zi)zi.classList.toggle('cz-max',camZoomLvl>=4);if(zo)zo.classList.toggle('cz-max',camZoomLvl<=-4);const zl=$('camZoomOptLabel');if(zl)zl.textContent=Math.round(camZoomTarget()*100)+'%'}catch(e){}}

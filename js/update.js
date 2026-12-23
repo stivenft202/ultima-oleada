@@ -1,7 +1,7 @@
 /* update.js — Actualización del juego por frame.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
 /* Fase 4: reacción al daño — empujón corto y tambaleo. */
-function hurtFx(fx,fy){if(!P||P.dead)return;P.hurtT=.35;const d=Math.hypot(P.x-fx,P.y-fy)||1;P.hurtX=(P.x-fx)/d;P.hurtY=(P.y-fy)/d;mv(P,P.hurtX*12,P.hurtY*12);for(let i=0;i<3;i++)Pa.push({x:P.x+rr(-6,6),y:P.y-14+rr(-4,4),vx:P.hurtX*40+rr(-20,20),vy:rr(-30,-6),l:.2,c:'#ffffff',s:2})}
+function hurtFx(fx,fy){if(!P||P.dead)return;P.hurtT=.35;const d=Math.hypot(P.x-fx,P.y-fy)||1;P.hurtX=(P.x-fx)/d;P.hurtY=(P.y-fy)/d;if(!(P.boaT>0))mv(P,P.hurtX*12,P.hurtY*12); /* enroscado no retrocedo al ser herido */for(let i=0;i<3;i++)Pa.push({x:P.x+rr(-6,6),y:P.y-14+rr(-4,4),vx:P.hurtX*40+rr(-20,20),vy:rr(-30,-6),l:.2,c:'#ffffff',s:2})}
 const _wxFree=[];
 /* Refugio de lluvia: una base cercada por completo con muros (90) y puertas
    (92/93) no recibe lluvia adentro, haya baldosas o no. Se calcula por
@@ -36,7 +36,6 @@ function puddleOk(tx,ty){if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return false;const t=
  if(typeof bedAt==='function'&&bedAt(tx,ty)>=0)return false;
  if(typeof workbenchAt==='function'&&workbenchAt(tx,ty)>=0)return false;
  if(typeof cocinaAt==='function'&&cocinaAt(tx,ty)>=0)return false;
- if(typeof lavaboAt==='function'&&lavaboAt(tx,ty)>=0)return false;
  if(typeof gatherNodes!=='undefined')for(const n of gatherNodes)if(Math.abs(n.tx-tx)<=1&&Math.abs(n.ty-ty)<=1)return false;
  return true}
 function puddleOnScreen(q){return q.x>camX-40&&q.x<camX+VW+40&&q.y>camY-40&&q.y<camY+VH+40}
@@ -412,8 +411,13 @@ function thunderTick(dt){const c=(typeof rainCatP==='function')?rainCatP():null;
  flashRate=flash/dur;flashAgainT=0;
  const dobleP=cat>=3?.55:cat===2?.35:0;
  if(Math.random()<dobleP){flashAgainT=rr(.10,.22);flashAgainPeak=flash*rr(.55,.85);flashAgainRate=flashAgainPeak/rr(.18,.40)}}
-function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);if(typeof aranasTick==='function'&&P&&!P.dead)aranasTick(dt);
- if(typeof sleepSeq!=='undefined'&&sleepSeq){sleepTick(dt);return}if(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)return;
+function upd(dt){if(typeof sleepSeq!=='undefined'&&sleepSeq){sleepTick(dt);return}updWorld(dt)}
+function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);if(typeof aranasTick==='function'&&P&&!P.dead)aranasTick(dt);if(typeof serpientesTick==='function'&&P&&!P.dead)serpientesTick(dt);if(typeof ratasTick==='function'&&P&&!P.dead)ratasTick(dt);if(typeof escorpionesTick==='function'&&P&&!P.dead)escorpionesTick(dt);if(typeof palomasTick==='function'&&P&&!P.dead)palomasTick(dt);if(typeof vagandoTick==='function'&&P&&!P.dead)vagandoTick(dt);if(typeof testLanesTick==='function')testLanesTick(dt);if(typeof hammerTick==='function')hammerTick(dt);
+ if(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)return;
+ /* Caido por explosion: el tiempo pasa y me levanto solo; guardar o
+    cargar no me deja caido (la caida no viaja en la partida). */
+ if(P&&P.caidoT>0&&!P.dead)P.caidoT=Math.max(0,P.caidoT-dt);
+ if(P&&P.boaT>0&&!P.dead)P.boaT=Math.max(0,P.boaT-dt); /* aturdido enroscado por la boa */
  /* Salida segura: si una partida carga con el personaje dentro de un
     tile sólido (murito/columna de ruina, muro), mv() lo dejaría atrapado
     porque todo destino sigue bloqueado. Se mueve al centro caminable
@@ -431,7 +435,7 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
     if(blkP(nx*T+16,ny*T+16))continue;
     P.x=nx*T+16;P.y=ny*T+16;break outer;}}}
  const ox=P.x,oy=P.y;
- let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if(caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof washBusy!=='undefined'&&washBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)){ix=0;iy=0}if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+ let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if((P.caidoT>0&&!P.dead)||(P.boaT>0&&!P.dead)||caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)||(typeof padOptionsOpen==='function'&&padOptionsOpen())){ix=0;iy=0} /* con mis iconos de mover/desmontar abiertos, las flechitas eligen icono y mi personaje se queda quieto */if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){/* Resistencia (2026-12-13): en FÁCIL y NORMAL dura un poco más
    antes de agotarse corriendo (antes 20/s = 5 s en todas); FÁCIL 14/s
    (~7,1 s), NORMAL 16/s (6,25 s), DIFÍCIL igual que antes, 20/s.
@@ -465,7 +469,9 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
  for(let i=Dm.length-1;i>=0;i--){const d=Dm[i];d.l-=dt;d.y-=18*dt;if(d.l<=0)Dm.splice(i,1)}
  updateSignPos();treeTick(dt);if(typeof miningTick==='function')miningTick(dt);
  const px=P.x-camX,py=P.y-12-camY;
- if(dev==='kb')aim=Math.atan2(my-py,mx-px);else if(Math.hypot(PD.rx,PD.ry)>.3)aim=Math.atan2(PD.ry,PD.rx);else if(moving&&!PD.rx&&!PD.ry&&dev==='pad')aim=Math.atan2(iy,ix);
+ /* Miro hacia mi cursor libre, sea mouse o stick derecho: lo puedo
+    llevar a cualquier punto de la pantalla y mi mira lo sigue. */
+ if(Math.hypot(mx-px,my-py)>4)aim=Math.atan2(my-py,mx-px);else if(moving&&dev==='pad')aim=Math.atan2(iy,ix);
  P.dir=d4(Math.cos(aim),Math.sin(aim));
  /* Giro en 8 direcciones siguiendo el cursor, con histéresis para que
     no parpadee al cruzar entre direcciones vecinas, y lean/squash
@@ -478,19 +484,67 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   const kk=Math.min(1,dt*14);
   P.faceLean=(P.faceLean===undefined?fxT:P.faceLean+(fxT-P.faceLean)*kk);
   P.faceSq=(P.faceSq===undefined?sqT:P.faceSq+(sqT-P.faceSq)*kk)}
- P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.burnT>0){P.burnT-=dt;P.hp-=P.burnDps*dt;if(Math.random()<dt*12)Pa.push({x:P.x+rr(-8,8),y:P.y-12+rr(-8,4),vx:rr(-10,10),vy:rr(-50,-20),l:rr(.25,.5),c:['#e8742c','#ffd166','#ff9a3a'][Math.floor(Math.random()*3)],s:rr(2,4),k:'f'})}if(P.rl>0){if(P.rlEndT&&(P.wi===10||P.wi===11)){const _now=performance.now(),_gap=_now-(P.rlLastT||_now);if(_gap>250)P.rlEndT+=_gap-250;/* pausa/pestaña oculta: no se regala la recarga, avanza como mucho 0,25 s */P.rlLastT=_now;P.rl=(P.rlEndT-_now)/1000}else P.rl-=dt;if(P.rl<=0){P.rl=0;P.rlEndT=0;const w=WP[P.wi];if(godMode)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,resOf(P.wi));P.ammo+=take;if(gameMode==='supervivencia')invRemove(WP[P.wi].ammo,take);else P.res[P.wi]-=take}}}
+ /* Si me quedo 2 segundos en el tile de un zombi ardiendo o en
+   uno vecino, la llama se me pega seguro. Si me alejo antes, la
+   cuenta se reinicia: pasar de largo no quema. */
+ if(!P.dead&&!(P.burnT>0)&&!godMode){
+  const _ptx=Math.floor(P.x/T),_pty=Math.floor(P.y/T);let _cerca=false;
+  for(const z of Z){if(z.dead||!(z.burnT>0))continue;
+   if(Math.abs(Math.floor(z.x/T)-_ptx)<=1&&Math.abs(Math.floor(z.y/T)-_pty)<=1){_cerca=true;break}}
+  if(_cerca){P._burnNearT=(P._burnNearT||0)+dt;
+   if(P._burnNearT>=2){P._burnNearT=0;if(typeof ignitePlayer==='function')ignitePlayer(true)}}
+  else P._burnNearT=0;
+ }else P._burnNearT=0;
+ P.cd-=dt;P.fl-=dt;P.hu-=dt;if(P.burnT>0){
+  /* Solo mi lluvia torrencial o de tormenta, a la intemperie, me
+     apaga la llama: tras 8 segundos seguidos de esa lluvia. La
+     llovizna y la normal no me la apagan, y sin lluvia sigo ardiendo. */
+  const _lluviaFuerte=typeof lluviaFuerteEn==='function'&&lluviaFuerteEn(P.x,P.y);
+  if(_lluviaFuerte){P.burnRainT=(P.burnRainT||0)+dt;
+   if(P.burnRainT>=8){P.burnT=0;P.burnDps=0;P.burnRainT=0;}}
+  else P.burnRainT=0;
+  if(P.burnT>0){P.hp-=P.burnDps*dt*(typeof factorLlama==='function'?factorLlama():1);if(Math.random()<dt*12)Pa.push({x:P.x+rr(-8,8),y:P.y-12+rr(-8,4),vx:rr(-10,10),vy:rr(-50,-20),l:rr(.25,.5),c:['#e8742c','#ffd166','#ff9a3a'][Math.floor(Math.random()*3)],s:rr(2,4),k:'f'})}}if(P.rl>0){if(P.rlEndT&&(P.wi===10||P.wi===11)){const _now=performance.now(),_gap=_now-(P.rlLastT||_now);if(_gap>250)P.rlEndT+=_gap-250;/* pausa/pestaña oculta: no se regala la recarga, avanza como mucho 0,25 s */P.rlLastT=_now;P.rl=(P.rlEndT-_now)/1000}else P.rl-=dt;if(P.rl<=0){P.rl=0;P.rlEndT=0;const w=WP[P.wi];if(godMode||P._ammoInf)P.ammo=effMag(P.wi);else{const take=Math.min(effMag(P.wi)-P.ammo,resOf(P.wi));P.ammo+=take;if(gameMode==='supervivencia')invRemove(WP[P.wi].ammo,take);else P.res[P.wi]-=take}}}
  if(!md&&typeof placeShootLock!=='undefined')placeShootLock=false; /* soltar el clic libera el candado de colocables */
- if(((md&&dev==='kb')||PD.fire)&&!(typeof placeShootLock!=='undefined'&&placeShootLock)&&!(typeof campfireReadyAtMouse==='function'&&campfireReadyAtMouse())&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof lavaboMode!=='undefined'&&lavaboMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof hornoMode!=='undefined'&&hornoMode)&&!(typeof storageMode!=='undefined'&&storageMode)&&!(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)&&!(typeof storageWinOpen!=='undefined'&&storageWinOpen)&&!(typeof fogataMode!=='undefined'&&fogataMode)&&!(typeof banderaMode!=='undefined'&&banderaMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode)&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))shoot();
+ if(((md&&dev==='kb')||PD.fire)&&typeof salirConstruccionPorArma==='function')salirConstruccionPorArma();
+ if(((md&&dev==='kb')||PD.fire)&&!(typeof placeShootLock!=='undefined'&&placeShootLock)&&!(typeof campfireReadyAtMouse==='function'&&campfireReadyAtMouse())&&!(typeof torchMode!=='undefined'&&torchMode)&&!buildMode&&!doorMode&&!(typeof floorMode!=='undefined'&&floorMode)&&!(typeof bedMode!=='undefined'&&bedMode)&&!(typeof trapoMode!=='undefined'&&trapoMode)&&!(typeof mesaMode!=='undefined'&&mesaMode)&&!(typeof hornoMode!=='undefined'&&hornoMode)&&!(typeof storageMode!=='undefined'&&storageMode)&&!(typeof barrilMode!=='undefined'&&barrilMode)&&!(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)&&!(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)&&!(typeof storageWinOpen!=='undefined'&&storageWinOpen)&&!(typeof fogataMode!=='undefined'&&fogataMode)&&!(typeof banderaMode!=='undefined'&&banderaMode)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof moveObj!=='undefined'&&moveObj)&&!(typeof moveShootLock!=='undefined'&&moveShootLock>0)&&!(typeof mining!=='undefined'&&mining)&&!(typeof constructMode!=='undefined'&&constructMode)&&!(typeof wallRepairProc!=='undefined'&&wallRepairProc))shoot();
  /* Lanzallamas (2026-12-11): si se soltó el clic, se acabó el
     combustible, se recarga o se cambió de arma, el bucle de llama debe
     cortarse; el watchdog lo detecta por el tick frío (ver sfx.js). */
  if(typeof flameWatchdog==='function')flameWatchdog();
  if(!calmMode&&!inCave&&!inTestZone&&gameMode!=='supervivencia'){if(!hordeArmed){if(gameMin>=18*60){hordeArmed=true;spawnT=.25;toast('¡LA HORDA SE ACERCA!')}}else{spawnT-=dt;hordeFpsTick(dt);const iv=Math.max(.35,.9-wave*.05);if(spawnT<=0){spawnT=iv;enqueueHordeGroup()}}drainHordeQueue();}else if(!calmMode&&!inCave&&!inTestZone&&gameMode==='supervivencia')survSpawnTick(dt);
- buildTick();if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);if(typeof campfireTick==='function')campfireTick(dt);if(typeof meteorTick==='function')meteorTick(dt);
+ if(typeof armasTick==='function')armasTick(dt);
+ buildTick(dt);if(typeof grenadeTick==='function')grenadeTick(dt);if(typeof dynamiteTick==='function')dynamiteTick(dt);if(typeof wallBurnTick==='function')wallBurnTick(dt);if(typeof campfireTick==='function')campfireTick(dt);if(typeof meteorTick==='function')meteorTick(dt);
  if(gameMode==='supervivencia'&&!inCave){flowT=(flowT||0)-dt;if(flowT<=0){flowT=.4;computeFlow()}}
  for(const z of Z){let dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1,vx=dx/d,vy=dy/d;
-  const zWander=z.test&&!testPlayerInPen();/* recinto: deambula sin perseguir hasta que el jugador entra */
-  if(zWander){z.wT=(z.wT||0)-dt;if(z.wT<=0){z.wT=rr(2,5);z.wA=Math.random()*6.283}dx=Math.cos(z.wA);dy=Math.sin(z.wA);vx=dx;vy=dy;d=9999}
+  let zWander=false;/* IA normal tambien en los carriles: persigue como siempre y los muros solidos lo contienen */
+  if(z.vaga){/* vagando: persigue si me ve cerca o lo heri; si me alejo mucho, vuelve a su zona vagando */
+   if(z._hpPrev===undefined)z._hpPrev=z.hp;
+   if(z.hp<z._hpPrev)z.vagaAggro=6;
+   z._hpPrev=z.hp;
+   if(d<260)z.vagaAggro=Math.max(z.vagaAggro||0,2);
+   else if(z.vagaAggro>0)z.vagaAggro-=dt;
+   const hd=Math.hypot(z.vaga.hx-z.x,z.vaga.hy-z.y);
+   /* Lejos, sin verme y ya en su zona duerme: ni se mueve ni gasta
+      IA hasta que me acerco o lo hiero. Con decenas vagando por el
+      mapa, moverlos todos cada fotograma salia caro y ni se ve.
+      El que quedo lejos de su hogar no duerme: sigue volviendo. */
+   if(d>1200&&hd<=9*T&&!(z.vagaAggro>0)&&!z.burnT)continue;
+   if(!(z.vagaAggro>0)&&(d>320||hd>26*T)){
+    zWander=true;
+    if(hd>9*T)z.wA=Math.atan2(z.vaga.hy-z.y,z.vaga.hx-z.x); /* lejos de su zona: vuelve */
+    else{z.wT=(z.wT||0)-dt;if(z.wT<=0){z.wT=rr(2,5);z.wA=hd>4*T?Math.atan2(z.vaga.hy-z.y,z.vaga.hx-z.x)+rr(-1.2,1.2):Math.random()*6.283}}
+   }
+  }
+  if(z.militar){ /* mi militar: aturdido quieto; enfadado me persigue disparando a cualquier distancia y pegado a un tile golpea con el brazo; sin verme vuelve a su hogar */
+   if(z.stunT>0){vx=0;vy=0;zWander=true;d=9999}
+   else if(z.aggroT>0){if(d<=30){vx=0;vy=0}}
+   else{const hd2=Math.hypot(z.homeX-z.x,z.homeY-z.y);
+    if(hd2>3*T){dx=(z.homeX-z.x)/(hd2||1);dy=(z.homeY-z.y)/(hd2||1);vx=dx;vy=dy;zWander=true;d=9999}
+    else{vx=0;vy=0;zWander=true;d=9999}}
+  }
+  if(z.attractT>0&&!z.militar){z.attractT-=dt;const adx=z.attractX-z.x,ady=z.attractY-z.y,ad=Math.hypot(adx,ady)||1;
+   if(ad>26){dx=adx/ad;dy=ady/ad;vx=dx;vy=dy;zWander=false;d=9999}else{vx=0;vy=0;zWander=true;d=9999}}
+  if(zWander&&!(z.militar||z.attractT>0)){dx=Math.cos(z.wA||0);dy=Math.sin(z.wA||0);vx=dx;vy=dy;d=9999}
   for(let oi=0;oi<Z.length;oi++){const o=Z[oi];if(o===z)continue;const ox=z.x-o.x;if(ox>14||ox<-14)continue;const oy=z.y-o.y;if(oy>14||oy<-14)continue;const od2=ox*ox+oy*oy;if(od2>0&&od2<196){const od=Math.sqrt(od2);vx+=ox/od*.6;vy+=oy/od*.6}}
   /* Zombi en llamas (2026-12-11): arde ~22 s y muere seguro, porque el
      daño es 1/21 de su vida máxima por segundo; mientras arde corre un
@@ -501,7 +555,14 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
      El explosivo (t 6) nunca arde: está hecho de fuego por dentro. Al
      morir ardiendo queda un cadáver quemado (ver kill()). */
   if(z.burnT>0&&!z.dead){
-   z.burnT-=dt;
+   /* Mi lluvia torrencial o de tormenta tambien apaga a mis
+      zombis: 8 segundos seguidos a la intemperie y se apagan sin
+      morir por la llama. La llovizna y la normal no los apagan. */
+   if(typeof lluviaFuerteEn==='function'&&lluviaFuerteEn(z.x,z.y)){
+    z.burnRainT=(z.burnRainT||0)+dt;
+    if(z.burnRainT>=8){z.burnT=0;z.burnDps=0;z.burnPhase=0;z.burnRainT=0}
+   }else z.burnRainT=0;
+   z.burnT=Math.max(0,z.burnT-dt);
    /* Fases de la llama (2026-12-11): fase 1 al empezar; a los 3 s de
       arder pasa a fase 2; a los 10 s tira un dado de 1 a 10 y solo si
       sale más de 5 (50%) pasa a fase 3. La tirada se hace una sola vez
@@ -512,7 +573,7 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
    z.burnElapsed=(z.burnElapsed||0)+dt;
    if(z.burnPhase===1&&z.burnElapsed>=3)z.burnPhase=2;
    else if(z.burnPhase===2&&!z.burnRollDone&&z.burnElapsed>=10){z.burnRollDone=true;z.burnRoll=1+Math.floor(Math.random()*10);if(z.burnRoll>5)z.burnPhase=3}
-   z.hp-=z.burnDps*dt;
+   if(z.burnT>0)z.hp-=z.burnDps*dt;
    if(Math.random()<dt*10)Pa.push({x:z.x+rr(-8,8),y:z.y-12+rr(-8,4),vx:rr(-10,10),vy:rr(-50,-20),l:rr(.25,.5),c:['#e8742c','#ffd166','#ff9a3a'][Math.floor(Math.random()*3)],s:rr(2,4),k:'f'});
    z.burnSpreadT=(z.burnSpreadT||0)-dt;
    if(z.burnSpreadT<=0){z.burnSpreadT=.5;
@@ -536,9 +597,9 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
        wallHitSound(wallMatAt(wt[0],wt[1]),wallHp[k]<=0);blood(wt[0]*T+16,wt[1]*T+16,0,0,3);
        if(wallHp[k]<=0){wallFallenKind[k]=(M[wt[1]][wt[0]]===92||M[wt[1]][wt[0]]===93)?'puerta':'muro';M[wt[1]][wt[0]]=91;delete wallHp[k];if(wallFallenKind[k]!=='puerta')delete wallRot[k];delete wallMax[k];delete wallOff[k];for(const t of placedTorches)if(t.tx===wt[0]&&t.ty===wt[1]&&t.cave===-1)startTorchFall(t,z);paintTile(wt[0],wt[1]);paintTile(wt[0]-1,wt[1]);paintTile(wt[0]+1,wt[1]);paintTile(wt[0],wt[1]-1);paintTile(wt[0],wt[1]+1);z.noProgT=0;z.bestD=undefined}}}
      else if(!P.dead&&d<=38){/* contacto: recien aqui hiero y empujo */
-      if(_pd.kind==='horde'){if(!godMode){const _dmg=14*DIFF[diff].dmg*(P.arm?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}}
+      if(_pd.kind==='horde'){if(!godMode){const _dmg=14*DIFF[diff].dmg*(P.arm?.75:1)*factorPechera();P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P);P.hu=.2;hurtFx(z.x,z.y);shake=5;sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets()}}
       else if(!godMode&&tryPlayerDismember(z)){}
-      else{if(!godMode){const _dmg=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1)*(z.burnT>0?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}
+      else{if(!godMode){const _dmg=ZT[z.t].dmg*DIFF[diff].dmg*(P.arm?.75:1)*factorPechera()*(z.burnT>0?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}
        if(z.burnT>0&&!godMode&&typeof ignitePlayer==='function')ignitePlayer();
        /* Al contacto sorteo la mordedura (solo cuerpo a cuerpo, no
           siempre): si suena, el herido baja a 45 % para no taparse. */
@@ -552,9 +613,13 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
    z._px0=px0;z._py0=py0}
   /* Si hay camino por huecos, el zombi lo sigue en vez de quedarse
      pegado al muro: gradiente del campo de flujo hacia el jugador. */
-  if(gameMode==='supervivencia'&&!inCave&&typeof flowDist!=='undefined'&&flowDist){const ztx=Math.floor(z.x/T),zty=Math.floor(z.y/T);const cur=flowDist.get(ztx+zty*MW);if(cur!==undefined&&cur>0){let bx=0,by=0,bd=cur;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nd=flowDist.get((ztx+dx)+(zty+dy)*MW);if(nd!==undefined&&nd<bd){bd=nd;bx=dx;by=dy}}if(bd<cur&&(sol(z.x+vx*20,z.y+vy*20)||(z.noProgT||0)>.5)){const gx=(ztx+bx)*T+16-z.x,gy=(zty+by)*T+16-z.y,gl=Math.hypot(gx,gy)||1;vx=gx/gl;vy=gy/gl}}}
+  if(!zWander&&gameMode==='supervivencia'&&!inCave&&typeof flowDist!=='undefined'&&flowDist){const ztx=Math.floor(z.x/T),zty=Math.floor(z.y/T);const cur=flowDist.get(ztx+zty*MW);if(cur!==undefined&&cur>0){let bx=0,by=0,bd=cur;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nd=flowDist.get((ztx+dx)+(zty+dy)*MW);if(nd!==undefined&&nd<bd){bd=nd;bx=dx;by=dy}}if(bd<cur&&(sol(z.x+vx*20,z.y+vy*20)||(z.noProgT||0)>.5)){const gx=(ztx+bx)*T+16-z.x,gy=(zty+by)*T+16-z.y,gl=Math.hypot(gx,gy)||1;vx=gx/gl;vy=gy/gl}}}
+  /* No me monto en el jugador: a menos de 20 px dejo de avanzar
+     hacia el y golpeo desde ahi (el corredor y el escupidor se
+     le subian encima). */
+  if(!zWander&&d<20){vx=0;vy=0}
   const s=z.sp*DIFF[diff].sp*dt*(z.lg>0?1.9:1)*(z.slow>0?.5:1)*(zWander?.45:1)*(z.burnT>0?1.25:1),a=mv(z,vx*s,0),b=mv(z,0,vy*s);if(!a&&!b){if(!mv(z,-vy*s,vx*s)&&!mv(z,vy*s,-vx*s)&&!mv(z,-s,0)&&!mv(z,s,0)&&!mv(z,0,-s))mv(z,0,s)}else if(!a&&Math.abs(vy)<.5){if(!mv(z,0,s)&&!mv(z,0,-s))mv(z,-s,0)}
-  if(gameMode==='supervivencia'&&!inCave&&!z.test){if(z.bestD===undefined||d<z.bestD-4){z.bestD=d;z.noProgT=0}else z.noProgT=(z.noProgT||0)+dt;
+  if(!zWander&&gameMode==='supervivencia'&&!inCave&&!z.test){if(z.bestD===undefined||d<z.bestD-4){z.bestD=d;z.noProgT=0}else z.noProgT=(z.noProgT||0)+dt;
    if(z.noProgT>2.5&&d>24){const ztx=Math.floor(z.x/T),zty=Math.floor(z.y/T);let wt=null;for(let wy=zty-1;wy<=zty+1&&!wt;wy++)for(let wx=ztx-1;wx<=ztx+1;wx++)if(M[wy]&&(M[wy][wx]===90||M[wy][wx]===92)){wt=[wx,wy];break}
      if(wt){z.atkT=(z.atkT||0)-dt;if(z.atkT<=0&&!z._pend){z.atkT=.8;z.atkAnim=.8;z.atkSide=z.atkSide?0:1;z.dir=d4(wt[0]*T+16-z.x,wt[1]*T+16-z.y);z._pend={t:.34,kind:'wall',wt}}}else if(z.noProgT>6){z.noProgT=0;z.bestD=d}}}
   if(z.t===4&&!z.burnT){z.sc=(z.sc||0)-dt;if(z.sc<=0&&d>=90&&d<=260){z.sc=2.2;const bsp=320,dx0=P.x-z.x,dy0=(P.y-12)-z.y,aC=pvx*pvx+pvy*pvy-bsp*bsp,bC=2*(dx0*pvx+dy0*pvy),cC=dx0*dx0+dy0*dy0;let tx=P.x,ty=P.y-12;const disc=bC*bC-4*aC*cC;if(aC<0&&disc>=0){const tH=(-bC-Math.sqrt(disc))/(2*aC);if(tH>0&&isFinite(tH)){tx=P.x+pvx*tH;ty=(P.y-12)+pvy*tH}}const sa=Math.atan2(ty-(z.y-12),tx-z.x);Sp.push({x:z.x,y:z.y-12,vx:Math.cos(sa)*bsp,vy:Math.sin(sa)*bsp,l:2});sSpit()}}
@@ -574,6 +639,11 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
     else z.wallStuckT=0;
    }
   }
+  /* Separacion entre zombis: no nos apilamos en el mismo punto. */
+  for(const o of Z){if(o===z||o.dead)continue;
+   const sx=z.x-o.x,sy=z.y-o.y,sd2=sx*sx+sy*sy;
+   if(sd2<324&&sd2>.01){const sd=Math.sqrt(sd2),push=(18-sd)/2;
+    mv(z,sx/sd*push,sy/sd*push);mv(o,-sx/sd*push,-sy/sd*push)}}
   const ta=Math.atan2(dy,dx);if(z.faceA===undefined)z.faceA=ta;let da=ta-z.faceA;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;z.faceA+=Math.max(-14*dt,Math.min(14*dt,da));z.dir=d4(Math.cos(z.faceA),Math.sin(z.faceA));z.ph+=dt*z.sp*.14*(z.lg>0?1.6:1);z.f-=dt;z.at-=dt;if(z.kx||z.ky){mv(z,z.kx*dt,0);mv(z,0,z.ky*dt);z.kx*=.85;z.ky*=.85}
   if(z.t===2&&d<15&&z.at<=0&&!P.dead)z.dead=1; /* hinchado: su mecanica no cambia */
   else if(d<=30&&z.at<=0&&!P.dead&&!z._pend&&ZT[z.t].dmg>0){
@@ -585,12 +655,19 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
     un zombi ardiendo; se apaga solo cuando ya no queda ninguno. */
  if(typeof burnLoopTick==='function')burnLoopTick();
  for(let i=Bu.length-1;i>=0;i--){const b=Bu[i];let dead=false;b.l-=dt;
-  for(let k=0;k<4&&!dead;k++){b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;
+  for(let k=0;k<8&&!dead;k++){b.x+=b.vx*dt/8;b.y+=b.vy*dt/8; /* 8 subpasos: una bala rapida no se salta una rata */
    if(sol(b.x,b.y)){dead=true;if(b.boom&&typeof rocketBlast==='function')rocketBlast(b.x,b.y);else{const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T),tt=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:2;
     if(tt===9||tt===4||tt===10||tt===18)hitTileDmg(tx,ty,tt===4?99:2);else Pa.push({x:b.x,y:b.y,vx:rr(-30,30),vy:rr(-30,30),l:.15,c:'#d9b13b',s:2})}}
+   else if(b.boom&&typeof animalCercaDePunto==='function'&&animalCercaDePunto(b.x,b.y,18)){if(typeof rocketBlast==='function')rocketBlast(b.x,b.y);dead=true}
    else if(!b.boom&&typeof crabBulletHit==='function'&&crabBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
+   else if(!b.boom&&typeof serpBulletHit==='function'&&serpBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
+   else if(!b.boom&&typeof escBulletHit==='function'&&escBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
+   else if(!b.boom&&typeof palBulletHit==='function'&&palBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
+   else if(!b.boom&&typeof rataBulletHit==='function'&&rataBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else if(!b.boom&&typeof aranaBulletHit==='function'&&aranaBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else for(let j=Z.length-1;j>=0;j--){const z=Z[j];if(!z.dead&&b.hit.indexOf(z)<0){const bdx=z.x-b.x,bdy=z.y-12-b.y,br=ZT[z.t].r;if(bdx*bdx+bdy*bdy<br*br){if(b.boom&&typeof rocketBlast==='function'){rocketBlast(z.x,z.y-12);dead=true;break}z.hp-=b.dmg;z.f=.1;z.lastW=b.w;sGrowlHurt(z.t);dmgNum(z.x,z.y-12,b.dmg,z);const kb=z.t===2?.04:.1;z.kx=b.vx*kb;z.ky=b.vy*kb;blood(z.x,z.y-12,b.vx,b.vy,9);sHit();b.hit.push(z);if(b.ignite)igniteZombie(z,5);if(z.hp<=0){z.dead=1;z.kb=b}else tryDismemberZombie(z,b.w,false);if(b.pierce>0)b.pierce--;else dead=true;break}}}}
+  if(dead&&b.w===8&&typeof armasFlareAt==='function')armasFlareAt(b.x,b.y); /* mi bengala atrae zombis al punto donde cae */
+  if(!dead&&b.l<=0&&b.boom&&typeof rocketBlast==='function')rocketBlast(b.x,b.y); /* el cohete estalla aunque no toque nada */
   if(dead||b.l<=0)Bu.splice(i,1)}
  for(let i=Sp.length-1;i>=0;i--){const s=Sp[i];s.l-=dt;
   /* La bolita persigue ligeramente al jugador: si cambia de dirección tras
@@ -608,20 +685,6 @@ function upd(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingrediente
   if(o.l<=0||sol(o.x,o.y)){if(o.l>0&&typeof damageWall==='function')damageWall(Math.floor(o.x/T),Math.floor(o.y/T),34,'fuego');burstOrange(o);Bo.splice(i,1);continue}
   if(!godMode&&!P.dead){const _odx=P.x-o.x,_ody=(P.y-12)-o.y;if(_odx*_odx+_ody*_ody<676){{const _dmg=20*DIFF[diff].dmg*(P.arm?.75:1);P.hp-=_dmg;dmgNum(P.x,P.y-12,_dmg,P)}P.hu=.2;hurtFx(o.x,o.y);sHurt();blood(P.x,P.y-12,0,0,6);if(Math.random()<.6)playerDroplets();burstOrange(o);Bo.splice(i,1);continue}}
   for(let j=Z.length-1;j>=0;j--){const zz=Z[j];if(!zz.dead&&zz.t!==5){const _zdx=zz.x-o.x,_zdy=(zz.y-12)-o.y,_zr=ZT[zz.t].r+10;if(_zdx*_zdx+_zdy*_zdy<_zr*_zr){zz.hp-=40;zz.f=.15;zz.lastW=1;sGrowlHurt(zz.t);dmgNum(zz.x,zz.y-12,40,zz);blood(zz.x,zz.y-12,o.vx,o.vy,6);if(zz.hp<=0){zz.dead=1;zz.exploded=1;zz.kb={vx:o.vx*.2,vy:o.vy*.2}}burstOrange(o);Bo.splice(i,1);break}}}}
- for(let i=Pk.length-1;i>=0;i--){const pk=Pk[i];if(pk.msgCd>0)pk.msgCd-=dt;if(pk.kind==='res'&&(pk.id==='piedra'||pk.id==='resina'))continue; /* piedras del suelo: SOLO con E, nunca al pasar por encima */const _pdx=P.x-pk.x,_pdy=P.y-pk.y;if(_pdx*_pdx+_pdy*_pdy<324){
-  /* El botiquín nunca se usa al instante: siempre va al inventario,
-     también con la salud llena o en modo DIOS. Si no cabe, queda en el
-     suelo y sale el cartel estándar. */
-  if(pk.kind==='hp'){if(!hbAdd('med')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('med');itemFeed('med',1)}
-  else if(pk.kind==='med2'){if(!hbAdd('med2')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('med2');itemFeed('med2',1)}
-  else if(pk.kind==='arm'){if(invHas('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes armadura')}continue}if(!hbAdd('arm')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('arm');itemFeed('arm',1)}
-  else if(pk.kind==='lamp'){if(invHas('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes linterna')}continue}if(!hbAdd('lamp')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('lamp');itemFeed('lamp',1)}
-  else if(pk.kind==='boots'){if(invHas('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;toast('Ya tienes botas de explorador')}continue}if(!hbAdd('boots')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('boots');itemFeed('boots',1)}
-  else if(pk.kind==='coffee'){if(!hbAdd('coffee')){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}P.useT=.3;P.useKind='pick';sPickup('coffee');itemFeed('coffee',1)}
-  else if(pk.kind==='res'){if(!invCanAdd(pk.id)){if(!(pk.msgCd>0)){pk.msgCd=2;showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO',P.x,P.y-44)}continue}invAdd(pk.id,pk.n||1);P.useT=.3;P.useKind='pick';sPickup(pk.id);itemFeed(pk.id,pk.n||1)}
-  else if(pk.kind==='ammo'){const aw=upgWi(),ammoId=WP[aw].ammo||'balasPistola';P.res[aw]+=effMag(aw);P.useT=.3;P.useKind='pick';sPickup(ammoId);itemFeed(ammoId,effMag(aw))} /* aviso con el tipo de municion del arma en mano, no un generico */
-  else if(gameMode==='supervivencia'){/* dinero de una partida vieja en el suelo: en supervivencia ya no suma nada y se retira al pisarlo */}
-  else{money+=15;P.useT=.3;P.useKind='pick';sPickup('money');itemFeed('money',15)}
-  Pk.splice(i,1)}}
+ for(const pk of Pk){if(pk.msgCd>0)pk.msgCd-=dt} /* el botin en el suelo ya no se recoge al pisarlo: solo con E (tryPickupGround) */
  {let pn=0;const _dF=Math.pow(.94,dt*60),_dS=Math.pow(.96,dt*60),_dO=Math.pow(.93,dt*60);for(let i=0;i<Pa.length;i++){const p=Pa[i];p.l-=dt;if(p.k==='f'){p.vy-=200*dt;p.vx*=_dF;p.vy*=_dF;p.s=Math.max(1,p.s-8*dt)}else if(p.k==='s'){p.vy-=60*dt;p.vx*=_dS;p.vy*=_dS;p.s+=12*dt}else if(p.k==='g'){p.vy+=300*dt;p.vx*=_dO;p.vy*=Math.pow(.98,dt*60)} /* 'g': chispas/microgotas con gravedad, por tiempo real */else{p.vx*=_dO;p.vy*=_dO} /* frenado elevado a dt*60: a 144 FPS frena igual que a 60, por tiempo real y no por frame */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){if(p.k==='f'||p.k==='s'||p.k==='d'||p.k==='l'||p.k==='g'){} /* las chispas no dejan calcomanía en el suelo */else if(p.s===2&&p.c!=='#d9b13b')R2(sc,Math.round(p.x),Math.round(p.y),2,2,p.c);else if(p.s===4)R2(sc,Math.round(p.x),Math.round(p.y),4,4,p.c)}else Pa[pn++]=p;if(p.l<=0)_paFree.push(p)}Pa.length=pn}
  reap();if(P.dead){/* ya en secuencia de muerte */}else if(P.hp<=0){startNormalDeath()}else if(!calmMode&&!inCave&&gameMode!=='supervivencia'&&waveSpawned>=waveTotal&&!Z.length)waveClear()}

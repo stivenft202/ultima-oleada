@@ -7,14 +7,14 @@
    semilla: misma semilla, mismo reparto. Si mueren vuelven al
    día siguiente, nunca pegadas a mi base. */
 const ARANA_TIPOS={
- madre:{n:'Madre de pantano',r:17,esc:1.25,
+ madre:{n:'Madre de pantano',r:8.5,esc:.625,
   hp:{FACIL:150,NORMAL:210,DIFICIL:300},
   dmg:{FACIL:10,NORMAL:14,DIFICIL:20},
   veneno:{FACIL:6,NORMAL:9,DIFICIL:14},
   velCamina:34,velCorre:64,aggro:155,leash:540,
   cuerpo:'#8d99a0',cuerpoOsc:'#5d686e',pata:'#6d7a80',ojo:'#7ff2e2',
   claro:'#c3ced2',borde:'#39434a',banda:'#46525a',mancha:'#aebbc0'},
- arena:{n:'Araña de arena',r:13,esc:1,
+ arena:{n:'Araña de arena',r:6.5,esc:.5,
   hp:{FACIL:70,NORMAL:95,DIFICIL:140},
   dmg:{FACIL:7,NORMAL:10,DIFICIL:15},
   veneno:{FACIL:3,NORMAL:5,DIFICIL:8},
@@ -101,7 +101,7 @@ function aranaNueva(nido){
  return {id:nido.id,tipo:nido.tipo,x:nido.x,y:nido.y,hx:nido.x,hy:nido.y,
   hp:c.hp[d],hpMax:c.hp[d],dir:Math.random()*6.283,fase:Math.random()*6.283,
   estado:nido.tipo==='arena'&&nido.cueva<0?'enterrada':'idle',t:1+Math.random()*2,
-  atkT:0,spitT:1.5,saltoCd:0,saltoT:0,saltoDe:null,saltoA:null,flash:0,muertaT:0,
+  atkT:0,spitT:1.5,saltoCd:0,saltoT:0,saltoDe:null,saltoA:null,flash:0,muertaT:0,muerta:false,
   vel:0,aggro:false,gritoT:0};
 }
 function aranaSincronizar(){
@@ -110,9 +110,11 @@ function aranaSincronizar(){
  const nidos=enCueva?aranaNidosCueva():(AranaNidos||[]);
  const ahora=aranaAbsMin();
  for(const nido of nidos){
-  if(Aranas.some(a=>a.id===nido.id&&a.muertaT<=0))continue;
+  if(Aranas.some(a=>a.id===nido.id&&!a.muerta))continue;
   const vuelve=aranasState.muertas[nido.id];
-  if(vuelve&&ahora<vuelve)continue; /* respawn al dia siguiente */
+  if(vuelve&&ahora<vuelve)continue; /* muerta hasta manana: el cadaver no revive al desvanecerse */
+  Aranas=Aranas.filter(a=>!(a.id===nido.id&&a.muerta)); /* cumplido el dia, retiro el cadaver antes de que nazca la nueva */
+  if(typeof insidePlayerBase==='function'&&insidePlayerBase(Math.floor(nido.x/T),Math.floor(nido.y/T)))continue; /* nido dentro de base cerrada: no nace hasta abrirla */
   if(Math.hypot(P.x-nido.x,P.y-nido.y)<170)continue; /* nunca encima de mi; la enterrada nace oculta */
   if(typeof placedBeds!=='undefined'&&placedBeds.some(b=>Math.hypot(b.tx*T-nido.x,b.ty*T-nido.y)<12*T))continue; /* ni junto a mi cama/base */
   delete aranasState.muertas[nido.id];
@@ -129,7 +131,16 @@ function aranaSincronizar(){
 function aranaBloqueada(x,y,r){
  const o=r*.62;
  const puntos=[[x-o,y-o*.6],[x+o,y-o*.6],[x-o,y+o*.6],[x+o,y+o*.6],[x,y]];
+ /* Arboles y plantitas bloquean el tile entero, no solo el tronco:
+    con solo el tronco me cruzaba por la copa y parecia que caminaba
+    encima del arbol. Incluyo palmera, frondoso, pino, platanera,
+    bambu, cactus, pantano, seco y clasico, mas arbusto, flores,
+    jardinera y el arbusto de bayas. */
  for(const [px,py] of puntos){
+  const tx=Math.floor(px/T),ty=Math.floor(py/T);
+  const t=(typeof M!=='undefined'&&M[ty])?M[ty][tx]:0;
+  if([3,6,7,21,22,23,30,31,33,42,53,100,107].includes(t))return true;
+  if(typeof arbustoBayaSolidAt==='function'&&arbustoBayaSolidAt(tx,ty))return true; /* conjunto cacheado: escanear miles de nodos por punto me costaba milisegundos */
   if(typeof solP==='function'&&solP(px,py))return true;
   if(typeof blk==='function'&&blk(px,py))return true;
  }
@@ -147,7 +158,7 @@ function aranaMover(a,vx,vy,vel,dt){
   const nx=a.x+dx/m*vel*dt,ny=a.y+dy/m*vel*dt;
   if(aranaBloqueada(nx,ny,r))continue;
   let choca=false;
-  for(const o of Aranas){if(o!==a&&o.muertaT<=0&&Math.hypot(o.x-nx,o.y-ny)<r+ARANA_TIPOS[o.tipo].r+4){choca=true;break}}
+  for(const o of Aranas){if(o!==a&&!o.muerta&&Math.hypot(o.x-nx,o.y-ny)<r+ARANA_TIPOS[o.tipo].r+4){choca=true;break}}
   if(choca)continue;
   a.x=nx;a.y=ny;a.dir=Math.atan2(dy,dx);a.vel=vel;return true;
  }
@@ -166,7 +177,7 @@ function aranaLoopTick(){
  try{
   if(typeof mute!=='undefined'&&mute){if(_aranaLoop&&!_aranaLoop.paused)_aranaLoop.pause();return}
   let mejor=null,bd=1e9;
-  for(const a of Aranas){if(a.muertaT>0||a.vel<8||a.estado==='enterrada')continue;
+  for(const a of Aranas){if(a.muerta||a.vel<8||a.estado==='enterrada')continue;
    const d=Math.hypot(a.x-P.x,a.y-P.y);if(d<bd){bd=d;mejor=a}}
   if(!mejor||bd>430){if(_aranaLoop&&!_aranaLoop.paused)_aranaLoop.pause();return}
   if(!_aranaLoop){_aranaLoop=new Audio('assets/audio/sounds/arana_pasos_loop.ogg');
@@ -179,7 +190,7 @@ function aranaLoopTick(){
 }
 /* ---------- Combate ---------- */
 function aranaHerir(a,dmg,kx,ky){
- if(a.muertaT>0)return false;
+ if(a.muerta)return false;
  a.hp-=dmg;a.flash=.12;a.aggro=true;
  if(a.estado==='enterrada')a.estado='emerge',a.t=.35;
  dmgNum(a.x,a.y-16,dmg,a);
@@ -189,7 +200,7 @@ function aranaHerir(a,dmg,kx,ky){
  return true;
 }
 function aranaMorir(a){
- a.muertaT=2.6;a.hp=0;a.vel=0;
+ a.muerta=true;a.muertaT=2.6;a.hp=0;a.vel=0;
  aranasState.muertas[a.id]=aranaAbsMin()+1440; /* vuelve manana */
  const d=Math.hypot(a.x-P.x,a.y-P.y);
  aranaSonido('aranaMuerte',Math.max(.15,1-d/500));
@@ -203,7 +214,7 @@ function aranaMorir(a){
 function aranaMeleeHit(mid){
  let best=null,bd=1e9;
  const rango=(typeof MELEE_RANGE!=='undefined'&&MELEE_RANGE[mid])||40;
- for(const a of Aranas){if(a.muertaT>0)continue;
+ for(const a of Aranas){if(a.muerta)continue;
   const d=Math.hypot(a.x-P.x,(a.y-6)-(P.y-12));
   if(d<rango+ARANA_TIPOS[a.tipo].r){
    let da=Math.abs(Math.atan2((a.y-6)-(P.y-12),a.x-P.x)-aim);
@@ -215,7 +226,7 @@ function aranaMeleeHit(mid){
 }
 function aranaPunchHit(){
  let best=null,bd=1e9;
- for(const a of Aranas){if(a.muertaT>0)continue;
+ for(const a of Aranas){if(a.muerta)continue;
   const d=Math.hypot(a.x-P.x,(a.y-6)-(P.y-12));
   if(d<PUNCH_RANGE+ARANA_TIPOS[a.tipo].r){
    let da=Math.abs(Math.atan2((a.y-6)-(P.y-12),a.x-P.x)-aim);
@@ -226,9 +237,9 @@ function aranaPunchHit(){
  return aranaHerir(best,PUNCH_DMG,Math.cos(aim)*8,Math.sin(aim)*8);
 }
 function aranaBulletHit(b){
- for(const a of Aranas){if(a.muertaT>0||a.estado==='enterrada')continue;
-  const dx=a.x-b.x,dy=(a.y-4)-b.y,r=ARANA_TIPOS[a.tipo].r+3;
-  if(dx*dx+dy*dy<r*r)return aranaHerir(a,b.dmg||10,0,0)}
+ for(const a of Aranas){if(a.muerta||a.estado==='enterrada')continue;
+  const dx=a.x-b.x,dy=(a.y-4)-b.y,r=ARANA_TIPOS[a.tipo].r;
+  if((dx/(r+6))**2+(dy/(r+12))**2<1)return aranaHerir(a,b.dmg||10,0,0)}
  return false;
 }
 function aranaMorder(a){
@@ -241,8 +252,8 @@ function aranaMorder(a){
  if(typeof godMode!=='undefined'&&godMode)return;
  if(typeof calmMode!=='undefined'&&calmMode)return;
  if(P.dead||P.dying)return;
- P.hp-=c.dmg[d];P.hu=Math.max(P.hu,.22);
- dmgNum(P.x,P.y-14,c.dmg[d],P);
+ P.hp-=c.dmg[d]*factorPechera();P.hu=Math.max(P.hu,.22);
+ dmgNum(P.x,P.y-14,c.dmg[d]*factorPechera(),P);
  if(typeof sHurt==='function')sHurt();
  aranaEnvenenar(c.veneno[d]);
 }
@@ -257,7 +268,7 @@ function aranasTick(dt){
   let muere=p.vida<=0||aranaBloqueada(p.x,p.y,4);
   if(!muere&&Math.hypot(p.x-P.x,p.y-(P.y-10))<15){
    muere=true;
-   if(p.kind==='telarana'){P.webT=2.6;toast('¡TELARAÑA! TE MUEVES LENTO')}
+   if(p.kind==='telarana'){P.webT=2.6} /* sin texto: la telarana frenando ya se ve */
    else{const c=ARANA_TIPOS.arena,d=aranaDiff();
     if(!(typeof godMode!=='undefined'&&godMode)&&!P.dead){
      P.hp-=c.escupitajo[d];P.hu=Math.max(P.hu,.2);
@@ -268,7 +279,7 @@ function aranasTick(dt){
   if(muere)AranaProy.splice(i,1);
  }
  for(const a of Aranas){
-  if(a.muertaT>0){a.muertaT-=dt;a.vel=0;continue}
+  if(a.muerta){a.muertaT-=dt;a.vel=0;continue}
   const c=ARANA_TIPOS[a.tipo];
   a.flash=Math.max(0,a.flash-dt);a.atkT=Math.max(0,a.atkT-dt);a.saltoCd=Math.max(0,(a.saltoCd||0)-dt);
   a.spitT=Math.max(0,a.spitT-dt);a.vel=0;
@@ -291,7 +302,8 @@ function aranasTick(dt){
    a.saltoT+=dt/.42;const k=Math.min(1,a.saltoT);
    const nx=a.saltoDe[0]+(a.saltoA[0]-a.saltoDe[0])*k;
    const ny=a.saltoDe[1]+(a.saltoA[1]-a.saltoDe[1])*k;
-   if(!aranaBloqueada(nx,ny,c.r)){a.x=nx;a.y=ny}
+   /* En el salto tampoco caigo encima de otra arana. */
+   if(!aranaBloqueada(nx,ny,c.r)&&!Aranas.some(o=>o!==a&&!o.muerta&&Math.hypot(o.x-nx,o.y-ny)<18)){a.x=nx;a.y=ny}
    a.vel=c.velCorre*1.8;a.fase+=dt*22;
    if(k>=1){a.estado='persigue';
     if(Math.hypot(P.x-a.x,P.y-a.y)<46&&a.atkT<=0)aranaMorder(a)}
@@ -365,14 +377,15 @@ function drawAranaWeb(cx,cy,x,y,r,alfa){
   X.stroke()}
  X.restore();
 }
-function drawAranas(cx,cy,dl){
+function drawAranas(cx,cy,dl,solo){
  const t=Date.now()/1000;
  /* Telaranas decorativas en cada nido visible. */
+ if(solo&&solo!=='ambiente'){/* en orden de profundidad solo dibujo esta arana */}else{
  const enCueva=typeof inCave!=='undefined'&&inCave;
  const nidos=enCueva?(AranaNidos&&AranaNidos._cueva||[]):(AranaNidos||[]);
  for(const n of nidos){
   if(Math.abs(n.x-cx-VW/2)>VW/2+90||Math.abs(n.y-cy-VH/2)>VH/2+90)continue;
-  drawAranaWeb(cx,cy,n.x,n.y,44,.30);
+  drawAranaWeb(cx,cy,n.x,n.y,22,.30);
  }
  for(const p of AranaProy){
   const x=Math.round(p.x-cx),y=Math.round(p.y-cy);
@@ -380,12 +393,13 @@ function drawAranas(cx,cy,dl){
   X.beginPath();X.arc(x,y,p.kind==='telarana'?5:4,0,6.3);X.fill();
   X.fillStyle='rgba(255,255,255,.75)';X.fillRect(x-2,y-2,2,2);
  }
- const orden=[...Aranas].sort((a,b)=>a.y-b.y);
+ }
+ const orden=solo==='ambiente'?[]:solo?[solo]:[...Aranas].sort((a,b)=>a.y-b.y);
  for(const a of orden){
   const c=ARANA_TIPOS[a.tipo];
   const x=a.x-cx,y=a.y-cy;
   if(x<-70||x>VW+70||y<-70||y>VH+70)continue;
-  const muerta=a.muertaT>0;
+  const muerta=a.muerta;if(muerta&&a.muertaT<=0)continue;
   const alfa=muerta?Math.min(1,a.muertaT):1-dl.dark*.35;
   /* Sombra suave en dos capas; en el salto se achica al subir. */
   const saltoK=a.estado==='salta'?Math.sin(Math.min(1,a.saltoT)*Math.PI):0;
@@ -398,7 +412,7 @@ function drawAranas(cx,cy,dl){
   if(a.estado==='enterrada'){
    /* Emboscada: monticulo con capas, granos, piedritas y grietas;
       solo se le ven los ojos brillando. */
-   X.save();X.globalAlpha=alfa;
+   X.save();X.globalAlpha=alfa;X.translate(x,y+2);X.scale(.5,.5);X.translate(-x,-(y+2));
    X.fillStyle='#96733e';X.beginPath();X.ellipse(x,y+4,19,9,0,0,6.3);X.fill();
    X.fillStyle='#b28c52';X.beginPath();X.ellipse(x,y+2,16,7.5,0,0,6.3);X.fill();
    X.fillStyle='#c8a468';X.beginPath();X.ellipse(x-1,y,12.5,6,0,0,6.3);X.fill();
@@ -574,8 +588,8 @@ function drawAranas(cx,cy,dl){
     X.fillRect(ex-.9,ey-.9,.9,.9);
   }
   X.restore();
-  /* Barra de vida solo cuando esta herida y cerca. */
-  if(!muerta&&a.hp<a.hpMax&&Math.hypot(a.x-P.x,a.y-P.y)<330){
+  /* Barra de vida cuando esta herida, a cualquier distancia. */
+  if(!muerta&&a.hp<a.hpMax){ /* barrita siempre que este herida, tambien de lejos con ballesta */
    const w=34,k=Math.max(0,a.hp/a.hpMax);
    X.fillStyle='rgba(0,0,0,.55)';X.fillRect(x-w/2,y-c.r-22,w,4);
    X.fillStyle=k>.4?'#7ac74f':'#e0483a';X.fillRect(x-w/2,y-c.r-22,w*k,4);

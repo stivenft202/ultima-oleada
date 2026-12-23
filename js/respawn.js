@@ -90,6 +90,8 @@ function respawnSurfaceGatherReady(n,k){
  const at=gatherTaken[k];
  if(!at)return true;
  if(respawnNowMin()<at)return false;
+ /* Dentro de mi base cerrada nada reaparece: espero sin borrar la cuenta; si abro la base, vuelve cuando este lejos. */
+ if(typeof insidePlayerBase==='function'&&insidePlayerBase(n.tx,n.ty))return false;
  if(P&&Math.hypot(P.x-n.x,P.y-n.y)<460)return false;
  delete gatherTaken[k];
  return true}
@@ -116,7 +118,7 @@ function respawnMineTick(){
  for(const m of _list){
   const st=mineState[mineKey(m)];
   if(!st||typeof st==='number'||!st.at)continue;
-  if(now>=st.at&&Math.hypot(P.x-m.x,P.y-m.y)>320){
+  if(now>=st.at&&Math.hypot(P.x-m.x,P.y-m.y)>320&&!(typeof insidePlayerBase==='function'&&insidePlayerBase(m.tx,m.ty))){ /* mina dentro de base cerrada no se rellena */
    st.r=mineCyclesFor(m.type);st.at=0}}}
 
 /* ---------- Árboles talados ---------- */
@@ -153,6 +155,6 @@ function respawnTreeTick(){
     ?now>=st.regrowAtGameMin
     :(typeof playT!=='undefined'&&playT>=st.regrowAt);
   if(!due||typeof st.tile!=='number')continue;
-  if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&
+  if(Math.hypot(P.x-(tx*T+16),P.y-(ty*T+30))>900&&!(typeof insidePlayerBase==='function'&&insidePlayerBase(tx,ty))&& /* arbol talado dentro de base cerrada no rebrota */
      [0,1,6,7,13,20,32,41,95].includes(M[ty][tx])){
    M[ty][tx]=st.tile;paintTile(tx,ty);delete treeState[k]}}}

@@ -2,7 +2,12 @@
 #dead{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 94%,transparent),color-mix(in srgb,var(--brown-900) 96%,transparent))}
 #dead h1{opacity:.92}
 #dead .b,#dead .menu-btn{opacity:.92}
-.ctrl-tabs{display:flex;gap:calc(.7 * var(--u));justify-content:center}.ctrl-tab{background:linear-gradient(180deg,var(--parchment-light),var(--skin));color:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-300);border-radius:calc(1 * var(--u));padding:calc(.7 * var(--u)) calc(2.2 * var(--u));font:inherit;font-size:var(--fs-12);cursor:pointer;box-shadow:inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.35 * var(--u)) color-mix(in srgb,var(--brown-900) 33%,transparent);text-shadow:none}.ctrl-tab.sel{border-color:var(--gold-dark);box-shadow:0 0 0 calc(.25 * var(--u)) var(--gold),inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.35 * var(--u)) color-mix(in srgb,var(--brown-900) 33%,transparent)}.ctrl-tab:hover{filter:brightness(1.08)}.pad-key{display:inline-block}.pad-icon-key{display:inline-flex;align-items:center;justify-content:center;padding:calc(.25 * var(--u)) calc(.5 * var(--u))}.pad-icon-key canvas{height:calc(3.4 * var(--u));width:auto;background:transparent}.pad-btn-icons{display:inline-flex;align-items:center;justify-content:center;gap:calc(.35 * var(--u))}.pad-btn-icons canvas{height:calc(3.4 * var(--u));width:auto;background:transparent;pointer-events:none}.pad-focus{outline:calc(.35 * var(--u)) solid var(--gold)!important;outline-offset:calc(.2 * var(--u));filter:brightness(1.12)}
+.ctrl-tabs{display:flex;gap:calc(.7 * var(--u));justify-content:center}.ctrl-tab{background:linear-gradient(180deg,var(--parchment-light),var(--skin));color:var(--brown-700);border:calc(.25 * var(--u)) solid var(--brown-300);border-radius:calc(1 * var(--u));padding:calc(.7 * var(--u)) calc(2.2 * var(--u));font:inherit;font-size:var(--fs-12);cursor:pointer;box-shadow:inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.35 * var(--u)) color-mix(in srgb,var(--brown-900) 33%,transparent);text-shadow:none}.ctrl-tab.sel{border-color:var(--gold-dark);box-shadow:0 0 0 calc(.25 * var(--u)) var(--gold),inset 0 calc(.25 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.35 * var(--u)) color-mix(in srgb,var(--brown-900) 33%,transparent)}.ctrl-tab:hover{filter:brightness(1.08)}.pad-key{display:inline-block}.pad-icon-key{display:inline-flex;align-items:center;justify-content:center;padding:calc(.25 * var(--u)) calc(.5 * var(--u))}.pad-icon-key canvas{height:calc(3.4 * var(--u));width:auto;background:transparent}.pad-btn-icons{display:inline-flex;align-items:center;justify-content:center;gap:calc(.35 * var(--u))}.pad-btn-icons canvas{height:calc(3.4 * var(--u));width:auto;background:transparent;pointer-events:none}.pad-focus{outline:calc(.35 * var(--u)) solid var(--gold)!important;outline-offset:calc(.2 * var(--u));filter:none;background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important;color:var(--cream)!important;border-color:var(--gold)!important} /* Con mando, el boton seleccionado se pinta cafe oscuro igual que al pasar el mouse. */
+body.pad-connected,body.pad-connected *{cursor:none!important} /* Con mando conectado escondo la crucecita del mouse para no confundirla con la mira del mando. */
+#padBasePrompt{position:absolute;left:0;top:0;z-index:19;pointer-events:none;transform:translate(-50%,calc(-100% - .4 * var(--u)));display:flex;gap:calc(.7 * var(--u));align-items:center}
+#padBasePrompt[hidden]{display:none}
+.pad-base-chip{display:flex;align-items:center;gap:calc(.35 * var(--u));background:rgba(38,24,12,.88);border:calc(.18 * var(--u)) solid var(--gold-dark);border-radius:999px;padding:calc(.22 * var(--u)) calc(.65 * var(--u)) calc(.22 * var(--u)) calc(.25 * var(--u));color:var(--cream);font-family:Oswald,sans-serif;font-weight:700;font-size:calc(1.15 * var(--u));line-height:1;white-space:nowrap;animation:helpIconFloat 1.38s ease-in-out infinite}
+.pad-base-chip canvas{width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));background:transparent}
 .ctrl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(.6 * var(--u)) calc(3 * var(--u));width:calc(86 * var(--u));max-height:calc(60 * var(--u));overflow-y:auto;overflow-x:hidden;padding:calc(1.2 * var(--u)) calc(1.6 * var(--u));background:linear-gradient(180deg,var(--cream),var(--parchment));border:calc(.35 * var(--u)) solid var(--brown-500);border-radius:calc(1.2 * var(--u));box-shadow:inset 0 0 0 calc(.2 * var(--u)) var(--parchment-light),inset 0 calc(.6 * var(--u)) calc(1.2 * var(--u)) color-mix(in srgb,var(--ink) 25%,transparent),0 calc(.4 * var(--u)) 0 color-mix(in srgb,var(--ink) 35%,transparent);box-sizing:border-box}
 .ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:calc(1 * var(--u));font-size:var(--fs-12);min-width:0}.ctrl-row>span:first-child{min-width:0;flex:1}
 .key-btn{background:linear-gradient(180deg,var(--parchment-light),var(--skin));color:var(--brown-700);border:calc(.2 * var(--u)) solid var(--brown-300);padding:calc(.5 * var(--u)) calc(.8 * var(--u));font:inherit;font-size:var(--fs-12);cursor:pointer;min-width:calc(11 * var(--u));text-align:center;box-shadow:inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent),0 calc(.3 * var(--u)) color-mix(in srgb,var(--brown-900) 53%,transparent);text-shadow:none}
@@ -19,7 +24,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}
 button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 calc(.3 * var(--u)) calc(.5 * var(--u)) rgba(26,13,5,.55)!important}
 /* Ranura de guardar/cargar seleccionada en café oscuro */
 .surv-slot:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important;color:var(--cream)!important;border-color:var(--gold)!important}
-.surv-slot:hover .ss-info,.surv-slot:hover .ss-empty{color:var(--cream)!important}
+.surv-slot:hover .ss-info,.surv-slot:hover .ss-empty,.surv-slot.pad-focus .ss-info,.surv-slot.pad-focus .ss-empty{color:var(--cream)!important}
 /* Opciones: aire tras el título y antes de VOLVER */
 #options h1{margin-bottom:calc(2.6 * var(--u))}
 #btnOptionsBack{margin-top:calc(2.6 * var(--u))}
@@ -41,11 +46,18 @@ button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 calc(.
 .sleep-hours{display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));width:calc(16 * var(--u));flex:0 0 auto}
 .sleep-hours button{width:calc(4.4 * var(--u));height:calc(3.2 * var(--u));background:var(--gold);border:calc(.2 * var(--u)) solid var(--brown-700);border-radius:calc(.6 * var(--u));color:var(--brown-900);cursor:pointer;font-size:calc(1.6 * var(--u))}
 #sleepHoursTxt{font-family:var(--font-pixel);font-size:calc(1.9 * var(--u));color:var(--brown-900);background:var(--parchment-light);border:calc(.2 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));padding:calc(.8 * var(--u)) 0;width:calc(15 * var(--u));text-align:center;white-space:nowrap}
-.sleep-hint{font-family:var(--font-desc);font-size:calc(1.3 * var(--u));color:var(--brown-700)}
+.sleep-hint{font-family:var(--font-desc);font-size:calc(1.3 * var(--u));color:var(--brown-700);text-align:center}
+.sleep-speeds{display:flex;gap:calc(.8 * var(--u))}
+.sleep-hours .sleep-speed{width:calc(5 * var(--u));height:calc(3.4 * var(--u));font-family:var(--font-pixel);font-size:calc(1.3 * var(--u));opacity:.62}
+.sleep-hours .sleep-speed.sel{opacity:1;outline:calc(.25 * var(--u)) solid var(--brown-700);outline-offset:calc(.15 * var(--u))}
 #sleepBtn{margin-bottom:calc(1.2 * var(--u));flex:0 0 auto;font-family:var(--font-pixel);font-size:calc(1.8 * var(--u));color:var(--brown-900);background:linear-gradient(180deg,#ffd166,var(--gold));border:calc(.25 * var(--u)) solid var(--brown-700);border-radius:calc(.8 * var(--u));padding:calc(1 * var(--u)) calc(4.4 * var(--u));cursor:pointer;animation:sleepPulse 1.6s ease-in-out infinite}
 @keyframes sleepPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #sleepFade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:999}
-body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #godBar,body.sleeping #godMode,body.sleeping #speedMode,body.sleeping #hbTip{display:none!important}
+/* Al dormir muestro mi misma ventana de guardar de siempre sobre el
+   negro: solo subo su capa, sin tocar su diseno ni sus imagenes. */
+body.sleeping #survSave{z-index:1000}
+body.sleeping #overwritePop{z-index:1001}
+body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #godBar,body.sleeping #godMode,body.sleeping #speedMode,body.sleeping #hbTip,body.sleeping #clockWrap,body.sleeping #camZoom,body.sleeping #toast,body.sleeping #sign,body.sleeping #helpIcon{display:none!important}
 .char-opt{display:flex;flex-direction:column;align-items:center;gap:calc(.4 * var(--u));cursor:pointer;padding:calc(.6 * var(--u));border:calc(.2 * var(--u)) solid var(--brown-300);background:linear-gradient(180deg,var(--parchment-light),var(--parchment));font-size:var(--fs-8);box-shadow:inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent);color:var(--brown-700);text-shadow:none}
 .char-opt:hover{border-color:color-mix(in srgb,var(--gold) 53%,transparent)}
 .char-opt.sel{border-color:var(--gold);box-shadow:0 0 0 calc(.2 * var(--u)) var(--gold),0 0 calc(1 * var(--u)) color-mix(in srgb,var(--gold) 53%,transparent)}
@@ -181,11 +193,18 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
    estrella «MÁS RECIENTE» en su propia línea bajo el texto de la ranura (2026-12-19): antes flotaba arriba a la izquierda y tapaba el inicio del texto. */
 .surv-slot.ss-recent{background:linear-gradient(180deg,var(--gold-light),var(--gold));border-color:var(--gold-dark);box-shadow:0 0 0 2px var(--gold-dark),0 4px 10px rgba(0,0,0,.35)}
 .surv-slot.ss-recent .ss-info{color:#4a2c10}
+/* Mi ranura recien guardada parpadea rapido durante 1 segundo. */
+@keyframes ssSavedFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.65);box-shadow:0 0 0 calc(.35 * var(--u)) var(--gold),0 0 calc(1.6 * var(--u)) var(--gold)}}
+.surv-slot.ss-saved-flash{animation:ssSavedFlash .16s steps(2,end) 6}
+#survSave.ss-saving .surv-slot,#survSave.ss-saving #btnSurvBack{pointer-events:none}
 .ss-recent-badge{display:inline-block;margin-top:3px;background:var(--gold-dark);color:#fff8e6;font:700 11px Oswald,sans-serif;letter-spacing:1px;padding:2px 8px;border:2px solid #6b4423;border-radius:4px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
 #overwritePop{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:80;background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);padding:calc(1.2 * var(--u));display:flex;flex-direction:column;gap:calc(.8 * var(--u));align-items:center;text-align:center;max-width:calc(34 * var(--u))}
 #overwritePop[hidden]{display:none}
 .ow-btns{display:flex;gap:calc(.8 * var(--u))}
 .ow-btns button{font-family:var(--font-pixel);font-size:var(--fs-8);background:linear-gradient(var(--gold-light),var(--gold));border:var(--bw-2) solid var(--brown-500);color:var(--ink);padding:calc(.5 * var(--u)) calc(1.4 * var(--u));cursor:pointer}
+/* Mi SI o mi NO seleccionado: un solo rectangulo de seleccion, sin
+   fondo cafe oscuro y sin el doble borde de antes. */
+#overwritePop .ow-btns button:focus-visible,#overwritePop .ow-btns button.pad-focus{background:linear-gradient(var(--gold-light),var(--gold))!important;color:var(--ink)!important;border-color:transparent!important;outline:calc(.35 * var(--u)) solid var(--gold)!important;outline-offset:0;box-shadow:none!important;filter:none}
 #repairSign{position:absolute;z-index:70;pointer-events:auto;background:#241105;border:var(--bw-2) solid var(--gold-dark);color:var(--cream);font-family:var(--font-pixel);font-size:var(--fs-8);padding:calc(.6 * var(--u)) calc(.9 * var(--u));cursor:pointer}
 #repairSign[hidden]{display:none}
 
@@ -193,32 +212,48 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #rotateHint[hidden]{display:none}
 .rh-ico{font-size:var(--fs-12);color:var(--gold)}
 .rh-key{background:var(--parchment);border:var(--bw-2) solid var(--brown-500);width:calc(1.7 * var(--u));height:calc(2.3 * var(--u));display:inline-block;padding:calc(.15 * var(--u))}
-.rh-wheel{width:calc(1.1 * var(--u));height:calc(1.7 * var(--u));border:var(--bw-2) solid var(--cream);border-radius:calc(.55 * var(--u));position:relative}
+.rh-wheel{width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));border:var(--bw-2) solid var(--cream);border-radius:calc(.55 * var(--u));position:relative}
 .rh-wheel::after{content:'';position:absolute;left:50%;top:calc(.25 * var(--u));width:var(--bw-2);height:calc(.6 * var(--u));background:var(--gold);transform:translateX(-50%)}
 /* Muerte en supervivencia: solo texto, sin ventana ni fondo */
 #deadText{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:transparent;z-index:40;pointer-events:none}
 #deadText h1{font-family:'Press Start 2P',monospace;font-size:22px;color:#fff3d0;text-shadow:0 2px 0 #3a2410,0 0 18px rgba(0,0,0,.7);margin:0}
 #deadText #dres2{font-family:'Press Start 2P',monospace;font-size:15px;color:#e8b83a;text-shadow:0 2px 0 #3a2410,0 0 14px rgba(0,0,0,.7)}
-#deadText .menu-btn{pointer-events:auto;background:transparent;border:none;color:#fff3d0;font-family:'Press Start 2P',monospace;font-size:13px;text-shadow:0 2px 0 #3a2410,0 0 12px rgba(0,0,0,.7);box-shadow:none}
-#deadText .menu-btn:hover{background:transparent;color:#fff3d0;filter:brightness(1.2)}
+#deadText .menu-btn{pointer-events:auto;width:auto;min-width:0;margin:0;padding:6px 10px;background:transparent;border:none;outline:none;color:#fff3d0;font-family:'Press Start 2P',monospace;font-size:13px;text-shadow:0 2px 0 #3a2410,0 0 12px rgba(0,0,0,.7);box-shadow:none}
+/* Al pasar mi cursor o mi foco del mando solo se resalta el texto de otro
+   color: sin rectangulo cafe, sin fondo, sin borde y sin contorno. */
+#deadText .menu-btn:hover,#deadText .menu-btn:focus-visible,#deadText .menu-btn.pad-focus{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;color:#ffd94a!important;filter:none}
 /* Panel de teletransporte del modo DIOS (botón 10) */
 #godTp{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:45;width:360px;text-shadow:none;pointer-events:auto}
 #godTpTitle{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;margin-bottom:4px;text-shadow:none}
 #godTp .menu-btn{width:100%;margin:0;font-size:11px;padding:8px 10px;pointer-events:auto}
 #godTpClose{position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-weight:700;cursor:pointer;pointer-events:auto}
+#testOpts{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:45;width:360px;text-shadow:none;pointer-events:auto}
+#testOpts[hidden]{display:none}
+#testOptsTitle{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;margin-bottom:4px;text-shadow:none}
+#testOpts .menu-btn{width:100%;margin:0;font-size:11px;padding:8px 10px;pointer-events:auto}
+#testOpts .test-opt-off{opacity:.45;cursor:default}
+#testOptsClose{position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-weight:700;cursor:pointer;pointer-events:auto}
 
 /* Ventana MESA DE TRABAJO BASICA:
    sin pestañas: cinta marrón, lista de recetas a todo
    el ancho e ITEMS REQUERIDOS flotante junto al cursor, como crafting. */
-#workbenchWin.ov{inset:0;z-index:60;display:flex;background:transparent}
-#workbenchWin[hidden]{display:none}
+#workbenchWin.ov,#yunqueWin.ov{inset:0;z-index:60;display:flex;background:transparent}
+#workbenchWin[hidden],#yunqueWin[hidden]{display:none}
 .wb-panel{position:relative;display:flex;flex-direction:column;width:calc(62 * var(--u));max-height:calc(46 * var(--u));margin:auto;background:var(--parchment);border:calc(.35 * var(--u)) solid var(--gold-dark);box-shadow:inset 0 0 0 calc(.2 * var(--u)) var(--parchment-light),calc(.5 * var(--u)) calc(.5 * var(--u)) 0 rgba(26,13,5,.55);padding:calc(3.8 * var(--u)) calc(1.4 * var(--u)) calc(1.6 * var(--u))}
 .wb-title{position:absolute;top:calc(-1.9 * var(--u));left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--font-pixel);font-size:calc(1.55 * var(--u));color:var(--cream);background:linear-gradient(180deg,var(--brown-500),var(--brown-900));border:calc(.25 * var(--u)) solid var(--gold-dark);box-shadow:calc(.3 * var(--u)) calc(.3 * var(--u)) 0 rgba(26,13,5,.55);padding:calc(.8 * var(--u)) calc(1.8 * var(--u))}
 .wb-lvl{margin-top:calc(.6 * var(--u));text-align:center;font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--gold-dark);margin-bottom:calc(1 * var(--u))}
 .wb-body{display:flex;gap:calc(1.2 * var(--u));min-height:0}
-#wbList{flex:1;display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.3 * var(--u));min-height:0}
-#wbList .craft-row{cursor:pointer}
-#wbList .craft-row.sel{outline:calc(.25 * var(--u)) solid var(--gold);outline-offset:calc(-.25 * var(--u))}
+#wbList,#yunqueList{flex:1;display:flex;flex-direction:column;gap:calc(.6 * var(--u));overflow-y:auto;padding:calc(.3 * var(--u));min-height:0;width:100%}
+/* Mi yunque usa el mismo rectangulo y la misma barrita que mi mesa:
+   las recetas ocupan todo el ancho y nunca se salen por abajo. */
+#yunqueWin .wb-body{flex:1;min-height:0}
+#yunqueList{overflow-y:scroll}
+#yunqueList,#wbList{scrollbar-width:thin;scrollbar-color:var(--gold-dark) var(--parchment-dark)}
+#yunqueList::-webkit-scrollbar,#wbList::-webkit-scrollbar{width:calc(1.7 * var(--u))}
+#yunqueList::-webkit-scrollbar-track,#wbList::-webkit-scrollbar-track{background:var(--parchment-dark);border:calc(.15 * var(--u)) solid var(--brown-500)}
+#yunqueList::-webkit-scrollbar-thumb,#wbList::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold-light),var(--gold-dark));border:calc(.15 * var(--u)) solid var(--brown-700)}
+#wbList .craft-row,#yunqueList .craft-row{cursor:pointer}
+#wbList .craft-row.sel,#yunqueList .craft-row.sel{outline:calc(.25 * var(--u)) solid var(--gold);outline-offset:calc(-.25 * var(--u))}
 
 /* ---------- Cinemática inicial (imágenes) + creador sobre el terreno ---------- */
 #cine{position:absolute;inset:0;z-index:80;background:#000;overflow:hidden;pointer-events:auto}
@@ -454,9 +489,6 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #charCreate .cc-panel{position:relative;display:flex;flex-direction:column;max-height:97vh;overflow:hidden;background:var(--parchment);border:calc(.35 * var(--u)) solid var(--gold);border-radius:calc(1.2 * var(--u));padding:calc(1 * var(--u));max-width:calc(96 * var(--u));margin:auto;box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45)}
 .cc-head{display:flex;justify-content:center;align-items:center;background:var(--brown-700);border-radius:calc(.8 * var(--u));padding:calc(.55 * var(--u)) calc(1.2 * var(--u));margin-bottom:calc(.7 * var(--u))}
 .cc-head h1{color:var(--cream);font-size:calc(1.9 * var(--u));margin:0}
-#ccTabs{display:flex;gap:calc(.8 * var(--u));justify-content:center;margin-bottom:calc(.8 * var(--u))}
-#ccTabs button{background:var(--parchment-light);border:calc(.25 * var(--u)) solid var(--brown-500);border-radius:calc(.8 * var(--u));color:var(--brown-900);font-weight:bold;cursor:pointer;padding:calc(.55 * var(--u)) calc(1.6 * var(--u));font-size:calc(1.25 * var(--u))}
-#ccTabs button.sel{background:var(--brown-700);color:var(--cream);border-color:var(--gold)}
 .cc-body{display:flex;gap:calc(1.6 * var(--u));flex:1;min-height:0;align-items:flex-start}
 .cc-left{display:flex;flex-direction:column;align-items:center;gap:calc(.6 * var(--u))}
 #ccPortrait{width:calc(13.5 * var(--u));height:calc(20.25 * var(--u));background:var(--parchment-light);border:calc(.25 * var(--u)) solid var(--brown-500);border-radius:calc(.8 * var(--u))}
@@ -477,3 +509,25 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 /* ALEATORIO va mas pequeno que REGRESAR AL MENU y LISTO. */
 #ccRandom{font-size:calc(1 * var(--u));padding:calc(.4 * var(--u)) calc(1 * var(--u))}
 .cc-btns button{font-size:calc(1.25 * var(--u));padding:calc(.55 * var(--u)) calc(1.6 * var(--u));width:auto;min-width:0;margin-top:0;margin-bottom:0}
+
+/* Con mando, mi ranura o celda enfocada se pinta cafe menos oscuro
+   que mi boton de menu para que el icono y el texto se sigan viendo,
+   con el contorno dorado de siempre. */
+.inv-slot.pad-focus,.char-slot.pad-focus,.craft-row.pad-focus,.cocina-row.pad-focus,.furnace-slot.pad-focus,.storage-slot.pad-focus,.stat-box>div.pad-focus,#charStats>div.pad-focus{background:linear-gradient(180deg,var(--brown-300),var(--brown-500))!important;color:var(--cream)!important}
+.craft-row.pad-focus .craft-info b,.cocina-row.pad-focus .cocina-info b{color:var(--cream)!important}
+/* Mis categorias del inventario normal (todo, armas, comida,
+   fabricacion, equipo y varios) con mando van en un cafe un poquito
+   menos oscuro que el actual: el icono de cada categoria se ve bien. */
+.mode-opt.pad-focus{background:transparent!important;color:inherit!important;outline:calc(.35 * var(--u)) solid var(--gold)!important;outline-offset:calc(.3 * var(--u));border-radius:calc(.6 * var(--u))}
+.mode-opt.pad-focus span{color:var(--gold-dark)}
+.mode-opt.pad-focus canvas{border-color:var(--gold)}
+#invCats .inv-cat.pad-focus{background:linear-gradient(180deg,#a97c50,var(--brown-300))!important;color:var(--cream)!important;border-color:var(--gold)!important}
+
+/* Mi cursor de mando es una crucecita libre por toda la pantalla:
+   lo muevo con el stick derecho igual que el mouse y selecciona
+   ranuras, botones y ventanas donde lo deje. */
+#padCursor{position:fixed;left:50%;top:50%;width:25px;height:25px;z-index:99990;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.9))}
+#padCursor[hidden]{display:none}
+#padCursor:before,#padCursor:after{content:"";position:absolute;background:#fff}
+#padCursor:before{left:12px;top:0;width:1px;height:25px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#padCursor:after{left:0;top:12px;width:25px;height:1px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}

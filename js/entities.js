@@ -58,7 +58,7 @@ function tryDismemberZombie(z,w,lethal){
 /* ---------- SECUENCIA DE MUERTE ---------- */
 /* Muerte por otras razones: el jugador queda acostado, a veces con un charco
    de sangre, la pantalla se vuelve gris poco a poco y a los 5 s sale el aviso. */
-function startNormalDeath(){
+function startNormalDeath(){if(typeof armasDeathDrop==='function')armasDeathDrop();
   P.hp=0;P.dying=true;P.dead=true;P.dismembered=false;deathT=0;deathDelay=5;
   if(Math.random()<0.5)stamp(P.x,P.y,rr(16,24),'#6e0c18');
   blood(P.x,P.y-12,0,0,20,1);
@@ -66,7 +66,7 @@ function startNormalDeath(){
 }
 /* Muerte por desmembramiento: la extremidad sale volando con sangre y un
    grito; el jugador muere a los 3 s para permitir toda la animación. */
-function startDismemberDeath(part){
+function startDismemberDeath(part){if(typeof armasDeathDrop==='function')armasDeathDrop();
   P.dying=true;P.dead=true;P.dismembered=true;deathT=0;deathDelay=3;
   const o=myChar;
   spawnLimb(P.x,P.y-12,part,part==='arm'?o.shirt:o.pants,o.skin);

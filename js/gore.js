@@ -18,7 +18,10 @@ function dropPickup(x,y,crate){const q=Math.random();let kind=crate&&q>=.82?'cof
  /* En supervivencia no hay dinero: ese hueco del sorteo cae como
     municion. En oleadas sigue cayendo dinero como siempre. */
  if(kind==='money'&&typeof gameMode!=='undefined'&&gameMode==='supervivencia')kind='ammo';
- Pk.push({x,y,kind:kind})}
+ /* Si viene de una caja lo marco: en el suelo se dibuja como
+    montoncito de sprites, que una sola bala plana entre la hierba
+    parecia caja vacia y solo se veia la E. */
+ Pk.push({x,y,kind:kind,crate:crate?1:0})}
 function barrelBoom(tx,ty){const x=tx*T+16,y=ty*T+16;M[ty][tx]=0;paintTile(tx,ty);
  for(const z of Z){if(!z.dead&&Math.hypot(z.x-x,z.y-y)<80){sGrowlHurt(z.t);const d=Math.hypot(z.x-x,z.y-y);z.hp-=120;dmgNum(z.x,z.y-12,120,z);z.f=.15;if(z.hp<=0){z.dead=1;z.lastW=1;z.kb={vx:(z.x-x)*3,vy:(z.y-y)*3}}else if(d<40)tryDismemberZombie(z,1,true);else tryDismemberZombie(z,1,false)}}
  /* El jugador también puede ser desmembrado por la explosión: muy raro,
@@ -44,9 +47,9 @@ function crateLoot(t,x,y,plan){
  const loot=plan?plan.loot:(typeof crateLootSeeded==='function'
   ?crateLootSeeded(t,caveRng((((typeof contentSeed!=='undefined'?contentSeed:7)^Math.imul(Math.floor(x/T)+1,2654435761)^Math.imul(Math.floor(y/T)+1,40503))>>>0)))
   :null);
- if(!loot){if(typeof showSign==='function')showSign('CAJA VACÍA',x,y-30,1400);return 0}
+ if(!loot)return 0; /* caja vacia: ningun texto, solo se rompe */
  let n=0;
- const drop=(kind,id,nn)=>{Pk.push({x:x+rr(-10,10),y:y+rr(-4,8),kind:kind,id:id,n:nn||1});n++};
+ const drop=(kind,id,nn)=>{Pk.push({x:x+rr(-6,6),y:y+rr(-2,6),kind:kind,id:id,n:nn||1,crate:1});n++};
  if(loot.kind==='res'){for(let i=0;i<(loot.n||1);i++)drop('res',loot.id,1)}
  else drop(loot.kind,loot.id,loot.n||1);
  return n;

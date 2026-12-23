@@ -100,13 +100,13 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #invCtx button,#charCtx button{font-family:var(--font-pixel);font-size:var(--fs-12);color:var(--cream);text-shadow:none}
 #invCtx button:hover,#charCtx button:hover{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 #discardPop{min-width:calc(10.5 * var(--u));padding:var(--sp-2);gap:var(--sp-1)}
-#discardPopOk,#discardPopCancel,#discardPopUnequip{min-width:0;width:100%;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2);line-height:1.2}
+#discardPopOk,#discardPopCancel{min-width:0;width:100%;font-size:var(--fs-12);padding:var(--sp-1) var(--sp-2);line-height:1.2}
 #discardPopX{min-width:0;width:calc(1.6 * var(--u));height:calc(1.6 * var(--u));font-size:var(--fs-12)}
 #discardPopQtyRow .opt-btn{min-width:0;width:calc(2 * var(--u));padding:var(--sp-1)}
 #discardPop{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:var(--shadow-pixel)}
 #discardPopName{color:var(--gold)}
-#discardPopOk,#discardPopCancel,#discardPopUnequip{background:none;color:var(--cream);border:none;box-shadow:none;text-align:left}
-#discardPopOk:hover,#discardPopCancel:hover,#discardPopUnequip:hover,#discardPopOk.sel,#discardPopCancel.sel{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
+#discardPopOk,#discardPopCancel{background:none;color:var(--cream);border:none;box-shadow:none;text-align:left}
+#discardPopOk:hover,#discardPopCancel:hover,#discardPopOk.sel,#discardPopCancel.sel{background:linear-gradient(180deg,var(--brown-700),var(--brown-900));color:var(--cream)}
 #discardPopX{background:linear-gradient(180deg,var(--brown-500),var(--ink));color:var(--cream);border:var(--bw-2) solid var(--gold-dark)}
 #discardPopX:hover,#discardPopX:focus-visible{background:var(--gold);color:var(--ink)}
 #discardPopQtyRow .opt-btn{background:none;color:var(--cream);border:var(--bw-2) solid var(--gold-dark);box-shadow:none}
@@ -262,7 +262,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .ov input[type="text"]{cursor:text}
 /* REGLA X DE CIERRE: toda X redonda de ventana va en la esquina superior
    derecha, mitad afuera y mitad adentro, café oscuro. */
-#invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#paintClose,#sleepClose,#godTpClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#yunqueClose,#paintClose,#sleepClose,#godTpClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #mmWrap #mmToggle{top:calc(-2.4 * var(--u));right:calc(-2.4 * var(--u));width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));background:var(--brown-900);color:var(--cream);border:calc(.15 * var(--u)) solid var(--gold-dark)}
 /* Cartelitos que elegí (2026-12-10): descartar pergamino (op.2)
    y equipar/descartar/agrupar madera (op.6), compactos: el ancho lo manda
@@ -275,11 +275,11 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #discardPopQtyRow .opt-btn{min-width:0;width:calc(2.2 * var(--u));height:calc(1.9 * var(--u));padding:0;background:linear-gradient(180deg,var(--brown-300),color-mix(in srgb,var(--brown-300) 72%,var(--brown-500)));color:var(--cream);border:calc(.15 * var(--u)) solid var(--brown-500);box-shadow:none;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);line-height:1;cursor:pointer}
 #discardPopQtyRow .opt-btn:hover{background:var(--brown-500);color:var(--cream)}
 #discardPopQty{font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);min-width:calc(2 * var(--u));text-align:center;color:var(--ink)}
-#discardPopOk,#discardPopCancel,#discardPopUnequip{min-width:0;width:100%;padding:calc(.4 * var(--u)) calc(.8 * var(--u));font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);line-height:1.15;letter-spacing:calc(.04 * var(--u));text-align:center;border:none;box-shadow:none;cursor:pointer;filter:none}
+#discardPopOk,#discardPopCancel{min-width:0;width:100%;padding:calc(.4 * var(--u)) calc(.8 * var(--u));font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);line-height:1.15;letter-spacing:calc(.04 * var(--u));text-align:center;border:none;box-shadow:none;cursor:pointer;filter:none}
 #discardPopOk{background:var(--gold);color:var(--ink)}
 #discardPopOk:hover,#discardPopOk.sel{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 calc(.15 * var(--u)) var(--gold-dark)}
-#discardPopCancel,#discardPopUnequip{background:none;color:var(--ink)}
-#discardPopCancel:hover,#discardPopCancel.sel,#discardPopUnequip:hover{background:color-mix(in srgb,var(--parchment-dark) 65%,transparent);color:var(--ink);box-shadow:none}
+#discardPopCancel{background:none;color:var(--ink)}
+#discardPopCancel:hover,#discardPopCancel.sel{background:color-mix(in srgb,var(--parchment-dark) 65%,transparent);color:var(--ink);box-shadow:none}
 #discardPopX{top:calc(-1.15 * var(--u));right:calc(-1.15 * var(--u));width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));font-family:var(--font-desc);font-size:var(--fs-12);background:var(--brown-900);border:calc(.18 * var(--u)) solid var(--gold-dark);color:var(--cream)}
 #discardPopX:hover,#discardPopX:focus-visible{background:var(--brown-700);color:var(--cream)}
 /* Menu contextual de inventario/ranuras en pergamino, como el cartel
@@ -315,8 +315,8 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 #wrap #discardPopQtyRow .opt-btn:hover,#wrap #discardPopQtyRow .opt-btn:focus-visible{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--gold);box-shadow:inset 0 0 0 calc(0.075 * var(--u)) color-mix(in srgb,var(--gold-dark) 60%,transparent)}
 #wrap #discardPopQty{display:flex;align-items:center;justify-content:center;min-width:calc(3.6 * var(--u));height:calc(1.938 * var(--u));padding:0 calc(0.4 * var(--u));background:color-mix(in srgb,var(--parchment-light) 78%,var(--parchment));border:calc(0.1 * var(--u)) solid var(--gold-dark);box-shadow:inset 0 0 0 calc(0.062 * var(--u)) color-mix(in srgb,var(--parchment-dark) 58%,transparent);color:var(--ink);font-family:var(--font-pixel);font-size:calc(0.925 * var(--u));font-weight:700;line-height:1;text-align:center}
 #wrap #discardPopActions{display:flex;gap:calc(0.362 * var(--u));width:100%}
-#wrap #discardPopCancel,#wrap #discardPopUnequip{flex:1;width:auto;min-width:0;padding:calc(0.3 * var(--u)) calc(0.25 * var(--u));background:color-mix(in srgb,var(--parchment-dark) 38%,transparent);border:calc(0.075 * var(--u)) solid color-mix(in srgb,var(--gold-dark) 58%,transparent);box-shadow:none;color:var(--ink);font-family:var(--font-pixel);font-size:calc(0.625 * var(--u));font-weight:700;line-height:1.25;letter-spacing:0;cursor:pointer;filter:none;white-space:normal}
-#wrap #discardPopCancel:hover,#wrap #discardPopCancel.sel,#wrap #discardPopUnequip:hover{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 calc(0.075 * var(--u)) var(--gold-dark)}
+#wrap #discardPopCancel{flex:1;width:auto;min-width:0;padding:calc(0.3 * var(--u)) calc(0.25 * var(--u));background:color-mix(in srgb,var(--parchment-dark) 38%,transparent);border:calc(0.075 * var(--u)) solid color-mix(in srgb,var(--gold-dark) 58%,transparent);box-shadow:none;color:var(--ink);font-family:var(--font-pixel);font-size:calc(0.625 * var(--u));font-weight:700;line-height:1.25;letter-spacing:0;cursor:pointer;filter:none;white-space:normal}
+#wrap #discardPopCancel:hover,#wrap #discardPopCancel.sel:hover{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 calc(0.075 * var(--u)) var(--gold-dark)}
 #wrap #discardPopX{top:calc(-.52 * var(--u));right:calc(-.52 * var(--u));width:calc(1.3 * var(--u));height:calc(1.3 * var(--u));min-width:0;padding:0;background:var(--brown-900);border:calc(0.1 * var(--u)) solid var(--gold-dark);border-radius:50%;color:var(--cream);font-family:var(--font-pixel);font-size:calc(0.625 * var(--u));line-height:1;cursor:pointer}
 
 /* Numeritos de curacion en tooltips: hambre verde, salud rojo y
