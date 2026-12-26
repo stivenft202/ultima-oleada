@@ -17,6 +17,12 @@
 const EXC_SEED=20261222;
 const EXC_TIEMPO={1:8,2:7,3:6,4:5,5:4,6:3.5,7:3}; /* piedra 8 s, cobre 7 s, cristal 3 s */
 const EXC_VALIOSOS=['oro','cristal','obsidiana']; /* mis 3 mas valiosos, por nivel */
+const EXC_BLOQUES=['marmol','arcilla']; /* bloques de construccion que tambien saco picando tuneles */
+const EXC_INFO={oro:{item:'menaOro',tier:5,n:3,nombre:'Veta de oro'},
+ cristal:{item:'cristalCuarzo',tier:6,n:2,nombre:'Veta de cristal de cuarzo'},
+ obsidiana:{item:'obsidiana',tier:7,n:1,nombre:'Veta de obsidiana'},
+ marmol:{item:'bloqueMarmol',tier:1,n:2,nombre:'Bloque de mármol'},
+ arcilla:{item:'bloqueArcilla',tier:1,n:2,nombre:'Bloque de arcilla'}};
 const EXC_LIMITE=9; /* tiles desde un camino existente, en cuevas de verdad */
 let excavState={tiles:[],cuevas:{}};
 let _exc=null; /* {tx,ty,t,total,ph,hit} picado en curso */
@@ -84,27 +90,40 @@ function excavHash(a,b,c,d){
  return (h>>>0)/4294967296;
 }
 /* Que vetas esconde una cueva: solo ciertas cuevas, no todas. La de
-   prueba trae las 3 para poder probarlas; mi mina garantizada de 3
-   pisos esconde oro en el piso 2 y cristal y obsidiana en el 3; en
-   las demas manda la semilla (oro ~22 %, cristal ~12 %, obsidiana
-   ~7 %, con empujon del tema volcan para obsidiana y del hielo y el
-   azul para cristal). La cueva que ya garantizaba uno de los 3 lo
-   conserva, ahora como veta: cada valioso existe en al menos una. */
+   prueba trae las 3 para poder probarlas. Mis 3 cuevas especiales
+   esconden obsidiana y cristal juntos, y solo en su segundo piso
+   hacia abajo, con muchas vetas: ahi vive todo el premio y en las
+   demas cuevas ya no salen. Mi mina garantizada de 3 pisos queda
+   como mina de cobre y plata con oro en los pisos 2 y 3, sin
+   duplicar el premio. El oro sigue en ciertas cuevas comunes
+   (~22 % por semilla, y la que lo garantizaba lo conserva). */
 function excavMineralesDe(cave,floor){
  if(!cave)return[];
  if(cave.excav)return EXC_VALIOSOS.slice();
- if(cave.guaranteed){
-  if(floor===2)return['oro'];
-  if(floor>=3)return['oro','cristal','obsidiana'];
-  return[];
- }
+ if(cave.guaranteed)return floor>=2?['oro']:[];
+ if(typeof caveEsEspecial==='function'&&caveEsEspecial(cave))
+  return floor===2?['cristal','obsidiana']:[];
  const out=[];
  if(excavHash(cave.idx,11,0,0)<0.22)out.push('oro');
- if(excavHash(cave.idx,23,0,0)<0.12+(cave.theme===4||cave.theme===2?0.08:0))out.push('cristal');
- if(excavHash(cave.idx,37,0,0)<0.07+(cave.theme===3?0.08:0))out.push('obsidiana');
- if(EXC_VALIOSOS.includes(cave.guarantee)&&!out.includes(cave.guarantee))
-  out.push(cave.guarantee);
+ if(cave.guarantee==='oro'&&!out.includes('oro'))out.push('oro');
  return out;
+}
+/* Mis bloques de marmol y arcilla picando tuneles: solo en cuevas
+   que NO esconden minerales valiosos. Si una mina ya da oro,
+   cristal u obsidiana en sus tuneles, ahi no salen marmol ni
+   arcilla; salen en las otras minas, decidido por la semilla de
+   forma estable por cueva (no cambia al recargar ni entre visitas).
+   En esas otras, marmol ~55 % y arcilla ~55 % por separado. */
+function excavBloquesDe(cave,floor){
+ if(!cave||cave.excav)return[];
+ if(excavMineralesDe(cave,floor).length)return[];
+ const out=[];
+ if(excavHash(cave.idx,53,floor||1,0)<0.55)out.push('marmol');
+ if(excavHash(cave.idx,67,floor||1,0)<0.55)out.push('arcilla');
+ return out;
+}
+function excavBotinDe(cave,floor){
+ return excavMineralesDe(cave,floor).concat(excavBloquesDe(cave,floor));
 }
 function excavEnCueva(){
  return inCave&&curCave&&curCave.excav;
@@ -176,7 +195,7 @@ function excavRompible(tx,ty){
 function excavVetasDeCueva(){
  const k=excavClave()+'@'+contentSeed;
  if(_excVetas&&_excVetasKey===k)return _excVetas;
- const minerales=excavMineralesDe(curCave,curFloor||1);
+ const minerales=excavBotinDe(curCave,curFloor||1);
  const elegibles=[];
  if(curCave.excav){
   for(let y=31;y<=48;y++)for(let x=16;x<=103;x++)
@@ -189,13 +208,18 @@ function excavVetasDeCueva(){
    if(d>=3&&d<=EXC_LIMITE)elegibles.push([x,y]);
   }
  }
- const cuantas={oro:6,cristal:4,obsidiana:2};
+ /* En mi piso especial hay vetas de sobra para las armaduras: 24 de
+    obsidiana (24 piezas) y 15 de cristal (30 piezas) por cueva; entre
+    las 3 especiales son 72 obsidianas y 90 cristales en el mundo. */
+ const esp2=typeof caveEsEspecial==='function'&&caveEsEspecial(curCave)&&(curFloor||1)===2;
+ const cuantas=esp2?{oro:0,cristal:15,obsidiana:24,marmol:0,arcilla:0}
+  :{oro:6,cristal:4,obsidiana:2,marmol:8,arcilla:8};
  const vetas=new Map();
- for(const m of['obsidiana','cristal','oro']){
+ for(const m of['obsidiana','cristal','oro','marmol','arcilla']){
   if(!minerales.includes(m))continue;
   const orden=elegibles
    .filter(([x,y])=>!vetas.has(x+','+y))
-   .map(([x,y])=>[excavHash(curCave.idx,curFloor||1,x*3+MINE_INFO[m].tier,y*5),x,y])
+   .map(([x,y])=>[excavHash(curCave.idx,curFloor||1,x*3+EXC_INFO[m].tier,y*5),x,y])
    .sort((a,b)=>a[0]-b[0]);
   for(let i=0;i<Math.min(cuantas[m],orden.length);i++)
    vetas.set(orden[i][1]+','+orden[i][2],m);
@@ -209,7 +233,7 @@ function excavVetasDeCueva(){
    ella y no baste picar la primera pared que se ve. */
 function excavVetaEn(tx,ty){
  if(!inCave||!curCave||!M[ty]||M[ty][tx]!==83)return null;
- if(!excavMineralesDe(curCave,curFloor||1).length)return null;
+ if(!excavBotinDe(curCave,curFloor||1).length)return null;
  return excavVetasDeCueva().get(tx+','+ty)||null;
 }
 /* Brillo de la veta en la cara de la pared que ya se ve: asi se que
@@ -217,7 +241,7 @@ function excavVetaEn(tx,ty){
    que sigue tapada por pared no se dibuja hasta acercar el tunel. */
 function drawExcavVetas(cx,cy){
  if(!excavPermitida())return;
- const COL={oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#9a8ae8'};
+ const COL={oro:'#ffd166',cristal:'#9ad8e8',obsidiana:'#9a8ae8',marmol:'#e8e4da',arcilla:'#c47a52'};
  const x0=Math.max(0,Math.floor(cx/T)-1),x1=Math.min(MW-1,Math.ceil((cx+VW)/T)+1);
  const y0=Math.max(0,Math.floor(cy/T)-1),y1=Math.min(MH-1,Math.ceil((cy+VH)/T)+1);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
@@ -244,7 +268,9 @@ function excavParticulas(tx,ty,veta){
  const ix=tx*T+16+rr(-8,8),iy=ty*T+18+rr(-6,6);
  const cols=veta?{oro:['#ffd166','#fff3b0','#e8b13a','#8a6a44'],
    cristal:['#9ad8e8','#e8fbff','#6ab8d4','#8a6a44'],
-   obsidiana:['#9a8ae8','#d8ccff','#4a3566','#8a6a44']}[veta]
+   obsidiana:['#9a8ae8','#d8ccff','#4a3566','#8a6a44'],
+   marmol:['#e8e4da','#ffffff','#b8b2a4','#8a6a44'],
+   arcilla:['#c47a52','#e0a078','#8a4a30','#8a6a44']}[veta]
   :['#8a6a44','#6a4a30','#a8845c','#54382a'];
  for(let i=0;i<9;i++){const a=rr(0,6.283),sp=rr(30,90);
   Pa.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-50,
@@ -267,16 +293,15 @@ function excavRomper(tx,ty){
      Entre mas valioso, menos bloquecitos: oro 3, cristal 2,
      obsidiana 1. La de obsidiana a veces trae ademas un diamante,
      como hacia su mina de antes. */
-  const item=MINE_INFO[veta].item;
-  const n={oro:3,cristal:2,obsidiana:1}[veta];
+  const item=EXC_INFO[veta].item;
+  const n=EXC_INFO[veta].n;
   const sitio=[[-7,18],[6,22],[0,26]];
   for(let i=0;i<n;i++)
    Pk.push({x:tx*T+16+sitio[i][0],y:ty*T+sitio[i][1],
     kind:'res',id:item,n:1,excBloque:1});
   if(veta==='obsidiana'&&Math.random()<0.08)
    Pk.push({x:tx*T+22,y:ty*T+24,kind:'res',id:'diamante',n:1,excBloque:1});
-  showSign({oro:'Veta de oro',cristal:'Veta de cristal de cuarzo',
-   obsidiana:'Veta de obsidiana'}[veta],tx*T+16,ty*T-8);
+  showSign(EXC_INFO[veta].nombre,tx*T+16,ty*T-8);
  }
  /* A veces queda una piedrita en el suelo, recogible con E. */
  if(Math.random()<0.35){
@@ -303,11 +328,9 @@ function excavTick(dt){
  if(!excavRompible(tx,ty)){_exc=null;return false}
  const d=Math.hypot(tx*T+16-P.x,ty*T+16-P.y);
  if(d>58){_exc=null;return false} /* solo la pared pegada a mi */
- if(excavEsLaberinto()&&tier<6){ /* pared de laberinto: solo oro o cristal */
-  if(!_exc||_exc.aviso!==tx+','+ty){
-   showSign('Necesitas pico de oro o mejor',tx*T+16,ty*T-8);
-   _exc={aviso:tx+','+ty};
-  }
+ if(excavEsLaberinto()&&tier<6){ /* pared de laberinto: solo oro o cristal;
+  con un pico menor simplemente no se puede excavar, sin cartel */
+  _exc=null;
   return true;
  }
  if(tier<1){ /* sin pico en la mano no hay tunel */
@@ -318,7 +341,7 @@ function excavTick(dt){
   return true;
  }
  const veta=excavVetaEn(tx,ty);
- if(veta&&tier<MINE_INFO[veta].tier){ /* la veta pide pico de su nivel */
+ if(veta&&tier<EXC_INFO[veta].tier){ /* la veta pide pico de su nivel */
   if(!_exc||_exc.aviso!==tx+','+ty){
    showSign('Necesitas un pico mejor para esta veta',tx*T+16,ty*T-8);
    _exc={aviso:tx+','+ty};

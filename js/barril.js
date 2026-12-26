@@ -113,17 +113,17 @@ function drawBarrilAt(tx,ty,cx,cy,alpha,obj){
  const img=(typeof ITEM_ART!=='undefined')?ITEM_ART[wet?'barrilRecolectorAgua':'barrilRecolector']:null;
  /* Sprite a mitad de tamano que antes (58x74 -> 29x37), apoyado en
     la base de su huella 1x2, que no cambia. */
- if(img&&img.complete&&img.naturalWidth&&!window.__thumbSinArchivo){X.imageSmoothingEnabled=true;X.drawImage(img,x+2,y+25,29,37)} /* en mi captura de ranura uso el respaldo por codigo: la imagen de archivo contamina el lienzo en file:// y la foto real no se podia exportar */
+ if(img&&img.complete&&img.naturalWidth&&!window.__thumbSinArchivo){X.imageSmoothingEnabled=true;X.drawImage(img,x+1,y+19,31,43)} /* un poquito mas alto: detras del barril me tapa un poco mas, la base no se mueve */ /* en mi captura de ranura uso el respaldo por codigo: la imagen de archivo contamina el lienzo en file:// y la foto real no se podia exportar */
  else{ /* respaldo por codigo mientras carga la imagen */
-  X.fillStyle='#925f34';X.fillRect(x+10,y+33,12,26);
-  X.fillStyle='#5c5f68';X.fillRect(x+9,y+37,14,2);X.fillRect(x+9,y+46,14,2);X.fillRect(x+9,y+55,14,2);
-  X.fillStyle='#2c2118';X.beginPath();X.ellipse(x+16,y+33,6,3,0,0,6.3);X.fill();
-  if(wet){X.fillStyle='rgba(70,165,220,.85)';X.beginPath();X.ellipse(x+16,y+33,5,2,0,0,6.3);X.fill()}
+  X.fillStyle='#925f34';X.fillRect(x+10,y+27,12,32);
+  X.fillStyle='#5c5f68';X.fillRect(x+9,y+32,14,2);X.fillRect(x+9,y+43,14,2);X.fillRect(x+9,y+54,14,2);
+  X.fillStyle='#2c2118';X.beginPath();X.ellipse(x+16,y+27,6,3,0,0,6.3);X.fill();
+  if(wet){X.fillStyle='rgba(70,165,220,.85)';X.beginPath();X.ellipse(x+16,y+27,5,2,0,0,6.3);X.fill()}
  }
  /* Un solo boton E, el pegadito encima del sprite, con el dibujo
     compartido drawEButton: es la unica E de todo el juego. */
  if(alpha>=1&&st==='play'&&!barrilWinOpen&&typeof nearPlayer==='function'&&nearPlayer(tx*T+16,(ty+1)*T+16,1.8*T)){
-  drawEButton(x+16,y+14);
+  drawEButton(x+16,y+8);
  }
  X.restore();
 }

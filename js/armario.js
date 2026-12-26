@@ -110,10 +110,9 @@ function armarioWinEl(){
      derecha saliendo mitad afuera, como en el resto de ventanitas. */
   '<button id="armarioXBtn" aria-label="Cerrar" title="Cerrar">✕</button>'+
   '<div id="armarioDragTitle" title="Arrastra para mover" style="text-align:center;font-family:\'Press Start 2P\',monospace;font-size:13px;color:#6b4423;margin-bottom:10px;cursor:move;user-select:none">ARMARIO</div>'+
-  '<div style="display:flex;gap:14px;align-items:flex-start">'+
-   '<div style="text-align:center">'+
-    '<canvas id="armarioPortrait" width="360" height="540" style="width:80px;height:120px;background:#f7ecd2;border:2px solid #8a6a3a;border-radius:8px"></canvas>'+
-    '<canvas id="armarioFigure" width="96" height="128" style="background:#f7ecd2;border:2px solid #8a6a3a;border-radius:8px;margin-top:6px"></canvas>'+
+  '<div style="display:flex;gap:14px;align-items:stretch">'+
+   '<div style="display:flex;align-items:center;justify-content:center">'+
+    '<canvas id="armarioFigure" width="112" height="150" style="width:112px;height:150px;align-self:center;background:#f7ecd2;border:2px solid #8a6a3a;border-radius:8px"></canvas>'+
    '</div>'+
    '<div id="armarioRows" style="flex:1;display:flex;flex-direction:column;gap:8px"></div>'+
   '</div>'+
@@ -147,6 +146,29 @@ function armarioWinEl(){
  });
  return el;
 }
+/* Mis filas propias: el creador nuevo cambio sus funciones y el
+   armario se quedo llamando ccRow/ccArrows/ccSwatches, que ya no
+   existen; por eso mi ventana abria sin controles de ropa. */
+function armarioRow(label,fill){
+ const row=document.createElement('div');row.className='cc-row';
+ const lab=document.createElement('div');lab.className='cc-label';lab.textContent=label;
+ const ctrl=document.createElement('div');ctrl.className='cc-ctrl';
+ row.appendChild(lab);row.appendChild(ctrl);fill(ctrl);return row;
+}
+function armarioArrows(ctrl,value,prev,next){
+ const mk=(txt,fn,aria)=>{const b=document.createElement('button');b.type='button';b.className='cc-arrow';b.textContent=txt;b.setAttribute('aria-label',aria);b.onclick=e=>{e.stopPropagation();fn()};ctrl.appendChild(b);return b};
+ mk('<',prev,'Anterior');
+ const v=document.createElement('span');v.className='cc-value';v.textContent=value;ctrl.appendChild(v);
+ mk('>',next,'Siguiente');
+}
+function armarioSwatches(ctrl,colors,current,pick){
+ colors.forEach(c=>{
+  const b=document.createElement('button');b.type='button';
+  b.className='cc-swatch'+(c===current?' sel':'');
+  b.style.background=c;b.title=c;b.setAttribute('aria-label','Color '+c);
+  b.onclick=e=>{e.stopPropagation();pick(c)};ctrl.appendChild(b);
+ });
+}
 function renderArmarioRows(){
  const box=document.getElementById('armarioRows');if(!box||!armarioDraft)return;
  box.innerHTML='';
@@ -154,19 +176,18 @@ function renderArmarioRows(){
  /* Solo la ropa del catalogo nuevo: camisa, prenda inferior
     segun mi sexo, zapatos y los colores de cada prenda. */
  let si=Math.max(0,NUEVO.camisa.findIndex(s=>s.id===d.shirtStyle));
- box.appendChild(ccRow('Camisa',b=>ccArrows(b,NUEVO.camisa[si].n,()=>{si=(si+NUEVO.camisa.length-1)%NUEVO.camisa.length;d.shirtStyle=NUEVO.camisa[si].id;renderArmarioRows()},()=>{si=(si+1)%NUEVO.camisa.length;d.shirtStyle=NUEVO.camisa[si].id;renderArmarioRows()})));
- box.appendChild(ccRow('Color camisa',b=>ccSwatches(b,NUEVO.colorCamisa,d.shirt,c=>{d.shirt=c;renderArmarioRows()})));
+ box.appendChild(armarioRow('Camisa',b=>armarioArrows(b,NUEVO.camisa[si].n,()=>{si=(si+NUEVO.camisa.length-1)%NUEVO.camisa.length;d.shirtStyle=NUEVO.camisa[si].id;renderArmarioRows()},()=>{si=(si+1)%NUEVO.camisa.length;d.shirtStyle=NUEVO.camisa[si].id;renderArmarioRows()})));
+ box.appendChild(armarioRow('Color camisa',b=>armarioSwatches(b,NUEVO.colorCamisa,d.shirt,c=>{d.shirt=c;renderArmarioRows()})));
  const bs=NUEVO.prenda[d.sex];let bi=Math.max(0,bs.findIndex(x=>x.id===(d.bottomStyle||0)));
- box.appendChild(ccRow('Prenda inferior',b=>ccArrows(b,bs[bi].n,()=>{bi=(bi+bs.length-1)%bs.length;d.bottomStyle=bs[bi].id;renderArmarioRows()},()=>{bi=(bi+1)%bs.length;d.bottomStyle=bs[bi].id;renderArmarioRows()})));
- box.appendChild(ccRow('Color prenda',b=>ccSwatches(b,NUEVO.colorPrenda,d.pants,c=>{d.pants=c;renderArmarioRows()})));
- box.appendChild(ccRow('Zapatos',b=>ccSwatches(b,NUEVO.zapatos,d.shoes||'#4a2f16',c=>{d.shoes=c;renderArmarioRows()})));
+ box.appendChild(armarioRow('Prenda inferior',b=>armarioArrows(b,bs[bi].n,()=>{bi=(bi+bs.length-1)%bs.length;d.bottomStyle=bs[bi].id;renderArmarioRows()},()=>{bi=(bi+1)%bs.length;d.bottomStyle=bs[bi].id;renderArmarioRows()})));
+ box.appendChild(armarioRow('Color prenda',b=>armarioSwatches(b,NUEVO.colorPrenda,d.pants,c=>{d.pants=c;renderArmarioRows()})));
+ box.appendChild(armarioRow('Zapatos',b=>armarioSwatches(b,NUEVO.zapatos,d.shoes||'#4a2f16',c=>{d.shoes=c;renderArmarioRows()})));
 }
 function drawArmarioPreviews(t){
  if(!armarioWinOpen||!armarioDraft)return;
  const d=armarioDraft;
  const cv=document.getElementById('armarioFigure');
- if(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,96,128);c.fillStyle='#f7ecd2';c.fillRect(0,0,96,128);PersonajePortero.dibujar(c,48,116,3.4,{ph:t*7,dir:2},{...d,gun:0,prev:1,hit:false,pl:1,idle:0,t})}
- const pc=document.getElementById('armarioPortrait');if(pc)PersonajePortero.retrato(pc,d);
+ if(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,112,150);c.fillStyle='#f7ecd2';c.fillRect(0,0,112,150);PersonajePortero.dibujar(c,56,138,4,{ph:t*7,dir:2},{...d,gun:0,prev:1,hit:false,pl:1,idle:0,t})}
 }
 function openArmarioWin(a){
  armarioCur=a;armarioWinOpen=true;

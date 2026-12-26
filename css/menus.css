@@ -29,21 +29,36 @@ button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 calc(.
 #options h1{margin-bottom:calc(2.6 * var(--u))}
 #btnOptionsBack{margin-top:calc(2.6 * var(--u))}
 #sleepWin.ov{inset:0;z-index:60;display:flex;background:transparent}
-#sleepWin .sleep-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(1.2 * var(--u));width:calc(36 * var(--u));height:calc(43 * var(--u));margin:auto;background:var(--parchment);border:calc(.35 * var(--u)) solid var(--gold);border-radius:calc(1.2 * var(--u));padding:calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(2.4 * var(--u));box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45)}
+#sleepWin .sleep-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(.9 * var(--u));width:calc(30 * var(--u));height:calc(36 * var(--u));margin:auto;background:var(--parchment);border:calc(.35 * var(--u)) solid var(--gold);border-radius:calc(1.2 * var(--u));padding:calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(2.4 * var(--u));box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45)}
 .sleep-title{font-family:var(--font-pixel);font-size:calc(2.4 * var(--u));color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.2 * var(--u)) solid var(--gold-dark);padding:calc(.7 * var(--u)) calc(3 * var(--u));letter-spacing:calc(.15 * var(--u))}
-#paintWin.ov,#floorPaintWin.ov{inset:0;z-index:60;display:flex;background:transparent}
+#paintWin.ov,#floorPaintWin.ov,#bedDesignWin.ov{inset:0;z-index:60;display:flex;background:transparent}
 .paint-panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(1 * var(--u));width:calc(34 * var(--u));padding:calc(1.6 * var(--u)) calc(1.4 * var(--u)) calc(1.8 * var(--u));background:var(--parchment);border:calc(.35 * var(--u)) solid var(--gold);border-radius:calc(1.2 * var(--u));box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45)}
 .paint-title{font-family:var(--font-pixel);font-size:calc(1.8 * var(--u));color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.2 * var(--u)) solid var(--gold-dark);padding:calc(.6 * var(--u)) calc(2 * var(--u));letter-spacing:calc(.1 * var(--u))}
-#paintClose,#floorPaintClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:5}
-#paintGrid,#floorPaintGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(.8 * var(--u));width:100%}
+#paintClose,#floorPaintClose,#bedDesignClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:5}
+#paintGrid,#floorPaintGrid,#bedDesignGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(.8 * var(--u));width:100%}
 .paint-swatch{display:flex;flex-direction:column;align-items:center;gap:calc(.3 * var(--u));background:transparent;border:none;cursor:pointer;padding:0}
 .paint-swatch canvas{width:calc(4.6 * var(--u));height:calc(4.6 * var(--u));border:calc(.18 * var(--u)) solid var(--brown-300);image-rendering:pixelated}
 .paint-swatch span{font-family:var(--font-desc);font-weight:600;font-size:calc(.9 * var(--u));color:var(--ink);text-align:center}
 .paint-swatch.sel canvas{border-color:var(--gold);box-shadow:0 0 0 calc(.15 * var(--u)) var(--gold)}
+/* Mi ventanita de pintar paredes, a la mitad de tamano que antes:
+   muestras sin nombres y con aire de sobra en los bordes para que
+   ningun color se corte. */
+#paintWin .paint-panel{width:min(calc(29 * var(--u)),94vw);max-height:94vh;gap:calc(.8 * var(--u));padding:calc(1.2 * var(--u)) calc(1.5 * var(--u)) calc(1.3 * var(--u));border-width:calc(.2 * var(--u));border-radius:calc(.8 * var(--u))}
+#paintWin .paint-title{width:100%;text-align:center;font-size:calc(1.3 * var(--u));padding:calc(.7 * var(--u)) calc(.5 * var(--u));border-radius:calc(.3 * var(--u))}
+#paintWin #paintClose{top:calc(-.8 * var(--u));right:calc(-.8 * var(--u));width:calc(1.6 * var(--u));height:calc(1.6 * var(--u));font-size:calc(.8 * var(--u))}
+#paintClose:hover,#paintClose:focus-visible,#paintClose.pad-focus{background:var(--brown-700);outline:0}
+#paintGrid{gap:calc(.8 * var(--u)) calc(1 * var(--u));padding:0 calc(.2 * var(--u))}
+#paintGrid .paint-swatch{min-width:0}
+#paintGrid .paint-swatch canvas{width:100%;height:auto;aspect-ratio:1;border:calc(.11 * var(--u)) solid var(--brown-700);border-radius:calc(.4 * var(--u));box-sizing:border-box}
+#paintGrid .paint-swatch:hover canvas,#paintGrid .paint-swatch:focus-visible canvas,#paintGrid .paint-swatch.pad-focus canvas{border-color:var(--gold);box-shadow:0 0 0 calc(.11 * var(--u)) var(--gold),0 calc(.18 * var(--u)) calc(.4 * var(--u)) rgba(26,13,5,.35);transform:translateY(calc(-.08 * var(--u)))}
+#paintGrid .paint-swatch:focus-visible,#paintGrid .paint-swatch.pad-focus{outline:0}
+#paintGrid .paint-swatch.sel canvas{border-color:var(--gold);box-shadow:0 0 0 calc(.15 * var(--u)) var(--gold)}
+#paintRemove{width:88%;padding:calc(.6 * var(--u)) calc(1 * var(--u));border-radius:calc(.4 * var(--u));font-size:calc(.85 * var(--u))}
+#paintRemove:hover,#paintRemove:focus-visible,#paintRemove.pad-focus{filter:brightness(1.08);outline:calc(.11 * var(--u)) solid var(--brown-700);outline-offset:calc(.08 * var(--u))}
 #sleepClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:5}
-.sleep-body{display:flex;align-items:center;justify-content:center;gap:calc(2 * var(--u));flex:1;width:100%;min-height:0}
-#sleepBedCv{width:calc(12.8 * var(--u));height:calc(25.6 * var(--u));background:var(--parchment-light);border:calc(.25 * var(--u)) solid var(--brown-500);border-radius:calc(.8 * var(--u));image-rendering:pixelated}
-.sleep-hours{display:flex;flex-direction:column;align-items:center;gap:calc(.8 * var(--u));width:calc(16 * var(--u));flex:0 0 auto}
+.sleep-body{display:flex;align-items:center;justify-content:center;gap:calc(1.2 * var(--u));flex:1;width:100%;min-height:0}
+#sleepBedCv{width:calc(8 * var(--u));height:calc(16 * var(--u));background:var(--parchment-light);border:calc(.25 * var(--u)) solid var(--brown-500);border-radius:calc(.8 * var(--u));image-rendering:pixelated}
+.sleep-hours{display:flex;flex-direction:column;align-items:center;gap:calc(.65 * var(--u));width:calc(14.5 * var(--u));flex:0 0 auto}
 .sleep-hours button{width:calc(4.4 * var(--u));height:calc(3.2 * var(--u));background:var(--gold);border:calc(.2 * var(--u)) solid var(--brown-700);border-radius:calc(.6 * var(--u));color:var(--brown-900);cursor:pointer;font-size:calc(1.6 * var(--u))}
 #sleepHoursTxt{font-family:var(--font-pixel);font-size:calc(1.9 * var(--u));color:var(--brown-900);background:var(--parchment-light);border:calc(.2 * var(--u)) solid var(--brown-500);border-radius:calc(.6 * var(--u));padding:calc(.8 * var(--u)) 0;width:calc(15 * var(--u));text-align:center;white-space:nowrap}
 .sleep-hint{font-family:var(--font-desc);font-size:calc(1.3 * var(--u));color:var(--brown-700);text-align:center}
@@ -120,7 +135,9 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 #timeDisplay{color:var(--ink);text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 53%,transparent)}
 /* Intro de estudio y título: fondo negro, tipografía sobria distinta. */
 #intro{position:absolute;inset:0;background:#000;z-index:90;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}
-#introText{color:var(--parchment-light);font-family:var(--font-pixel);font-size:var(--fs-32);letter-spacing:calc(.35 * var(--u));opacity:0;transition:opacity .8s;text-align:center}
+/* Mi logo animado va a mitad de pantalla, centrado sobre el negro. */
+#introLogo{position:absolute;left:25%;top:25%;width:50%;height:50%;object-fit:contain;background:#000;transition:opacity .5s}
+#introText{position:relative;color:var(--parchment-light);font-family:var(--font-pixel);font-size:var(--fs-32);letter-spacing:calc(.35 * var(--u));opacity:0;transition:opacity .8s;text-align:center}
 #introText.big{font-size:var(--fs-48);letter-spacing:calc(.5 * var(--u))}
 #menuUpdate{position:absolute;right:calc(1.2 * var(--u));bottom:calc(1 * var(--u));max-width:calc(34 * var(--u));text-align:right;font-family:var(--font-desc);font-weight:600;font-size:var(--fs-12);line-height:1.45;color:var(--ink);opacity:.9;text-shadow:none;pointer-events:none}
 #menuUpdate b{font-family:var(--font-pixel);font-size:var(--fs-8);color:var(--brown-700)}
@@ -214,19 +231,34 @@ body.sleeping .hud,body.sleeping #hotbar,body.sleeping #mmWrap,body.sleeping #go
 .rh-key{background:var(--parchment);border:var(--bw-2) solid var(--brown-500);width:calc(1.7 * var(--u));height:calc(2.3 * var(--u));display:inline-block;padding:calc(.15 * var(--u))}
 .rh-wheel{width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));border:var(--bw-2) solid var(--cream);border-radius:calc(.55 * var(--u));position:relative}
 .rh-wheel::after{content:'';position:absolute;left:50%;top:calc(.25 * var(--u));width:var(--bw-2);height:calc(.6 * var(--u));background:var(--gold);transform:translateX(-50%)}
-/* Muerte en supervivencia: solo texto, sin ventana ni fondo */
-#deadText{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:transparent;z-index:40;pointer-events:none}
-#deadText h1{font-family:'Press Start 2P',monospace;font-size:22px;color:#fff3d0;text-shadow:0 2px 0 #3a2410,0 0 18px rgba(0,0,0,.7);margin:0}
-#deadText #dres2{font-family:'Press Start 2P',monospace;font-size:15px;color:#e8b83a;text-shadow:0 2px 0 #3a2410,0 0 14px rgba(0,0,0,.7)}
-#deadText .menu-btn{pointer-events:auto;width:auto;min-width:0;margin:0;padding:6px 10px;background:transparent;border:none;outline:none;color:#fff3d0;font-family:'Press Start 2P',monospace;font-size:13px;text-shadow:0 2px 0 #3a2410,0 0 12px rgba(0,0,0,.7);box-shadow:none}
+/* Mi pista de rotar: con raton muestro coma, punto y ruedita; con mando, LB y RB. Nunca las dos a la vez. */
+.rh-group{display:flex;align-items:center;gap:calc(.5 * var(--u))}
+.rh-group[hidden]{display:none}
+#rotateHintPad canvas{height:calc(2.3 * var(--u));width:auto;display:block}
+/* Muerte en supervivencia: solo texto, sin ventana ni fondo.
+   Al morir escondo toda mi interfaz y dejo únicamente mi aviso de
+   muerte sobre el mundo; mi cursor pasa a ser solo la manito. */
+body.player-dead #wrap{cursor:pointer}
+body.player-dead .ui>*:not(#deadText):not(#dead),body.player-dead #wrap>*:not(canvas):not(.ui){display:none!important}
+#deadText{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:transparent;z-index:40;pointer-events:none}
+#deadText h1{font-family:'Press Start 2P',monospace;font-size:28px;line-height:1.25;color:#fff3d0;text-shadow:0 2px 0 #3a2410,0 0 18px rgba(0,0,0,.7);margin:0 0 18px}
+#deadText #dres2{font-family:'Press Start 2P',monospace;font-size:18px;line-height:1.35;color:#e8b83a;text-shadow:0 2px 0 #3a2410,0 0 14px rgba(0,0,0,.7)}
+#deadText .menu-btn{pointer-events:auto;width:auto;min-width:0;margin:0;padding:6px 10px;background:transparent;border:none;outline:none;color:#fff3d0;font-family:'Press Start 2P',monospace;font-size:16px;line-height:1.35;text-shadow:0 2px 0 #3a2410,0 0 12px rgba(0,0,0,.7);box-shadow:none;cursor:pointer}
 /* Al pasar mi cursor o mi foco del mando solo se resalta el texto de otro
    color: sin rectangulo cafe, sin fondo, sin borde y sin contorno. */
 #deadText .menu-btn:hover,#deadText .menu-btn:focus-visible,#deadText .menu-btn.pad-focus{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;color:#ffd94a!important;filter:none}
 /* Panel de teletransporte del modo DIOS (botón 10) */
-#godTp{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:45;width:360px;text-shadow:none;pointer-events:auto}
-#godTpTitle{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;margin-bottom:4px;text-shadow:none}
-#godTp .menu-btn{width:100%;margin:0;font-size:11px;padding:8px 10px;pointer-events:auto}
-#godTpClose{position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-weight:700;cursor:pointer;pointer-events:auto}
+#godTp{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;z-index:45;width:min(920px,94vw);max-height:90vh;overflow-y:auto;text-shadow:none;pointer-events:auto}
+#godTp[hidden]{display:none}
+.god-tp-sec{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--brown-700);text-align:center;margin-top:3px}
+.god-tp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#godTp .menu-btn:disabled{opacity:.38;cursor:default}
+#godTpTitle{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;margin-bottom:4px;padding:8px 44px 0;text-shadow:none}
+#godTp .menu-btn{width:100%;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;text-align:center;margin:0;font-size:9px;padding:7px 4px;pointer-events:auto}
+/* Mi X va DENTRO de la ventana: con overflow-y:auto, una X en
+   negativo queda cortada por el propio panel y casi no se ve. */
+#godTpClose{position:absolute;top:8px;right:8px;width:34px;height:34px;min-width:34px;border-radius:50%;background:var(--brown-900);color:var(--cream);border:2px solid var(--gold-dark);font-size:18px;line-height:1;font-weight:700;cursor:pointer;pointer-events:auto;z-index:50;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#godTpClose:hover{background:#5a3418;color:#fff3d0}
 #testOpts{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:linear-gradient(180deg,var(--parchment-light),var(--parchment) 55%,var(--parchment-dark));border:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;z-index:45;width:360px;text-shadow:none;pointer-events:auto}
 #testOpts[hidden]{display:none}
 #testOptsTitle{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--brown-700);text-align:center;margin-bottom:4px;text-shadow:none}
@@ -402,6 +434,7 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 .god-sel-row{display:flex;align-items:center;justify-content:center;gap:12px}
 .god-sel-btn{width:44px;height:40px;min-width:0;padding:0;font-family:var(--font-pixel);font-size:20px;color:var(--cream);background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:var(--bw-2) solid var(--brown-300);box-shadow:var(--shadow-inset);cursor:pointer}
 .god-sel-btn:hover{border-color:var(--gold)}
+.god-sel-btn-wide{width:82px;font-size:15px}
 .god-sel-btn:active{background:var(--gold-dark);color:var(--ink)}
 .god-sel-val{font-family:var(--font-pixel);font-size:18px;color:var(--brown-900);min-width:110px;text-align:center}
 .god-sel-info{font-family:var(--font-desc);font-size:13px;font-weight:600;color:var(--brown-700);text-align:center;line-height:1.35}
@@ -531,3 +564,31 @@ body.cine-creator .hud,body.cine-creator .tr,body.cine-creator #toast,body.cine-
 #padCursor:before,#padCursor:after{content:"";position:absolute;background:#fff}
 #padCursor:before{left:12px;top:0;width:1px;height:25px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 #padCursor:after{left:0;top:12px;width:25px;height:1px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+
+#bedDesignGrid{grid-template-columns:repeat(4,1fr)}
+#bedDesignGrid .paint-swatch canvas{width:calc(4.8 * var(--u));height:calc(7.2 * var(--u))}
+#bedDesignBtn.pad-focus{outline:3px solid var(--gold);outline-offset:2px}
+/* En mi ventana de disenos de cama dejo las camas sin rectangulo
+   alrededor y mi titulo en un solo renglon, con su placa ajustada
+   al ancho del texto. */
+#bedDesignWin .paint-panel{width:min(calc(28 * var(--u)),94vw)}
+#bedDesignWin .paint-title{width:max-content;max-width:calc(100% - .4 * var(--u));box-sizing:border-box;white-space:nowrap;text-align:center;font-size:calc(1.2 * var(--u));padding:calc(.55 * var(--u)) calc(1 * var(--u))}
+#bedDesignGrid .paint-swatch canvas{border:0;box-shadow:none;background:transparent}
+#bedDesignGrid .paint-swatch.sel canvas{border:0;box-shadow:none;filter:drop-shadow(0 0 calc(.28 * var(--u)) var(--gold))}
+#bedDesignGrid .paint-swatch:hover canvas,#bedDesignGrid .paint-swatch:focus-visible canvas,#bedDesignGrid .paint-swatch.pad-focus canvas{filter:drop-shadow(0 0 calc(.28 * var(--u)) var(--gold))}
+
+/* Mi ventana de diseno de cama abre pegada a la derecha y centrada
+   en vertical, para ver mi cama cambiar sin moverla ni cerrarla. */
+#bedDesignWin.ov{align-items:flex-end;justify-content:center;padding-right:calc(2 * var(--u))}
+#bedDesignWin .bed-design-confirm{width:auto;min-width:calc(11 * var(--u));margin:0;padding:calc(.55 * var(--u)) calc(1.4 * var(--u));font-size:calc(1.05 * var(--u));line-height:1.2}
+
+/* Pintar baldosas: ventana 20% mas pequeña que la de 34u, sin
+   titulo ni nombres bajo las muestras; solo las baldosas y el
+   boton de restaurar chiquito en un solo renglon. */
+#floorPaintWin .paint-panel{width:min(calc(27.2 * var(--u)),94vw);gap:calc(.8 * var(--u));padding:calc(1.28 * var(--u)) calc(1.12 * var(--u)) calc(1.44 * var(--u))}
+#floorPaintWin #floorPaintClose{top:calc(-1.28 * var(--u));right:calc(-1.28 * var(--u));width:calc(2.56 * var(--u));height:calc(2.56 * var(--u));font-size:calc(1 * var(--u))}
+#floorPaintGrid{gap:calc(.64 * var(--u))}
+#floorPaintGrid .paint-swatch{min-width:0}
+#floorPaintGrid .paint-swatch canvas{width:100%;height:auto;aspect-ratio:1;box-sizing:border-box}
+.floor-paint-actions{display:flex;gap:calc(.7 * var(--u));justify-content:center}
+#floorPaintConfirm,#floorPaintReset{width:auto;min-width:0;white-space:nowrap;font-size:calc(.75 * var(--u));line-height:1.2;padding:calc(.45 * var(--u)) calc(.8 * var(--u))}

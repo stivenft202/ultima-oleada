@@ -1,6 +1,6 @@
 /* main.js — Bucle principal e inicialización.
    Scripts clásicos con globales compartidas: cargar en el orden de index.html. */
-let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;pad(); /* leo mi mando tambien con el mapa abierto: R3 y B deben poder cerrarlo */if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof audioWatchdog==='function')audioWatchdog();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* Con mi mapa, mi mesa de trabajo basica o una ventanita DIOS abierta dejo el mundo en pausa real: no corren enemigos, reloj ni hambre, y al cerrar todo sigue. */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
+let last=0, _loopErrT=0, _frameT0=0;function loop(t){_frameT0=performance.now();const d=Math.min(.05,(t-last)/1000||0);last=t;pad(); /* leo mi mando tambien con el mapa abierto: R3 y B deben poder cerrarlo */if(typeof camZoomTick==='function')camZoomTick(t);if(typeof chestOpenAt!=='undefined'&&chestOpenAt){if(st!=='play'||invOpen||!P||P.dead||Math.hypot(P.x-(chestOpenAt[0]*T+16),P.y-(chestOpenAt[1]*T+16))>3.2*T)closeChestInv()}if(typeof setRainSound==='function')setRainSound();if(typeof cricketsTick==='function')cricketsTick();if(typeof audioWatchdog==='function')audioWatchdog();if(typeof seaTick==='function')seaTick();try{if(st==='play'&&!(typeof bigMapOpen!=='undefined'&&bigMapOpen)&&!(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)&&!(typeof paintWinOpen!=='undefined'&&paintWinOpen)&&!(typeof godWindowOpen==='function'&&godWindowOpen()))upd(d);else{ /* Con mi mapa, mi mesa de trabajo basica, mi ventanita de pintar paredes o una ventanita DIOS abierta dejo el mundo en pausa real: no corren enemigos, reloj ni hambre, y al cerrar todo sigue. */if(typeof flameStopLoop==='function')flameStopLoop();if(typeof burnStopLoop==='function')burnStopLoop();if(st==='dying'||st==='dead')updDead(d)}/* Fase F: render() solo cuando el mundo se ve. En menú, pausa, tienda y salida el overlay es opaco y el canvas queda tapado: dibujarlo cada frame (~3-4 ms) era trabajo perdido. En play, dying, dead, timepanel y wxwheel sí se ve. */if(typeof accReduceShake!=='undefined'&&accReduceShake&&shake>2)shake=2;if(typeof accReduceFlash!=='undefined'&&accReduceFlash&&typeof flash!=='undefined'&&flash>.22)flash=.22;if(P&&(st==='play'||st==='dying'||st==='dead'||st==='timepanel'||st==='wxwheel'||st==='inventory'||st==='charcreate'))render();if(typeof drawMinimap==='function')drawMinimap();if(typeof presentGame==='function')presentGame()}catch(_loopErr){console.error('[loop] error de frame (el juego sigue):',_loopErr);if(Date.now()-_loopErrT>10000){_loopErrT=Date.now();try{if(st==='play'&&P)showSign('Error interno — el juego sigue; si algo no responde, recarga la partida',P.x,P.y-44)}catch(e){}}}if(typeof updateHelpIcon==='function')updateHelpIcon();fpsTick(t);requestAnimationFrame(loop)}
 /* FPS (INSERT): contador barato; el texto solo se escribe si está visible y cambió. */
 let showFPS=false,_fpsN=0,_fpsT=0,_fpsVal=0,_fpsShown=-1;
 function fpsTick(t){if(!_fpsT)_fpsT=t;_fpsN++;const el=t-_fpsT;if(el>=500){_fpsVal=Math.round(_fpsN*1000/el);_fpsN=0;_fpsT=t;if(showFPS&&_fpsVal!==_fpsShown){_fpsShown=_fpsVal;const e=document.getElementById('fpsTxt');if(e)e.textContent=_fpsVal+' FPS'}}}
@@ -111,21 +111,36 @@ $('menu').hidden=false;requestAnimationFrame(loop);setMenuMusic();if(window.__bo
    antes de EMPEZAR, sin frenar el arranque ni el menú. */
 setTimeout(()=>{try{loadTreeImgs()}catch(e){}try{loadItemArt()}catch(e){}try{loadPilotSprites()}catch(e){}},250); /* arte pesado en reposo, tras ver el menú */
 setTimeout(()=>{try{preloadCineIntro()}catch(e){}},600);
-/* Intro: ST PRODUCTIONS (3 s) y THE LAST WAVE, omitible con tecla o clic. */
-(function(){const el=$('intro'),tx=$('introText');if(!el||!tx)return;let done=false;const timers=[];
- const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}
+/* Intro: mi logo animado de STIVEN STUDIOS (3 s) y THE LAST WAVE.
+   Con un clic sobre el fondo negro la quito y paso al menú. */
+(function(){const el=$('intro'),tx=$('introText'),vid=$('introLogo');if(!el||!tx)return;let done=false,titleShown=false,safetyTimer=null,titleTimer=null;const timers=[];
+ const end=(skip)=>{if(done)return;if(typeof capturing!=='undefined'&&capturing)return;done=true;timers.forEach(clearTimeout);clearTimeout(safetyTimer);clearTimeout(titleTimer);try{if(vid)vid.pause()}catch(e){}if(typeof window!=='undefined'){window.__introActive=false;if(skip)window.__introGuardUntil=Date.now()+800}
   /* Al omitir, la capa queda 800 ms invisible tragando el clic y el
      guardián de teclas ignora también el keyup (la barra espaciadora
      activa el botón enfocado al soltarla: por eso se abría la tienda). */
   if(skip){el.style.opacity='0';el.style.pointerEvents='auto';setTimeout(()=>{el.style.display='none'},800)}else el.style.display='none';
   try{document.querySelectorAll('#menu button').forEach(b=>{b.disabled=false})}catch(e){}try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();$('wrap').focus()}catch(e){}};
  if(typeof window!=='undefined'){window.__introEnd=end;window.__introActive=true;window.__introGuardUntil=0}
- el.onmousedown=e=>{e.preventDefault();e.stopPropagation();end(true)};el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();end(true)};try{document.querySelectorAll('#menu button').forEach(b=>{b.disabled=true})}catch(e){}
- requestAnimationFrame(()=>{tx.style.opacity='1'});
- timers.push(setTimeout(()=>{tx.style.opacity='0'},3800));
- timers.push(setTimeout(()=>{tx.textContent='THE LAST WAVE';tx.classList.add('big');tx.style.opacity='1'},4700));
- timers.push(setTimeout(()=>{tx.style.opacity='0'},7600));
- timers.push(setTimeout(end,8500));
+ /* Mi clic sobre el fondo negro quita mi intro sin reiniciarla;
+    la capa invisible de end(true) traga ese mismo clic para que
+    no active ninguna opción del menú que queda debajo. */
+ el.onmousedown=e=>{e.preventDefault();e.stopPropagation();end(true)};el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()};try{document.querySelectorAll('#menu button').forEach(b=>{b.disabled=true})}catch(e){}
+ /* Mi fase de título queda como estaba: entra en grande, se lee y se
+    apaga antes de soltar el menú. Si mi video falla o se atasca, paso
+    directo a esta fase para no quedarme en negro ni pegado. */
+ const showTitle=()=>{if(done||titleShown)return;titleShown=true;clearTimeout(safetyTimer);clearTimeout(titleTimer);try{if(vid){vid.pause();vid.style.opacity='0'}}catch(e){}
+  tx.textContent='THE LAST WAVE';tx.classList.add('big');requestAnimationFrame(()=>{tx.style.opacity='1'});
+  timers.push(setTimeout(()=>{tx.style.opacity='0'},2900));
+  timers.push(setTimeout(end,3800))};
+ if(vid){
+  vid.addEventListener('ended',()=>{clearTimeout(titleTimer);titleTimer=setTimeout(showTitle,250)});
+  vid.addEventListener('error',showTitle);
+  /* Arranco en silencio a propósito: el navegador bloquea mi audio
+     automático y así mi animación sale una sola vez, sin reiniciarse
+     por un clic. */
+  try{vid.muted=true;vid.volume=.85;const p=vid.play();if(p&&p.catch)p.catch(showTitle)}catch(e){showTitle()}
+  safetyTimer=setTimeout(showTitle,4800); /* red de seguridad si se atasca cargando */
+ }else showTitle();
 })();
 /* ---------- Cinemática inicial de supervivencia (imágenes IA) ----------
    8 paneles con CROSSFADE suave entre todos (dos capas .cine-img que se

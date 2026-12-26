@@ -43,7 +43,7 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 .slot canvas,#hbGhost canvas{width:var(--icon-32);height:var(--sp-8)}
 .slot-selected,.slot.sel,.inv-slot.hover,.char-slot:hover{border-color:var(--gold);box-shadow:0 0 0 var(--bw-2) var(--gold)}
 .slot-equipped,.slot.hand{border-color:var(--gold);background:linear-gradient(180deg,var(--brown-500),var(--brown-900))}
-.slot.hand .slot-num,.slot .slot-num{color:var(--gold);font-size:var(--fs-12);text-shadow:var(--ts-dark)}
+.slot.hand .slot-num,.slot .slot-num{color:var(--gold);font-size:var(--fs-12);text-shadow:none}
 .slot-empty,.slot.empty{opacity:.55}
 .slot-locked{filter:grayscale(.8);opacity:.65}
 #invGrid{grid-template-columns:repeat(6,calc(5.2 * var(--u)));grid-template-rows:repeat(5,calc(5.2 * var(--u)));gap:calc(.55 * var(--u))}
@@ -261,8 +261,10 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 :where(.ov,.ov *,#inventory,#inventory *,#godInv,#godInv *,#godTp,#godTp *,#chestInv,#chestInv *){cursor:default}
 .ov input[type="text"]{cursor:text}
 /* REGLA X DE CIERRE: toda X redonda de ventana va en la esquina superior
-   derecha, mitad afuera y mitad adentro, café oscuro. */
-#invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#yunqueClose,#paintClose,#sleepClose,#godTpClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
+   derecha, mitad afuera y mitad adentro, café oscuro. Excepción: la de
+   teletransportes DIOS (#godTpClose, en menus.css) va dentro del panel,
+   porque su ventana tiene overflow-y:auto y la mitad de afuera se cortaba. */
+#invClose,#godInvClose,#ccClose,#chestClose,#discardPopX,#wbClose,#yunqueClose,#paintClose,#sleepClose{position:absolute;top:calc(-1.6 * var(--u));right:calc(-1.6 * var(--u));width:calc(3.2 * var(--u));height:calc(3.2 * var(--u));min-width:0;border-radius:50%;background:var(--brown-900);border:calc(.2 * var(--u)) solid var(--gold-dark);color:var(--cream);font-weight:700;cursor:pointer;z-index:30;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #mmWrap #mmToggle{top:calc(-2.4 * var(--u));right:calc(-2.4 * var(--u));width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));background:var(--brown-900);color:var(--cream);border:calc(.15 * var(--u)) solid var(--gold-dark)}
 /* Cartelitos que elegí (2026-12-10): descartar pergamino (op.2)
    y equipar/descartar/agrupar madera (op.6), compactos: el ancho lo manda
@@ -347,3 +349,461 @@ canvas,.slot canvas,.inv-slot canvas,.char-slot canvas,.shop-card canvas{image-r
 /* «Arrastra para mover» en Oswald negrita, naranja casi café, para
    que se distinga de la descripción sin usar la letra pixel. */
 #storageTip .storage-tip-hint{color:color-mix(in srgb,var(--warning) 72%,var(--brown-500));opacity:1;font-family:var(--font-desc);font-weight:700;font-size:var(--fs-12);line-height:1.35}
+
+/* Mi pantalla principal queda como letras a la izquierda sobre mi isla de
+   día: sin botones dibujados, sin panel y con mi pergamino exacto en el
+   texto. Mi velo suave de la izquierda solo ayuda a leer, no es una caja. */
+#wrap #menu.ov{inset:0;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(26,13,5,.34),rgba(26,13,5,.10) 38%,transparent 58%),url('../assets/images/title-screen-dia.webp') center/cover no-repeat;color:var(--cream)}
+#wrap #menu .menu-layout{width:100%;max-width:none;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:calc(2.2 * var(--u));padding:calc(4.2 * var(--u)) 0 calc(3 * var(--u)) calc(5.2 * var(--u));box-sizing:border-box}
+#wrap #menu .menu-left{align-items:flex-start;gap:calc(.8 * var(--u))}
+#wrap #menu h1{width:calc(29 * var(--u));margin:0;color:var(--cream);font-size:var(--fs-32);line-height:1.35;text-align:left;text-shadow:calc(.22 * var(--u)) calc(.22 * var(--u)) 0 var(--brown-700),0 0 calc(1 * var(--u)) rgba(26,13,5,.55)}
+#wrap #menu #recMenu{color:var(--cream);font-family:var(--font-desc);font-size:var(--fs-12);font-weight:700;letter-spacing:.04em;text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-700)}
+#wrap #menu .menu-right{align-items:flex-start;gap:calc(.35 * var(--u));padding:0;border:0}
+#wrap #menu .b,#wrap #menu .menu-btn{width:auto;min-width:0;margin:0;padding:calc(.62 * var(--u)) calc(.4 * var(--u)) calc(.62 * var(--u)) 0;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--cream);font-size:calc(1.85 * var(--u));line-height:1.25;text-align:left;text-shadow:calc(.18 * var(--u)) calc(.18 * var(--u)) 0 var(--brown-700),0 0 calc(.8 * var(--u)) rgba(26,13,5,.55);transition:color .14s ease,transform .14s ease}
+#wrap #menu #play{color:var(--gold)}
+#wrap #menu .b:hover,#wrap #menu .menu-btn:hover,#wrap #menu .b:focus-visible,#wrap #menu .menu-btn:focus-visible,#wrap #menu .b.pad-focus,#wrap #menu .menu-btn.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold)!important;filter:none;transform:translateX(calc(.7 * var(--u)))}
+#wrap #menu .b:active,#wrap #menu .menu-btn:active{transform:translateX(calc(.7 * var(--u))) scale(.98);filter:none}
+#wrap #menu #menuUpdate{color:var(--cream);text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-700)}
+#wrap #menu #menuUpdate b{color:var(--gold)}
+
+/* Mis ventanas de opciones y controles van sobre mi cuero café y solo con
+   letras: conservo pestañas, filas, deslizadores y reasignación, pero quito
+   las cajas de los botones para que se lea como mi referencia. */
+#wrap #options.ov,#wrap #controls.ov{inset:0;align-items:stretch;justify-content:flex-start;gap:calc(1 * var(--u));padding:calc(3.2 * var(--u)) calc(5 * var(--u));overflow-y:auto;background:linear-gradient(rgba(26,13,5,.16),rgba(26,13,5,.28)),url('../assets/images/fondo-cuero-cafe.webp') center/cover no-repeat;color:var(--cream)}
+#wrap #options h1,#wrap #controls h1{margin:0;color:var(--gold);font-size:var(--fs-24);line-height:1.3;text-align:left;text-shadow:calc(.18 * var(--u)) calc(.18 * var(--u)) 0 var(--brown-900)}
+#wrap #options .opt-tabs,#wrap #controls .ctrl-tabs{justify-content:flex-start;gap:calc(2.4 * var(--u));margin:0}
+#wrap #options .opt-tab,#wrap #controls .ctrl-tab{min-width:0;padding:calc(.45 * var(--u)) 0;background:transparent;border:0;box-shadow:none;color:var(--cream);font-size:var(--fs-12);text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease}
+#wrap #options .opt-tab.sel,#wrap #controls .ctrl-tab.sel{background:transparent;box-shadow:none;color:var(--gold)}
+#wrap #options .opt-tab:hover,#wrap #controls .ctrl-tab:hover,#wrap #options .opt-tab:focus-visible,#wrap #controls .ctrl-tab:focus-visible,#wrap #options .opt-tab.pad-focus,#wrap #controls .ctrl-tab.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold)!important;filter:none;transform:translateY(calc(-.12 * var(--u)))}
+#wrap #options .opt-panel{align-items:stretch;gap:calc(.55 * var(--u));width:min(calc(88 * var(--u)),100%);min-height:0;max-height:none;overflow:visible;padding:calc(.6 * var(--u)) 0 0}
+#wrap #options .opt-row{width:100%;min-height:calc(2.7 * var(--u));gap:calc(1 * var(--u));color:var(--cream);font-family:var(--font-desc);font-size:calc(1.55 * var(--u));font-weight:600;line-height:1.25;text-shadow:calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900)}
+#wrap #options .opt-row>span:first-child{width:calc(38 * var(--u));text-align:left;flex:0 1 calc(38 * var(--u))}
+#wrap #options .opt-btn{min-width:0;padding:calc(.35 * var(--u)) calc(.55 * var(--u));background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:var(--fs-12);text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease}
+#wrap #options .opt-btn.on{background:transparent;box-shadow:none;color:var(--gold)}
+#wrap #options .opt-btn:not(.on){color:var(--cream)}
+#wrap #options .opt-btn:hover,#wrap #options .opt-btn:focus-visible,#wrap #options .opt-btn.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold)!important;filter:none;transform:translateY(calc(-.12 * var(--u)))}
+#wrap #options .opt-btn:disabled{opacity:.45;filter:none}
+#wrap #options input[type=range]{width:calc(24 * var(--u));accent-color:var(--gold)}
+#wrap #options .opt-sep{width:100%;margin-top:calc(.4 * var(--u));padding-top:calc(.7 * var(--u));border-top:calc(.14 * var(--u)) solid rgba(255,209,102,.45);color:var(--gold);text-align:left}
+#wrap #options #optNewNote{color:var(--gold);font-family:var(--font-desc);font-size:var(--fs-12);font-weight:700;text-align:left}
+#wrap #controls #padStatus{color:var(--gold);font-family:var(--font-desc);font-size:var(--fs-12);font-weight:700;text-align:left}
+#wrap #controls .ctrl-grid{width:min(calc(90 * var(--u)),100%);max-height:none;overflow:visible;padding:calc(.6 * var(--u)) 0 0;background:transparent;border:0;border-radius:0;box-shadow:none;gap:calc(.45 * var(--u)) calc(4 * var(--u))}
+#wrap #controls .ctrl-row{min-height:calc(2.65 * var(--u));color:var(--cream);font-family:var(--font-desc);font-size:calc(1.5 * var(--u));font-weight:600;line-height:1.25;text-shadow:calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900)}
+#wrap #controls .key-btn{min-width:0;padding:calc(.3 * var(--u)) calc(.45 * var(--u));background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:var(--fs-12);text-align:right;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #controls .key-btn:hover,#wrap #controls .key-btn:focus-visible,#wrap #controls .key-btn.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold-light)!important;filter:none}
+#wrap #controls .key-btn.blink{color:var(--gold-light);animation:ctrlBlink .55s steps(2,start) infinite}
+@keyframes ctrlBlink{50%{opacity:.35}}
+#wrap #options #btnOptionsBack,#wrap #controls #btnControlsBack,#wrap #controls #btnResetKeys{align-self:flex-start;width:auto;min-width:0;margin:calc(.5 * var(--u)) 0 0;padding:calc(.5 * var(--u)) calc(1.2 * var(--u)) calc(.5 * var(--u)) 0;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:var(--fs-12);text-align:left;text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease}
+#wrap #controls #btnResetKeys{color:var(--cream)}
+#wrap #options #btnOptionsBack:hover,#wrap #controls #btnControlsBack:hover,#wrap #controls #btnResetKeys:hover,#wrap #options #btnOptionsBack:focus-visible,#wrap #controls #btnControlsBack:focus-visible,#wrap #controls #btnResetKeys:focus-visible,#wrap #options #btnOptionsBack.pad-focus,#wrap #controls #btnControlsBack.pad-focus,#wrap #controls #btnResetKeys.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold)!important;filter:none;transform:translateX(calc(.5 * var(--u)))}
+
+/* Mi cargar conserva botones, pestañas, miniaturas y mis 10 ranuras tal
+   cual; solo pongo mi cuero café de fondo y ajusto mis ranuras para que se
+   lean encima sin perder mi estructura de siempre. */
+#wrap #survSave.ov{inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;align-items:stretch;justify-content:flex-start;gap:calc(1 * var(--u));padding:calc(3 * var(--u)) calc(5 * var(--u));overflow-y:auto;background:linear-gradient(rgba(26,13,5,.14),rgba(26,13,5,.30)),url('../assets/images/fondo-cuero-cafe.webp') center/cover no-repeat;border:0;border-radius:0;box-shadow:none;color:var(--cream)}
+#wrap #survSave h1{margin:0;color:var(--gold);font-size:var(--fs-24);line-height:1.3;text-align:left;text-shadow:calc(.18 * var(--u)) calc(.18 * var(--u)) 0 var(--brown-900)}
+#wrap #survSaveTabs{justify-content:flex-start;gap:calc(.8 * var(--u))}
+#wrap #survSaveTabs button{min-width:0;padding:calc(.75 * var(--u)) calc(1.5 * var(--u));background:linear-gradient(180deg,var(--parchment-light),var(--parchment-dark));color:var(--ink);border:calc(.2 * var(--u)) solid var(--brown-500);box-shadow:var(--shadow-pixel)}
+#wrap #survSaveTabs button.active{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--ink);border-color:var(--gold-dark)}
+#wrap #survSaveTabs button:hover,#wrap #survSaveTabs button:focus-visible,#wrap #survSaveTabs button.pad-focus{background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important;color:var(--cream)!important;border-color:var(--gold)!important;outline:0!important}
+#wrap #survSlots{flex:1;align-content:start;gap:calc(.65 * var(--u));padding:calc(.2 * var(--u)) calc(.5 * var(--u)) calc(.2 * var(--u)) 0}
+#wrap #survSlots .surv-slot{min-height:calc(6.2 * var(--u));background:linear-gradient(180deg,var(--parchment-light),var(--parchment));border:calc(.22 * var(--u)) solid var(--brown-500);box-shadow:0 calc(.3 * var(--u)) 0 rgba(26,13,5,.55);color:var(--ink)}
+#wrap #survSlots .surv-slot:hover,#wrap #survSlots .surv-slot.sel,#wrap #survSlots .surv-slot.pad-focus{background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important;border-color:var(--gold)!important;outline:0!important;box-shadow:0 0 0 calc(.18 * var(--u)) var(--gold),0 calc(.3 * var(--u)) 0 rgba(26,13,5,.55)!important}
+#wrap #survSlots .surv-slot:hover .ss-info,#wrap #survSlots .surv-slot:hover .ss-empty,#wrap #survSlots .surv-slot.sel .ss-info,#wrap #survSlots .surv-slot.sel .ss-empty,#wrap #survSlots .surv-slot.pad-focus .ss-info,#wrap #survSlots .surv-slot.pad-focus .ss-empty{color:var(--cream)!important}
+#wrap #survSlots .surv-slot.ss-recent{background:linear-gradient(180deg,var(--gold-light),var(--gold));border-color:var(--gold-dark)}
+#wrap #survSlots .surv-slot.ss-recent:hover,#wrap #survSlots .surv-slot.ss-recent.sel,#wrap #survSlots .surv-slot.ss-recent.pad-focus{background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important}
+#wrap #survSave #btnSurvBack{align-self:flex-start;width:auto;min-width:calc(20 * var(--u));margin:0;padding:calc(.85 * var(--u)) calc(1.6 * var(--u));background:linear-gradient(180deg,var(--gold-light),var(--gold) 55%,var(--gold-dark));color:var(--ink);border:calc(.22 * var(--u)) solid var(--brown-500);box-shadow:var(--shadow-pixel)}
+#wrap #survSave #btnSurvBack:hover,#wrap #survSave #btnSurvBack:focus-visible,#wrap #survSave #btnSurvBack.pad-focus{background:linear-gradient(180deg,var(--brown-700),var(--brown-900))!important;color:var(--cream)!important;border-color:var(--gold)!important;outline:0!important}
+
+/* Ajusto mis títulos sin cinta café: en estas pantallas manda solo mi letra. */
+#wrap #menu h1,#wrap #options h1,#wrap #controls h1,#wrap #survSave h1{background:transparent;border:0;box-shadow:none;padding:0}
+#wrap #menu h1{width:calc(38 * var(--u));font-size:calc(2.65 * var(--u));line-height:1.45}
+#wrap #options .opt-row{justify-content:flex-start}
+#wrap #options .opt-row>span:first-child{width:calc(34 * var(--u));flex-basis:calc(34 * var(--u))}
+#wrap #controls .ctrl-row>span:first-child{text-align:left}
+#wrap:has(#menu:not([hidden]),#options:not([hidden]),#controls:not([hidden]),#survSave:not([hidden])) #camZoom{display:none!important}
+#wrap #options .opt-btn{width:auto;text-align:left}
+#wrap #controls .ctrl-grid{align-items:start;grid-auto-rows:minmax(calc(2.65 * var(--u)),auto)}
+#wrap #controls .ctrl-row{align-items:start;padding:calc(.25 * var(--u)) 0;font-size:calc(1.38 * var(--u))}
+#wrap #menu #menuUpdate{color:var(--brown-900);text-shadow:0 0 calc(.7 * var(--u)) rgba(255,243,208,.85)}
+#wrap #menu #menuUpdate b{color:var(--brown-700)}
+#wrap #controls.ov{padding-top:calc(2.2 * var(--u));gap:calc(.65 * var(--u))}
+#wrap #controls .ctrl-grid{flex:none;grid-auto-rows:minmax(calc(2.35 * var(--u)),max-content);gap:calc(.3 * var(--u)) calc(4 * var(--u))}
+#wrap #controls .ctrl-row{min-height:0;padding:calc(.12 * var(--u)) 0;font-size:calc(1.28 * var(--u));line-height:1.22}
+#wrap #controls .pad-icon-key canvas,#wrap #controls .pad-btn-icons canvas{height:calc(2.55 * var(--u))}
+
+/* Bajo y centro más mis opciones principales: mi bloque ocupa el alto que
+   queda y se reparte solo, así que si no tengo ningún guardado y oculto
+   CARGAR PARTIDA, mis opciones restantes se reorganizan sin hueco. */
+#wrap #menu .menu-layout{gap:calc(1.2 * var(--u));padding-bottom:calc(2 * var(--u))}
+#wrap #menu .menu-right{flex:1;justify-content:center;margin-left:calc(4.2 * var(--u));padding-bottom:calc(3.2 * var(--u));gap:calc(.55 * var(--u))}
+#wrap #menu #btnContinue[hidden]{display:none!important}
+/* Mi récord va encima de mi última actualización, abajo a la derecha:
+   ambos en blanco y mi récord más grande para que se lea de primero. */
+#wrap #menu #recMenu{position:absolute;right:calc(1.2 * var(--u));bottom:calc(3.1 * var(--u));max-width:calc(52 * var(--u));color:#fff;font-size:calc(1.45 * var(--u));line-height:1.35;text-align:right;text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900),0 0 calc(.8 * var(--u)) rgba(26,13,5,.65);pointer-events:none}
+#wrap #menu #menuUpdate{color:#fff;font-size:calc(1.05 * var(--u));text-shadow:calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900),0 0 calc(.7 * var(--u)) rgba(26,13,5,.65)}
+#wrap #menu #menuUpdate b{color:#fff;font-size:calc(.82 * var(--u))}
+
+/* En mi panel de opciones bajo mis filas, agrando mi letra sin exagerar y
+   reparto mi contenido por todo el alto para no dejar fondo vacío. */
+#wrap #options.ov{padding:calc(4.4 * var(--u)) calc(6 * var(--u)) calc(3.4 * var(--u));gap:calc(1.15 * var(--u))}
+#wrap #options h1{font-size:calc(3 * var(--u))}
+#wrap #options .opt-tabs{gap:calc(3 * var(--u))}
+#wrap #options .opt-tab{font-size:calc(1.35 * var(--u));padding:calc(.55 * var(--u)) 0}
+#wrap #options .opt-panel{flex:1;justify-content:space-evenly;width:min(calc(96 * var(--u)),100%);gap:calc(.8 * var(--u));padding-top:calc(1 * var(--u))}
+#wrap #options .opt-row{min-height:calc(4 * var(--u));gap:calc(1.2 * var(--u));font-size:calc(1.95 * var(--u));transition:color .16s ease,transform .16s ease}
+#wrap #options .opt-row>span:first-child{width:calc(42 * var(--u));flex-basis:calc(42 * var(--u));transition:color .16s ease,transform .16s ease}
+#wrap #options .opt-btn{font-size:calc(1.45 * var(--u));padding:calc(.55 * var(--u)) calc(.7 * var(--u));transition:color .16s ease,transform .16s ease,text-shadow .16s ease}
+#wrap #options input[type=range]{width:calc(32 * var(--u));height:calc(2 * var(--u));cursor:pointer;transition:filter .16s ease,transform .16s ease}
+#wrap #options .opt-row>span[id$="Label"]{font-size:calc(1.7 * var(--u));transition:color .16s ease,transform .16s ease}
+#wrap #options #btnOptionsBack{margin-top:calc(1 * var(--u));font-size:calc(1.35 * var(--u));padding:calc(.7 * var(--u)) calc(1.2 * var(--u)) calc(.7 * var(--u)) 0}
+/* Mi hover se tiene que notar en todo lo elegible: mi fila se mueve un
+   poquito, mi etiqueta se dora y mi valor cambia de color y crece. */
+#wrap #options .opt-row:hover>span:first-child{color:var(--gold-light);transform:translateX(calc(.6 * var(--u)))}
+#wrap #options .opt-btn:hover,#wrap #options .opt-btn:focus-visible,#wrap #options .opt-btn.pad-focus{color:#fff!important;transform:translateX(calc(.45 * var(--u))) scale(1.07);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.9),calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #options .opt-tab:hover,#wrap #options .opt-tab:focus-visible,#wrap #options .opt-tab.pad-focus{color:#fff!important;transform:translateY(calc(-.25 * var(--u))) scale(1.06);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.9),calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900)}
+#wrap #options .opt-row:hover>span[id$="Label"]{color:var(--gold-light);transform:scale(1.08)}
+#wrap #options input[type=range]:hover,#wrap #options input[type=range]:focus-visible{filter:brightness(1.45);transform:scaleY(1.18)}
+#wrap #options #btnOptionsBack:hover,#wrap #options #btnOptionsBack:focus-visible,#wrap #options #btnOptionsBack.pad-focus{color:#fff!important;transform:translateX(calc(.7 * var(--u))) scale(1.06);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.9),calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900)}
+
+/* Recorto un poquito mi panel para que mi pestaña OTROS, que es mi más
+   larga, quepa completa sin pisar mi VOLVER ni salirse de mi pantalla. */
+#wrap #options.ov{padding-top:calc(3.1 * var(--u));padding-bottom:calc(2.4 * var(--u));gap:calc(.85 * var(--u))}
+#wrap #options h1{font-size:calc(2.7 * var(--u))}
+#wrap #options .opt-panel{gap:calc(.4 * var(--u));padding-top:calc(.5 * var(--u))}
+#wrap #options .opt-row{min-height:calc(3.15 * var(--u));font-size:calc(1.82 * var(--u))}
+#wrap #options .opt-btn{font-size:calc(1.32 * var(--u));padding:calc(.42 * var(--u)) calc(.6 * var(--u))}
+#wrap #options .opt-sep{margin-top:calc(.15 * var(--u));padding-top:calc(.45 * var(--u))}
+#wrap #options #btnOptionsBack{margin-top:calc(.35 * var(--u))}
+
+/* En mi pestaña MANDO mi fila bajo el cursor brilla de verdad: mi texto se
+   dora y se mueve, mi botón se ilumina y mi fila lleva mi resplandor suave
+   para que se sepa exactamente dónde estoy sin dibujar una caja dura. */
+#wrap #controls .ctrl-row{border-radius:calc(.7 * var(--u));transition:background .16s ease,box-shadow .16s ease,color .16s ease,transform .16s ease}
+#wrap #controls .ctrl-row>span:first-child{transition:color .16s ease,transform .16s ease,text-shadow .16s ease}
+#wrap #controls .key-btn{transition:color .16s ease,transform .16s ease,text-shadow .16s ease,filter .16s ease}
+#wrap #controls .ctrl-row:hover,#wrap #controls .ctrl-row:focus-within,#wrap #controls .ctrl-row:has(.pad-focus){background:linear-gradient(90deg,rgba(255,209,102,.20),rgba(255,209,102,.05) 72%,transparent);box-shadow:inset calc(.28 * var(--u)) 0 0 var(--gold),0 0 calc(1.1 * var(--u)) rgba(255,209,102,.35);transform:translateX(calc(.45 * var(--u)))}
+#wrap #controls .ctrl-row:hover>span:first-child,#wrap #controls .ctrl-row:focus-within>span:first-child,#wrap #controls .ctrl-row:has(.pad-focus)>span:first-child{color:var(--gold-light);text-shadow:0 0 calc(.9 * var(--u)) rgba(255,209,102,.85),calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900)}
+#wrap #controls .key-btn:hover,#wrap #controls .key-btn:focus-visible,#wrap #controls .key-btn.pad-focus{color:#fff!important;transform:scale(1.1);filter:brightness(1.35) drop-shadow(0 0 calc(.55 * var(--u)) rgba(255,209,102,.95));text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.95),calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #controls .ctrl-row:hover .pad-icon-key canvas,#wrap #controls .ctrl-row:hover .pad-btn-icons canvas,#wrap #controls .ctrl-row:focus-within .pad-icon-key canvas,#wrap #controls .ctrl-row:focus-within .pad-btn-icons canvas{filter:brightness(1.35) drop-shadow(0 0 calc(.55 * var(--u)) rgba(255,209,102,.95))}
+
+/* Mi título crece y ocupa más ancho de mi isla, sin tapar mis opciones:
+   mi letra sube un paso y mi bloque se ensancha para que respire. */
+#wrap #menu h1{width:calc(50 * var(--u));font-size:calc(3.35 * var(--u));line-height:1.35;letter-spacing:calc(.04 * var(--u))}
+
+/* Animo mi isla sin zombis con capas CSS muy ligeras: solo muevo
+   transform y opacity, sin tocar mi bucle de juego ni cargar mi FPS.
+   Mis nubes derivan, mis pájaros cruzan, mi agua brilla, mis palmeras
+   se mecen con mi luz cálida respirando encima. */
+#wrap #menu #titleFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#wrap #menu .menu-layout{position:relative;z-index:1}
+#wrap #menu #recMenu,#wrap #menu #menuUpdate{z-index:2}
+#wrap #menu .tf-cloud{position:absolute;width:34%;height:13%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,243,208,.34),rgba(255,243,208,0) 68%);filter:blur(calc(.7 * var(--u)));will-change:transform}
+#wrap #menu .tf-cloud-a{left:8%;top:4%;animation:tfCloudA 46s ease-in-out infinite alternate}
+#wrap #menu .tf-cloud-b{right:2%;top:12%;animation:tfCloudB 58s ease-in-out infinite alternate}
+@keyframes tfCloudA{from{transform:translateX(-4%)}to{transform:translateX(9%)}}
+@keyframes tfCloudB{from{transform:translateX(5%)}to{transform:translateX(-8%)}}
+#wrap #menu .tf-bird{position:absolute;width:calc(1.7 * var(--u));height:calc(.55 * var(--u));opacity:.72;will-change:transform}
+#wrap #menu .tf-bird::before,#wrap #menu .tf-bird::after{content:"";position:absolute;top:50%;width:52%;height:calc(.16 * var(--u));background:#2b1a0c;border-radius:50%}
+#wrap #menu .tf-bird::before{left:0;transform-origin:right center;animation:tfFlap .9s ease-in-out infinite alternate}
+#wrap #menu .tf-bird::after{right:0;transform-origin:left center;animation:tfFlapR .9s ease-in-out infinite alternate}
+@keyframes tfFlap{from{transform:rotate(24deg)}to{transform:rotate(-18deg)}}
+@keyframes tfFlapR{from{transform:rotate(-24deg)}to{transform:rotate(18deg)}}
+#wrap #menu .tf-bird-a{left:42%;top:17%;animation:tfBirdA 34s linear infinite}
+#wrap #menu .tf-bird-b{left:62%;top:24%;transform:scale(.72);animation:tfBirdB 44s linear infinite}
+#wrap #menu .tf-bird-c{left:24%;top:11%;transform:scale(.58);animation:tfBirdC 52s linear infinite}
+@keyframes tfBirdA{0%{transform:translate(0,0)}50%{transform:translate(calc(18 * var(--u)),calc(-2.4 * var(--u)))}100%{transform:translate(calc(38 * var(--u)),calc(.8 * var(--u)))}}
+@keyframes tfBirdB{0%{transform:translate(0,0) scale(.72)}50%{transform:translate(calc(-14 * var(--u)),calc(1.8 * var(--u))) scale(.72)}100%{transform:translate(calc(-30 * var(--u)),calc(-1 * var(--u))) scale(.72)}}
+@keyframes tfBirdC{0%{transform:translate(0,0) scale(.58)}50%{transform:translate(calc(12 * var(--u)),calc(1.4 * var(--u))) scale(.58)}100%{transform:translate(calc(26 * var(--u)),calc(-.6 * var(--u))) scale(.58)}}
+#wrap #menu .tf-water{position:absolute;right:0;bottom:0;width:58%;height:34%;background:repeating-linear-gradient(104deg,transparent 0 calc(2.2 * var(--u)),rgba(255,255,255,.13) calc(2.35 * var(--u)) calc(2.6 * var(--u)),transparent calc(2.8 * var(--u)) calc(5 * var(--u)));-webkit-mask-image:linear-gradient(180deg,transparent,#000 42%);mask-image:linear-gradient(180deg,transparent,#000 42%);mix-blend-mode:screen;will-change:transform,opacity;animation:tfWater 7s ease-in-out infinite alternate}
+@keyframes tfWater{from{transform:translateX(calc(-1.2 * var(--u)));opacity:.45}to{transform:translateX(calc(1.2 * var(--u)));opacity:.85}}
+#wrap #menu .tf-palm{position:absolute;top:0;height:58%;width:24%;background:radial-gradient(ellipse at 18% 8%,rgba(255,209,102,.14),transparent 55%);transform-origin:top center;will-change:transform;animation:tfPalm 6.5s ease-in-out infinite alternate}
+#wrap #menu .tf-palm-left{left:0}
+#wrap #menu .tf-palm-right{right:0;animation-duration:8s;animation-delay:-2s}
+@keyframes tfPalm{from{transform:rotate(-.35deg)}to{transform:rotate(.45deg)}}
+#wrap #menu .tf-light{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 18%,rgba(255,209,102,.20),transparent 48%),linear-gradient(180deg,rgba(255,243,208,.05),transparent 42%);mix-blend-mode:screen;will-change:opacity;animation:tfLight 9s ease-in-out infinite alternate}
+@keyframes tfLight{from{opacity:.45}to{opacity:.9}}
+
+/* Difumino los bordes de mis capas para que mi luz y mis nubes no dejen
+   ninguna costura recta sobre mi isla. */
+#wrap #menu .tf-cloud{-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 35%,transparent 72%)}
+#wrap #menu .tf-palm{-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 72%)}
+
+/* Animo casi toda mi isla por capas de código, sin zombis y sin deformar
+   mi fondo: añado más nubes y pájaros visibles, espuma en mi orilla,
+   hojas meciéndose, humo de mi volcán, mi bandera ondeando, lucecitas en
+   mis ruinas y polvo de arena flotando. Solo muevo transform y opacity
+   en piezas pequeñas para cuidar mi FPS; mi luz ya no deja costura recta
+   porque la estiro fuera de mi pantalla y difumino todos mis bordes. */
+#wrap #menu .tf-light{inset:-12%;-webkit-mask-image:radial-gradient(ellipse at 62% 42%,#000 42%,transparent 78%);mask-image:radial-gradient(ellipse at 62% 42%,#000 42%,transparent 78%)}
+#wrap #menu .tf-cloud{opacity:.82}
+#wrap #menu .tf-cloud-a{left:4%;top:2%;animation-duration:38s}
+#wrap #menu .tf-cloud-b{right:-4%;top:9%;animation-duration:48s}
+#wrap #menu .tf-cloud-c{left:34%;top:7%;width:28%;height:10%;animation:tfCloudC 54s ease-in-out infinite alternate}
+#wrap #menu .tf-cloud-d{left:58%;top:25%;width:30%;height:11%;opacity:.62;animation:tfCloudD 62s ease-in-out infinite alternate}
+@keyframes tfCloudC{from{transform:translateX(-6%)}to{transform:translateX(10%)}}
+@keyframes tfCloudD{from{transform:translateX(7%)}to{transform:translateX(-9%)}}
+#wrap #menu .tf-bird{width:calc(2.35 * var(--u));height:calc(.72 * var(--u));opacity:.86}
+#wrap #menu .tf-bird::before,#wrap #menu .tf-bird::after{height:calc(.22 * var(--u))}
+#wrap #menu .tf-bird-a{left:38%;top:15%;animation:tfBirdA 24s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-b{left:58%;top:21%;animation:tfBirdB 30s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-c{left:22%;top:10%;animation:tfBirdC 36s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-d{left:70%;top:13%;animation:tfBirdD 28s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-e{left:48%;top:27%;animation:tfBirdE 34s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-f{left:80%;top:24%;animation:tfBirdF 40s ease-in-out infinite alternate}
+#wrap #menu .tf-bird-g{left:30%;top:23%;animation:tfBirdG 32s ease-in-out infinite alternate}
+@keyframes tfBirdD{from{transform:translate(0,0) scale(.66)}to{transform:translate(calc(-17 * var(--u)),calc(2 * var(--u))) scale(.66)}}
+@keyframes tfBirdE{from{transform:translate(0,0) scale(.5)}to{transform:translate(calc(15 * var(--u)),calc(-1.6 * var(--u))) scale(.5)}}
+@keyframes tfBirdF{from{transform:translate(0,0) scale(.58)}to{transform:translate(calc(-20 * var(--u)),calc(-2.2 * var(--u))) scale(.58)}}
+@keyframes tfBirdG{from{transform:translate(0,0) scale(.44)}to{transform:translate(calc(13 * var(--u)),calc(1.5 * var(--u))) scale(.44)}}
+#wrap #menu .tf-water{width:64%;height:38%;opacity:.9}
+#wrap #menu .tf-wave{position:absolute;height:calc(.55 * var(--u));border-top:calc(.28 * var(--u)) solid rgba(255,255,255,.58);border-radius:50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mix-blend-mode:screen;will-change:transform,opacity}
+#wrap #menu .tf-wave-a{left:47%;top:68.5%;width:34%;animation:tfWaveA 5.8s ease-in-out infinite alternate}
+#wrap #menu .tf-wave-b{right:2%;top:78%;width:38%;animation:tfWaveB 7.2s ease-in-out infinite alternate}
+#wrap #menu .tf-wave-c{right:8%;top:88%;width:42%;animation:tfWaveA 8.4s ease-in-out infinite alternate-reverse}
+@keyframes tfWaveA{from{transform:translate(calc(-.8 * var(--u)),calc(.25 * var(--u))) scaleX(.985);opacity:.35}to{transform:translate(calc(.9 * var(--u)),calc(-.35 * var(--u))) scaleX(1.015);opacity:.82}}
+@keyframes tfWaveB{from{transform:translate(calc(.9 * var(--u)),calc(-.2 * var(--u))) scaleX(1.01);opacity:.75}to{transform:translate(calc(-.9 * var(--u)),calc(.35 * var(--u))) scaleX(.99);opacity:.32}}
+#wrap #menu .tf-leaf{position:absolute;width:calc(7 * var(--u));height:calc(2.2 * var(--u));border-radius:100% 0 100% 0;background:radial-gradient(ellipse at 42% 50%,rgba(190,255,150,.20),rgba(70,130,55,.08) 58%,transparent 76%);mix-blend-mode:screen;transform-origin:12% 85%;will-change:transform,opacity;animation:tfLeaf 4.8s ease-in-out infinite alternate}
+#wrap #menu .tf-leaf-a{left:-1%;top:3%;width:calc(11 * var(--u));height:calc(3.4 * var(--u))}
+#wrap #menu .tf-leaf-b{left:15.5%;top:29%;animation-delay:-1.2s}
+#wrap #menu .tf-leaf-c{left:27.5%;top:30.5%;width:calc(8 * var(--u));animation-delay:-2.4s}
+#wrap #menu .tf-leaf-d{left:56%;top:47.5%;width:calc(4.5 * var(--u));height:calc(1.5 * var(--u));animation-delay:-.7s}
+#wrap #menu .tf-leaf-e{right:-2%;top:39%;width:calc(9 * var(--u));height:calc(3 * var(--u));animation-delay:-3.1s}
+@keyframes tfLeaf{from{transform:rotate(-1.6deg) translateY(0);opacity:.55}to{transform:rotate(1.8deg) translateY(calc(.35 * var(--u)));opacity:.95}}
+#wrap #menu .tf-smoke{position:absolute;width:calc(5.5 * var(--u));height:calc(3.2 * var(--u));border-radius:50%;background:radial-gradient(ellipse at center,rgba(245,240,232,.42),rgba(210,200,190,.16) 52%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at center,#000 28%,transparent 74%);mask-image:radial-gradient(ellipse at center,#000 28%,transparent 74%);will-change:transform,opacity;animation:tfSmoke 7.5s ease-in-out infinite}
+#wrap #menu .tf-smoke-a{left:66.8%;top:35%}
+#wrap #menu .tf-smoke-b{left:68.8%;top:31%;animation-delay:-2.5s}
+#wrap #menu .tf-smoke-c{left:70.8%;top:27%;animation-delay:-5s}
+@keyframes tfSmoke{0%{transform:translate(0,calc(1.2 * var(--u))) scale(.72);opacity:0}28%{opacity:.72}100%{transform:translate(calc(3.6 * var(--u)),calc(-3.4 * var(--u))) scale(1.35);opacity:0}}
+#wrap #menu .tf-flag{position:absolute;left:43.25%;top:29.6%;width:calc(1.35 * var(--u));height:calc(3.1 * var(--u));background:linear-gradient(90deg,rgba(122,72,38,.78),rgba(196,132,74,.58));clip-path:polygon(0 0,100% 12%,82% 48%,100% 88%,0 100%);transform-origin:left center;will-change:transform;animation:tfFlag 1.9s ease-in-out infinite alternate}
+@keyframes tfFlag{from{transform:skewY(-4deg) scaleX(.88)}to{transform:skewY(5deg) scaleX(1.08)}}
+#wrap #menu .tf-ruin-light{position:absolute;width:calc(.55 * var(--u));height:calc(.55 * var(--u));border-radius:50%;background:rgba(255,214,120,.95);box-shadow:0 0 calc(1.25 * var(--u)) rgba(255,180,70,.95),0 0 calc(2.6 * var(--u)) rgba(255,150,50,.45);mix-blend-mode:screen;will-change:transform,opacity;animation:tfRuinLight 2.8s ease-in-out infinite alternate}
+#wrap #menu .tf-ruin-light-a{left:3.35%;top:56.4%}
+#wrap #menu .tf-ruin-light-b{left:33.25%;top:63.6%;animation-delay:-.8s}
+#wrap #menu .tf-ruin-light-c{left:40.8%;top:55.2%;animation-delay:-1.5s}
+#wrap #menu .tf-ruin-light-d{left:45.8%;top:39.2%;animation-delay:-2.1s}
+#wrap #menu .tf-ruin-light-e{left:49.2%;top:44.7%;animation-delay:-.4s}
+#wrap #menu .tf-ruin-light-f{left:54.6%;top:61.8%;animation-delay:-1.9s}
+@keyframes tfRuinLight{from{transform:scale(.72);opacity:.42}to{transform:scale(1.22);opacity:1}}
+#wrap #menu .tf-dust{position:absolute;width:calc(.34 * var(--u));height:calc(.34 * var(--u));border-radius:50%;background:rgba(255,238,196,.82);box-shadow:0 0 calc(.7 * var(--u)) rgba(255,220,160,.55);will-change:transform,opacity;animation:tfDust 9s ease-in-out infinite alternate}
+#wrap #menu .tf-dust-a{left:22%;top:84%}
+#wrap #menu .tf-dust-b{left:31%;top:91%;animation-delay:-2s}
+#wrap #menu .tf-dust-c{left:39%;top:80%;animation-delay:-4s}
+#wrap #menu .tf-dust-d{left:46%;top:88%;animation-delay:-1s}
+#wrap #menu .tf-dust-e{left:54%;top:83%;animation-delay:-5s}
+#wrap #menu .tf-dust-f{left:61%;top:92%;animation-delay:-3s}
+#wrap #menu .tf-dust-g{left:27%;top:76%;animation-delay:-6s}
+#wrap #menu .tf-dust-h{left:66%;top:86%;animation-delay:-7s}
+@keyframes tfDust{from{transform:translate(0,0);opacity:.25}50%{opacity:.9}to{transform:translate(calc(3.2 * var(--u)),calc(-1.5 * var(--u)));opacity:.35}}
+
+/* Ajusto mis capas tras mirarlas de cerca: mi bandera va pegada a mi
+   mástil real, mi humo y mis hojas se notan un poco más, mi polvo y mis
+   lucecitas crecen apenas y mi espuma baja su fuerza para no trazar
+   ninguna línea recta sobre mi agua. */
+#wrap #menu .tf-flag{left:45.55%;top:29.2%;width:calc(2.05 * var(--u));height:calc(4.15 * var(--u));background:linear-gradient(90deg,rgba(96,58,32,.62),rgba(196,132,74,.42));clip-path:polygon(0 0,92% 8%,78% 42%,96% 78%,58% 100%,0 92%)}
+#wrap #menu .tf-smoke{width:calc(7 * var(--u));height:calc(4 * var(--u));background:radial-gradient(ellipse at center,rgba(250,246,238,.58),rgba(218,208,198,.24) 52%,transparent 78%)}
+#wrap #menu .tf-leaf{background:radial-gradient(ellipse at 42% 50%,rgba(215,255,170,.34),rgba(76,145,62,.16) 58%,transparent 78%)}
+#wrap #menu .tf-dust{width:calc(.5 * var(--u));height:calc(.5 * var(--u))}
+#wrap #menu .tf-ruin-light{width:calc(.72 * var(--u));height:calc(.72 * var(--u))}
+#wrap #menu .tf-wave{border-top-width:calc(.22 * var(--u));border-top-color:rgba(255,255,255,.46)}
+#wrap #menu .tf-bird::before,#wrap #menu .tf-bird::after{height:calc(.28 * var(--u))}
+
+/* Dejo mi bandera y mis lucecitas más finas: acompañan mi isla sin
+   tapar mi bandera pintada ni flotar como bolitas sobre mis ruinas. */
+#wrap #menu .tf-flag{top:29.8%;width:calc(1.65 * var(--u));height:calc(3.45 * var(--u));background:linear-gradient(90deg,rgba(96,58,32,.34),rgba(196,132,74,.20))}
+#wrap #menu .tf-ruin-light{width:calc(.48 * var(--u));height:calc(.48 * var(--u));background:rgba(255,214,120,.82);box-shadow:0 0 calc(.85 * var(--u)) rgba(255,180,70,.72),0 0 calc(1.7 * var(--u)) rgba(255,150,50,.30)}
+
+/* Limpio mi pantalla principal de artefactos y hago mi animación visible
+   de verdad: quito mis puntos blancos y mis líneas de espuma y de agua
+   rayada, porque se leían como suciedad sobre mi isla. Mis ciclos eran
+   tan largos que todo parecía quieto, así que acorto mis tiempos y
+   agrando mis recorridos: mis nubes derivan, mis pájaros cruzan
+   aleteando, mi agua brilla con manchas suaves, mis palmeras y hojas
+   se mecen, sube humo de mi volcán, mi bandera ondea y mi luz cálida
+   respira. Solo muevo transform y opacity para cuidar mi FPS. */
+#wrap #menu .tf-dust,#wrap #menu .tf-ruin-light,#wrap #menu .tf-wave{display:none!important}
+#wrap #menu .tf-water{background:radial-gradient(ellipse 34% 16% at 30% 72%,rgba(255,255,255,.34),transparent 70%),radial-gradient(ellipse 28% 13% at 62% 84%,rgba(255,255,255,.30),transparent 70%),radial-gradient(ellipse 22% 11% at 84% 64%,rgba(255,244,200,.28),transparent 70%);filter:blur(calc(.55 * var(--u)));animation:tfWater 4.6s ease-in-out infinite alternate}
+@keyframes tfWater{from{transform:translateX(calc(-2.6 * var(--u)));opacity:.38}to{transform:translateX(calc(2.6 * var(--u)));opacity:.88}}
+#wrap #menu .tf-cloud{background:radial-gradient(ellipse at center,rgba(255,250,235,.58),rgba(255,243,208,.20) 55%,rgba(255,243,208,0) 72%);filter:blur(calc(.45 * var(--u)));opacity:1}
+#wrap #menu .tf-cloud-a{animation-duration:17s}
+#wrap #menu .tf-cloud-b{animation-duration:21s}
+#wrap #menu .tf-cloud-c{animation-duration:19s}
+#wrap #menu .tf-cloud-d{animation-duration:23s;opacity:.8}
+@keyframes tfCloudA{from{transform:translateX(calc(-6 * var(--u)))}to{transform:translateX(calc(8 * var(--u)))}}
+@keyframes tfCloudB{from{transform:translateX(calc(7 * var(--u)))}to{transform:translateX(calc(-8 * var(--u)))}}
+@keyframes tfCloudC{from{transform:translateX(calc(-7 * var(--u)))}to{transform:translateX(calc(9 * var(--u)))}}
+@keyframes tfCloudD{from{transform:translateX(calc(8 * var(--u)))}to{transform:translateX(calc(-7 * var(--u)))}}
+#wrap #menu .tf-bird{width:calc(3.1 * var(--u));height:calc(1.05 * var(--u));opacity:.92}
+#wrap #menu .tf-bird::before,#wrap #menu .tf-bird::after{height:calc(.34 * var(--u));background:#241407}
+#wrap #menu .tf-bird::before{animation-duration:.55s}
+#wrap #menu .tf-bird::after{animation-duration:.55s}
+@keyframes tfFlap{from{transform:rotate(38deg)}to{transform:rotate(-26deg)}}
+@keyframes tfFlapR{from{transform:rotate(-38deg)}to{transform:rotate(26deg)}}
+#wrap #menu .tf-bird-a{animation-duration:12s}
+#wrap #menu .tf-bird-b{animation-duration:15s}
+#wrap #menu .tf-bird-c{animation-duration:17s}
+#wrap #menu .tf-bird-d{animation-duration:13s}
+#wrap #menu .tf-bird-e{animation-duration:16s}
+#wrap #menu .tf-bird-f{animation-duration:18s}
+#wrap #menu .tf-bird-g{animation-duration:14s}
+@keyframes tfBirdA{from{transform:translate(0,0)}to{transform:translate(calc(26 * var(--u)),calc(-3 * var(--u)))}}
+@keyframes tfBirdB{from{transform:translate(0,0) scale(.78)}to{transform:translate(calc(-24 * var(--u)),calc(2.4 * var(--u))) scale(.78)}}
+@keyframes tfBirdC{from{transform:translate(0,0) scale(.62)}to{transform:translate(calc(22 * var(--u)),calc(2 * var(--u))) scale(.62)}}
+@keyframes tfBirdD{from{transform:translate(0,0) scale(.7)}to{transform:translate(calc(-25 * var(--u)),calc(2.6 * var(--u))) scale(.7)}}
+@keyframes tfBirdE{from{transform:translate(0,0) scale(.55)}to{transform:translate(calc(23 * var(--u)),calc(-2.2 * var(--u))) scale(.55)}}
+@keyframes tfBirdF{from{transform:translate(0,0) scale(.62)}to{transform:translate(calc(-26 * var(--u)),calc(-2.8 * var(--u))) scale(.62)}}
+@keyframes tfBirdG{from{transform:translate(0,0) scale(.5)}to{transform:translate(calc(21 * var(--u)),calc(2 * var(--u))) scale(.5)}}
+#wrap #menu .tf-palm{animation-duration:5.2s}
+@keyframes tfPalm{from{transform:rotate(-1.15deg)}to{transform:rotate(1.25deg)}}
+#wrap #menu .tf-leaf{background:radial-gradient(ellipse at 42% 50%,rgba(225,255,185,.42),rgba(80,150,65,.20) 58%,transparent 78%);animation-duration:3.9s}
+@keyframes tfLeaf{from{transform:rotate(-3.2deg) translateY(0);opacity:.65}to{transform:rotate(3.4deg) translateY(calc(.55 * var(--u)));opacity:1}}
+#wrap #menu .tf-smoke{width:calc(8 * var(--u));height:calc(4.6 * var(--u));animation-duration:5.6s}
+@keyframes tfSmoke{0%{transform:translate(0,calc(1.6 * var(--u))) scale(.7);opacity:0}30%{opacity:.92}100%{transform:translate(calc(4.6 * var(--u)),calc(-4.6 * var(--u))) scale(1.45);opacity:0}}
+#wrap #menu .tf-flag{background:linear-gradient(90deg,rgba(110,64,34,.88),rgba(205,140,80,.66));animation-duration:1.35s}
+@keyframes tfFlag{from{transform:skewY(-8deg) scaleX(.82)}to{transform:skewY(9deg) scaleX(1.16)}}
+#wrap #menu .tf-light{animation-duration:6s}
+@keyframes tfLight{from{opacity:.22}to{opacity:.88}}
+
+/* Dibujo mis pájaros como gaviotas completas que aletean enteras, para
+   que nunca se lean como rayitas sueltas en mi cielo. */
+#wrap #menu .tf-bird::after{display:none}
+#wrap #menu .tf-bird::before{left:0;top:0;width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 20'%3E%3Cpath d='M2 14 Q13 3 24 12 Q35 3 46 14' fill='none' stroke='%23241407' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;border-radius:0;transform-origin:center;animation:tfFlap .55s ease-in-out infinite alternate}
+@keyframes tfFlap{from{transform:scaleY(.5)}to{transform:scaleY(1.18)}}
+
+/* Mi pantalla principal se anima siempre: no apago mis capas con el
+   ajuste de movimiento reducido del sistema, porque con las animaciones
+   de Windows apagadas mi navegador heredaba ese ajuste y mi isla se
+   quedaba totalmente quieta aunque mi código estuviera bien. Mi
+   animación es suave, solo transform y opacity, y es parte de mi
+   pantalla principal, así que la dejo viva en cualquier equipo. */
+
+/* Bajo mis controles de teclado y de mando respecto a mi título y reparto
+   mis filas por todo el alto que me queda: mi primera fila ya no nace
+   pegada a mis pestañas, mis textos no se enciman y mi VOLVER queda casi
+   en mi borde inferior, igual en PC y en MANDO. */
+#wrap #controls.ov{box-sizing:border-box;padding-bottom:calc(1.4 * var(--u));overflow-y:auto}
+#wrap #controls .ctrl-grid{flex:1 1 auto;min-height:0;margin-top:calc(2.4 * var(--u));align-content:space-between}
+#wrap #controls #btnResetKeys,#wrap #controls #btnControlsBack{flex:none;margin-top:calc(.65 * var(--u))}
+
+/* Mi pausa dentro del juego queda simple, como mi pantalla principal:
+   quito mi panel y mis botones dibujados, dejo mi fondo de juego visible
+   y conservo mi mismo alto general. Dejo mi PAUSA despegada arriba y
+   junto mis opciones en un solo bloque abajo, más pegadas entre sí sin
+   perder lectura ni zona cómoda para el cursor. Mis textos van
+   medianos-grandes sin exagerar y al pasar encima se doran y se mueven
+   igual que en mi pantalla principal. */
+#wrap #pause.ov{inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;box-sizing:border-box;align-items:center;justify-content:flex-start;gap:calc(.5 * var(--u));padding:calc(6.5 * var(--u)) calc(2 * var(--u));background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--cream)}
+#wrap #pause h1{margin:0 0 auto;padding:0;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:calc(3 * var(--u));line-height:1.35;text-align:center;text-shadow:calc(.22 * var(--u)) calc(.22 * var(--u)) 0 var(--brown-900),0 0 calc(1 * var(--u)) rgba(26,13,5,.72)}
+#wrap #pause .menu-btn{width:auto;min-width:0;min-height:calc(4.4 * var(--u));margin:0;padding:calc(.65 * var(--u)) calc(.6 * var(--u));background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--cream);font-size:calc(2 * var(--u));line-height:1.25;text-align:center;text-shadow:calc(.2 * var(--u)) calc(.2 * var(--u)) 0 var(--brown-900),0 0 calc(.9 * var(--u)) rgba(26,13,5,.78);transition:color .14s ease,transform .14s ease}
+#wrap #pause #btnResume{color:var(--gold)}
+#wrap #pause .menu-btn:hover,#wrap #pause .menu-btn:focus-visible,#wrap #pause .menu-btn.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--gold)!important;filter:none;transform:translateX(calc(.7 * var(--u)))}
+#wrap #pause .menu-btn:active{transform:translateX(calc(.7 * var(--u))) scale(.98);filter:none}
+#wrap:has(#pause:not([hidden])) #camZoom{display:none!important}
+
+/* Mi pantalla de elegir modo queda centrada sobre mi cuero café y solo
+   con letras: conservo mis dos imágenes de modo, mi semilla editable y
+   mis acciones como texto que se dora al pasar encima, sin botones
+   dibujados ni cajas. Mi línea dorada bajo mi semilla me marca dónde
+   escribo sin volver a dibujar un campo. */
+#wrap #biome.ov{inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;box-sizing:border-box;align-items:center;justify-content:center;gap:calc(1.5 * var(--u));padding:calc(3 * var(--u)) calc(4 * var(--u));overflow-y:auto;background:linear-gradient(rgba(26,13,5,.16),rgba(26,13,5,.30)),url('../assets/images/fondo-cuero-cafe.webp') center/cover no-repeat;border:0;border-radius:0;box-shadow:none;color:var(--cream)}
+#wrap #biome h1{margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:calc(2.45 * var(--u));line-height:1.35;text-align:center;text-shadow:calc(.18 * var(--u)) calc(.18 * var(--u)) 0 var(--brown-900),0 0 calc(.9 * var(--u)) rgba(26,13,5,.65)}
+#wrap #biome .mode-row{gap:calc(4.5 * var(--u));align-items:flex-start}
+#wrap #biome .mode-opt{gap:calc(.85 * var(--u));transition:transform .14s ease}
+#wrap #biome .mode-opt span{color:var(--cream);font-size:calc(1.25 * var(--u));line-height:1.3;text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease}
+#wrap #biome .mode-opt canvas{width:calc(17 * var(--u));height:calc(17 * var(--u));border:calc(.22 * var(--u)) solid var(--brown-500);box-shadow:0 calc(.35 * var(--u)) 0 rgba(26,13,5,.55);transition:border-color .14s ease,box-shadow .14s ease,transform .14s ease}
+#wrap #biome .mode-opt.sel span{color:var(--gold)}
+#wrap #biome .mode-opt.sel canvas{border-color:var(--gold);box-shadow:0 0 0 calc(.18 * var(--u)) var(--gold),0 calc(.35 * var(--u)) 0 rgba(26,13,5,.55)}
+#wrap #biome .mode-opt:hover span,#wrap #biome .mode-opt.pad-focus span{color:var(--gold)!important;transform:translateY(calc(-.15 * var(--u)))}
+#wrap #biome .mode-opt:hover canvas,#wrap #biome .mode-opt.pad-focus canvas{border-color:var(--gold);box-shadow:0 0 0 calc(.18 * var(--u)) var(--gold),0 0 calc(1.1 * var(--u)) rgba(255,209,102,.55),0 calc(.35 * var(--u)) 0 rgba(26,13,5,.55);transform:scale(1.02)}
+#wrap #biome .mode-opt.pad-focus{outline:0!important}
+#wrap #biome .seed-row{width:min(calc(64 * var(--u)),94%);align-items:center;justify-content:center;gap:calc(2 * var(--u));padding-bottom:calc(.85 * var(--u));border-bottom:calc(.16 * var(--u)) solid rgba(255,209,102,.75);color:var(--cream);font-family:var(--font-pixel);font-size:calc(1.15 * var(--u));line-height:1.3;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #biome .seed-row:focus-within{border-bottom-color:var(--gold-light)}
+#wrap #biome #seedInput{width:calc(17 * var(--u));min-width:0;padding:calc(.35 * var(--u)) 0;background:transparent;border:0;border-radius:0;box-shadow:none;outline:0;color:var(--gold);font-family:var(--font-pixel);font-size:calc(1.15 * var(--u));line-height:1.3;text-align:center;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #biome #seedInput::placeholder{color:var(--gold);opacity:1}
+#wrap #biome #seedInput:focus{color:#fff}
+#wrap #biome small{margin:calc(-.55 * var(--u)) 0 0;color:var(--cream);font-family:var(--font-desc);font-size:calc(1.25 * var(--u));font-weight:600;line-height:1.35;text-align:center;text-shadow:calc(.11 * var(--u)) calc(.11 * var(--u)) 0 var(--brown-900)}
+#wrap #biome .biome-list{align-items:center;gap:0}
+#wrap #biome .b,#wrap #biome .menu-btn{width:auto;min-width:0;margin:0;padding:calc(.55 * var(--u)) calc(.8 * var(--u));background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--cream);font-size:calc(1.2 * var(--u));line-height:1.3;text-align:center;text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900),0 0 calc(.8 * var(--u)) rgba(26,13,5,.6);transition:color .14s ease,transform .14s ease}
+#wrap #biome #seedRandom{width:auto;padding:calc(.35 * var(--u)) 0;font-size:calc(1.05 * var(--u))}
+#wrap #biome #biomeStart{color:var(--gold);font-size:calc(1.7 * var(--u))}
+#wrap #biome #biomeBack{font-size:calc(1.2 * var(--u))}
+#wrap #biome .b:hover,#wrap #biome .menu-btn:hover,#wrap #biome .b:focus-visible,#wrap #biome .menu-btn:focus-visible,#wrap #biome .b.pad-focus,#wrap #biome .menu-btn.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;filter:none;transform:translateX(calc(.55 * var(--u))) scale(1.04);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.9),calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900)}
+#wrap #biome .b:active,#wrap #biome .menu-btn:active{transform:translateX(calc(.55 * var(--u))) scale(.98);filter:none}
+#wrap:has(#biome:not([hidden])) #camZoom{display:none!important}
+
+/* Mi creador tipo Terraria: mi panel de cuero cafe oscuro va al
+   centro y a cada lado se ve mi isla del juego en mi punto
+   inicial. Mi personaje grande va a la izquierda sin cortarse,
+   todos mis selectores de todas mis capas van visibles al mismo
+   tiempo y alineados en el centro, y mi unico selector de
+   colores va a la derecha. Todo mi texto va simple, sin botones
+   dibujados ni pestanas que me escondan capas. */
+#wrap #charCreate.ov{background:transparent;align-items:center;justify-content:center}
+/* Achico mi ventana un 10 % por todos los lados y dejo mi titulo
+   bien centrado, despegado de los textos que van debajo. */
+#wrap #charCreate .cc-panel{width:min(calc(77.4 * var(--u)),84.6vw);max-width:84.6vw;height:min(calc(50.4 * var(--u)),86.4vh);max-height:86.4vh;margin:auto;padding:calc(1.25 * var(--u)) calc(1.6 * var(--u));background:linear-gradient(rgba(26,13,5,.22),rgba(26,13,5,.38)),url('../assets/images/fondo-cuero-cafe.webp') center/cover no-repeat;border:calc(.2 * var(--u)) solid var(--gold-dark);border-radius:calc(.75 * var(--u));box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.55);color:var(--cream)}
+#wrap #charCreate .cc-head{background:transparent;padding:0;margin:0 0 calc(1.7 * var(--u));justify-content:center;text-align:center}
+#wrap #charCreate .cc-head h1{width:100%;background:transparent;border:0;box-shadow:none;padding:0;margin:0;text-align:center;color:var(--gold);font-size:calc(2 * var(--u));text-shadow:calc(.16 * var(--u)) calc(.16 * var(--u)) 0 var(--brown-900),0 0 calc(.8 * var(--u)) rgba(26,13,5,.6)}
+#wrap #charCreate .cc-body{display:grid;grid-template-columns:calc(20.7 * var(--u)) calc(36.15 * var(--u)) calc(13.5 * var(--u));gap:calc(1.05 * var(--u));flex:1;min-height:0;align-items:start}
+#wrap #charCreate .cc-left{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0}
+/* Mi sprite vive en su propio rectangulo de pergamino claro con
+   degradado y profundidad, como una vitrina bonita sobre el cuero. */
+#wrap #charCreate .cc-figure-box{position:relative;display:flex;align-items:flex-end;justify-content:center;height:calc(36.5 * var(--u));overflow:hidden;background:radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.72),rgba(255,243,208,.18) 42%,transparent 68%),linear-gradient(180deg,#fff3d0 0%,#efe0bd 52%,#d9a878 100%);border:calc(.18 * var(--u)) solid rgba(255,209,102,.78);border-radius:calc(.65 * var(--u));box-shadow:inset 0 calc(.7 * var(--u)) calc(1.4 * var(--u)) rgba(255,255,255,.5),inset 0 calc(-1.1 * var(--u)) calc(1.8 * var(--u)) rgba(74,47,20,.38),inset calc(.8 * var(--u)) 0 calc(1.5 * var(--u)) rgba(74,47,20,.16),inset calc(-.8 * var(--u)) 0 calc(1.5 * var(--u)) rgba(74,47,20,.16),0 calc(.65 * var(--u)) calc(1.4 * var(--u)) rgba(0,0,0,.42)}
+#wrap #charCreate .cc-figure-box::after{content:'';position:absolute;left:8%;right:8%;bottom:calc(.75 * var(--u));height:calc(1.15 * var(--u));border-radius:50%;background:radial-gradient(ellipse,rgba(74,47,20,.34),transparent 70%);pointer-events:none}
+#wrap #ccFigure{position:relative;z-index:1;width:calc(19.8 * var(--u));height:calc(29.7 * var(--u));background:transparent;border:0;border-radius:0;cursor:default;touch-action:auto}
+#wrap #ccRows{display:grid;grid-template-rows:repeat(11,minmax(0,1fr));height:calc(36.5 * var(--u));gap:calc(.18 * var(--u));padding:0;min-height:0;overflow:hidden;text-align:left}
+#wrap #charCreate .cc-selector-row{display:grid;grid-template-columns:calc(15.8 * var(--u)) 1fr;align-items:center;gap:calc(.65 * var(--u));min-height:0}
+#wrap #charCreate .cc-selector-label{font-family:var(--font-pixel);font-size:calc(1.02 * var(--u));line-height:1.2;color:var(--cream);text-align:left;white-space:nowrap;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900);transition:color .14s ease,text-shadow .14s ease}
+#wrap #charCreate .cc-selector-row.activa .cc-selector-label{color:var(--gold)}
+#wrap #charCreate .cc-texto{background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:var(--cream);font-family:var(--font-pixel);text-align:left;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease,text-shadow .14s ease}
+#wrap #charCreate .cc-texto:hover,#wrap #charCreate .cc-texto:focus-visible,#wrap #charCreate .cc-texto.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;transform:scale(1.16);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.95),calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900)}
+#wrap #charCreate .cc-arrow-row{display:grid;grid-template-columns:calc(2.2 * var(--u)) 1fr calc(2.2 * var(--u));align-items:center;gap:calc(.35 * var(--u));width:100%}
+#wrap #charCreate .cc-arrow{font-size:calc(1.45 * var(--u));line-height:1;padding:calc(.35 * var(--u)) 0;text-align:center;color:var(--gold)}
+#wrap #charCreate .cc-arrow-value{font-family:var(--font-pixel);font-size:calc(1.04 * var(--u));color:var(--gold);text-align:center;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900);white-space:nowrap}
+#wrap #charCreate .cc-color-value{display:flex;align-items:center;justify-content:center}
+#wrap #charCreate .cc-color-chip{display:block;width:calc(4.8 * var(--u));height:calc(1.45 * var(--u));border:calc(.16 * var(--u)) solid rgba(255,243,208,.72);border-radius:calc(.36 * var(--u));box-shadow:0 calc(.22 * var(--u)) calc(.55 * var(--u)) rgba(0,0,0,.38)}
+#wrap #charCreate #ccName{font-family:var(--font-pixel);font-size:calc(1.04 * var(--u));width:100%;min-width:0;box-sizing:border-box;padding:calc(.38 * var(--u)) calc(.2 * var(--u));background:transparent;border:0;border-bottom:calc(.16 * var(--u)) solid rgba(255,209,102,.8);border-radius:0;outline:0;color:var(--gold);text-align:center;text-shadow:calc(.12 * var(--u)) calc(.12 * var(--u)) 0 var(--brown-900)}
+#wrap #charCreate .cc-colors{padding:0;text-align:left}
+#wrap #charCreate .cc-colors-title{font-family:var(--font-pixel);font-size:calc(1.08 * var(--u));color:var(--gold);text-align:left;text-shadow:calc(.13 * var(--u)) calc(.13 * var(--u)) 0 var(--brown-900);margin:0 0 calc(.75 * var(--u))}
+#wrap #ccColors{display:grid;grid-template-columns:repeat(4,calc(2.45 * var(--u)));gap:calc(.5 * var(--u));justify-content:start}
+#wrap #charCreate .cc-swatch{width:calc(2.45 * var(--u));height:calc(2.45 * var(--u));border:calc(.17 * var(--u)) solid rgba(255,243,208,.55);border-radius:calc(.42 * var(--u));cursor:pointer;padding:0;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+#wrap #charCreate .cc-swatch:hover,#wrap #charCreate .cc-swatch:focus-visible,#wrap #charCreate .cc-swatch.pad-focus{transform:scale(1.14);border-color:#fff;box-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.9);outline:0}
+#wrap #charCreate .cc-swatch.sel{border-color:var(--gold);box-shadow:0 0 0 calc(.2 * var(--u)) var(--gold),0 0 calc(.9 * var(--u)) rgba(255,209,102,.65)}
+#wrap #charCreate .cc-btns{display:flex;gap:calc(1.8 * var(--u));justify-content:flex-end;align-items:center;margin-top:calc(.75 * var(--u));background:transparent;padding:0}
+#wrap #charCreate .cc-btns button{width:auto;min-width:0;margin:0;padding:calc(.5 * var(--u)) calc(.55 * var(--u));background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--cream);font-size:calc(1.14 * var(--u));text-shadow:calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900);transition:color .14s ease,transform .14s ease}
+#wrap #charCreate #ccDone{color:var(--gold);font-size:calc(1.45 * var(--u))}
+#wrap #charCreate .cc-btns button:hover,#wrap #charCreate .cc-btns button:focus-visible,#wrap #charCreate .cc-btns button.pad-focus{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;transform:translateX(calc(.5 * var(--u))) scale(1.04);text-shadow:0 0 calc(1 * var(--u)) rgba(255,209,102,.95),calc(.14 * var(--u)) calc(.14 * var(--u)) 0 var(--brown-900)}
+
+/* Mi nueva pantalla principal: mi pradera normal se genera por trozos
+   detrás, mi cámara avanza hacia la izquierda y hacia abajo, y mi
+   nombre con mis opciones va al centro solo con letras. Mi velo suave
+   es una sombra transparente que se desvanece, sin caja ni botones;
+   mi paloma y mis hojitas quedan detrás de mis letras. */
+#wrap #menu.ov{background:#55683a;justify-content:center}
+#wrap #menu #titleMeadow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;image-rendering:pixelated}
+#wrap #menu #titleFx{display:none!important}
+#wrap #menu .menu-layout{position:relative;z-index:2;align-items:center;justify-content:center;gap:calc(4.1 * var(--u));padding:calc(3 * var(--u)) calc(4 * var(--u));text-align:center}
+#wrap #menu .menu-layout::before{content:'';position:absolute;left:50%;top:50%;width:min(calc(110 * var(--u)),122vw);height:min(calc(84 * var(--u)),116vh);transform:translate(-50%,-50%);background:radial-gradient(ellipse 54% 54% at center,rgba(26,13,5,.42) 0%,rgba(26,13,5,.27) 38%,rgba(26,13,5,.11) 62%,transparent 82%);pointer-events:none;z-index:-1}
+#wrap #menu .menu-left{align-items:center;gap:0}
+#wrap #menu h1{width:auto;max-width:96vw;text-align:center;font-size:calc(4.05 * var(--u));line-height:1.35;color:#fff;text-shadow:calc(.28 * var(--u)) calc(.28 * var(--u)) 0 var(--brown-900),0 0 calc(1.35 * var(--u)) rgba(26,13,5,.78)}
+#wrap #menu .menu-right{flex:none;align-items:center;justify-content:center;margin:0;padding:0;gap:calc(.65 * var(--u))}
+#wrap #menu .b,#wrap #menu .menu-btn{padding:calc(.62 * var(--u)) calc(.8 * var(--u));text-align:center;color:#fff;font-size:calc(1.9 * var(--u));text-shadow:calc(.19 * var(--u)) calc(.19 * var(--u)) 0 var(--brown-900),0 0 calc(.9 * var(--u)) rgba(26,13,5,.78)}
+#wrap #menu #play{color:var(--gold)}
+#wrap #menu .b:hover,#wrap #menu .menu-btn:hover,#wrap #menu .b:focus-visible,#wrap #menu .menu-btn:focus-visible,#wrap #menu .b.pad-focus,#wrap #menu .menu-btn.pad-focus{color:var(--gold)!important;transform:translateY(calc(-.18 * var(--u))) scale(1.06);text-shadow:0 0 calc(1.1 * var(--u)) rgba(255,209,102,.95),calc(.19 * var(--u)) calc(.19 * var(--u)) 0 var(--brown-900)}
+#wrap #menu .b:active,#wrap #menu .menu-btn:active{transform:translateY(calc(-.08 * var(--u))) scale(1.01)}
+#wrap #menu #recMenu,#wrap #menu #menuUpdate{z-index:3;color:#fff;text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900),0 0 calc(.9 * var(--u)) rgba(26,13,5,.82)}
+#wrap #menu #menuUpdate b{color:#fff}
+
+/* Mi pantalla principal usa mi title screen 1 animada en video: mi
+   bucle ya trae el fundido cruzado horneado entre el final y el
+   principio, así que nunca se nota el corte. Mi video cubre toda la
+   pantalla detrás de mis letras, sin botones dibujados, y conservo
+   mi velo suave, mi récord y mi fecha encima. */
+#wrap #menu.ov{background:url('../assets/images/title-screen-1-poster.jpg') center/cover no-repeat}
+#wrap #menu #titleVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;pointer-events:none}
+
+/* Mi pantalla principal no lleva rectángulo café alrededor: mi video
+   llega hasta el borde sin marco. Mi récord y mi última actualización
+   comparten la misma letra limpia de mi récord, sin letra pixel. */
+#wrap #menu.ov{border:0;border-radius:0;box-shadow:none}
+#wrap #menu #recMenu,#wrap #menu #menuUpdate,#wrap #menu #menuUpdate b{font-family:var(--font-desc);font-weight:700;letter-spacing:.04em}

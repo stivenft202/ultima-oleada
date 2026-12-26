@@ -118,7 +118,7 @@ function hongoSolidAt(tx,ty){
  return true;
 }
 /* Tamanos en el mundo con logica frente al personaje (32 px): hongos
-   20 px (24 el grande), mas pequenos que el cangrejo de 26 px; cajas
+   20 px (24 el grande), mas pequenos que el cangrejo de 18,2 px; cajas
    34 px, un poquito mas grandes; arbusto 46 px, el mas grande sin
    abusar; panal 12 px, un poquito mas pequeno que antes; nido en
    arbol 24 px, frutos de cactus 13 px arriba del cactus y nido en el suelo 27 px. */
@@ -126,8 +126,8 @@ function sombraSpr14(x,baseY,rx){X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.e
 function drawIngredienteNode(n,x,y,sinBayas){
  const R2=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x+a),Math.round(y+b),w,h)};
  if(HONGO_TIPOS.includes(n.kind)){
-  if(n.kind!=='hongo'&&typeof drawSpr14==='function'&&spr14Ready(n.kind)){sombraSpr14(x,y+6,n.big?11:9);return drawSpr14(X,n.kind,x,y+6,n.big?24:20)}
-  return drawCocinaArt(X,n.kind,x,y+6,n.big?26:21,n.big?26:21)}
+  if(n.kind!=='hongo'&&typeof drawSpr14==='function'&&spr14Ready(n.kind)){sombraSpr14(x,y+6,n.big?8:7);return drawSpr14(X,n.kind,x,y+6,n.big?18:15) /* hongos 25 % mas pequenos */}
+  return drawCocinaArt(X,n.kind,x,y+6,n.big?20:16,n.big?20:16)}
  if(n.kind==='arbustoBaya'){
   const _spr=sinBayas?'arbustoSinBayas':'arbustoBaya';
   if(typeof drawSpr14==='function'&&spr14Ready(_spr)){sombraSpr14(x,y+7,19);return drawSpr14(X,_spr,x,y+7,46)}
@@ -152,9 +152,10 @@ function drawIngredienteNode(n,x,y,sinBayas){
  if(n.kind==='cangrejoMuerto'){
   /* Cadaver patas arriba: panza crema segmentada a la vista, patas
      curvadas hacia arriba a los lados y pinzas levantadas; nada de
-     sprite de pie. Mismo cuadro de 26 px y misma sombra. */
-  sombraSpr14(x,y+6,12);
-  X.save();X.translate(x,y+2);X.lineCap='round';
+     sprite de pie. Lo dibujo al 70 % (30 % mas pequeno, como el vivo)
+     y con la sombra acorde. */
+  sombraSpr14(x,y+6,8.4);
+  X.save();X.translate(x,y+2);X.scale(.7,.7);X.lineCap='round';
   X.strokeStyle='#a84a20';X.lineWidth=2.2;
   for(const s of[-1,1])for(let i=0;i<3;i++){X.beginPath();
    X.moveTo(s*7,-1+i*2.6);X.quadraticCurveTo(s*14,-4+i*2.2,s*12.5,-10+i*3.4);X.stroke();
@@ -193,6 +194,7 @@ function treeExtraReady(tx,ty){
  return true}
 let nidosSuelo=[];
 function shakeExtra(tx,ty){let did=false;
+ if(panalAt(tx,ty)&&typeof abejasMolestar==='function')abejasMolestar(tx,ty,'sacudir');
  const golpe=(clave,need,cae)=>{let sh=extraShake[clave];if(!sh)sh=extraShake[clave]={n:0,need:need};sh.n++;did=true;if(sh.n>=sh.need){delete extraShake[clave];cae()}};
  if(panalAt(tx,ty))golpe('panal:'+tx+','+ty,3+((Math.random()*3)|0),()=>{
   gatherTaken['panal:'+tx+','+ty]=respawnAt('superficie','miel');
@@ -277,7 +279,8 @@ function crabCajaDist(x,y){
 function crabHit(c,dmg){
  if(!c.vivo||c.hp<=0)return false;
  c.hp-=dmg;c.aggroT=4;c.estado='ataque';dmgNum(c.x,c.y-12,dmg,c);
- if(c.hp<=0){Pk.push({x:c.x,y:c.y+4,kind:'res',id:'cangrejo',n:1});
+ if(c.hp<=0){c.bocaArriba=true; /* siempre boca arriba al morir, tambien por explosivo */
+  c._loot={x:c.x,y:c.y+4,kind:'res',id:'cangrejo',n:1};Pk.push(c._loot);
   gatherTaken['cangrejoVivo:'+c.idx]=respawnAt('superficie','cangrejo');sPickup('cangrejo')}
  return true;
 }
@@ -302,7 +305,7 @@ function crabsTick(dt){
  if(inCave||typeof crabs==='undefined')return;
  crabs.forEach((c,i)=>{crabInit(c,i);
   if(c.hp<=0){if(respawnReadyAt(gatherTaken['cangrejoVivo:'+i])&&Math.hypot(P.x-c.hx,P.y-c.hy)>=460&&!(typeof insidePlayerBase==='function'&&insidePlayerBase(Math.floor(c.hx/T),Math.floor(c.hy/T)))){ /* cangrejo dentro de base cerrada no revive */
-   c.hp=CRAB_HP;c.x=c.hx;c.y=c.hy;c.aggroT=0;c.estado='quieto';delete gatherTaken['cangrejoVivo:'+i]}return}
+   c.hp=CRAB_HP;c.x=c.hx;c.y=c.hy;c.aggroT=0;c.estado='quieto';c.bocaArriba=false;c._loot=null;delete gatherTaken['cangrejoVivo:'+i]}return}
   const dP=Math.hypot(P.x-c.x,P.y-c.y);if(dP>760)return; /* IA barata: solo cerca */
   c.atkT=Math.max(0,c.atkT-dt);c.ph2+=dt*10;
   /* Muevo sin salirme de la arena y sin subirme a una caja: si el paso
@@ -332,19 +335,46 @@ function crabsTick(dt){
   else{if(Math.hypot(c.x-c.hx,c.y-c.hy)>150)c.dir=Math.atan2(c.hy-c.y,c.hx-c.x);if(!mover(Math.cos(c.dir),Math.sin(c.dir),30)){c.dir+=2.4+Math.random()*1.4;c.t=Math.min(c.t,.7)}
    if(c.t<=0){c.estado='quieto';c.t=rr(.8,2.8)}}});
 }
+/* Cangrejo muerto boca arriba: panza clara hacia el cielo con sus
+   segmentos, borde del caparazon naranja detras, patitas tiesas
+   hacia arriba y pinzas abiertas. Se ve igual muera como muera. */
+function drawCrabBellyUp(x,y,dl){
+ X.globalAlpha=1-dl.dark*.55;
+ sombraSpr14(x,y+6,8.4); /* sombra acorde al cangrejo 30 % mas pequeno */
+ X.save();X.translate(x,y);X.scale(.7,.7);X.translate(-x,-y);
+ X.strokeStyle='#a84a20';X.lineWidth=2;X.lineCap='round';
+ for(const s of[-1,1])for(let k=0;k<3;k++){X.beginPath();
+  X.moveTo(x+s*7,y+2-k*2);X.lineTo(x+s*13,y-3-k*2);X.lineTo(x+s*15,y-8-k*2);X.stroke()}
+ X.fillStyle='#c85a28';X.beginPath();X.ellipse(x,y+2,10.5,6.4,0,0,6.3);X.fill();
+ X.fillStyle='#f0d8b8';X.beginPath();X.ellipse(x,y,8.6,5.2,0,0,6.3);X.fill();
+ X.strokeStyle='#c8a878';X.lineWidth=1;
+ for(const dy of[-2.6,0,2.6]){X.beginPath();X.moveTo(x-6.5,y+dy);X.quadraticCurveTo(x,y+dy+1.6,x+6.5,y+dy);X.stroke()}
+ X.fillStyle='#e8c898';X.beginPath();X.ellipse(x,y-1,3.6,2.6,0,0,6.3);X.fill();
+ for(const s of[-1,1]){const px=x+s*11,py=y-7;
+  X.fillStyle='#d8642c';X.beginPath();X.arc(px,py,4.2,0,6.3);X.fill();
+  X.fillStyle='#8a3a14';X.beginPath();X.moveTo(px,py);X.lineTo(px+s*5,py-4);X.lineTo(px+s*1.2,py+1);X.closePath();X.fill()}
+ X.strokeStyle='#2a1a0e';X.lineWidth=1.4;
+ for(const s of[-1,1]){X.beginPath();
+  X.moveTo(x+s*4-1.6,y-6.6);X.lineTo(x+s*4+1.6,y-3.4);
+  X.moveTo(x+s*4+1.6,y-6.6);X.lineTo(x+s*4-1.6,y-3.4);X.stroke()}
+ X.restore();X.globalAlpha=1;
+}
 function drawLiveCrabs(cx,cy,dl,solo){
  const t=Date.now()/1000;
  (solo==='ambiente'?[]:solo?[solo]:crabs).forEach((c,i)=>{crabInit(c,solo&&solo!=='ambiente'?crabs.indexOf(c):i);
   const x=Math.round(c.x-cx),y=Math.round(c.y-cy);
   if(x<-30||x>VW+30||y<-30||y>VH+30)return;
+  if(c.hp<=0){ /* cadaver boca arriba hasta recoger su botin */
+   if(c._loot&&typeof Pk!=='undefined'&&Pk.includes(c._loot))drawCrabBellyUp(x,y,dl);
+   return}
   const anda=c.estado==='camina'||c.aggroT>0||c.estado==='vuelve';
   const paso=anda?Math.sin(c.ph2)*1.4:0;
   X.globalAlpha=1-dl.dark*.55;
-  sombraSpr14(x,y+6,12);
-  /* Sprite de 26 px: la misma escala chica que ya tenia, orientado
+  sombraSpr14(x,y+6,8.4);
+  /* Sprite de 18,2 px: 30 % mas pequeno que los 26 de antes, orientado
      hacia donde camina y con un balanceo leve al andar. */
-  if(typeof drawSpr14==='function'&&drawSpr14(X,'cangrejoVivo',x,y+6-Math.abs(paso)*.5,26,Math.cos(c.dir)<0)){X.globalAlpha=1;dibujarBarraCangrejo(c,x,y);return}
-  X.save();X.translate(x,y);X.scale(.78,.78);X.translate(-x,-y);
+  if(typeof drawSpr14==='function'&&drawSpr14(X,'cangrejoVivo',x,y+6-Math.abs(paso)*.5,18.2,Math.cos(c.dir)<0)){X.globalAlpha=1;dibujarBarraCangrejo(c,x,y);return}
+  X.save();X.translate(x,y);X.scale(.546,.546);X.translate(-x,-y); /* respaldo tambien al 70 % */
   X.strokeStyle='#a84a20';X.lineWidth=2;X.lineCap='round';
   for(const s of[-1,1])for(let k=0;k<3;k++){X.beginPath();
    X.moveTo(x+s*6,y-1+k*2.4);X.lineTo(x+s*13,y+2+k*2.4+(k%2?paso:-paso));X.stroke()}
@@ -359,9 +389,9 @@ function drawLiveCrabs(cx,cy,dl,solo){
 /* Misma barrita que arañas, serpientes y ratas: solo herido, a cualquier distancia. */
 function dibujarBarraCangrejo(c,x,y){
  if(!(c.hp<c.hpMax))return; /* barrita siempre que este herido, tambien de lejos */
- const w=26,k=Math.max(0,c.hp/c.hpMax);
- X.fillStyle='rgba(0,0,0,.55)';X.fillRect(x-w/2,y-18,w,4);
- X.fillStyle=k>.4?'#7ac74f':'#e0483a';X.fillRect(x-w/2,y-18,w*k,4);
+ const w=18.2,k=Math.max(0,c.hp/c.hpMax); /* barrita acorde al sprite nuevo */
+ X.fillStyle='rgba(0,0,0,.55)';X.fillRect(x-w/2,y-15,w,4);
+ X.fillStyle=k>.4?'#7ac74f':'#e0483a';X.fillRect(x-w/2,y-15,w*k,4);
 }
 /* ---------- Veneno ---------- */
 /* Mi veneno del velo gris quita 1 de vida por segundo y dura segun

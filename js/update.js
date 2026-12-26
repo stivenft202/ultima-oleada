@@ -412,7 +412,7 @@ function thunderTick(dt){const c=(typeof rainCatP==='function')?rainCatP():null;
  const dobleP=cat>=3?.55:cat===2?.35:0;
  if(Math.random()<dobleP){flashAgainT=rr(.10,.22);flashAgainPeak=flash*rr(.55,.85);flashAgainRate=flashAgainPeak/rr(.18,.40)}}
 function upd(dt){if(typeof sleepSeq!=='undefined'&&sleepSeq){sleepTick(dt);return}updWorld(dt)}
-function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);if(typeof aranasTick==='function'&&P&&!P.dead)aranasTick(dt);if(typeof serpientesTick==='function'&&P&&!P.dead)serpientesTick(dt);if(typeof ratasTick==='function'&&P&&!P.dead)ratasTick(dt);if(typeof escorpionesTick==='function'&&P&&!P.dead)escorpionesTick(dt);if(typeof palomasTick==='function'&&P&&!P.dead)palomasTick(dt);if(typeof vagandoTick==='function'&&P&&!P.dead)vagandoTick(dt);if(typeof testLanesTick==='function')testLanesTick(dt);if(typeof hammerTick==='function')hammerTick(dt);
+function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingredientesTick(dt);if(typeof aranasTick==='function'&&P&&!P.dead)aranasTick(dt);if(typeof serpientesTick==='function'&&P&&!P.dead)serpientesTick(dt);if(typeof ratasTick==='function'&&P&&!P.dead)ratasTick(dt);if(typeof escorpionesTick==='function'&&P&&!P.dead)escorpionesTick(dt);if(typeof palomasTick==='function'&&P&&!P.dead)palomasTick(dt);if(typeof abejasTick==='function'&&P)abejasTick(dt);if(typeof vagandoTick==='function'&&P&&!P.dead)vagandoTick(dt);if(typeof testLanesTick==='function')testLanesTick(dt);if(typeof hammerTick==='function')hammerTick(dt);
  if(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)return;
  /* Caido por explosion: el tiempo pasa y me levanto solo; guardar o
     cargar no me deja caido (la caida no viaja en la partida). */
@@ -435,7 +435,7 @@ function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingred
     if(blkP(nx*T+16,ny*T+16))continue;
     P.x=nx*T+16;P.y=ny*T+16;break outer;}}}
  const ox=P.x,oy=P.y;
- let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if((P.caidoT>0&&!P.dead)||(P.boaT>0&&!P.dead)||caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)||(typeof padOptionsOpen==='function'&&padOptionsOpen())){ix=0;iy=0} /* con mis iconos de mover/desmontar abiertos, las flechitas eligen icono y mi personaje se queda quieto */if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+ let ix=(K.r-K.l)+PD.x,iy=(K.d-K.u)+PD.y;if((P.caidoT>0&&!P.dead)||(P.boaT>0&&!P.dead)||caveFading||(typeof cleanBusy!=='undefined'&&cleanBusy)||(typeof mining!=='undefined'&&mining)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)||(typeof padOptionsOpen==='function'&&padOptionsOpen()&&typeof dev!=='undefined'&&dev==='pad')){ix=0;iy=0} /* con mis iconos abiertos desde el mando, las flechitas eligen icono y mi personaje se queda quieto; con mouse y teclado no: al terminar de reparar los iconos se reabren solos y me dejaban atascado hasta hacer clic en otra parte, porque padOptionsOpen solo miraba si el icono se veia, no quien lo abrio */if(typeof moveShootLock!=='undefined'&&moveShootLock>0)moveShootLock-=dt;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
  const moving=m>.1,run=(K.sh||PD.run)&&moving&&(godMode||P.st>0);P.sd-=dt;if(run){/* Resistencia (2026-12-13): en FÁCIL y NORMAL dura un poco más
    antes de agotarse corriendo (antes 20/s = 5 s en todas); FÁCIL 14/s
    (~7,1 s), NORMAL 16/s (6,25 s), DIFÍCIL igual que antes, 20/s.
@@ -460,7 +460,7 @@ function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingred
     MOVIMIENTO, no la mirada. Quieto mirando a un lado, no gira. */
  if(dt>0&&Math.hypot(pvx,pvy)>25)P.mmDir=d4(pvx,pvy);
  {const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T),pt=(M[pty]&&M[pty][ptx]!==undefined)?M[pty][ptx]:-1;
-  if(pt===88&&invCanAdd('key')){M[pty][ptx]=82;paintTile(ptx,pty);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+ptx+','+pty]='key';sPickup('key');itemFeed('key',1)}}
+  if(pt===88&&invCanAdd('key')){M[pty][ptx]=82;paintTile(ptx,pty);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[caveFloorKey(curCave,curFloor)+','+ptx+','+pty]='key';sPickup('key');itemFeed('key',1)}}
  P.runF=run?1:0;P.mvx=ix;P.mvy=iy;if(P.rec>0)P.rec=Math.max(0,P.rec-dt*6);if(P.hurtT>0)P.hurtT=Math.max(0,P.hurtT-dt);if(P.useT>0)P.useT=Math.max(0,P.useT-dt);
  if(moving){P.ph+=dt*(run?14:9);const sn=Math.floor(P.ph/Math.PI);if(sn!==P.ls){P.ls=sn;if(typeof playStepSound==='function')playStepSound(run);else nz(.04,.07,run?1200:700);
   /* Fase 4: polvo al pisar, color según el suelo. */
@@ -659,6 +659,7 @@ function updWorld(dt){if(typeof ingredientesTick==='function'&&P&&!P.dead)ingred
    if(sol(b.x,b.y)){dead=true;if(b.boom&&typeof rocketBlast==='function')rocketBlast(b.x,b.y);else{const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T),tt=(M[ty]&&M[ty][tx]!==undefined)?M[ty][tx]:2;
     if(tt===9||tt===4||tt===10||tt===18)hitTileDmg(tx,ty,tt===4?99:2);else Pa.push({x:b.x,y:b.y,vx:rr(-30,30),vy:rr(-30,30),l:.15,c:'#d9b13b',s:2})}}
    else if(b.boom&&typeof animalCercaDePunto==='function'&&animalCercaDePunto(b.x,b.y,18)){if(typeof rocketBlast==='function')rocketBlast(b.x,b.y);dead=true}
+   else if(!b.boom&&typeof abejasBulletHit==='function'&&abejasBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else if(!b.boom&&typeof crabBulletHit==='function'&&crabBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else if(!b.boom&&typeof serpBulletHit==='function'&&serpBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}
    else if(!b.boom&&typeof escBulletHit==='function'&&escBulletHit(b)){if(b.pierce>0)b.pierce--;else dead=true}

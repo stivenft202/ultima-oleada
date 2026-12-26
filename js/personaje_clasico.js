@@ -29,8 +29,20 @@ function axeSprite(id){
  if(stone){g.fillStyle='#6e6e76';g.fillRect(236,58,12,10);g.fillRect(242,96,14,10);g.fillRect(230,84,9,8)}
  _axeSpr[id]=cv;return cv;
 }
-let _pickSpr=null;
-function pickSprite(){if(_pickSpr)return _pickSpr;const cv=document.createElement('canvas');cv.width=240;cv.height=192;const g=cv.getContext('2d');g.fillStyle='#7a5a34';g.fillRect(24,84,192,24);g.fillStyle='#e8e8f0';g.fillRect(204,28,24,136);g.fillStyle='#ffffff';g.fillRect(204,28,6,136);g.fillStyle='#9a9aa2';g.fillRect(204,28,24,16);g.fillRect(204,148,24,16);_pickSpr=cv;return cv}
+/* Pico de la animacion de minar pintado del color del pico
+   equipado, igual que en reposo; antes era blanco fijo. */
+const _pickSpr={};
+function pickSprite(id){
+ const col=(typeof PICK_COL!=='undefined'&&PICK_COL[id])||'#c8ccd4';
+ if(_pickSpr[col])return _pickSpr[col];
+ const mez=(hex,k)=>{const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,t=k>0?255:0,a=Math.abs(k);
+  return 'rgb('+Math.round(r+(t-r)*a)+','+Math.round(g+(t-g)*a)+','+Math.round(b+(t-b)*a)+')'};
+ const cv=document.createElement('canvas');cv.width=240;cv.height=192;const g=cv.getContext('2d');
+ g.fillStyle='#7a5a34';g.fillRect(24,84,192,24);
+ g.fillStyle=col;g.fillRect(204,28,24,136);
+ g.fillStyle=mez(col,.35);g.fillRect(204,28,6,136);
+ g.fillStyle=mez(col,-.28);g.fillRect(204,28,24,16);g.fillRect(204,148,24,16);
+ _pickSpr[col]=cv;return cv}
 let _axeDbg=null; /* última pose de tala dibujada (verificación) */
 let _hammerDbg=null; /* última pose de martillazo dibujada (verificación) */
 /* Mi bate sostenido es el mismo archivo del icono, no una imitacion
@@ -47,7 +59,14 @@ function dibujarBateIcono(c){
  c.drawImage(_batImg,-40*k,-160*k,192*k,195*k);
  c.restore();return true;
 }
-function drawHair(c,cx,gy,s,o,d){if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco){dibujarCascoFigura(c,cx,gy,s,d,x=>x,0,0,1);return} /* mi casco tapa el pelo */const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+x*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=shade(hair,o.pl?.4:.35),hairD=shade(hair,o.pl?-.5:-.4),zm=o.zm?1:0;
+function drawHair(c,cx,gy,s,o,d){
+ /* Mi casco militar recoge mi pelo: sin sobrantes arriba ni a los lados. */
+ if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar'){
+  const _eq=eqCasco;eqCasco=null;
+  c.save();recortarPeloCascoMilitar(c,cx,gy,s,d,x=>x,0,0,o.hairStyle);
+  try{drawHair(c,cx,gy,s,o,d)}finally{eqCasco=_eq;c.restore()}
+  dibujarCascoFigura(c,cx,gy,s,d,x=>x,0,0,1,o.hair);return}
+ if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco){dibujarCascoFigura(c,cx,gy,s,d,x=>x,0,0,1,o.hair);return} /* mi casco tapa el pelo */const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+x*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=shade(hair,o.pl?.4:.35),hairD=shade(hair,o.pl?-.5:-.4),zm=o.zm?1:0;
  if(zm){/* pelo escaso de zombi: mechones sueltos y calvas */
   R2(-6.2,-38.4,12.4,1.7,hairD);R2(-5.4,-38.6,2,2.6,hairD);R2(-0.8,-38.8,1.7,2.4,hairD);R2(3.4,-38.5,2,2.8,hairD);R2(-6.4,-36.8,1.4,2.6,hairD);R2(4.8,-35.4,1.4,2,hairD);return}
  if(hs===3){/* GORRA: cúpula con luz, botón, visera según la dirección y pelo por debajo */
@@ -214,11 +233,18 @@ function drawPersonFigure(c,cx,gy,s,e,o){
  const fx8=d8!==null?[0,.71,1,.71,0,-.71,-1,-.71][d8]:0;
  const lean8=(d8!==null&&o.lean!==undefined)?o.lean:fx8,sq8=(d8!==null&&o.squash)?o.squash:1;
  const pf=(d===1||d===3),sgP=d===3?-1:1; /* perfil verdadero, no frente estrechado */
- const TX=(x,y)=>x*sq8+lean8*Math.max(0,-y)*0.055;
- const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x,y)*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*sq8*s*KS)),Math.max(1,Math.round(h*s*KS)))};
+ /* Mi cuerpo clasico tambien al 72 % bajo la cabeza, como el
+    nuevo; cabeza, pelo, casco y pechera a su ancho de siempre. */
+ const EST=(pl0&&!pf)?0.72:1;
+ const bf=y=>(pl0&&y>-27.2)?EST:1;
+ const TX=(x,y)=>x*sq8*bf(y)+lean8*Math.max(0,-y)*0.055;
+ const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x,y)*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*sq8*bf(y)*s*KS)),Math.max(1,Math.round(h*s*KS)))};
  const Ln2=(x0,y0,x1,y1,col,t)=>{x0=Math.round(cx+TX(x0,y0)*s*KS);y0=Math.round(gy+y0*s*KS);x1=Math.round(cx+TX(x1,y1)*s*KS);y1=Math.round(gy+y1*s*KS);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy;for(;;){c.fillStyle=col;c.fillRect(x0,y0,Math.max(1,Math.round(t*s*KS)),Math.max(1,Math.round(t*s*KS)));if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}};
  const skin=o.skin,skinL=shade(skin,pl0?.42:.28),skinD=shade(skin,pl0?-.4:-.28);
- const shirt=hit?'#e85a5a':o.shirt,shirtL=shade(o.shirt,pl0?.48:.32),shirtD=shade(o.shirt,pl0?-.45:-.32),shirtO=shade(o.shirt,pl0?-.66:-.58);
+ /* Con pechera o chaleco me quito la camisa tambien en el clasico:
+    bajo la armadura solo sombra interior, sin franjas de piel. */
+ const _camisa=(pl0&&o.armor)?'#2a2118':o.shirt;
+ const shirt=hit?'#e85a5a':_camisa,shirtL=shade(_camisa,pl0?.48:.32),shirtD=shade(_camisa,pl0?-.45:-.32),shirtO=shade(_camisa,pl0?-.66:-.58);
  const pants=o.pants,pantsL=shade(o.pants,pl0?.46:.32),pantsD=shade(o.pants,pl0?-.46:-.32);
  const boot=o.shoes||'#241b12',bootL=shade(boot,.35),stain='#5c2b20',hairD=shade(o.hair,-.4);
  const pl=o.pl?1:0,rec=pl?(o.rec||0):0,gunSide=(o.gunHand===0?0:1);
@@ -428,7 +454,7 @@ function drawPersonFigure(c,cx,gy,s,e,o){
   B(-5.4,-23.8,.45,6.4,shirtL)}
   if(d===2&&!o.beard){B(-1.9,-26.2,3.8,1.7,skinD);B(-1.2,-26.2,2.4,1.1,skin)}}
  /* Coraza visible sobre el torso si la lleva equipada. */
- if(pl&&o.armor){/* chaleco verde oliva militar como el icono de su ranura */
+ if(pl&&o.armor&&!dibujarPecheraFigura(c,cx,gy,s,d,TX,lx,bob2,sq8)){/* chaleco verde oliva militar como el icono de su ranura */
   const _pc=coloresPechera();
   B(-7.6,-26.8,15.2,11.4,_pc.borde);B(-6.8,-26,13.6,10,_pc.base);B(-6.8,-26,4.6,10,_pc.luz);B(3,-26,3.8,10,_pc.sombra);
   if(d===2){B(-5.6,-24.6,11.2,2.6,_pc.medio);B(-5.6,-24.6,11.2,.8,_pc.brillo);B(-2.2,-24.6,.8,2.6,_pc.sombra);B(1.4,-24.6,.8,2.6,_pc.sombra);
@@ -755,7 +781,8 @@ function drawPersonFigure(c,cx,gy,s,e,o){
      minar hacia arriba redibujo el pelo despues del pico: la base
      del mango queda tapada por mi cabeza. */
   const _sgn=mNx>=0?1:-1;
-  const _pico=soloPunta=>{const spr=pickSprite(),sc=s*KS/8;c.save();
+  const _mineId=o.mineId||((o.activeHand===0?o.tool0:o.tool1)&&PICK_COL[o.activeHand===0?o.tool0:o.tool1]?o.activeHand===0?o.tool0:o.tool1:(PICK_COL[o.tool0]?o.tool0:o.tool1));
+  const _pico=soloPunta=>{const spr=pickSprite(_mineId),sc=s*KS/8;c.save();
    /* Hacia arriba recorto el sprite a su punta y limito el dibujo
       a lo que sobresale por encima de mi cabeza: sin mango. */
    if(soloPunta){c.beginPath();c.rect(0,0,c.canvas.width,gy+(-38.6+bob2)*s*KS);c.clip()}
@@ -775,6 +802,8 @@ function drawPersonFigure(c,cx,gy,s,e,o){
    _pico();
    R2(_a0[0]-1.8,_a0[1]-1.8,3.6,3.6,skin);R2(_a1[0]-1.8,_a1[1]-1.8,3.6,3.6,skin);
   }
+  window._mineDbg={id:_mineId||null,color:PICK_COL[_mineId]||null,
+   headPx:(()=>{const d=pickSprite(_mineId).getContext('2d').getImageData(216,96,1,1).data;return[d[0],d[1],d[2]]})()};
  }
  if(axeOn){const ap=axePose,Gx=ap.gx+lx,Gy=ap.gy+bob2;
   const h1x=Gx-ap.ux*3.4,h1y=Gy-ap.uy*3.4,h2x=Gx+ap.ux*3.4,h2y=Gy+ap.uy*3.4;
@@ -823,6 +852,9 @@ function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.i
  const skin=ch.skin,skinL=shade(skin,.22),skinD=shade(skin,-.3),shirt=ch.shirt,shirtL=shade(shirt,.28),shirtD=shade(shirt,-.35),shirtO=shade(shirt,-.55),pants=ch.pants,pantsL=shade(pants,.28),pantsD=shade(pants,-.35),hair=ch.hair,hairL=shade(hair,.3),hairD=shade(hair,-.35);
  /* sombra suave bajo los pies */
  c.fillStyle='rgba(74,47,20,.18)';c.beginPath();c.ellipse(180,512,86,13,0,0,Math.PI*2);c.fill();
+ /* Mi cuerpo estrecho al 72 % en el retrato clasico; cabeza,
+    pelo y armadura despues, a su ancho de siempre. */
+ c.save();c.translate(180,0);c.scale(.72,1);c.translate(-180,0);
  /* prenda inferior según estilo */
  const bs=ch.bottomStyle||0;
  if(bs===3){R(43,112,13,50,skinD);R(64,112,13,50,skinD);R(45,114,9,46,skin);R(66,114,9,46,skin);P([[40,104],[80,104],[86,128],[34,128]],pantsD);P([[42,106],[78,106],[83,126],[37,126]],pants);R(44,108,10,16,pantsL);R(52,112,2,12,pantsD);R(66,112,2,12,pantsD)}
@@ -842,7 +874,7 @@ function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.i
  R(45,82,10,9,shirtD);R(65,82,10,9,shirtD);R(46,83,8,2,shirtL);R(66,83,8,2,shirtL);
  R(50,92,2,12,shirtD);R(70,92,2,12,shirtD);
  if(bs===0&&ch.sex==='M'){R(41,106,38,6,PALETTE.brown700);R(57,107,6,4,PALETTE.staminaGold);R(59,108,2,2,PALETTE.brown300)}
- if(eqArmor){/* Chaleco antibalas verde oliva militar, como el icono de su ranura: correas de hombro con hebilla, panel MOLLE en el pecho y dos bolsillos grandes con tapa. Antes lo pintaba azul acero y no se parecia al icono. */
+ if(eqArmor&&!(typeof imgArmadura==='function'&&imgArmadura('arm'))){/* Chaleco antibalas verde oliva militar, como el icono de su ranura: correas de hombro con hebilla, panel MOLLE en el pecho y dos bolsillos grandes con tapa. Antes lo pintaba azul acero y no se parecia al icono. */
   P([[39,62],[81,62],[79,108],[41,108]],'#2e2f1a');P([[41,64],[79,64],[77,106],[43,106]],'#5c5d3a');
   R(41,64,13,42,'#76774a');R(68,64,9,42,'#434424');R(59,64,2,6,'#36371e');
   R(46,70,28,13,'#2e2f1a');R(47,71,26,11,'#6b6c42');R(47,71,26,2,'#8f905e');
@@ -854,6 +886,7 @@ function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.i
   R(59,84,2,4,'#36371e');R(41,104,36,3,'#36371e');
   R(34,62,12,13,'#434424');R(74,62,12,13,'#36371e');R(34,62,12,3,'#76774a');R(74,62,12,3,'#5c5d3a');
   R(37,67,6,6,'#2e2f1a');R(77,67,6,6,'#2e2f1a');R(38,68,4,4,'#8f905e');R(78,68,4,4,'#76774a')}
+ c.restore();
  /* cuello y cabeza */
  R(54,52,12,13,skinD);R(55,52,10,11,skin);
  R(42,36,4,10,skin);R(74,36,4,10,skinD);
@@ -864,11 +897,12 @@ function drawBigCharTo(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');c.i
  if(ch.glasses){R(48,36,10,1,PALETTE.ink);R(62,36,10,1,PALETTE.ink);R(48,36,1,7,PALETTE.ink);R(57,36,1,7,PALETTE.ink);R(62,36,1,7,PALETTE.ink);R(71,36,1,7,PALETTE.ink);R(58,38,4,1,PALETTE.ink)}
  /* pelo según estilo, con volumen y mechones */
  if(!eqArmor&&ch.shirtStyle===1){R(59,66,2,40,shirtO);P([[52,64],[60,72],[68,64],[64,64],[60,69],[56,64]],shirtD)}else if(!eqArmor&&ch.shirtStyle===2){P([[50,64],[70,64],[66,58],[54,58]],shirtD);R(52,94,16,9,shirtD);R(52,94,16,2,shirtO)}
+ if(typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar'){c.save();recortarPeloRetratoCascoMilitar(c,U,ch.hairStyle)}
  if(ch.hairStyle===4){P([[43,25],[45,13],[60,9],[75,13],[77,25],[72,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[60,12],[73,15],[75,23],[62,19],[50,21]],hair);R(74,20,6,26,hair);R(73,18,8,4,'#c02818');R(43,24,4,8,hair)}
  else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
  else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[77,40],[74,52],[77,64],[72,74],[67,64],[70,50],[69,28],[51,28],[50,50],[53,64],[48,74],[43,64],[46,52],[43,40]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,38],[72,50],[74,62],[71,70],[68,62],[69,48],[68,27],[52,27],[51,48],[52,62],[49,70],[46,62],[48,50],[46,38]],hair);R(46,17,10,3,hairL);R(47,30,2,10,hairL);R(48,42,2,10,hairL);R(47,54,2,8,hairD);R(71,30,2,10,hairD);R(70,42,2,10,hairD);R(71,54,2,8,hairL)}
  else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
- else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}retratoArmadura(R,P)}
+ else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}if(typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar')c.restore();retratoArmadura(R,P,c,U,ch.hair)}
 
 /* Muerto clasico: el cadaver de siempre con mi apariencia clasica. */
 function muertoClasico(sx,sy){drawCorpse(sx,sy)}

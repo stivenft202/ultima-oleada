@@ -433,19 +433,21 @@ function ratasTick(dt){
 function drawRataGrieta(cx,cy,x,y,alfa){
  /* Agujerito pequeño en la cara de la pared, de su mismo tamaño:
     arco oscuro con borde de piedra y grietitas. No bloquea a
-    nadie: es solo el hueco dibujado sobre la pared. */
+    nadie: es solo el hueco dibujado sobre la pared. Lo dejo un
+    20 % mas pequeno (factor .8 en todo el dibujo), en el mismo
+    punto de siempre: en la base de un sauce se veia gigante. */
  X.save();X.globalAlpha=alfa;
- const px=x-cx,py=y-cy;
+ const px=x-cx,py=y-cy,_e=.8;
  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();
- X.ellipse(px,py+5,8,2.6,0,0,6.3);X.fill();
+ X.ellipse(px,py+5*_e,8*_e,2.6*_e,0,0,6.3);X.fill();
  X.fillStyle='#100e0a';X.beginPath();
- X.ellipse(px,py,6.4,5.2,0,0,6.3);X.fill();
+ X.ellipse(px,py,6.4*_e,5.2*_e,0,0,6.3);X.fill();
  X.fillStyle='#050403';X.beginPath();
- X.ellipse(px,py+.8,4.6,3.8,0,0,6.3);X.fill();
- X.strokeStyle='rgba(200,190,170,.4)';X.lineWidth=1.1;
- X.beginPath();X.ellipse(px,py,6.4,5.2,0,Math.PI*1.02,Math.PI*1.98);X.stroke();
- X.strokeStyle='rgba(0,0,0,.55)';X.lineWidth=1;X.lineCap='round';
- for(const [x1,y1,x2,y2] of[[-6,-2,-10,-4],[6,-3,10,-5],[-5,3,-9,5],[5,3,9,5]]){
+ X.ellipse(px,py+.8*_e,4.6*_e,3.8*_e,0,0,6.3);X.fill();
+ X.strokeStyle='rgba(200,190,170,.4)';X.lineWidth=1.1*_e;
+ X.beginPath();X.ellipse(px,py,6.4*_e,5.2*_e,0,Math.PI*1.02,Math.PI*1.98);X.stroke();
+ X.strokeStyle='rgba(0,0,0,.55)';X.lineWidth=_e;X.lineCap='round';
+ for(const [x1,y1,x2,y2] of[[-6,-2,-10,-4],[6,-3,10,-5],[-5,3,-9,5],[5,3,9,5]].map(p=>p.map(v=>v*_e))){
   X.beginPath();X.moveTo(px+x1,py+y1);X.lineTo(px+x2,py+y2);X.stroke()}
  X.restore();
 }

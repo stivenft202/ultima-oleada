@@ -99,19 +99,21 @@ if(id==='flechas')return{n:'VIROTES DE BALLESTA',d:'Virotes para la ballesta'};i
 let _godBypass=false;
 function godHas(id){return typeof godMode!=='undefined'&&godMode&&typeof godInv!=='undefined'&&godInv.some(s=>s&&s.id===id)}
 /* Todo lo que pongo en mis ranuras de abajo desde el DIOS entra tambien
-   a mi inventario normal con la cantidad de la ranura, si no lo tenia
-   de antes; si ya lo tenia no se duplica. Asi el muro, el martillo y
-   demas herramientas funcionan igual vengan del DIOS o jugando, y al
-   arrastrarlos de la barra al normal nunca desaparecen. */
+   a mi inventario normal: si es apilable completo mi pila hasta 100
+   (si ya tenia 4 muros, entran 96 mas y mi ranura marca x100, no x4);
+   si ya tengo 100 o mas no agrego nada. Asi el muro y demas objetos
+   funcionan igual vengan del DIOS o jugando, y al arrastrarlos de la
+   barra al normal nunca desaparecen. */
 function respaldoDios(id,n){if(!godHas(id))return true;
  /* Cuento mi inventario normal de verdad, sin el infinito de DIOS:
     con el contador infinito parecia que ya lo tenia y mi casco o
     pechera equipados desde DIOS nunca entraban al normal. */
  let real=0;for(const s of inv)if(s&&s.id===id)real+=s.n;
- if(real>0)return true;
+ const meta=Math.max(1,n||1);
+ if(real>=meta)return true;
  const bypass=_godBypass;_godBypass=false;
- try{return invAdd(id,Math.max(1,n||1))}finally{_godBypass=bypass}}
-function godStackN(id){const s=typeof godInv!=='undefined'&&godInv.find(x=>x&&x.id===id);return hbStackable(id)?Math.max(1,s?s.n:1):1}
+ try{return invAdd(id,meta-real)}finally{_godBypass=bypass}}
+function godStackN(id){const s=typeof godInv!=='undefined'&&godInv.find(x=>x&&x.id===id);return hbStackable(id)?Math.max(100,s?s.n:100):1}
 function invCount(id){let n=0;for(const s of inv)if(s&&s.id===id)n+=s.n;if(_godBypass&&godHas(id))return Math.max(n,999);return n}
 function invHas(id){return invCount(id)>0}
 const INV_IDS=['pistol','esc','smg','rif','med','med2','coffee','lamp','boots','arm','log','tablon','piedra','menaCobre','menaHierro','martilloPiedra','martillo','hachaPiedra','cuchilloPiedra','picoCobre','picoHierro','puerta','muro','manzana','pera','naranja','limon','mango','cereza','coco','platano','frutaLunar','arena','cemento','bloqueMarmol','bloqueArcilla','bloqueTierra','baldosaMadera','baldosaCemento','baldosaMarmol','baldosaCeramica','yesca','resina','antorcha','carbon','menaPlata','menaAcero','menaOro','cristalCuarzo','obsidiana','diamante','picoPiedra','picoPlata','picoAcero','picoOro','picoCristal','fibra','tela','cama','balasPistola','cartuchosEscopeta','balasSubfusil','balasRifle','trapo','trapo_sucio','ceramica','mesaTrabajo','ladrillo','muroPiedra','muroLadrillo','muroHierro','puertaPiedra','puertaLadrillo','puertaHierro','granada','key','dinamita','mechero','llaveBunker','llaveCabana','tarjetaAcceso','machete','bate','hachaCombate','katana','cuchilloCaza','revolver','fusilCaza','ametralladora','bengalas','recortada','lanzallamas','lanzacohetes','ballesta','balasRevolver','balasCaza','balasLMG','bengala','cartuchosRecortada','combustible','cohete','flechas','fogata','paloMadera','barraHierro','barraAcero','hachaHierro','hachaAcero','hornoPiedra','banderaBase','caja','cofre','barraCobre','barraPlata','barraOro','barraCristal','barraObsidiana','antiRads','antidoto','telarana','venenoArana','carneSerpiente','pielSerpiente','carneRata','colaRata','carneEscorpion','aguijon','pluma','barrilRecolector','botellaVacia','botellaAgua','armario','yunque',...ARMADURA_IDS,...COCINA_IDS];
@@ -209,7 +211,7 @@ function hbSelect(i,fromClick){if(i<0||i>=HB_N)return;if(typeof P!=='undefined'&
  if(fromClick&&id&&typeof DOOR_ITEM_MAT!=='undefined'&&DOOR_ITEM_MAT[id]){if(typeof constructMode!=='undefined'&&!constructMode&&typeof enterConstructMode==='function')enterConstructMode();doorItem=id;doorMode=true;doorLatch=true;buildMode=false;if(typeof grenadeAim!=='undefined')grenadeAim=false}else if(typeof doorMode!=='undefined')doorMode=false;
  renderHotbar()}
 function hbSlotOfWeapon(wi){return hotbar.findIndex(s=>s&&s.id===HBW[wi])}
-try{$('hotbar').addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();if((typeof mesaMode!=='undefined'&&mesaMode)||(typeof moveObj!=='undefined'&&moveObj&&moveObj.kind==='mesa')){mesaRot=1-mesaRot;return}hbSelect((sel+(e.deltaY>0?1:-1)+HB_N)%HB_N)},{passive:false})}catch(e){} /* con mi mesa pegada al cursor la ruedita la gira tambien sobre la barra, sin cambiar de ranura */
+try{$('hotbar').addEventListener('wheel',e=>{if(st!=='play')return;e.preventDefault();const d=e.deltaY>0?1:-1;/* Con cualquier objeto rotable pegado a mi cursor, mi ruedita lo gira tambien sobre la barra, sin cambiar de ranura: muro, mesa, cama, puerta y baldosa. */if((typeof mesaMode!=='undefined'&&mesaMode)||(typeof moveObj!=='undefined'&&moveObj&&moveObj.kind==='mesa')){mesaRot=1-mesaRot;return}if((typeof bedMode!=='undefined'&&bedMode)||(typeof moveObj!=='undefined'&&moveObj&&moveObj.kind==='bed')){bedRot=1-bedRot;return}if(typeof doorMode!=='undefined'&&doorMode){doorRot=(doorRot+d+3)%3;if(typeof doorRotManual!=='undefined'){doorRotManual=true;const[_gtx,_gty]=buildTileAtMouse();doorGhostTile=_gtx+','+_gty}return}if(typeof buildMode!=='undefined'&&buildMode&&typeof cycleBuildRot==='function'){cycleBuildRot(d);return}if(typeof floorMode!=='undefined'&&floorMode){floorRot=(floorRot+(d>0?1:4))%5;return}hbSelect((sel+d+HB_N)%HB_N)},{passive:false})}catch(e){}
 function useItem(id){
  if(isWeaponId(id)||isToolId(id)||isMeleeId(id)){if(equipHandAuto(id))toast(hbItem(id).n+' equipada');return}
  if(id==='med'||id==='med2'){
@@ -290,13 +292,24 @@ $('hotbar').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.
 $('hotbar').addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.slot'):null;if(to!==s)$('hbTip').hidden=true});
 /* ---------- PANEL DE INVENTARIO ---------- */
 let invOpen=false,invPrevSt='play',invHover=-1,invSel=-1,invCtxIdx=-1;
+/* Mi ventana de personaje no redibuja otro retrato: pega el diseno
+   entero de mi creador, capa por capa, con la misma escala relativa,
+   frente e idle. Asi cualquier ropa o equipo futuro que entre en esas
+   capas se refleja igual aqui, sin mantener un segundo dibujo. */
+function dibujarPersonajeVentana(cv,ch){if(!cv||!ch)return;const c=cv.getContext('2d');if(!c)return;
+ c.imageSmoothingEnabled=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+ const k=cv.width/320;c.fillStyle='rgba(74,47,20,.28)';c.beginPath();
+ c.ellipse(160*k,458*k*(cv.height/480),80*k,14*k*(cv.height/480),0,0,Math.PI*2);c.fill();
+ PersonajePortero.dibujar(c,160*k,455*(cv.height/480),15*k,{ph:0,dir:2},
+  {...ch,gun:0,prev:1,hit:false,pl:1,idle:1,run:0,t:0,dir8:4,lean:0,squash:1,
+   armor:((typeof eqArmor!=='undefined'&&eqArmor)||(typeof eqPechera!=='undefined'&&eqPechera))?1:0})}
 function drawTabIcon(cv,tab){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,64,64);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  /* Iconos laterales elegidos de la hoja de alternativas: mochila verde
     militar, martillo y llave cruzados, estrella dorada y barras
     ascendentes, incrustados en iconos_tabs.js. La carita de personaje
-    la recorto en vivo de mi retrato grande, tal como cree el personaje
+    la recorto en vivo del mismo dibujo por capas de mi creador
     (sexo, piel, pelo, ojos, barba, gafas y ropa), no un fijo generico. */
- if(tab==='personaje'&&typeof myChar!=='undefined'&&myChar){const tmp=document.createElement('canvas');tmp.width=360;tmp.height=540;PersonajePortero.retrato(tmp,myChar);c.imageSmoothingEnabled=true;c.drawImage(tmp,92,0,176,176,1,1,62,62);return}
+ if(tab==='personaje'&&typeof myChar!=='undefined'&&myChar){const tmp=document.createElement('canvas');tmp.width=360;tmp.height=540;dibujarPersonajeVentana(tmp,myChar);c.imageSmoothingEnabled=true;c.drawImage(tmp,92,18,176,176,1,1,62,62);return}
  const tabImg=(typeof TAB_ICON_IMG!=='undefined')?TAB_ICON_IMG[{inventario:'mochila',crafting:'fabricacion',coleccionables:'estrella',estadisticas:'estadisticas'}[tab]]:null;
  if(tabImg&&tabImg.complete&&tabImg.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(tabImg,3,3,58,58);return}
  if(tab==='personaje'){R(22,7,20,19,PALETTE.skin);R(22,7,20,6,PALETTE.brown700);R(22,7,6,19,PALETTE.skin);R(27,16,3,3,PALETTE.brown900);R(35,16,3,3,PALETTE.brown900);R(29,22,6,2,PALETTE.brown300);R(14,28,36,22,PALETTE.steelDark);R(14,28,11,22,PALETTE.steel);R(40,28,10,22,PALETTE.steelDark);R(14,48,36,4,PALETTE.brown700);R(17,52,12,9,PALETTE.steelDark);R(35,52,12,9,PALETTE.steelDark);R(8,29,6,16,PALETTE.skin);R(50,29,6,16,PALETTE.skin)}
@@ -596,7 +609,7 @@ function craftFreeSlots(r,q){const sim=inv.map(s=>s?{id:s.id,n:s.n}:null);for(co
 function canCraft(r,q){q=q||1;if(r.tool&&!(r.tool==='martilloCualquiera'?(invHas('martilloPiedra')||invHas('martillo')):invHas(r.tool)))return false;if(isUniqueId(r.out)&&invHas(r.out))return false;if(!Object.keys(r.req).every(k=>invCount(k)>=r.req[k]*q))return false;const sim=craftFreeSlots(r,q);const need=(hbStackable(r.out)&&sim.some(s=>s&&s.id===r.out))?0:(hbStackable(r.out)?1:r.n*q);return sim.filter(s=>!s).length>=need}
 function maxCraft(r){if(r.tool&&!(r.tool==='martilloCualquiera'?(invHas('martilloPiedra')||invHas('martillo')):invHas(r.tool)))return 0;if(isUniqueId(r.out))return canCraft(r,1)?1:0;let m=99;for(const k in r.req)m=Math.min(m,Math.floor(invCount(k)/r.req[k]));m=Math.max(0,m);while(m>0&&!canCraft(r,m))m--;return m}
 function doCraft(i){const r=RECIPES[i];if(r&&r.pre){if(!invCanAdd(r.out)){sErr();toast('Inventario lleno');return}invAdd(r.out,r.n);sPickup();toast(hbItem(r.out).n+' prefabricada');const tb2=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb2)tb2.click();return}const q=Math.max(1,Math.min(craftQty[i]||1,maxCraft(r)||1));if(!r||!canCraft(r,q)){sErr();if(r&&Object.keys(r.req).every(k=>invCount(k)>=r.req[k]))toast('Inventario lleno');return}for(const k in r.req)invRemove(k,r.req[k]*q);if(hbStackable(r.out))invAdd(r.out,r.n*q);else for(let _c=0;_c<r.n*q;_c++)invAdd(r.out,1);craftQty[i]=1; /* la cantidad vuelve a 1 tras fabricar (2026-12-14): antes quedaba fija aunque se cerrara y reabriera la ventana */sPickup();toast(hbItem(r.out).n+' fabricado');const tb=document.querySelector('#invTabs .inv-tab[data-tab="inventario"]');if(tb){tb.classList.add('glow');setTimeout(()=>tb.classList.remove('glow'),500)}renderCrafting();renderInventory();if(typeof renderWorkbench==='function')renderWorkbench();if(typeof renderYunque==='function')renderYunque()}
-function showCraftTip(r,rowEl){const tip=$('craftTip');if(!tip)return;const keys=Object.keys(r.req).concat(r.tool?[r.tool]:[]);const n=Math.min(4,keys.length);let h='<div class="craft-tip-title">ITEMS REQUERIDOS</div><div class="craft-tip-grid ct'+n+'">';keys.slice(0,4).forEach(k=>{const need=r.req[k]||1;const ok=k==='martilloCualquiera'?(invHas('martilloPiedra')||invHas('martillo')):invCount(k)>=need;h+='<div class="craft-tip-item'+(ok?'':' lack')+'"><span class="craft-ico"><canvas width="64" height="40" data-icon="'+k+'"></canvas></span><span class="craft-tip-name">'+hbItem(k).n+'</span><span class="craft-tip-qty">'+(r.req[k]!==undefined?'x'+r.req[k]:'requerido')+'</span></div>'});h+='</div>';tip.innerHTML=h;tip.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));const host=rowEl.closest('.wb-panel')||$('inventory');if(tip.parentElement!==host)host.appendChild(tip);const ir=host.getBoundingClientRect(),rr=rowEl.getBoundingClientRect();const btn=rowEl.querySelector('.craft-btn')||rowEl.querySelector('.craft-hint');const br=btn?btn.getBoundingClientRect():rr;tip.hidden=false;let lx=br.right-ir.left+10;if(ir.left+lx+tip.offsetWidth>window.innerWidth-8)lx=rr.left-ir.left-tip.offsetWidth-10;tip.style.left=Math.max(4,Math.min(lx,window.innerWidth-ir.left-tip.offsetWidth-8))+'px';tip.style.top=Math.max(4,Math.min(rr.top-ir.top+rr.height/2-tip.offsetHeight/2,Math.max(4,ir.height-tip.offsetHeight-4)))+'px'}
+function showCraftTip(r,rowEl){const tip=$('craftTip');if(!tip)return;const keys=Object.keys(r.req).concat(r.tool?[r.tool]:[]);const n=Math.min(4,keys.length);tip.className='ct'+n;let h='<div class="craft-tip-title">ITEMS REQUERIDOS</div><div class="craft-tip-grid ct'+n+'">';keys.slice(0,4).forEach(k=>{const need=r.req[k]||1;const ok=k==='martilloCualquiera'?(invHas('martilloPiedra')||invHas('martillo')):invCount(k)>=need;h+='<div class="craft-tip-item'+(ok?'':' lack')+'"><span class="craft-ico"><canvas width="64" height="40" data-icon="'+k+'"></canvas></span><span class="craft-tip-name">'+hbItem(k).n+'</span><span class="craft-tip-qty">'+(r.req[k]!==undefined?'x'+r.req[k]:'requerido')+'</span></div>'});h+='</div>';tip.innerHTML=h;tip.querySelectorAll('canvas[data-icon]').forEach(cv=>drawShopIcon(cv,cv.dataset.icon));const host=rowEl.closest('.wb-panel')||$('inventory');if(tip.parentElement!==host)host.appendChild(tip);const ir=host.getBoundingClientRect(),rr=rowEl.getBoundingClientRect();const btn=rowEl.querySelector('.craft-btn')||rowEl.querySelector('.craft-hint');const br=btn?btn.getBoundingClientRect():rr;tip.hidden=false;let lx=br.right-ir.left+10;if(ir.left+lx+tip.offsetWidth>window.innerWidth-8)lx=rr.left-ir.left-tip.offsetWidth-10;tip.style.left=Math.max(4,Math.min(lx,window.innerWidth-ir.left-tip.offsetWidth-8))+'px';tip.style.top=Math.max(4,Math.min(rr.top-ir.top+rr.height/2-tip.offsetHeight/2,Math.max(4,ir.height-tip.offsetHeight-4)))+'px'}
 function hideCraftTip(){const tip=$('craftTip');if(tip)tip.hidden=true}
 /* Lista de recetas compartida: sin estación = fabricación normal del
    inventario; station 'mesa' = solo en la ventana de la mesa de trabajo. */
@@ -611,7 +624,7 @@ function drawHandIcon(cv,side){const c=cv.getContext('2d');c.imageSmoothingEnabl
  R(24,6,4,12,out);R(25,7,2,10,skin);R(29,4,4,14,out);R(30,5,2,12,skin);R(34,5,4,13,out);R(35,6,2,11,skin);R(38,8,3,10,out);R(39,9,1,8,skin);
  if(side===0){R(18,20,6,10,out);R(19,21,4,8,skin)}else{R(40,20,6,10,out);R(41,21,4,8,skin)}
  R(27,26,10,2,skinD)}
-function renderChar(){$('charName').textContent=(myChar.name||'').toUpperCase();PersonajePortero.retrato($('charCv'),myChar);
+function renderChar(){$('charName').textContent=(myChar.name||'').toUpperCase();dibujarPersonajeVentana($('charCv'),myChar);
  $('charTabEquipo').classList.toggle('active',charSub==='equipo');$('charTabStats').classList.toggle('active',charSub==='stats');
  $('charEquip').hidden=charSub!=='equipo';$('charStats').hidden=charSub!=='stats';
  const slots=[{k:'casco',label:'CASCO',id:eqCasco,own:!!eqCasco},{k:'chaleco',label:'CHALECO',id:eqPechera||(eqArmor?'arm':null),own:invHas('arm')||!!eqPechera},{k:'piernas',label:'PIERNAS',id:null},{k:'calzado',label:'CALZADO',id:eqBoots?'boots':null,own:invHas('boots')},{k:'hand0',label:'MANO IZQ',id:hotbar[0]&&hotbar[0].id,hand:0},{k:'hand1',label:'MANO DER',id:hotbar[1]&&hotbar[1].id,hand:1},{k:'amuleto',label:'AMULETO',id:null,wide:true}];
@@ -752,7 +765,7 @@ addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhost
   else if(_slot<2){equipToHand(dragId,_slot)}
   else if(!respaldoDios(dragId,godStackN(dragId))){sErr();toast('Inventario lleno')}else{hotbar[_slot]={id:dragId,n:Math.max(1,invCount(dragId))};sel=_slot;syncInv()}
   dragId=null}
- else if(invEl&&dragFromType==='godinv'&&dragMoved){/* Arrastrar del DIOS al inventario normal si entra de verdad: antes se soltaba el arrastre y no llegaba nada. */if(invAdd(dragId,1))toast(hbItem(dragId).n+' al inventario');else{sErr();toast('Inventario lleno')}dragId=null}
+ else if(invEl&&dragFromType==='godinv'&&dragMoved){/* Arrastrar del DIOS al inventario normal: mi objeto apilable entra completando mi pila hasta 100, igual que al soltarlo en mis ranuras de abajo; el no apilable entra de a uno. */const _ok=hbStackable(dragId)?respaldoDios(dragId,godStackN(dragId)):invAdd(dragId,1);if(_ok){syncInv();toast(hbItem(dragId).n+' al inventario x'+invCount(dragId))}else{sErr();toast('Inventario lleno')}dragId=null}
  else if(dragFromType==='godinv'&&!dragMoved){godInvClickSlot(dragFromIdx);dragId=null}
  else if(dragFromType==='godinv'&&dragMoved){dragId=null}
  else if(slotEl&&dragFromType==='hb'&&+slotEl.dataset.slot===dragFromIdx&&!dragMoved){hbClickUse(dragFromIdx);dragId=null} /* clic sin arrastre en la misma ranura: usar (linterna on/off) */
@@ -768,7 +781,7 @@ addEventListener('mouseup',e=>{if(!dragId||dragFromType==='carry')return;hbGhost
  else if(!dragMoved){if(dragFromType==='inv'){invClickSlot(dragFromIdx)}else if(dragFromType==='hb')hbClickUse(dragFromIdx);dragId=null}
  else dragId=null;
  dragFromType=dragId?dragFromType:null;if(!dragId)dragFromIdx=-1;md=0});
-addEventListener('mousedown',e=>{if(typeof dismantleTarget!=='undefined'&&dismantleTarget&&e.target&&e.target.id!=='dismantleBtn'&&e.target.id!=='paintBtn'&&e.target.id!=='repairWallBtn'&&e.target.id!=='moveBtn'&&!(e.target.closest&&e.target.closest('#moveBtn'))&&!(e.target.closest&&e.target.closest('#dismantleBtn'))&&!(e.target.closest&&e.target.closest('#paintBtn'))&&!(e.target.closest&&e.target.closest('#repairWallBtn')))hideDismantle()});
+addEventListener('mousedown',e=>{if(typeof dismantleTarget!=='undefined'&&dismantleTarget&&e.target&&e.target.id!=='dismantleBtn'&&e.target.id!=='paintBtn'&&e.target.id!=='repairWallBtn'&&e.target.id!=='moveBtn'&&e.target.id!=='bedDesignBtn'&&!(e.target.closest&&e.target.closest('#moveBtn'))&&!(e.target.closest&&e.target.closest('#bedDesignBtn'))&&!(e.target.closest&&e.target.closest('#dismantleBtn'))&&!(e.target.closest&&e.target.closest('#paintBtn'))&&!(e.target.closest&&e.target.closest('#repairWallBtn')))hideDismantle()});
 addEventListener('contextmenu',e=>{if(typeof wallRepairProc!=='undefined'&&wallRepairProc){cancelWallRepair();return}if(typeof hideRepairSign==='function')hideRepairSign();
  if(typeof moveObj!=='undefined'&&moveObj){cancelMove()}else if(st==='play'&&gameMode==='supervivencia'&&typeof buildTileAtMouse==='function'){const[tx,ty]=buildTileAtMouse();const t=M[ty]&&M[ty][tx];const cheb=Math.max(Math.abs(tx-Math.floor(P.x/T)),Math.abs(ty-Math.floor(P.y/T)));const near=cheb<=1,near2=cheb<=2;const ft=typeof floorAt==='function'?floorAt(tx,ty):0;let onFloor=false;if(ft){const vr=FLOOR_RECTS[floorVar[tx+','+ty]||0]||FLOOR_RECTS[0];const px=mx+camX-tx*T,py=my+camY-ty*T;onFloor=px>=vr[0]&&px<vr[0]+vr[2]&&py>=vr[1]&&py<vr[1]+vr[3]}/* Muro/puerta clicado: la parte alta del sprite cae en el tile de
    arriba, así que si ahí no hay muro se mira el tile de abajo.
@@ -784,8 +797,9 @@ addEventListener('contextmenu',e=>{if(typeof wallRepairProc!=='undefined'&&wallR
  else if(near2&&typeof cocinaAt==='function'&&cocinaAt(tx,ty)>=0){showDismantle(tx,ty,'cocina');hidePaintBtn()}
  else if(near2&&typeof armarioAt==='function'&&armarioAt(tx,ty)>=0&&(invHas('martilloPiedra')||invHas('martillo'))){showDismantle(tx,ty,'armario');hidePaintBtn()}
  else if(near2&&typeof barrilAt==='function'&&barrilAt(tx,ty)>=0){showDismantle(tx,ty,'barril');hidePaintBtn()}
- else if(near2&&typeof bedAt==='function'&&bedAt(tx,ty)>=0&&(invHas('martilloPiedra')||invHas('martillo'))){showDismantle(tx,ty,'bed');hidePaintBtn()}
- else if(_isWall&&_wcheb<=2&&typeof hammerEquipped==='function'&&hammerEquipped()){showDismantle(_wx,_wy,'wall');hidePaintBtn()}
+ else if(near2&&typeof bedAt==='function'&&bedAt(tx,ty)>=0){showDismantle(tx,ty,'bed');hidePaintBtn()}
+ else if(_isWall&&_wcheb<=2){dismantleMouseOpts=true;showDismantle(_wx,_wy,'wall');showPaintBtn(_wx,_wy,'wall')} /* mi clic derecho en muro/puerta cercano muestra desmontar y pintar aunque no lleve el martillo equipado, igual que con el mando; reparar y la barrita van justo debajo */
+ else if(near&&ft&&onFloor){dismantleMouseOpts=true;showDismantle(tx,ty,'floor');showPaintBtn(tx,ty,'floor',ft)}
  else{hideDismantle();hidePaintBtn()}
  /* Reparar muro deteriorado: icono junto a desmontar (2026-12-13) */
  if(_isWall&&_wcheb<=2&&typeof showRepairWallBtn==='function')showRepairWallBtn(_wx,_wy);

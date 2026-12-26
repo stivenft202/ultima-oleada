@@ -7,8 +7,10 @@
    nunca pegadas a mi base. Algunas verdes se camuflan en un
    arbol de su color y saltan encima si paso muy cerca o si
    interactuo con ese arbol. */
+/* Tamano visual al 60 %: segLen y ancho ya van reducidos; r de
+   colision, dano, velocidad y botin quedan como estaban. */
 const SERP_TIPOS={
- verde:{n:'Serpiente verde esmeralda',bioma:3,r:8,seg:16,segLen:5,ancho:5,
+ verde:{n:'Serpiente verde esmeralda',bioma:3,r:8,seg:16,segLen:3,ancho:3,
   hp:{FACIL:60,NORMAL:85,DIFICIL:120},
   dmg:{FACIL:8,NORMAL:11,DIFICIL:15},
   veneno:{FACIL:3,NORMAL:5,DIFICIL:8},
@@ -16,14 +18,14 @@ const SERP_TIPOS={
   velCamina:42,velCorre:104,aggro:128,leash:380,
   base:'#0e9e62',claro:'#3fd68a',osc:'#06603a',borde:'#043d24',
   marca:'#e8e13a',ojo:'#d8ff5e'},
- coral:{n:'Serpiente coral',bioma:3,r:7,seg:15,segLen:4.6,ancho:4.1,
+ coral:{n:'Serpiente coral',bioma:3,r:7,seg:15,segLen:2.76,ancho:2.46,
   hp:{FACIL:45,NORMAL:65,DIFICIL:90},
   dmg:{FACIL:6,NORMAL:9,DIFICIL:12},
   veneno:{FACIL:8,NORMAL:12,DIFICIL:18},
   velCamina:54,velCorre:116,aggro:112,leash:330,
   base:'#1c1c22',claro:'#3a3a46',osc:'#0c0c10',borde:'#050508',
   marca:'#d8342a',ojo:'#ff5a3a'},
- boa:{n:'Boa dorada',bioma:5,r:11,seg:18,segLen:6,ancho:6.8,
+ boa:{n:'Boa dorada',bioma:5,r:11,seg:18,segLen:3.6,ancho:4.08,
   hp:{FACIL:170,NORMAL:240,DIFICIL:340},
   dmg:{FACIL:10,NORMAL:14,DIFICIL:20},
   aprieta:{FACIL:3,NORMAL:4,DIFICIL:6},
@@ -469,7 +471,7 @@ function serpientesTick(dt){
 }
 function serpRegistrarHist(s){
  const h=s.hist,ult=h[0];
- if(!ult||Math.hypot(s.x-ult[0],s.y-ult[1])>3){
+ if(!ult||Math.hypot(s.x-ult[0],s.y-ult[1])>1.8){
   h.unshift([s.x,s.y]);
   if(h.length>340)h.length=340;
  }
@@ -496,7 +498,7 @@ function serpCuerpo(s,cabeza,hist){
   return pts;
  }
  if(enroscada){
-  const radioBase=s.tipo==='boa'?15:11;
+  const radioBase=s.tipo==='boa'?9:6.6;
   for(let i=0;i<c.seg;i++){
    const k=i/(c.seg-1);
    const an=s.dir+2.4+k*7.6+Math.sin(s.fase*.7)*.08;
@@ -526,7 +528,7 @@ function serpCuerpo(s,cabeza,hist){
   }
   if(!p)p=[hx-Math.cos(s.dir)*meta,hy-Math.sin(s.dir)*meta];
   /* Ondulacion en S: cada segmento se aparta de lado al avanzar. */
-  const amp=s.vel>8?2.4:.8;
+  const amp=s.vel>8?1.44:.48;
   const lado=Math.sin(s.fase-i*.72)*amp*(i/c.seg);
   const an=Math.atan2(pts[i-1][1]-p[1],pts[i-1][0]-p[0])+Math.PI/2;
   let q=[p[0]+Math.cos(an)*lado,p[1]+Math.sin(an)*lado*.7];
@@ -570,17 +572,17 @@ function serpSegmento(s,c,i,px,py,rad){
    grad.addColorStop(1,s.tipo==='coral'?col:c.osc);
    X.fillStyle=grad;X.beginPath();
    X.ellipse(px,py,rad,rad*.8,0,0,6.3);X.fill();
-   X.strokeStyle=c.borde;X.lineWidth=1.1;X.stroke();
+   X.strokeStyle=c.borde;X.lineWidth=0.66;X.stroke();
    /* Escamas: arquitos oscuros sobre cada segmento. */
    X.strokeStyle=s.tipo==='coral'?'rgba(0,0,0,.35)':'rgba(0,0,0,.28)';
-   X.lineWidth=1;
+   X.lineWidth=0.6;
    for(const [ex,ey] of[[-.4,-.2],[.15,-.35],[.45,.1],[-.1,.3]]){
     X.beginPath();
     X.arc(px+ex*rad,py+ey*rad,rad*.34,Math.PI*.15,Math.PI*.85);X.stroke();
    }
    /* Marca de la especie. */
    if(s.tipo==='verde'&&i%3===0){
-    X.strokeStyle=c.marca;X.lineWidth=2;
+    X.strokeStyle=c.marca;X.lineWidth=1.2;
     X.beginPath();
     X.moveTo(px-rad*.75,py+rad*.35);
     X.quadraticCurveTo(px,py-rad*.55,px+rad*.75,py+rad*.35);X.stroke();
@@ -590,7 +592,7 @@ function serpSegmento(s,c,i,px,py,rad){
     X.moveTo(px,py-rad*.72);X.lineTo(px+rad*.62,py);
     X.lineTo(px,py+rad*.72);X.lineTo(px-rad*.62,py);
     X.closePath();X.fill();
-    X.strokeStyle=c.claro;X.lineWidth=1.1;X.stroke();
+    X.strokeStyle=c.claro;X.lineWidth=0.66;X.stroke();
     X.fillStyle='rgba(226,193,132,.8)';X.beginPath();
     X.moveTo(px,py-rad*.34);X.lineTo(px+rad*.3,py);
     X.lineTo(px,py+rad*.34);X.lineTo(px-rad*.3,py);
@@ -636,7 +638,7 @@ function drawSerpientes(cx,cy,dl,solo){
   X.restore();
   X.save();X.globalAlpha=alfa;
   if(s.flash>0){X.shadowColor='#fff';X.shadowBlur=9}
-  const sube=saltoK*16+(enArbol?26:0);
+  const sube=saltoK*9.6+(enArbol?26:0);
   /* Cuerpo de la cola a la cabeza, con contorno y volumen. Al
      enroscarme, la mitad de atras va detras del personaje y la
      de adelante se dibuja despues, encima de mis piernas: asi
@@ -665,13 +667,13 @@ function drawSerpientes(cx,cy,dl,solo){
   gradH.addColorStop(1,c.osc);
   X.fillStyle=gradH;X.beginPath();
   X.ellipse(0,0,hr*1.28,hr*.92,0,0,6.3);X.fill();
-  X.strokeStyle=c.borde;X.lineWidth=1.4;X.stroke();
+  X.strokeStyle=c.borde;X.lineWidth=0.84;X.stroke();
   /* Placas de la cabeza. */
-  X.strokeStyle='rgba(0,0,0,.32)';X.lineWidth=1.1;
+  X.strokeStyle='rgba(0,0,0,.32)';X.lineWidth=0.66;
   X.beginPath();X.moveTo(-hr*.7,0);X.quadraticCurveTo(0,-hr*.5,hr*.9,0);X.stroke();
   X.beginPath();X.moveTo(-hr*.2,-hr*.8);X.quadraticCurveTo(hr*.3,0,-hr*.2,hr*.8);X.stroke();
   if(s.tipo==='verde'){
-   X.strokeStyle=c.marca;X.lineWidth=1.8;
+   X.strokeStyle=c.marca;X.lineWidth=1.08;
    X.beginPath();X.moveTo(-hr*.85,-hr*.4);
    X.quadraticCurveTo(-hr*.1,-hr*.95,hr*.55,-hr*.42);X.stroke();
   }
@@ -681,7 +683,7 @@ function drawSerpientes(cx,cy,dl,solo){
   }
   /* Mandibula y colmillos al atacar. */
   const abre=(s.estado==='ataca'||s.estado==='preparaSalto')?1:.25;
-  X.strokeStyle=c.borde;X.lineWidth=1.6;
+  X.strokeStyle=c.borde;X.lineWidth=0.96;
   X.beginPath();X.moveTo(hr*.35,-hr*.55*abre);
   X.quadraticCurveTo(hr*1.3,0,hr*.35,hr*.55*abre);X.stroke();
   if(abre>.5){
@@ -694,7 +696,7 @@ function drawSerpientes(cx,cy,dl,solo){
   }
   /* Lengua bifida que sale y entra. */
   if(!muerta&&Math.sin(t*3.1+s.fase*2)>.45){
-   X.strokeStyle='#d8344a';X.lineWidth=1.7;X.lineCap='round';
+   X.strokeStyle='#d8344a';X.lineWidth=1.02;X.lineCap='round';
    X.beginPath();X.moveTo(hr*1.22,0);X.lineTo(hr*1.85,0);X.stroke();
    X.beginPath();X.moveTo(hr*1.85,0);X.lineTo(hr*2.15,-hr*.24);X.stroke();
    X.beginPath();X.moveTo(hr*1.85,0);X.lineTo(hr*2.15,hr*.24);X.stroke();
@@ -714,11 +716,11 @@ function drawSerpientes(cx,cy,dl,solo){
   X.restore();
   /* Hierba encima cuando esta escondida en calma. */
   if(!s.aggro&&!muerta&&(s.estado==='enroscada'||s.estado==='idle')&&!enArbol){
-   X.strokeStyle='rgba(46,110,52,.85)';X.lineWidth=1.6;X.lineCap='round';
+   X.strokeStyle='rgba(46,110,52,.85)';X.lineWidth=0.96;X.lineCap='round';
    for(let i=0;i<14;i++){
-    const gx=x-18+((i*37)%36),gy=y+6-((i*23)%14);
+    const gx=x-10.8+((i*37)%22),gy=y+3.6-((i*23)%8);
     X.beginPath();X.moveTo(gx,gy);
-    X.quadraticCurveTo(gx+2,gy-9,gx+((i%3)-1)*5,gy-15-(i%4)*2);X.stroke();
+    X.quadraticCurveTo(gx+1.2,gy-5.4,gx+((i%3)-1)*3,gy-9-(i%4)*1.2);X.stroke();
    }
   }
   X.restore();
@@ -753,14 +755,14 @@ function drawBoaFrente(cx,cy,dl,s){
  gradH.addColorStop(1,c.osc);
  X.fillStyle=gradH;X.beginPath();
  X.ellipse(0,0,hr*1.28,hr*.92,0,0,6.3);X.fill();
- X.strokeStyle=c.borde;X.lineWidth=1.4;X.stroke();
- X.strokeStyle='rgba(0,0,0,.32)';X.lineWidth=1.1;
+ X.strokeStyle=c.borde;X.lineWidth=0.84;X.stroke();
+ X.strokeStyle='rgba(0,0,0,.32)';X.lineWidth=0.66;
  X.beginPath();X.moveTo(-hr*.7,0);X.quadraticCurveTo(0,-hr*.5,hr*.9,0);X.stroke();
- X.strokeStyle=c.borde;X.lineWidth=1.6;
+ X.strokeStyle=c.borde;X.lineWidth=0.96;
  X.beginPath();X.moveTo(hr*.35,-hr*.14);
  X.quadraticCurveTo(hr*1.3,0,hr*.35,hr*.14);X.stroke();
  if(Math.sin(Date.now()/1000*3.1+s.fase*2)>.45){
-  X.strokeStyle='#d8344a';X.lineWidth=1.7;X.lineCap='round';
+  X.strokeStyle='#d8344a';X.lineWidth=1.02;X.lineCap='round';
   X.beginPath();X.moveTo(hr*1.22,0);X.lineTo(hr*1.85,0);X.stroke();
   X.beginPath();X.moveTo(hr*1.85,0);X.lineTo(hr*2.15,-hr*.24);X.stroke();
   X.beginPath();X.moveTo(hr*1.85,0);X.lineTo(hr*2.15,hr*.24);X.stroke();

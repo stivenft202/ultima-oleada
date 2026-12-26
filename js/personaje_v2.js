@@ -9,6 +9,11 @@
 (function(){
 'use strict';
 const KS_V2=0.75,OUT_V2='#241708';
+/* Mi cuerpo estrecho aprobado: torso, brazos y piernas al 72 %
+   horizontal y mi cabeza igual, para que las armaduras (que
+   conservan su ancho) me encajen. Solo de frente/espaldas: mi
+   perfil ya es estrecho de por si. Los zombis no se estrechan. */
+let _estV2=1;
 const FIJO_V2={sex:'M',skin:'#f0c8a0',hairStyle:0,hair:'#141414',eyes:'#3a2a1c',shirtStyle:0,shirt:'#5a6b4a',pants:'#2f3e56',bottomStyle:0,shoes:'#4a2f16',beard:false,glasses:false};
 function tonoV2(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
  if(f>0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}else{r*=1+f;g*=1+f;b*=1+f}
@@ -26,6 +31,7 @@ function formaV2(c,pts,col,stroke){c.beginPath();pts();c.fillStyle=col;c.fill();
 function brazoV2(c,cx,gy,s,TX,x1,y1,x2,y2,w,col,colL){
  const [ax,ay]=PV2(cx,gy,s,TX,x1,y1),[bx,by]=PV2(cx,gy,s,TX,x2,y2);
  const k=s*KS_V2,len=Math.hypot(bx-ax,by-ay)/k;
+ w*=(y1>-27.2||y2>-27.2)?_estV2:1; /* mi brazo se estrecha con mi cuerpo; las cejas no */
  c.save();c.translate(ax,ay);c.rotate(Math.atan2(by-ay,bx-ax));c.scale(k,k);
  c.fillStyle=OUT_V2;c.fillRect(-.35,-w/2-.35,len+.7,w+.7);
  c.fillStyle=col;c.fillRect(0,-w/2,len,w);
@@ -64,6 +70,7 @@ function hombroV2(c,cx,gy,s,TX,sg,ox,oy,col,colL,colD,sq,lean,perfil){
    evita que se lea una pulsera entre el antebrazo y la mano */
 function palmaV2(c,rx,ry,skin,atras){
  formaV2(c,()=>c.ellipse(0,0,rx,ry,0,0,Math.PI*2),skin,false);
+ if(atras==='sinLineas')return; /* mano abierta: sin linea negra en la muneca ni en la palma */
  c.strokeStyle=OUT_V2;c.lineWidth=.34;c.beginPath();
  if(atras)c.ellipse(0,0,rx,ry,0,-2.35,2.35,false);
  else c.ellipse(0,0,rx,ry,0,Math.PI*1.25,-Math.PI*.25,true);
@@ -71,7 +78,7 @@ function palmaV2(c,rx,ry,skin,atras){
 /* mano cerrada sobre el agarre: palma elipse y deditos curvos */
 function manoV2(c,cx,gy,s,TX,x,y,skin,skinD){
  const [px,py]=PV2(cx,gy,s,TX,x,y),k=s*KS_V2;
- c.save();c.translate(px,py);c.scale(k,k);c.lineCap='round';
+ c.save();c.translate(px,py);c.scale(k*_estV2,k);c.lineCap='round';
  palmaV2(c,1.75,1.9,skin,false);
  for(let i=0;i<4;i++){const fy=-1.25+i*.82;
   c.strokeStyle=skin;c.lineWidth=1.0;c.beginPath();
@@ -82,12 +89,12 @@ function manoV2(c,cx,gy,s,TX,x,y,skin,skinD){
 /* mano abierta colgando: palma y deditos hacia abajo */
 function manoAbiertaV2(c,cx,gy,s,TX,x,y,sgn,skin,skinD){
  const [px,py]=PV2(cx,gy,s,TX,x,y),k=s*KS_V2;
- c.save();c.translate(px,py);c.scale(k,k);c.lineCap='round';
- palmaV2(c,1.55,1.85,skin,false);
+ c.save();c.translate(px,py);c.scale(k*_estV2,k);c.lineCap='round';
+ palmaV2(c,1.55,1.85,skin,'sinLineas');
  for(let i=0;i<4;i++){const fx=sgn*(-.95+i*.63),fl=1.25-(i===0||i===3?.4:0);
   c.strokeStyle=skin;c.lineWidth=.92;c.beginPath();
   c.moveTo(fx,1.0);c.lineTo(fx+sgn*.08,1.0+fl);c.stroke();
-  if(i<3){c.strokeStyle=OUT_V2;c.lineWidth=.22;c.beginPath();
+  if(i<3){c.strokeStyle=skinD;c.lineWidth=.22;c.beginPath(); /* separacion suave entre dedos, sin linea negra */
    c.moveTo(fx+sgn*.32,1.15);c.lineTo(fx+sgn*.36,.9+fl);c.stroke()}}
  c.strokeStyle=skin;c.lineWidth=1.1;c.beginPath();
  c.moveTo(-sgn*1.5,-.3);c.lineTo(-sgn*2.05,.9);c.stroke();c.restore()}
@@ -111,7 +118,7 @@ function botaV2(c,cx,gy,s,TX,x,bottom,boot,bootL,bootD,d,fx,lejos){
  const perfil=d===1||d===3,sg=d===3?-1:1;
  const diag=!perfil&&Math.abs(fx||0)>.2;
  const [px,py]=PV2(cx,gy,s,TX,x+2.6+(diag?fx*.45:0)+(perfil?(lejos?-(d===3?-1:1)*.4:(d===3?-1:1)*.7):0),bottom-3.6),k=s*KS_V2;
- c.save();c.translate(px,py);c.scale(k,k);
+ c.save();c.translate(px,py);c.scale(k*(perfil?1:_estV2),k);
  if(perfil&&lejos){
   /* De perfil el pie lejano no se dibuja entero: solo asoma un
      poquitin de talon por detras del pie cercano, como en mis
@@ -237,8 +244,22 @@ function cabezaMuertoV2(x,y,skin,skL,hair){
   X.quadraticCurveTo(.4,8,0,6);X.closePath()},skin,false);
  X.fillStyle=skL;X.fillRect(0,0,8,2);X.fillStyle=hair;X.fillRect(0,0,8,3);
  X.restore()}
-let _v2PickSpr=null;
-function spritePicoV2(){if(_v2PickSpr)return _v2PickSpr;const cv=document.createElement('canvas');cv.width=240;cv.height=192;const g=cv.getContext('2d');g.fillStyle='#7a5a34';g.fillRect(24,84,192,24);g.fillStyle='#e8e8f0';g.fillRect(204,28,24,136);g.fillStyle='#ffffff';g.fillRect(204,28,6,136);g.fillStyle='#9a9aa2';g.fillRect(204,28,24,16);g.fillRect(204,148,24,16);_v2PickSpr=cv;return cv}
+/* Pico de la animacion de minar: mismo dibujo de siempre, pero la
+   cabeza se pinta del color del pico equipado (cobre, oro, cristal,
+   etc.), igual que el pico en reposo. Antes era un sprite blanco
+   fijo y cualquier pico se volvia blanco al picar. */
+const _v2PickSpr={};
+function spritePicoV2(id){
+ const col=(typeof PICO_COL_V2!=='undefined'&&PICO_COL_V2[id])||'#c8ccd4';
+ if(_v2PickSpr[col])return _v2PickSpr[col];
+ const mez=(hex,k)=>{const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,t=k>0?255:0,a=Math.abs(k);
+  return 'rgb('+Math.round(r+(t-r)*a)+','+Math.round(g+(t-g)*a)+','+Math.round(b+(t-b)*a)+')'};
+ const cv=document.createElement('canvas');cv.width=240;cv.height=192;const g=cv.getContext('2d');
+ g.fillStyle='#7a5a34';g.fillRect(24,84,192,24);
+ g.fillStyle=col;g.fillRect(204,28,24,136);
+ g.fillStyle=mez(col,.35);g.fillRect(204,28,6,136);
+ g.fillStyle=mez(col,-.28);g.fillRect(204,28,24,16);g.fillRect(204,148,24,16);
+ _v2PickSpr[col]=cv;return cv}
 /* Hacha rígida de tala (mismo patrón que el pico de minería): sprite
    por código de tamaño fijo, mango de 224 px de sprite = 28 unidades
    locales = 21 px en pantalla siempre, gire como gire. El agarre
@@ -269,13 +290,433 @@ function spriteHachaV2(id){
 }
 let _v2AxeDbg=null; /* última pose de tala dibujada (verificación) */
 let _v2HammerDbg=null; /* última pose de martillazo dibujada (verificación) */
-function dibujarPeloV2(c,cx,gy,s,o,d,TX,ox,oy,sq){if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco){dibujarCascoFigura(c,cx,gy,s,d,TX,ox,oy,sq);return} /* mi casco tapa el pelo */const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x+ox,y+oy)*s*KS),Math.round(gy+(y+oy)*s*KS),Math.max(1,Math.round(w*sq*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=tonoV2(hair,o.pl?.24:.35),hairD=tonoV2(hair,o.pl?-.3:-.4),zm=o.zm?1:0;
+/* Mis cabellos femeninos media melena, largo y coleta los redibujo con
+   curvas Bezier: copa redondeada, flequillo barrido, mechones que
+   se afinan en la punta y brillos siguiendo la caida. Antes eran
+   rectangulos pegados y se leian como un casco cuadrado. Mantengo
+   las mismas capas y colores: base, luz y sombra segun mi tinte. */
+function peloFemeninoBezierV2(c,cx,gy,s,o,d,TX,ox,oy,sq,hair,hairL,hairD){
+ const k=s*KS_V2,[px,py]=PV2(cx,gy,s,TX,ox,oy),hs=o.hairStyle||0;
+ c.save();c.translate(px,py);
+ c.transform(k*(sq||1),0,-(o.lean||0)*.055*k,k,0,0);
+ c.lineCap='round';c.lineJoin='round';
+ const forma=(fn,col)=>formaV2(c,fn,col);
+ const trazo=(fn,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();fn();c.stroke()};
+ const espejo=fn=>{fn(1);fn(-1)};
+ if(d===1||d===3){/* de perfil: copa asimetrica y caida por la nuca */
+  const sg=d===1?1:-1;
+  if(hs===4){/* coleta curvada por detras, afinandose abajo */
+   forma(()=>{c.moveTo(sg*-5.2,-37.8);
+    c.bezierCurveTo(sg*-8.4,-37.6,sg*-8.8,-34.8,sg*-8.3,-31.5);
+    c.bezierCurveTo(sg*-7.9,-28.6,sg*-8.2,-26.2,sg*-7.2,-24.9);
+    c.bezierCurveTo(sg*-6.2,-26.2,sg*-6.0,-28.8,sg*-6.2,-31.8);
+    c.bezierCurveTo(sg*-6.3,-34.6,sg*-5.9,-36.6,sg*-5.2,-37.8);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*-7.7,-35.8);
+    c.bezierCurveTo(sg*-7.9,-32.8,sg*-7.6,-29.6,sg*-7.1,-26.8)},hairD,.5);
+  }else if(hs===1){/* melena larga ondulada por la espalda, calco de mi referencia */
+   forma(()=>{c.moveTo(sg*-5.4,-38.4);
+    c.bezierCurveTo(sg*-7.6,-37.2,sg*-7.9,-34.6,sg*-7.3,-32.2);
+    c.bezierCurveTo(sg*-8.2,-30.0,sg*-7.1,-27.8,sg*-7.7,-25.6);
+    c.bezierCurveTo(sg*-8.1,-23.8,sg*-7.0,-21.6,sg*-5.8,-19.8);
+    c.bezierCurveTo(sg*-4.8,-23.0,sg*-5.3,-25.8,sg*-4.8,-28.8);
+    c.bezierCurveTo(sg*-4.4,-32.2,sg*-4.5,-35.8,sg*-5.4,-38.4);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*-6.5,-36.6);
+    c.bezierCurveTo(sg*-6.8,-33.8,sg*-6.1,-31.2,sg*-6.5,-28.6);
+    c.bezierCurveTo(sg*-6.9,-25.6,sg*-6.5,-23.4,sg*-6.0,-22.1)},hairD,.48);
+   trazo(()=>{c.moveTo(sg*-5.4,-35.8);
+    c.bezierCurveTo(sg*-5.5,-33.0,sg*-5.2,-29.8,sg*-5.3,-26.8)},hairL,.4);
+  }
+  if(hs===0){/* media melena de perfil: ambas caidas se afinan y
+     giran hacia adentro en la punta, sin corte recto de casco */
+   forma(()=>{c.moveTo(sg*-5.6,-38.2);
+    c.bezierCurveTo(sg*-7.35,-37.0,sg*-7.62,-34.1,sg*-7.42,-30.7);
+    c.bezierCurveTo(sg*-7.28,-27.55,sg*-6.85,-24.85,sg*-5.25,-23.55);
+    c.bezierCurveTo(sg*-5.72,-25.35,sg*-2.05,-27.55,sg*-2.0,-31.2);
+    c.bezierCurveTo(sg*-5.3,-34.6,sg*-5.2,-36.8,sg*-5.6,-38.2);
+    c.closePath()},hair);
+   forma(()=>{c.moveTo(sg*5.4,-36.8);
+    c.bezierCurveTo(sg*6.72,-35.35,sg*6.72,-32.7,sg*6.58,-29.75);
+    c.bezierCurveTo(sg*6.48,-27.05,sg*6.15,-24.85,sg*4.85,-23.62);
+    c.bezierCurveTo(sg*5.25,-25.35,sg*4.68,-28.15,sg*4.8,-31.4);
+    c.bezierCurveTo(sg*4.9,-34.2,sg*4.9,-36.0,sg*5.4,-36.8);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*-6.42,-36.4);
+    c.bezierCurveTo(sg*-6.62,-32.8,sg*-6.48,-28.25,sg*-5.95,-25.35);
+    c.bezierCurveTo(sg*-5.78,-24.55,sg*-5.48,-23.95,sg*-5.18,-23.68)},hairD,.42);
+   trazo(()=>{c.moveTo(sg*5.82,-34.8);
+    c.bezierCurveTo(sg*6.02,-31.6,sg*5.92,-27.85,sg*5.55,-25.65);
+    c.bezierCurveTo(sg*5.42,-24.88,sg*5.14,-24.25,sg*4.88,-23.82)},hairD,.4);
+  }
+  /* copa con flequillo barrido hacia donde miro */
+  forma(()=>{c.moveTo(sg*-6.4,-34.2);
+   c.bezierCurveTo(sg*-6.8,-37.4,sg*-4.6,-39.2,sg*-1.2,-39.3);
+   c.bezierCurveTo(sg*2.4,-39.4,sg*5.6,-38.2,sg*6.3,-36.2);
+   c.bezierCurveTo(sg*6.6,-35.2,sg*6.2,-34.5,sg*5.2,-34.4);
+   c.bezierCurveTo(sg*3.2,-35.3,sg*.8,-35.7,sg*-1.8,-35.2);
+   c.bezierCurveTo(sg*-4.0,-34.8,sg*-5.6,-34.4,sg*-6.4,-34.2);
+   c.closePath()},hair);
+  /* mechon lateral sobre la oreja: sin el quedaba un ovalo suelto
+     en la mejilla al quitar la masa rectangular de antes */
+  if(hs!==0)forma(()=>{c.moveTo(sg*-5.9,-35.4);
+   c.bezierCurveTo(sg*-6.4,-33.6,sg*-5.6,-31.4,sg*-3.9,-30.6);
+   c.bezierCurveTo(sg*-2.2,-31.6,sg*-2.1,-33.8,sg*-2.9,-35.3);
+   c.bezierCurveTo(sg*-3.9,-35.8,sg*-5.3,-35.8,sg*-5.9,-35.4);
+   c.closePath()},hair);
+  if(hs===1){/* mechon delantero ondulado sobre el pecho */
+   forma(()=>{c.moveTo(sg*5.2,-35.2);
+    c.bezierCurveTo(sg*6.5,-33.8,sg*6.1,-31.8,sg*6.5,-30.0);
+    c.bezierCurveTo(sg*7.0,-28.0,sg*5.9,-26.4,sg*6.4,-24.6);
+    c.bezierCurveTo(sg*6.7,-23.2,sg*5.7,-21.9,sg*4.9,-20.6);
+    c.bezierCurveTo(sg*4.2,-24.4,sg*4.8,-26.8,sg*4.3,-29.4);
+    c.bezierCurveTo(sg*4.0,-32.2,sg*4.2,-34.2,sg*5.2,-35.2);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*5.7,-33.8);
+    c.bezierCurveTo(sg*5.9,-31.8,sg*5.4,-29.8,sg*5.7,-27.6);
+    c.bezierCurveTo(sg*6.0,-25.2,sg*5.7,-23.8,sg*5.3,-23.1)},hairD,.42);
+  }
+  if(hs===4){/* liga roja donde nace la coleta */
+   c.save();c.translate(sg*-6.1,-37.4);c.rotate(sg*.35);
+   formaV2(c,()=>c.ellipse(0,0,1.15,.72,0,0,Math.PI*2),'#c02818');c.restore();
+  }
+  trazo(()=>{c.moveTo(sg*-4.4,-38.3);
+   c.bezierCurveTo(sg*-1.8,-39.0,sg*1.4,-38.9,sg*4.0,-38.0)},hairL,.58);
+  trazo(()=>{c.moveTo(sg*-5.7,-36.8);
+   c.bezierCurveTo(sg*-4.2,-37.8,sg*-1.6,-38.1,sg*1.2,-37.8)},hairD,.4);
+  c.restore();return;
+ }
+ if(d===0){/* de espaldas: masa curva con puntas onduladas */
+  if(hs===4){
+   forma(()=>{c.moveTo(-6.6,-33.8);
+    c.bezierCurveTo(-6.9,-37.4,-4.2,-39.3,0,-39.4);
+    c.bezierCurveTo(4.2,-39.3,6.9,-37.4,6.6,-33.8);
+    c.bezierCurveTo(6.4,-31.8,5.2,-30.7,3.8,-30.9);
+    c.bezierCurveTo(2.2,-31.2,1.2,-30.6,0,-30.8);
+    c.bezierCurveTo(-1.2,-30.6,-2.2,-31.2,-3.8,-30.9);
+    c.bezierCurveTo(-5.2,-30.7,-6.4,-31.8,-6.6,-33.8);
+    c.closePath()},hair);
+   forma(()=>{c.moveTo(-2.1,-31.6);
+    c.bezierCurveTo(-2.5,-28.2,-2.1,-24.6,-.8,-21.4);
+    c.bezierCurveTo(-.2,-20.6,.2,-20.6,.7,-21.6);
+    c.bezierCurveTo(2.1,-24.6,2.5,-28.2,2.1,-31.6);
+    c.bezierCurveTo(.8,-32.2,-.8,-32.2,-1.7,-31.6);
+    c.closePath()},hair);
+   formaV2(c,()=>c.ellipse(0,-31.7,1.55,.7,0,0,Math.PI*2),'#c02818');
+   trazo(()=>{c.moveTo(-.8,-30.4);
+    c.bezierCurveTo(-1.0,-27.4,-.7,-24.6,-.2,-22.6)},hairD,.45);
+  }else{
+   const fondo=hs===1?-19.8:-23.7;
+   forma(()=>{c.moveTo(-6.7,-34.0);
+    c.bezierCurveTo(-7.0,-37.5,-4.3,-39.4,0,-39.5);
+    c.bezierCurveTo(4.3,-39.4,7.0,-37.5,6.7,-34.0);
+    c.bezierCurveTo(hs===1?7.7:7.45,fondo+5.4,hs===1?6.8:6.25,fondo+2.35,hs===1?4.9:4.35,fondo+.25);
+    c.bezierCurveTo(3.75,fondo+1.65,3.05,fondo+1.8,2.45,fondo+.45);
+    c.bezierCurveTo(1.7,fondo+1.75,.85,fondo+1.85,0,fondo+.55);
+    c.bezierCurveTo(-.85,fondo+1.85,-1.7,fondo+1.75,-2.45,fondo+.45);
+    c.bezierCurveTo(-3.05,fondo+1.8,-3.75,fondo+1.65,hs===1?-4.9:-4.35,fondo+.25);
+    c.bezierCurveTo(hs===1?-6.8:-6.25,fondo+2.35,hs===1?-7.7:-7.45,fondo+5.4,-6.7,-34.0);
+    c.closePath()},hair);
+   espejo(sg=>trazo(()=>{c.moveTo(sg*4.7,-36.8);
+    c.bezierCurveTo(sg*5.1,-33.8,sg*4.8,fondo+4.2,sg*4.2,fondo+1.8)},hairD,.42));
+   espejo(sg=>trazo(()=>{c.moveTo(sg*2.2,-37.6);
+    c.bezierCurveTo(sg*2.5,-34.6,sg*2.3,fondo+4.6,sg*1.9,fondo+2.2)},hairL,.4));
+  }
+  trazo(()=>{c.moveTo(-4.2,-38.4);
+   c.bezierCurveTo(-1.8,-39.1,1.8,-39.1,4.2,-38.4)},hairL,.6);
+  c.restore();return;
+ }
+ /* de frente: primero la caida lateral, despues la copa encima */
+ if(hs===4){/* coleta asomando curvada a mi derecha */
+  forma(()=>{c.moveTo(5.4,-37.9);
+   c.bezierCurveTo(7.8,-37.7,8.4,-35.2,8.0,-32.2);
+   c.bezierCurveTo(7.7,-29.4,8.0,-27.0,7.0,-25.3);
+   c.bezierCurveTo(6.0,-26.7,5.8,-29.2,5.9,-32.0);
+   c.bezierCurveTo(6.0,-34.8,5.7,-36.8,5.4,-37.9);
+   c.closePath()},hair);
+  formaV2(c,()=>c.ellipse(6.2,-37.5,1.15,.75,-.35,0,Math.PI*2),'#c02818');
+  trazo(()=>{c.moveTo(7.3,-35.6);
+   c.bezierCurveTo(7.5,-32.8,7.3,-29.8,6.9,-27.2)},hairD,.45);
+ }
+ if(hs===1){/* largo ondulado calcado: raya al centro, dos masas
+    gruesas con ondas y puntas con gancho sobre mi pecho */
+  espejo(sg=>{
+   forma(()=>{c.moveTo(0,-39.55);
+    c.bezierCurveTo(sg*2.8,-39.65,sg*5.8,-38.9,sg*6.9,-36.9);
+    c.bezierCurveTo(sg*7.9,-35.3,sg*7.3,-33.3,sg*8.0,-31.6);
+    c.bezierCurveTo(sg*8.5,-30.1,sg*7.1,-29.0,sg*7.5,-27.4);
+    c.bezierCurveTo(sg*8.0,-25.6,sg*6.7,-24.4,sg*6.8,-22.8);
+    c.bezierCurveTo(sg*6.9,-21.2,sg*5.8,-19.6,sg*5.0,-20.2);
+    c.bezierCurveTo(sg*4.4,-20.8,sg*5.1,-22.4,sg*4.8,-24.4);
+    c.bezierCurveTo(sg*4.6,-27.2,sg*5.5,-28.6,sg*5.0,-30.5);
+    c.bezierCurveTo(sg*4.6,-32.5,sg*5.0,-33.8,sg*4.3,-34.9);
+    c.bezierCurveTo(sg*3.0,-35.7,sg*1.4,-36.2,0,-36.75);
+    c.closePath()},hair);
+   /* linea interior siguiendo cada onda, como en mi referencia */
+   trazo(()=>{c.moveTo(sg*.7,-38.6);
+    c.bezierCurveTo(sg*3.4,-38.7,sg*5.7,-37.8,sg*6.4,-36.0);
+    c.bezierCurveTo(sg*7.0,-34.4,sg*6.2,-32.7,sg*6.8,-31.1);
+    c.bezierCurveTo(sg*7.2,-29.7,sg*6.1,-28.6,sg*6.4,-27.0);
+    c.bezierCurveTo(sg*6.8,-25.2,sg*5.9,-23.4,sg*5.8,-21.2)},hairD,.46);
+   trazo(()=>{c.moveTo(sg*5.3,-34.0);
+    c.bezierCurveTo(sg*5.8,-32.4,sg*5.1,-30.7,sg*5.6,-29.0);
+    c.bezierCurveTo(sg*6.0,-27.2,sg*5.2,-25.0,sg*5.6,-22.2)},hairD,.38);
+   /* brillo ancho de la copa, partido por mi raya central */
+   trazo(()=>{c.moveTo(sg*.8,-38.95);
+    c.bezierCurveTo(sg*2.8,-39.15,sg*5.0,-38.65,sg*6.2,-37.65)},hairL,.72);
+  });
+  trazo(()=>{c.moveTo(0,-39.55);
+   c.bezierCurveTo(.08,-38.6,-.08,-37.6,0,-36.75)},hairD,.42);
+  c.restore();return;
+ }
+ if(hs===0){/* media melena calcada como una sola masa continua:
+    la silueta baja desde mi copa, abraza mi cara y termina en
+    puntas curvas hacia adentro, como en mi referencia; sin
+    paneles separados ni borde inferior de casco */
+  forma(()=>{c.moveTo(-5.02,-23.58);
+   c.bezierCurveTo(-6.72,-23.92,-7.62,-25.42,-7.74,-28.35);
+   c.bezierCurveTo(-7.86,-31.55,-7.62,-34.85,-6.35,-36.95);
+   c.bezierCurveTo(-5.05,-39.05,-2.65,-39.62,0,-39.62);
+   c.bezierCurveTo(2.85,-39.62,5.35,-38.95,6.55,-36.75);
+   c.bezierCurveTo(7.72,-34.65,7.88,-31.45,7.74,-28.28);
+   c.bezierCurveTo(7.62,-25.42,6.72,-23.92,5.02,-23.58);
+   c.bezierCurveTo(5.62,-24.72,5.72,-26.42,5.48,-28.55);
+   c.bezierCurveTo(5.28,-30.42,5.12,-32.28,5.28,-34.18);
+   c.bezierCurveTo(4.42,-35.78,2.42,-36.08,.08,-35.94);
+   c.bezierCurveTo(-2.22,-35.82,-4.18,-35.38,-5.32,-34.08);
+   c.bezierCurveTo(-5.12,-32.18,-5.28,-30.18,-5.48,-28.35);
+   c.bezierCurveTo(-5.72,-26.42,-5.62,-24.72,-5.02,-23.58);
+   c.closePath()},hair);
+  espejo(sg=>{
+   /* mechones interiores que siguen la caida y giran con la punta */
+   trazo(()=>{c.moveTo(sg*6.58,-35.35);
+    c.bezierCurveTo(sg*7.02,-32.55,sg*6.98,-29.15,sg*6.72,-26.72);
+    c.bezierCurveTo(sg*6.55,-25.32,sg*5.98,-24.42,sg*5.28,-23.82)},hairD,.42);
+   trazo(()=>{c.moveTo(sg*5.82,-34.55);
+    c.bezierCurveTo(sg*6.02,-31.85,sg*5.98,-28.75,sg*6.08,-26.72);
+    c.bezierCurveTo(sg*6.12,-25.52,sg*5.72,-24.62,sg*5.18,-24.02)},hairL,.34);
+  });
+  trazo(()=>{c.moveTo(-4.05,-37.72);
+   c.bezierCurveTo(-1.85,-38.38,.85,-38.42,3.25,-37.98)},hairL,.46);
+  c.restore();return;
+ }
+ espejo(sg=>{
+  if(hs===1){/* melena larga con onda y punta fina */
+   forma(()=>{c.moveTo(sg*6.6,-35.4);
+    c.bezierCurveTo(sg*7.2,-32.8,sg*6.5,-30.4,sg*6.9,-28.0);
+    c.bezierCurveTo(sg*7.2,-26.2,sg*6.5,-24.9,sg*5.5,-24.4);
+    c.bezierCurveTo(sg*4.8,-26.2,sg*5.0,-28.4,sg*4.8,-30.8);
+    c.bezierCurveTo(sg*4.6,-33.0,sg*4.9,-34.8,sg*5.6,-35.6);
+    c.bezierCurveTo(sg*6.0,-35.9,sg*6.4,-35.8,sg*6.6,-35.4);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*6.0,-34.2);
+    c.bezierCurveTo(sg*6.2,-31.6,sg*5.9,-28.8,sg*5.8,-26.4)},hairL,.42);
+  }else{/* coleta: lateral mas corto */
+   const punta=hs===4?-30.7:-29.3;
+   forma(()=>{c.moveTo(sg*6.6,-35.4);
+    c.bezierCurveTo(sg*7.1,-33.0,sg*6.8,punta+1.4,sg*5.7,punta);
+    c.bezierCurveTo(sg*4.8,-30.6,sg*4.6,-32.8,sg*4.9,-34.9);
+    c.bezierCurveTo(sg*5.5,-35.7,sg*6.2,-35.8,sg*6.6,-35.4);
+    c.closePath()},hair);
+  }
+ });
+ /* copa redonda con flequillo barrido de lado, sin banda recta */
+ forma(()=>{c.moveTo(-6.7,-34.1);
+  c.bezierCurveTo(-7.0,-37.5,-4.3,-39.4,0,-39.5);
+  c.bezierCurveTo(4.3,-39.4,7.0,-37.5,6.7,-34.1);
+  c.bezierCurveTo(5.4,-34.7,3.8,-35.5,1.8,-35.8);
+  c.bezierCurveTo(-.4,-36.1,-2.6,-35.6,-4.5,-34.9);
+  c.bezierCurveTo(-5.6,-34.5,-6.3,-34.3,-6.7,-34.1);
+  c.closePath()},hair);
+ trazo(()=>{c.moveTo(-4.3,-38.3);
+  c.bezierCurveTo(-1.8,-39.0,1.8,-39.0,4.3,-38.3)},hairL,.62);
+ trazo(()=>{c.moveTo(-5.4,-36.7);
+  c.bezierCurveTo(-3.2,-37.8,-.6,-38.1,2.0,-37.7)},hairD,.42);
+ espejo(sg=>trazo(()=>{c.moveTo(sg*5.7,-36.9);
+  c.bezierCurveTo(sg*6.1,-35.6,sg*6.0,-34.4,sg*5.7,-33.2)},hairD,.4));
+ c.restore();
+}
+/* Mis cabellos de hombre corto lateral y corto texturizado los
+   redibujo con Calco Curvo con Zoom: referencia clara, solo
+   curvas Bezier e iteracion mirando el zoom. El lateral lleva
+   raya a mi izquierda, barrido diagonal grande que termina en
+   punta sobre mi ceja derecha y muesca arriba; el texturizado
+   lleva mechones irregulares y textura por toda la copa. */
+function peloMasculinoBezierV2(c,cx,gy,s,o,d,TX,ox,oy,sq,hair,hairL,hairD){
+ const k=s*KS_V2,[px,py]=PV2(cx,gy,s,TX,ox,oy),hs=o.hairStyle||0;
+ c.save();c.translate(px,py);
+ c.transform(k*(sq||1),0,-(o.lean||0)*.055*k,k,0,0);
+ c.lineCap='round';c.lineJoin='round';
+ const forma=(fn,col)=>formaV2(c,fn,col);
+ const trazo=(fn,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();fn();c.stroke()};
+ const espejo=fn=>{fn(1);fn(-1)};
+ /* patillas cortas pegadas a mi cara, con punta redondeada */
+ const patillas=(fondo)=>espejo(sg=>forma(()=>{c.moveTo(sg*6.62,-37.7);
+  c.bezierCurveTo(sg*6.72,-35.6,sg*6.66,-33.2,sg*6.38,fondo+.55);
+  c.bezierCurveTo(sg*6.18,fondo,sg*5.55,fondo-.05,sg*5.32,fondo+.5);
+  c.bezierCurveTo(sg*5.12,-33.4,sg*5.12,-35.9,sg*5.35,-37.8);
+  c.bezierCurveTo(sg*5.85,-38.15,sg*6.35,-38.05,sg*6.62,-37.7);
+  c.closePath()},hair));
+ if(d===1||d===3){/* de perfil */
+  const sg=d===1?1:-1;
+  if(hs===0){/* lateral: barrido hacia donde miro, punta
+     delantera baja y nuca corta redondeada */
+   forma(()=>{c.moveTo(sg*-5.9,-31.9);
+    c.bezierCurveTo(sg*-6.55,-33.6,sg*-6.55,-36.4,sg*-5.55,-38.15);
+    c.bezierCurveTo(sg*-4.15,-39.35,sg*-.6,-39.75,sg*2.9,-39.35);
+    c.bezierCurveTo(sg*4.9,-39.05,sg*6.25,-38.25,sg*6.55,-37.15);
+    c.bezierCurveTo(sg*5.55,-36.75,sg*4.9,-35.85,sg*4.55,-34.65);
+    c.bezierCurveTo(sg*3.1,-35.35,sg*.9,-35.75,sg*-1.5,-35.65);
+    c.bezierCurveTo(sg*-3.6,-35.55,sg*-4.9,-34.9,sg*-5.35,-33.6);
+    c.bezierCurveTo(sg*-5.55,-32.9,sg*-5.72,-32.35,sg*-5.9,-31.9);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(sg*-3.9,-38.55);
+    c.bezierCurveTo(sg*-1.2,-39.15,sg*1.9,-39.05,sg*4.15,-38.35)},hairL,.62);
+   trazo(()=>{c.moveTo(sg*-4.75,-37.9);
+    c.bezierCurveTo(sg*-2.6,-36.95,sg*.4,-36.45,sg*3.3,-35.75)},hairD,.4);
+   trazo(()=>{c.moveTo(sg*-5.45,-36.2);
+    c.bezierCurveTo(sg*-5.6,-34.7,sg*-5.6,-33.3,sg*-5.55,-32.35)},hairD,.38);
+  }else{/* texturizado: mechones irregulares tambien de perfil */
+   forma(()=>{c.moveTo(sg*-5.85,-31.85);
+    c.bezierCurveTo(sg*-6.5,-33.4,sg*-6.45,-35.3,sg*-6.15,-36.9);
+    c.bezierCurveTo(sg*-6.55,-37.75,sg*-5.95,-38.35,sg*-5.15,-38.25);
+    c.bezierCurveTo(sg*-5.25,-39.15,sg*-4.35,-39.55,sg*-3.65,-39.05);
+    c.bezierCurveTo(sg*-3.55,-39.95,sg*-2.45,-40.15,sg*-1.85,-39.45);
+    c.bezierCurveTo(sg*-1.55,-40.25,sg*-.35,-40.3,sg*.25,-39.55);
+    c.bezierCurveTo(sg*.75,-40.25,sg*1.95,-40.2,sg*2.35,-39.45);
+    c.bezierCurveTo(sg*3.0,-40.05,sg*4.05,-39.8,sg*4.25,-39.05);
+    c.bezierCurveTo(sg*5.15,-39.35,sg*6.05,-38.7,sg*5.85,-37.95);
+    c.bezierCurveTo(sg*6.45,-37.35,sg*6.35,-36.45,sg*5.75,-36.15);
+    c.bezierCurveTo(sg*6.05,-35.25,sg*5.35,-34.65,sg*4.7,-34.95);
+    c.bezierCurveTo(sg*4.35,-35.75,sg*3.55,-35.95,sg*2.95,-35.35);
+    c.bezierCurveTo(sg*2.35,-36.0,sg*1.45,-36.05,sg*.95,-35.45);
+    c.bezierCurveTo(sg*.25,-36.05,sg*-.75,-36.0,sg*-1.25,-35.45);
+    c.bezierCurveTo(sg*-2.0,-36.0,sg*-2.95,-35.9,sg*-3.4,-35.35);
+    c.bezierCurveTo(sg*-4.25,-35.8,sg*-4.95,-35.35,sg*-5.2,-34.55);
+    c.bezierCurveTo(sg*-5.45,-33.6,sg*-5.62,-32.65,sg*-5.85,-31.85);
+    c.closePath()},hair);
+   [[-4.2,-37.6],[-2.2,-38.2],[.1,-37.7],[2.3,-38.25],[4.1,-37.5],[-3.2,-36.6],[1.2,-36.65],[3.4,-36.55]].forEach((p,i)=>
+    trazo(()=>{c.moveTo(sg*p[0],p[1]);
+     c.bezierCurveTo(sg*(p[0]+.45),p[1]-.28,sg*(p[0]+.95),p[1]-.22,sg*(p[0]+1.25),p[1]+.12)},i%2?hairD:hairL,.4));
+  }
+  c.restore();return;
+ }
+ if(d===0){/* de espaldas */
+  if(hs===0){
+   forma(()=>{c.moveTo(-6.55,-32.2);
+    c.bezierCurveTo(-6.85,-35.2,-6.2,-38.1,-4.35,-39.15);
+    c.bezierCurveTo(-2.1,-40.0,2.2,-40.0,4.45,-39.05);
+    c.bezierCurveTo(6.25,-38.25,6.85,-35.3,6.55,-32.2);
+    c.bezierCurveTo(6.25,-31.15,5.35,-30.75,4.35,-31.05);
+    c.bezierCurveTo(2.7,-31.45,1.15,-30.95,0,-31.15);
+    c.bezierCurveTo(-1.15,-30.95,-2.7,-31.45,-4.35,-31.05);
+    c.bezierCurveTo(-5.35,-30.75,-6.25,-31.15,-6.55,-32.2);
+    c.closePath()},hair);
+   trazo(()=>{c.moveTo(-4.1,-38.35);
+    c.bezierCurveTo(-1.4,-39.25,1.8,-39.2,4.05,-38.3)},hairL,.62);
+   trazo(()=>{c.moveTo(-5.15,-36.9);
+    c.bezierCurveTo(-2.2,-37.75,1.3,-37.7,4.4,-36.75)},hairD,.4);
+   trazo(()=>{c.moveTo(-4.85,-38.65);
+    c.bezierCurveTo(-4.35,-36.9,-4.2,-35.0,-4.35,-33.2)},hairD,.38);
+  }else{
+   forma(()=>{c.moveTo(-6.5,-32.1);
+    c.bezierCurveTo(-6.8,-34.4,-6.55,-36.2,-6.2,-37.2);
+    c.bezierCurveTo(-6.65,-38.05,-5.95,-38.7,-5.1,-38.55);
+    c.bezierCurveTo(-5.25,-39.5,-4.3,-39.95,-3.6,-39.4);
+    c.bezierCurveTo(-3.45,-40.3,-2.35,-40.5,-1.8,-39.8);
+    c.bezierCurveTo(-1.45,-40.6,-.25,-40.65,.3,-39.9);
+    c.bezierCurveTo(.8,-40.6,2.0,-40.55,2.4,-39.8);
+    c.bezierCurveTo(3.05,-40.4,4.1,-40.15,4.3,-39.4);
+    c.bezierCurveTo(5.2,-39.7,6.1,-39.05,5.9,-38.3);
+    c.bezierCurveTo(6.55,-37.7,6.75,-34.6,6.5,-32.1);
+    c.bezierCurveTo(6.1,-31.15,5.2,-30.9,4.45,-31.35);
+    c.bezierCurveTo(3.9,-30.75,3.05,-30.8,2.55,-31.35);
+    c.bezierCurveTo(1.95,-30.8,1.05,-30.85,.55,-31.35);
+    c.bezierCurveTo(-.05,-30.8,-.95,-30.85,-1.45,-31.35);
+    c.bezierCurveTo(-2.05,-30.8,-2.95,-30.8,-3.45,-31.35);
+    c.bezierCurveTo(-4.25,-30.85,-5.15,-30.9,-5.55,-31.45);
+    c.bezierCurveTo(-6.05,-31.3,-6.4,-31.6,-6.5,-32.1);
+    c.closePath()},hair);
+   [[-4.4,-37.7],[-2.3,-38.3],[.1,-37.8],[2.4,-38.35],[4.2,-37.6],[-3.4,-36.3],[1.1,-36.35],[3.5,-36.25],[-1.2,-34.6],[2.2,-34.55]].forEach((p,i)=>
+    trazo(()=>{c.moveTo(p[0],p[1]);
+     c.bezierCurveTo(p[0]+.45,p[1]-.28,p[0]+.95,p[1]-.22,p[0]+1.25,p[1]+.12)},i%2?hairD:hairL,.4));
+  }
+  c.restore();return;
+ }
+ /* de frente */
+ patillas(-31.35);
+ if(hs===0){/* corto lateral calcado: raya a mi izquierda,
+    barrido diagonal grande, punta sobre mi ceja derecha,
+    muesca con pico arriba y brillo ancho en la copa */
+  forma(()=>{c.moveTo(-6.58,-34.75);
+   c.bezierCurveTo(-6.72,-36.85,-6.05,-38.45,-4.55,-39.18);
+   c.bezierCurveTo(-2.55,-40.02,1.65,-40.12,4.15,-39.42);
+   c.bezierCurveTo(5.55,-39.02,6.75,-38.42,7.02,-37.92);
+   c.bezierCurveTo(6.05,-37.62,5.42,-36.92,5.18,-35.92);
+   c.bezierCurveTo(5.02,-35.18,4.72,-34.28,4.08,-33.82);
+   c.bezierCurveTo(3.72,-34.38,2.95,-34.62,1.95,-34.88);
+   c.bezierCurveTo(.35,-35.28,-1.75,-35.72,-3.65,-36.02);
+   c.bezierCurveTo(-4.95,-36.22,-5.95,-36.05,-6.42,-35.62);
+   c.bezierCurveTo(-6.55,-35.35,-6.58,-35.05,-6.58,-34.75);
+   c.closePath()},hair);
+  /* brillo ancho siguiendo mi barrido, como en la referencia */
+  trazo(()=>{c.moveTo(-3.95,-38.72);
+   c.bezierCurveTo(-1.55,-39.42,1.65,-39.48,3.95,-38.92)},hairL,.78);
+  /* mi raya lateral y lineas del peinado en diagonal */
+  trazo(()=>{c.moveTo(-4.92,-38.85);
+   c.bezierCurveTo(-4.55,-37.85,-4.28,-36.95,-4.12,-36.12)},hairD,.44);
+  trazo(()=>{c.moveTo(-4.35,-37.55);
+   c.bezierCurveTo(-2.15,-36.85,.55,-36.15,3.05,-35.35)},hairD,.4);
+  trazo(()=>{c.moveTo(-3.15,-38.15);
+   c.bezierCurveTo(-.85,-37.55,1.75,-36.95,3.85,-36.25)},hairD,.34);
+ }else{/* corto texturizado calcado: copa de mechones
+    irregulares, flequillo en puntas desiguales y textura
+    de mechoncitos claros y oscuros por toda la masa */
+  forma(()=>{c.moveTo(-6.55,-34.55);
+   c.bezierCurveTo(-6.78,-35.85,-6.62,-36.95,-6.18,-37.55);
+   c.bezierCurveTo(-6.68,-38.35,-6.02,-39.05,-5.12,-38.88);
+   c.bezierCurveTo(-5.35,-40.05,-4.35,-40.55,-3.62,-39.78);
+   c.bezierCurveTo(-3.48,-40.62,-2.38,-40.85,-1.82,-40.12);
+   c.bezierCurveTo(-1.48,-40.92,-.28,-40.98,.28,-40.22);
+   c.bezierCurveTo(.85,-41.15,2.05,-41.05,2.38,-40.18);
+   c.bezierCurveTo(3.02,-40.72,4.08,-40.48,4.28,-39.72);
+   c.bezierCurveTo(5.25,-40.25,6.25,-39.55,5.9,-38.68);
+   c.bezierCurveTo(6.52,-38.02,6.78,-35.9,6.55,-34.55);
+   c.bezierCurveTo(6.05,-35.05,5.45,-35.15,4.88,-34.72);
+   c.bezierCurveTo(4.62,-35.72,3.88,-36.05,3.3,-35.18);
+   c.bezierCurveTo(2.85,-36.18,2.0,-36.28,1.55,-35.3);
+   c.bezierCurveTo(1.0,-36.3,.15,-36.35,-.35,-35.42);
+   c.bezierCurveTo(-.9,-36.38,-1.75,-36.4,-2.22,-35.45);
+   c.bezierCurveTo(-2.8,-36.4,-3.65,-36.35,-4.05,-35.42);
+   c.bezierCurveTo(-4.62,-36.28,-5.42,-36.05,-5.75,-35.18);
+   c.bezierCurveTo(-6.12,-35.85,-6.42,-35.3,-6.55,-34.55);
+   c.closePath()},hair);
+  [[-4.55,-38.05],[-2.45,-38.65],[-.15,-38.1],[2.15,-38.7],[4.05,-37.95],
+   [-3.55,-36.95],[-1.15,-37.25],[1.25,-36.95],[3.55,-36.85],[-4.85,-36.55],
+   [.15,-36.55],[4.75,-36.45]].forEach((p,i)=>
+   trazo(()=>{c.moveTo(p[0],p[1]);
+    c.bezierCurveTo(p[0]+.42,p[1]-.3,p[0]+.92,p[1]-.24,p[0]+1.22,p[1]+.1)},i%2?hairD:hairL,.42));
+ }
+ c.restore();
+}
+function dibujarPeloV2(c,cx,gy,s,o,d,TX,ox,oy,sq){
+ /* Mi casco militar recoge mi pelo bajo su cupula: recorto los
+    sobrantes de arriba y los lados y solo dejo caer lo sutil bajo
+    el ala. Los demas cascos tapan el pelo entero, como siempre. */
+ if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar'){
+  const _eq=eqCasco;eqCasco=null;
+  c.save();recortarPeloCascoMilitar(c,cx,gy,s,d,TX,ox,oy,o.hairStyle);
+  try{dibujarPeloV2(c,cx,gy,s,o,d,TX,ox,oy,sq)}finally{eqCasco=_eq;c.restore()}
+  dibujarCascoFigura(c,cx,gy,s,d,TX,ox,oy,sq,o.hair);return}
+ if(o.pl&&typeof eqCasco!=='undefined'&&eqCasco){dibujarCascoFigura(c,cx,gy,s,d,TX,ox,oy,sq,o.hair);return} /* mi casco tapa el pelo */const KS=0.75;const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x+ox,y+oy)*s*KS),Math.round(gy+(y+oy)*s*KS),Math.max(1,Math.round(w*sq*s*KS)),Math.max(1,Math.round(h*s*KS)))};const hs=o.hairStyle||0,hair=o.hair,hairL=tonoV2(hair,o.pl?.24:.35),hairD=tonoV2(hair,o.pl?-.3:-.4),zm=o.zm?1:0;
  if(zm){/* pelo escaso de zombi: mechones sueltos y calvas */
   R2(-6.2,-38.4,12.4,1.7,hairD);R2(-5.4,-38.6,2,2.6,hairD);R2(-0.8,-38.8,1.7,2.4,hairD);R2(3.4,-38.5,2,2.8,hairD);R2(-6.4,-36.8,1.4,2.6,hairD);R2(4.8,-35.4,1.4,2,hairD);return}
  if(hs===3){/* GORRA: cúpula con luz, botón, visera según la dirección y pelo por debajo */
   R2(-6.5,-38.6,13,4.8,hairD);R2(-6.5,-38.6,13,3.6,hair);R2(-6.5,-38.6,7,1.6,hairL);R2(-0.6,-39.2,1.4,1.2,hairL);
   if(d===2)R2(-6.5,-34.8,13,1.8,hairD);else if(d===1)R2(2,-35.4,7,1.8,hairD);else if(d===3)R2(-9,-35.4,7,1.8,hairD);
   R2(-6.5,-34.6,1.8,3.4,o.hairUnder||'#3a2a1c');R2(4.7,-34.6,1.8,3.4,o.hairUnder||'#3a2a1c');return}
+ if(o.sex==='F'&&(hs===0||hs===1||hs===4)){peloFemeninoBezierV2(c,cx,gy,s,o,d,TX,ox,oy,sq,hair,hairL,hairD);return}
+ if(o.sex!=='F'&&(hs===0||hs===2)){peloMasculinoBezierV2(c,cx,gy,s,o,d,TX,ox,oy,sq,hair,hairL,hairD);return}
  if(d===0){/* de espaldas: pelo cubriendo toda la cabeza */
   if(hs===4){R2(-6.5,-38.6,13,7,hair);R2(-6.5,-38.6,13,2,hairL);R2(-1.6,-32,3.2,12,hair);R2(-1.6,-32,1.2,12,hairD);R2(-2,-33.4,4,1.6,'#c02818')}
   else if(hs===1){R2(-6.5,-38.6,13,10,hair);R2(-6.5,-38.6,13,2,hairL);R2(-6.9,-30,2.2,3.4,hair);R2(-6.3,-27,1.8,2.6,hairD);R2(-3.4,-29.4,1.8,3,hairD);R2(-.9,-28.6,1.8,3.4,hair);R2(1.6,-29.4,1.8,2.6,hairD);R2(4.4,-30,2.2,3.4,hair);R2(4.9,-27,1.6,2.4,hairD)}
@@ -497,15 +938,24 @@ function dibujarFiguraV2(c,cx,gy,s,e,o){
     frente estrechado. Torso estrecho, un solo brazo visible,
     pierna lejana oculta tras la cercana y cabeza asimetrica. */
  const pf=(d===1||d===3),sgP=d===3?-1:1;
- const TX=(x,y)=>x*sq8+lean8*Math.max(0,-y)*0.055;
- const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x,y)*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*sq8*s*KS)),Math.max(1,Math.round(h*s*KS)))};
+ /* Mi cuerpo al 72 % bajo la cabeza: las posiciones y los anchos
+    de torso, brazos y piernas se estrechan; mi cabeza, mi pelo,
+    mi casco y mi pechera quedan a su ancho de siempre (la pechera
+    nace en y=-28,2 y el casco mas arriba, fuera del estrechado). */
+ const EST=(pl0&&!pf)?0.72:1;_estV2=EST;
+ const bf=y=>(pl0&&y>-27.2)?EST:1;
+ const TX=(x,y)=>x*sq8*bf(y)+lean8*Math.max(0,-y)*0.055;
+ const R2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(cx+TX(x,y)*s*KS),Math.round(gy+y*s*KS),Math.max(1,Math.round(w*sq8*bf(y)*s*KS)),Math.max(1,Math.round(h*s*KS)))};
  const Ln2=(x0,y0,x1,y1,col,t)=>{x0=Math.round(cx+TX(x0,y0)*s*KS);y0=Math.round(gy+y0*s*KS);x1=Math.round(cx+TX(x1,y1)*s*KS);y1=Math.round(gy+y1*s*KS);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy;for(;;){c.fillStyle=col;c.fillRect(x0,y0,Math.max(1,Math.round(t*s*KS)),Math.max(1,Math.round(t*s*KS)));if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}};
  /* Sombras suaves para mi personaje: con factores fuertes el pelo
     rubio y la camisa roja se leian como manchas oscuras en el
     sprite pequeno del creador y a tamano de juego. El retrato
     grande conserva su sombreado propio, mas marcado. */
  const skin=o.skin,skinL=tonoV2(skin,pl0?.3:.28),skinD=tonoV2(skin,pl0?-.3:-.28);
- const shirt=hit?'#e85a5a':o.shirt,shirtL=tonoV2(shirt,pl0?.3:.32),shirtD=tonoV2(shirt,pl0?-.28:-.32),shirtO=tonoV2(shirt,pl0?-.45:-.58);
+ /* Con pechera o chaleco me quito la camisa: bajo la armadura
+    queda solo sombra interior oscura, sin tela ni franjas de piel
+    asomando por los lados; mis antebrazos siguen de piel. */
+ const shirt=hit?'#e85a5a':((pl0&&o.armor)?'#2a2118':o.shirt),shirtL=tonoV2(shirt,pl0?.3:.32),shirtD=tonoV2(shirt,pl0?-.28:-.32),shirtO=tonoV2(shirt,pl0?-.45:-.58);
  const pants=o.pants,pantsL=tonoV2(o.pants,pl0?.3:.32),pantsD=tonoV2(o.pants,pl0?-.3:-.32);
  const boot=o.shoes||'#241b12',bootL=tonoV2(boot,.35),bootDv2=tonoV2(boot,-.45),stain='#5c2b20',hairD=tonoV2(o.hair,-.4);
  const pl=o.pl?1:0,rec=pl?(o.rec||0):0,gunSide=(o.gunHand===0?0:1);
@@ -731,7 +1181,7 @@ function dibujarFiguraV2(c,cx,gy,s,e,o){
     canesu y la costura central. Antes el torso de frente se
     dibujaba igual de perfil y de espaldas, con los botones y la
     hebilla flotando en el costado y en la espalda. */
- torsoV2(c,cx,gy,s,TX,lx,bob2+(axePose?axePose.leanY:0),shirtO,sq8,lean8,pf?5.3:(d8!==null&&d8%2===1?6.6:7.8));
+ torsoV2(c,cx,gy,s,TX,lx,bob2+(axePose?axePose.leanY:0),shirtO,sq8*EST,lean8,pf?5.3:(d8!==null&&d8%2===1?6.6:7.8));
  B(-7,-26,14,12.8,shirt);
  if(d===2){B(-7,-26,5,12.8,shirtL);B(3.4,-26,3.6,12.8,shirtD)}
  else if(d===0){B(-7,-26,2.2,12.8,shirtD);B(4.8,-26,2.2,12.8,shirtD)}
@@ -772,10 +1222,10 @@ function dibujarFiguraV2(c,cx,gy,s,e,o){
  if(pl||zm){/* el hombro en pendiente tambien es del zombi; de
     perfil solo se ve el cercano: el lejano sobresalia detras del
     torso y se leia como una mochila */
-  if(d!==1)hombroV2(c,cx,gy,s,TX,-1,lx,bob2,shirtD,shirt,shirtO,sq8,lean8,pf);
-  if(d!==3)hombroV2(c,cx,gy,s,TX,1,lx,bob2,shirt,shirtL,shirtD,sq8,lean8,pf)}
+  if(d!==1)hombroV2(c,cx,gy,s,TX,-1,lx,bob2,shirtD,shirt,shirtO,sq8*EST,lean8,pf);
+  if(d!==3)hombroV2(c,cx,gy,s,TX,1,lx,bob2,shirt,shirtL,shirtD,sq8*EST,lean8,pf)}
  /* Coraza visible sobre el torso si la lleva equipada. */
- if(pl&&o.armor){/* chaleco verde oliva militar como el icono de su ranura, en las 8 direcciones */
+ if(pl&&o.armor&&!dibujarPecheraFigura(c,cx,gy,s,d,TX,lx,bob2,sq8)){/* chaleco verde oliva militar como el icono de su ranura, en las 8 direcciones */
   const _pc=coloresPechera();
   B(-7.6,-26.8,15.2,11.4,_pc.borde);B(-6.8,-26,13.6,10,_pc.base);
   if(d===2){B(-6.8,-26,4.6,10,_pc.luz);B(3,-26,3.8,10,_pc.sombra);
@@ -1133,7 +1583,8 @@ function dibujarFiguraV2(c,cx,gy,s,e,o){
   const _h0=[mGx-_sgn*mNx*2.4,mGy-_sgn*mNy*2.4];
   const _h1=[mGx+_sgn*mNx*2.4,mGy+_sgn*mNy*2.4];
   let _a0=_h0,_a1=_h1;
-  const _pico=soloPunta=>{const spr=spritePicoV2(),sc=s*KS/8;c.save();
+  const _mineId=o.mineId||((o.activeHand===0?o.tool0:o.tool1)&&PICO_COL_V2[o.activeHand===0?o.tool0:o.tool1]?o.activeHand===0?o.tool0:o.tool1:(PICO_COL_V2[o.tool0]?o.tool0:o.tool1));
+  const _pico=soloPunta=>{const spr=spritePicoV2(_mineId),sc=s*KS/8;c.save();
    /* Hacia arriba recorto el sprite a su punta y ademas limito el
       dibujo a lo que sobresale por encima de mi cabeza: el mango
       de madera no se ve en ningun cuadro. */
@@ -1158,7 +1609,8 @@ function dibujarFiguraV2(c,cx,gy,s,e,o){
    manoV2(c,cx,gy,s,TX,_a0[0],_a0[1],skin,skinD);manoV2(c,cx,gy,s,TX,_a1[0],_a1[1],skin,skinD);
   }
   window._v2MineDbg={grip:[mGx,mGy],head:[mHx,mHy],hands:[_a0,_a1],
-   armLen:10,dir:d,ph:minePh};
+   armLen:10,dir:d,ph:minePh,id:_mineId||null,color:PICO_COL_V2[_mineId]||null,
+   headPx:(()=>{const d=spritePicoV2(_mineId).getContext('2d').getImageData(216,96,1,1).data;return[d[0],d[1],d[2]]})()};
  }
  if(axeOn){const ap=axePose,Gx=ap.gx+lx,Gy=ap.gy+bob2;
   const h1x=Gx-ap.ux*3.4,h1y=Gy-ap.uy*3.4,h2x=Gx+ap.ux*3.4,h2y=Gy+ap.uy*3.4;
@@ -1215,6 +1667,7 @@ function caidoV2(sx,sy,ojosCerrados){const o=(typeof myChar!=='undefined'&&myCha
  /* Tumbado de verdad: giro mi cuerpo boca arriba en el suelo. */
  X.save();X.translate(sx,sy-14);X.rotate(Math.PI/2);X.scale(.75,.75);X.translate(-sx,-(sy-14)); /* mismo factor .75 de mi sprite caminando: caido no sale mas grande */
  X.fillStyle='rgba(0,0,0,.32)';X.beginPath();X.ellipse(sx,sy-26,18,30,0,0,7);X.fill();
+ X.save();X.translate(sx,0);X.scale(.72,1);X.translate(-sx,0); /* mi cuerpo estrecho tambien caido */
  /* piernas y botas hacia abajo */
  R(sx-10,sy-26,9,21,paD);R(sx+1,sy-26,9,21,paD);
  R(sx-9,sy-26,7,20,o.pants);R(sx+2,sy-26,7,20,o.pants);
@@ -1229,6 +1682,7 @@ function caidoV2(sx,sy,ojosCerrados){const o=(typeof myChar!=='undefined'&&myCha
  R(sx-11,sy-44,22,19,shD);R(sx-10,sy-44,20,18,o.shirt);R(sx-10,sy-44,20,3,shL);
  R(sx-1,sy-41,2,12,shD);R(sx-10,sy-27,20,3,'#2a2018');R(sx-2,sy-27,4,3,'#d9b13b');
  if((typeof eqArmor!=='undefined'&&eqArmor)||(typeof eqPechera!=='undefined'&&eqPechera)){const _pc=coloresPechera();R(sx-10,sy-44,20,17,_pc.base);R(sx-10,sy-44,20,3,_pc.luz);R(sx-8,sy-38,6,6,_pc.sombra);R(sx+2,sy-38,6,6,_pc.sombra);R(sx-10,sy-28,20,2,_pc.borde)}
+ X.restore();
  /* cabeza mirando al cielo */
  if(o.sex==='F'){R(sx-10,sy-56,4,17,o.hair);R(sx+6,sy-56,4,17,o.hair)}
  R(sx-8,sy-56,16,14,skD);R(sx-7,sy-56,14,13,o.skin);
@@ -1261,6 +1715,9 @@ function retratoV2(cv,ch){if(!cv)return;ch={...FIJO_V2,...(ch||{})};const c=cv.g
  const skin=ch.skin,skinL=tonoV2(skin,.22),skinD=tonoV2(skin,-.3),shirt=ch.shirt,shirtL=tonoV2(shirt,.28),shirtD=tonoV2(shirt,-.35),shirtO=tonoV2(shirt,-.55),pants=ch.pants,pantsL=tonoV2(pants,.28),pantsD=tonoV2(pants,-.35),hair=ch.hair,hairL=tonoV2(hair,.3),hairD=tonoV2(hair,-.35);
  /* sombra suave bajo los pies */
  c.fillStyle='rgba(74,47,20,.18)';c.beginPath();c.ellipse(180,512,86,13,0,0,Math.PI*2);c.fill();
+ /* Mi cuerpo estrecho al 72 % en el retrato; mi cabeza, mi pelo
+    y mi armadura se dibujan despues a su ancho de siempre. */
+ c.save();c.translate(180,0);c.scale(.72,1);c.translate(-180,0);
  /* prenda inferior según estilo */
  const bs=ch.bottomStyle||0;
  if(bs===3){R(43,112,13,50,skinD);R(64,112,13,50,skinD);R(45,114,9,46,skin);R(66,114,9,46,skin);P([[40,104],[80,104],[86,128],[34,128]],pantsD);P([[42,106],[78,106],[83,126],[37,126]],pants);R(44,108,10,16,pantsL);R(52,112,2,12,pantsD);R(66,112,2,12,pantsD)}
@@ -1289,7 +1746,7 @@ function retratoV2(cv,ch){if(!cv)return;ch={...FIJO_V2,...(ch||{})};const c=cv.g
  R(45,82,10,9,shirtD);R(65,82,10,9,shirtD);R(46,83,8,2,shirtL);R(66,83,8,2,shirtL);
  R(50,92,2,12,shirtD);R(70,92,2,12,shirtD);
  if(bs===0&&ch.sex==='M'){R(41,106,38,6,PALETTE.brown700);R(57,107,6,4,PALETTE.staminaGold);R(59,108,2,2,PALETTE.brown300)}
- if(eqArmor){/* Chaleco antibalas verde oliva militar, como el icono de su ranura: correas de hombro con hebilla, panel MOLLE en el pecho y dos bolsillos grandes con tapa. Antes lo pintaba azul acero y no se parecia al icono. */
+ if(eqArmor&&!(typeof imgArmadura==='function'&&imgArmadura('arm'))){/* Chaleco antibalas verde oliva militar, como el icono de su ranura: correas de hombro con hebilla, panel MOLLE en el pecho y dos bolsillos grandes con tapa. Antes lo pintaba azul acero y no se parecia al icono. */
   P([[39,62],[81,62],[79,108],[41,108]],'#2e2f1a');P([[41,64],[79,64],[77,106],[43,106]],'#5c5d3a');
   R(41,64,13,42,'#76774a');R(68,64,9,42,'#434424');R(59,64,2,6,'#36371e');
   R(46,70,28,13,'#2e2f1a');R(47,71,26,11,'#6b6c42');R(47,71,26,2,'#8f905e');
@@ -1302,6 +1759,7 @@ function retratoV2(cv,ch){if(!cv)return;ch={...FIJO_V2,...(ch||{})};const c=cv.g
   P([[46,62],[36,64],[33,68],[33,75],[46,75]],'#434424');P([[74,62],[84,64],[87,68],[87,75],[74,75]],'#36371e');
   P([[46,62],[36,64],[34,66],[46,65]],'#76774a');P([[74,62],[84,64],[86,66],[74,65]],'#5c5d3a');
   R(36,68,5,5,'#2e2f1a');R(79,68,5,5,'#2e2f1a');R(37,69,3,3,'#8f905e');R(80,69,3,3,'#76774a')} /* correas en pendiente sobre la manga, con su hebilla, no rectangulos sueltos */
+ c.restore();
  /* cuello y cabeza */
  R(54,52,12,13,skinD);R(55,52,10,11,skin);
  R(42,36,4,10,skin);R(74,36,4,10,skinD);
@@ -1312,11 +1770,76 @@ function retratoV2(cv,ch){if(!cv)return;ch={...FIJO_V2,...(ch||{})};const c=cv.g
  if(ch.glasses){R(48,36,10,1,PALETTE.ink);R(62,36,10,1,PALETTE.ink);R(48,36,1,7,PALETTE.ink);R(57,36,1,7,PALETTE.ink);R(62,36,1,7,PALETTE.ink);R(71,36,1,7,PALETTE.ink);R(58,38,4,1,PALETTE.ink)}
  /* pelo según estilo, con volumen y mechones */
  if(!eqArmor&&ch.shirtStyle===1){R(59,66,2,40,shirtO);P([[52,64],[60,72],[68,64],[64,64],[60,69],[56,64]],shirtD)}else if(!eqArmor&&ch.shirtStyle===2){P([[50,64],[70,64],[66,58],[54,58]],shirtD);R(52,94,16,9,shirtD);R(52,94,16,2,shirtO)}
- if(ch.hairStyle===4){P([[43,25],[45,13],[60,9],[75,13],[77,25],[72,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[60,12],[73,15],[75,23],[62,19],[50,21]],hair);R(74,20,6,26,hair);R(73,18,8,4,'#c02818');R(43,24,4,8,hair)}
- else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
- else if(ch.hairStyle===1){P([[42,26],[44,13],[60,9],[76,13],[78,26],[77,40],[74,52],[77,64],[72,74],[67,64],[70,50],[69,28],[51,28],[50,50],[53,64],[48,74],[43,64],[46,52],[43,40]],hairD);P([[45,25],[47,15],[60,12],[73,15],[75,25],[74,38],[72,50],[74,62],[71,70],[68,62],[69,48],[68,27],[52,27],[51,48],[52,62],[49,70],[46,62],[48,50],[46,38]],hair);R(46,17,10,3,hairL);R(47,30,2,10,hairL);R(48,42,2,10,hairL);R(47,54,2,8,hairD);R(71,30,2,10,hairD);R(70,42,2,10,hairD);R(71,54,2,8,hairL)}
- else if(ch.hairStyle===2){P([[43,25],[45,13],[62,9],[77,15],[76,25],[70,21],[58,19],[48,22]],hairD);P([[45,23],[47,15],[62,12],[74,17],[73,22],[62,19],[50,21]],hair);R(49,15,12,3,hairL);R(43,24,4,8,hair);R(73,24,4,8,hair)}
- else if(ch.sex==='F'){P([[43,30],[42,17],[49,9],[60,7],[71,9],[78,17],[77,30],[74,44],[69,48],[70,34],[66,28],[60,25],[54,28],[50,34],[51,48],[46,44]],hairD);P([[45,28],[45,18],[51,12],[60,10],[69,12],[75,18],[75,28],[72,42],[69,44],[69,33],[65,26],[60,24],[55,26],[51,33],[51,44],[48,42]],hair);R(49,14,8,3,hairL);R(46,30,2,10,hairL);R(72,30,2,10,hairD)}else{P([[42,30],[41,18],[47,10],[58,7],[70,9],[78,16],[79,26],[75,32],[72,25],[67,30],[61,24],[55,30],[49,25],[44,32]],hairD);P([[44,28],[44,18],[50,12],[59,10],[69,12],[76,18],[76,27],[72,30],[67,25],[61,21],[55,26],[49,23],[46,29]],hair);R(50,14,2,6,hairL);R(66,15,2,5,hairL);R(42,27,5,13,hair);R(73,27,5,13,hair)}retratoArmadura(R,P)}
+ if(typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar'){c.save();recortarPeloRetratoCascoMilitar(c,U,ch.hairStyle)}
+ /* Mi retrato usa los mismos aspectos del creador, con curvas:
+    largo ondulado, media melena, coleta, Corto 1 y Corto 2. */
+ const B=(fn,col,w)=>{c.save();c.scale(U,U);c.lineCap='round';c.lineJoin='round';if(w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();fn();c.stroke()}else{c.fillStyle=col;c.beginPath();fn();c.closePath();c.fill()}c.restore()};
+ const espejoR=fn=>{fn(1);fn(-1)};
+ if(ch.sex==='F'&&ch.hairStyle===1){/* largo ondulado: raya central,
+    masas gruesas con ondas y puntas con gancho sobre el pecho */
+  espejoR(sg=>{
+   B(()=>{c.moveTo(60,8);c.bezierCurveTo(60+sg*9,7,60+sg*18,11,60+sg*20,18);
+    c.bezierCurveTo(60+sg*22,24,60+sg*18,29,60+sg*21,35);
+    c.bezierCurveTo(60+sg*23,41,60+sg*18,46,60+sg*20,53);
+    c.bezierCurveTo(60+sg*22,61,60+sg*17,68,60+sg*18,76);
+    c.bezierCurveTo(60+sg*19,84,60+sg*15,91,60+sg*12,89);
+    c.bezierCurveTo(60+sg*10,87,60+sg*13,81,60+sg*12,73);
+    c.bezierCurveTo(60+sg*11,65,60+sg*14,59,60+sg*12,51);
+    c.bezierCurveTo(60+sg*10,43,60+sg*13,37,60+sg*11,30);
+    c.bezierCurveTo(60+sg*8,25,60+sg*4,23,60,22)},hair);
+   B(()=>{c.moveTo(60+sg*3,12);c.bezierCurveTo(60+sg*10,12,60+sg*16,16,60+sg*17,22);
+    c.bezierCurveTo(60+sg*18,28,60+sg*15,33,60+sg*17,39);
+    c.bezierCurveTo(60+sg*19,46,60+sg*15,52,60+sg*16,60);
+    c.bezierCurveTo(60+sg*17,69,60+sg*14,78,60+sg*14,86)},hairD,1.1);
+   B(()=>{c.moveTo(60+sg*3,10.5);c.bezierCurveTo(60+sg*9,10,60+sg*15,13,60+sg*18,17)},hairL,1.6);
+  });
+  B(()=>{c.moveTo(60,8);c.bezierCurveTo(60.2,13,59.8,18,60,22)},hairD,1);
+ }else if(ch.sex==='F'&&ch.hairStyle===0){/* media melena: una sola
+    masa que abraza la cara y termina en curva hacia adentro */
+  B(()=>{c.moveTo(47,76);c.bezierCurveTo(41,74,38,68,38,56);
+   c.bezierCurveTo(38,40,40,24,46,16);c.bezierCurveTo(51,9,69,9,74,16);
+   c.bezierCurveTo(80,24,82,40,82,56);c.bezierCurveTo(82,68,79,74,73,76);
+   c.bezierCurveTo(75,70,75,62,74,54);c.bezierCurveTo(73,44,73,34,74,27);
+   c.bezierCurveTo(69,21,51,21,46,27);c.bezierCurveTo(47,34,47,44,46,54);
+   c.bezierCurveTo(45,62,45,70,47,76)},hair);
+  espejoR(sg=>{
+   B(()=>{c.moveTo(60+sg*17,22);c.bezierCurveTo(60+sg*19,34,60+sg*19,50,60+sg*17,63);
+    c.bezierCurveTo(60+sg*16,69,60+sg*14,73,60+sg*12,75)},hairD,1);
+   B(()=>{c.moveTo(60+sg*14,25);c.bezierCurveTo(60+sg*15,38,60+sg*15,54,60+sg*15,65);
+    c.bezierCurveTo(60+sg*15,70,60+sg*13,73,60+sg*12,74)},hairL,.8);
+  });
+  B(()=>{c.moveTo(48,17);c.bezierCurveTo(54,12,66,12,72,17)},hairL,1.2);
+ }else if(ch.sex==='F'&&ch.hairStyle===4){/* coleta curvada */
+  B(()=>{c.moveTo(74,15);c.bezierCurveTo(82,16,85,24,84,36);
+   c.bezierCurveTo(83,48,84,58,80,66);c.bezierCurveTo(76,59,75,48,76,36);
+   c.bezierCurveTo(77,26,76,19,74,15)},hair);
+  B(()=>{c.moveTo(41,30);c.bezierCurveTo(40,17,48,8,60,8);
+   c.bezierCurveTo(72,8,80,17,79,30);c.bezierCurveTo(73,24,66,21,58,22);
+   c.bezierCurveTo(50,23,44,26,41,30)},hair);
+  c.save();c.scale(U,U);c.translate(76,16);c.rotate(-.35);c.fillStyle='#c02818';
+  c.beginPath();c.ellipse(0,0,3.4,2.2,0,0,Math.PI*2);c.fill();c.restore();
+  B(()=>{c.moveTo(81,24);c.bezierCurveTo(82,36,81,50,79,61)},hairD,1);
+ }else if(ch.hairStyle===3){P([[43,24],[45,13],[60,9],[75,13],[77,24]],PALETTE.hpRed);R(46,13,20,3,PALETTE.warning);R(40,23,40,4,PALETTE.brown500);R(44,27,4,9,ch.hairUnder||hairD);R(72,27,4,9,ch.hairUnder||hairD)}
+ else if(ch.sex==='M'&&ch.hairStyle===2){/* Corto 2 texturizado */
+  B(()=>{c.moveTo(41,31);c.bezierCurveTo(40,22,43,15,48,12);
+   c.bezierCurveTo(49,8,53,10,55,7);c.bezierCurveTo(58,11,61,7,64,10);
+   c.bezierCurveTo(67,7,70,11,73,10);c.bezierCurveTo(79,13,81,21,79,31);
+   c.bezierCurveTo(75,26,71,29,67,25);c.bezierCurveTo(63,29,59,24,55,28);
+   c.bezierCurveTo(51,24,46,29,41,31)},hair);
+  [[48,15,52,20],[57,13,60,19],[66,14,69,20],[73,17,75,23]].forEach(q=>
+   B(()=>{c.moveTo(q[0],q[1]);c.bezierCurveTo(q[0]+1,q[1]+3,q[2]-1,q[3]-2,q[2],q[3])},hairL,.9));
+  R(42,27,4,10,hair);R(74,27,4,10,hair);
+ }else{/* Corto 1 lateral: barrido diagonal con punta y muesca */
+  B(()=>{c.moveTo(41,31);c.bezierCurveTo(40,18,47,9,58,8);
+   c.bezierCurveTo(62,8,63,11,67,10);c.bezierCurveTo(76,11,81,18,80,28);
+   c.bezierCurveTo(79,33,75,34,71,31);c.bezierCurveTo(63,24,52,22,44,27);
+   c.bezierCurveTo(42,28,41,30,41,31)},hair);
+  B(()=>{c.moveTo(47,14);c.bezierCurveTo(56,11,68,13,76,20)},hairL,1.5);
+  B(()=>{c.moveTo(45,23);c.bezierCurveTo(54,19,65,21,73,28)},hairD,.9);
+  R(42,27,4,10,hair);R(74,27,4,10,hair);
+ }
+ if(typeof eqCasco!=='undefined'&&eqCasco==='cascoMilitar')c.restore();
+ retratoArmadura(R,P,c,U,ch.hair)}
 /* Soy el unico personaje del juego: me expongo con un solo nombre
    para mundo, retrato, ventana, miniaturas, muerto y durmiendo. */
 window.PersonajeV2={dibujar:dibujarFiguraV2,retrato:retratoV2,muerto:muertoV2,caido:caidoV2,durmiendo:durmiendoV2,fijo:FIJO_V2};

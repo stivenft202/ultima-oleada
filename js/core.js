@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),cv=$('c'),T=32;
    nueva actualización se reemplaza SOLO esta fecha/hora (hora Colombia,
    con minutos) por la de esa update; se muestra abajo a la derecha del
    menú principal (#menuUpdate). NO va el texto/resumen de la update. */
-const LAST_UPDATE_TEXT='2026-12-20 11:09:38';
+const LAST_UPDATE_TEXT='2026-12-26 08:51:32';
 /* Tooltip de ítem sin tapar cursor ni icono: se
    coloca a la DERECHA del icono (o a la izquierda si no cabe en la
    ventana), nunca encima; el texto va justificado por CSS y el cartel
@@ -69,6 +69,20 @@ function setCamZoom(lvl){camZoomLvl=Math.max(-4,Math.min(4,lvl));try{localStorag
  if(Math.abs(to-camZoomCur)<.001){camZoomCur=to;_camZoomAnim=null;fitView()}
  else _camZoomAnim={from:camZoomCur,to:to,t0:performance.now(),dur:280};
  syncCamZoomUI()}
+/* Mis teclas + y - hacen zoom de camara igual que mis botones del
+   minimapa: valen las del teclado principal y las del numerico. Miro
+   codigo y tecla para que funcione con distribucion espanola o inglesa;
+   no actuan escribiendo en un campo, reasignando teclas ni en el menu. */
+try{document.addEventListener('keydown',e=>{
+ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+ if(typeof capturing!=='undefined'&&capturing)return;
+ if(typeof st==='undefined'||(st!=='play'&&st!=='inventory'))return;
+ if(typeof bigMapOpen!=='undefined'&&bigMapOpen)return;
+ const mas=e.code==='Equal'||e.code==='NumpadAdd'||e.key==='+';
+ const menos=e.code==='Minus'||e.code==='NumpadSubtract'||e.key==='-';
+ if(!mas&&!menos)return;
+ e.preventDefault();setCamZoom(camZoomLvl+(mas?1:-1));
+})}catch(e){}
 function camZoomTick(now){if(!_camZoomAnim)return;const a=_camZoomAnim;let k=(now-a.t0)/a.dur;
  if(k>=1){camZoomCur=a.to;_camZoomAnim=null;fitView();return}
  k=Math.max(0,k);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;

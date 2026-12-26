@@ -252,6 +252,7 @@ function palDespegar(a,lejos){
    no suelta nada, aunque cualquier arma la puede danar. */
 const PAL_ARMAS_BOTIN=[0,2,5,6,12]; /* pistola, subfusil, revolver, fusil de caza, ballesta */
 function palDaBotin(a,arma){
+ if(arma==='explosion')return false;
  if(typeof arma==='number')return PAL_ARMAS_BOTIN.includes(arma);
  if(typeof arma==='string')return (a.z||0)<=6; /* cuerpo a cuerpo solo en el suelo */
  return false}
@@ -261,6 +262,7 @@ function palHerir(a,dmg,kx,ky,arma){
  if(typeof dmgNum==='function')dmgNum(a.x,a.y-16-a.z,dmg,a);
  if(a.hp<=0){a.muerta=true;a.vel=0;a.estado='muerta';a.z=0;a.vuelo=null;
   palomasState.muertas[a.id]=((typeof survDay!=='undefined'?survDay:1)+1)*1440+345; /* vuelve al amanecer del dia siguiente */
+  if(arma==='explosion')a.sinBotin=true; /* explosivo: destrozada y sin botin, ni carne despues */
   if(palDaBotin(a,arma)){
    /* Caza limpia: la paloma desaparece y en su lugar queda mi
       carne de ave con las plumas, recogible con E o A. */
@@ -324,7 +326,7 @@ function palomasTick(dt){
       Math.hypot(P.x-a.x,P.y-a.y)>Math.max(VW,VH)/2+90){
     /* Ya paso una hora y no la estoy viendo: el cadaver se
        convierte solo en mi carne de ave, sin plumas. */
-    if(typeof Pk!=='undefined')Pk.push({x:a.x,y:a.y+5,kind:'res',id:'ave',n:1});
+    if(!a.sinBotin&&typeof Pk!=='undefined')Pk.push({x:a.x,y:a.y+5,kind:'res',id:'ave',n:1});
     a.cadaver=false;a.estado='ausente';
    }
    continue}

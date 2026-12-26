@@ -17,7 +17,7 @@ const HAIR_COLORS=['#141414','#3a2a1c','#6b4423','#d9b13b','#c02818','#e8742c','
 const EYE_COLORS=['#3a2a1c','#141414','#2a5a9a','#2e7a3a','#7a7a7a','#d9b13b','#7a3a9a','#2a9a8a'];
 const SHIRT_COLORS=['#5a6b4a','#a02828','#2a5a9a','#e8742c','#7a3a9a','#d9b13b','#e8e8e8','#23232c'];
 const PANTS_COLORS=['#2f3e56','#23232c','#4a4a52','#5a3a1a','#3a4a2a','#6b4423'];
-const HAIR_STYLES={M:[{id:0,n:'Corto'},{id:2,n:'Puntas'}],F:[{id:1,n:'Largo'},{id:4,n:'Coleta'},{id:0,n:'Corto'}]};
+const HAIR_STYLES={M:[{id:0,n:'Corto 1'},{id:2,n:'Corto 2'}],F:[{id:1,n:'Largo'},{id:4,n:'Coleta'},{id:0,n:'Media melena'}]};
 const SHOE_COLORS=['#4a2f16','#141414','#6b4423','#8a5f30','#a02828','#2a5a9a','#e8e8e8','#3a4a2a'];
 const BOTTOM_STYLES={M:[{id:0,n:'Pantalón'},{id:1,n:'Leggin'}],F:[{id:3,n:'Falda'},{id:0,n:'Pantalón'},{id:1,n:'Leggin'}]};
 const NAMES_M=['Marco','Diego','Luis','Carlos','Juan','Pedro','Andrés','Felipe','Santiago','Mateo','Lucas','Daniel','Gabriel','Rafael','Tomás'];
@@ -112,42 +112,138 @@ function openCharCreate(inGame){
 function closeCharCreate(){$('charCreate').hidden=true;$('charCreate').classList.remove('in-game','en-isla');document.body.classList.remove('cine-creator');cancelAnimationFrame(charCreateAnim);if(charCreateInGame){charCreateInGame=false;if(typeof window!=='undefined')window.__hidePlayer=false;$('wrap').focus();if(typeof gameMode!=='undefined'&&gameMode==='oleadas'){startWave(1);showWaveIntro()}else{st='play';toast('DÍA 1')}}else{$('menu').hidden=false;renderCharSel()}}
 /* La vista previa la dibuja el personaje nuevo, solo dentro
    del creador; al confirmar, el portero bloquea ese sistema. */
+/* Mi creador tipo Terraria: muestro todos mis selectores de
+   todas mis capas al mismo tiempo, alineados en filas con mis
+   flechitas < >, sin pestanas que me escondan nada. Mi personaje
+   grande va a la izquierda siempre de frente en idle sutil y mi
+   unico selector de colores a la derecha pinta la capa de color
+   que toque. Detras de mi panel de cuero se ve mi isla del juego
+   en mi punto inicial, no la imagen de mi menu principal. */
+let ccColorLayer='piel',ccDir8=4,ccAnimActual='idle';
+const CC_SELECTORS=[
+ {id:'nombre',n:'Nombre'},
+ {id:'sexo',n:'Sexo'},
+ {id:'piel',n:'Piel',campo:'skin',paleta:()=>NUEVO.piel},
+ {id:'cabello',n:'Cabello',campo:'hair',paleta:()=>NUEVO.colorCabello},
+ {id:'colorCabello',n:'Color cabello',campo:'hair',paleta:()=>NUEVO.colorCabello},
+ {id:'ojos',n:'Ojos',campo:'eyes',paleta:()=>NUEVO.ojos},
+ {id:'camisa',n:'Camisa',campo:'shirt',paleta:()=>NUEVO.colorCamisa},
+ {id:'colorCamisa',n:'Color camisa',campo:'shirt',paleta:()=>NUEVO.colorCamisa},
+ {id:'prenda',n:'Prenda inferior',campo:'pants',paleta:()=>NUEVO.colorPrenda},
+ {id:'colorPrenda',n:'Color prenda',campo:'pants',paleta:()=>NUEVO.colorPrenda},
+ {id:'zapatos',n:'Zapatos',campo:'shoes',paleta:()=>NUEVO.zapatos}];
 function drawCharCreatePreviews(t){
- const d=borradorActivo(),sys=window.PersonajeV2;
- const cv=$('ccFigure');
- if(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,96,128);c.fillStyle='#f7ecd2';c.fillRect(0,0,96,128);sys.dibujar(c,48,116,3.4,{ph:t*7,dir:2},{...d,gun:0,prev:1,hit:false,pl:1,idle:0,t})}
- const pc=$('ccPortrait');if(pc)sys.retrato(pc,d);
+ const d=borradorActivo(),sys=window.PersonajeV2,cv=$('ccFigure');
+ if(!cv||!d)return;
+ const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+ c.clearRect(0,0,320,480);
+ /* Mi sombra suave bajo los pies, dentro de mi rectangulo claro. */
+ c.fillStyle='rgba(74,47,20,.28)';c.beginPath();c.ellipse(160,458,80,14,0,0,Math.PI*2);c.fill();
+ /* Dejo a mi personaje siempre de frente en idle: solo respira
+    un poquito, sin girar, caminar, correr ni sonreir exagerado. */
+ const respiro=Math.sin(t*1.7);
+ sys.dibujar(c,160,455+respiro*1.2,15,{ph:0,dir:2},{...d,gun:0,prev:1,hit:false,pl:1,idle:1,run:0,t,dir8:4,lean:0,squash:1+respiro*.004});
 }
-function ccRow(label,inner){const r=document.createElement('div');r.className='cc-row';const l=document.createElement('span');l.className='cc-label';l.textContent=label;r.appendChild(l);const box=document.createElement('div');box.className='cc-ctrl';inner(box);r.appendChild(box);return r}
-function ccArrows(box,label,onPrev,onNext){const p=document.createElement('button');p.className='cc-arrow';p.textContent='◀';p.onclick=onPrev;const v=document.createElement('span');v.className='cc-value';v.textContent=label;const n=document.createElement('button');n.className='cc-arrow';n.textContent='▶';n.onclick=onNext;box.append(p,v,n)}
-function ccSwatches(box,colors,current,onPick){colors.forEach(col=>{const b=document.createElement('button');b.className='cc-swatch'+(col===current?' sel':'');b.style.background=col;b.onclick=()=>onPick(col);box.appendChild(b)})}
-function ccToggle(box,on,label,onClick){const b=document.createElement('button');b.className='cc-toggle'+(on?' sel':'');b.textContent=label;b.onclick=onClick;box.appendChild(b)}
+function ccTexto(box,texto,sel,onClick,clase){
+ const b=document.createElement('button');
+ b.className='cc-texto '+(clase||'')+(sel?' sel':'');b.textContent=texto;
+ b.onclick=onClick;box.appendChild(b);return b;
+}
+function ccFila(box,selector){
+ /* Cada capa tiene su fila fija: mi etiqueta a la izquierda y
+    mi selector con flechitas siempre en la misma columna. */
+ const fila=document.createElement('div');
+ fila.className='cc-row cc-selector-row'+(ccColorLayer===selector.id?' activa':'');
+ fila.dataset.selector=selector.id;
+ const etiqueta=document.createElement('div');
+ etiqueta.className='cc-label cc-selector-label';etiqueta.textContent=selector.n;
+ if(selector.campo){
+  etiqueta.title='Ver estos colores a la derecha';
+  etiqueta.onclick=()=>{ccColorLayer=selector.id;renderCharCreate()};
+ }
+ fila.appendChild(etiqueta);box.appendChild(fila);
+ return fila;
+}
+function ccFlechitas(fila,selector,lista,actual,onChange,valor){
+ /* Muestro una sola opcion a la vez entre mis flechitas < >,
+    pero dejo visibles a la vez los selectores de todas mis capas. */
+ const control=document.createElement('div');control.className='cc-arrow-row';
+ const mover=(paso)=>{
+  if(selector.campo)ccColorLayer=selector.id;
+  const i=lista.findIndex(op=>op.id===actual);
+  const n=i<0?(paso>0?lista[0]:lista[lista.length-1])
+   :lista[(i+paso+lista.length)%lista.length];
+  onChange(n);
+ };
+ const izq=ccTexto(control,'<',false,()=>mover(-1),'cc-arrow');
+ izq.dataset.selector=selector.id;izq.dataset.arrow='prev';
+ izq.setAttribute('aria-label','Anterior: '+selector.n);
+ if(valor)control.appendChild(valor);
+ else{
+  const texto=document.createElement('div');texto.className='cc-arrow-value';
+  const op=lista.find(x=>x.id===actual);texto.textContent=op?op.n:'';
+  control.appendChild(texto);
+ }
+ const der=ccTexto(control,'>',false,()=>mover(1),'cc-arrow');
+ der.dataset.selector=selector.id;der.dataset.arrow='next';
+ der.setAttribute('aria-label','Siguiente: '+selector.n);
+ fila.appendChild(control);
+}
+function ccValorColor(color){
+ /* En mis filas de color muestro la muestra elegida entre mis
+    flechitas, para ver todas mis capas sin abrir nada. */
+ const valor=document.createElement('div');valor.className='cc-arrow-value cc-color-value';
+ const muestra=document.createElement('span');muestra.className='cc-color-chip';
+ muestra.style.background=color;muestra.title=color;
+ valor.appendChild(muestra);return valor;
+}
 function renderCharCreate(){
- const box=$('ccRows');if(!box)return;box.innerHTML='';
+ const box=$('ccRows'),cols=$('ccColors');
+ if(!box||!cols)return;
  const d=borradorActivo();
- const cat={piel:NUEVO.piel,cabello:NUEVO.cabello,colorCabello:NUEVO.colorCabello,
-   ojos:NUEVO.ojos,camisa:NUEVO.camisa,colorCamisa:NUEVO.colorCamisa,
-   prenda:NUEVO.prenda,colorPrenda:NUEVO.colorPrenda,zapatos:NUEVO.zapatos};
- box.appendChild(ccRow('Nombre',b=>{const i=document.createElement('input');i.id='ccName';i.maxLength=14;i.value=d.name;i.oninput=()=>{d.name=i.value;ccNameManual=i.value.trim().length>0};b.appendChild(i);const az=document.createElement('button');az.className='cc-toggle cc-random-name';az.textContent='AZAR';az.dataset.tip='Nombre al azar';az.onclick=()=>{d.name=ccRandomName(d.sex,d.name);ccNameManual=false;renderCharCreate()};b.appendChild(az)}));
- box.appendChild(ccRow('Sexo',b=>{
-  const cambiarSexo=(sex)=>{if(d.sex===sex)return;d.sex=sex;
-   d.hairStyle=cat.cabello[sex][0].id;d.bottomStyle=cat.prenda[sex][0].id;
-   if(!ccNameManual)d.name=ccRandomName(sex,d.name);
-   renderCharCreate()};
-  ccToggle(b,d.sex==='M','Masculino',()=>cambiarSexo('M'));
-  ccToggle(b,d.sex==='F','Femenino',()=>cambiarSexo('F'))}));
- box.appendChild(ccRow('Piel',b=>ccSwatches(b,cat.piel,d.skin,c=>{d.skin=c;renderCharCreate()})));
- const hs=cat.cabello[d.sex];let hi=Math.max(0,hs.findIndex(h=>h.id===d.hairStyle));
- box.appendChild(ccRow('Cabello',b=>ccArrows(b,hs[hi].n,()=>{hi=(hi+hs.length-1)%hs.length;d.hairStyle=hs[hi].id;renderCharCreate()},()=>{hi=(hi+1)%hs.length;d.hairStyle=hs[hi].id;renderCharCreate()})));
- box.appendChild(ccRow('Color cabello',b=>ccSwatches(b,cat.colorCabello,d.hair,c=>{d.hair=c;renderCharCreate()})));
- box.appendChild(ccRow('Ojos',b=>ccSwatches(b,cat.ojos,d.eyes,c=>{d.eyes=c;renderCharCreate()})));
- let si=Math.max(0,cat.camisa.findIndex(s=>s.id===d.shirtStyle));
- box.appendChild(ccRow('Camisa',b=>ccArrows(b,cat.camisa[si].n,()=>{si=(si+cat.camisa.length-1)%cat.camisa.length;d.shirtStyle=cat.camisa[si].id;renderCharCreate()},()=>{si=(si+1)%cat.camisa.length;d.shirtStyle=cat.camisa[si].id;renderCharCreate()})));
- box.appendChild(ccRow('Color camisa',b=>ccSwatches(b,cat.colorCamisa,d.shirt,c=>{d.shirt=c;renderCharCreate()})));
- const bs=cat.prenda[d.sex];let bi=Math.max(0,bs.findIndex(x=>x.id===(d.bottomStyle||0)));
- box.appendChild(ccRow('Prenda inferior',b=>ccArrows(b,bs[bi].n,()=>{bi=(bi+bs.length-1)%bs.length;d.bottomStyle=bs[bi].id;renderCharCreate()},()=>{bi=(bi+1)%bs.length;d.bottomStyle=bs[bi].id;renderCharCreate()})));
- box.appendChild(ccRow('Color prenda',b=>ccSwatches(b,cat.colorPrenda,d.pants,c=>{d.pants=c;renderCharCreate()})));
- box.appendChild(ccRow('Zapatos',b=>ccSwatches(b,cat.zapatos,d.shoes||'#4a2f16',c=>{d.shoes=c;renderCharCreate()})));
+ box.innerHTML='';cols.innerHTML='';
+ CC_SELECTORS.forEach(selector=>{
+  const fila=ccFila(box,selector);
+  if(selector.id==='nombre'){
+   const nombres=(d.sex==='F'?NAMES_F:NAMES_M).map(n=>({id:n,n}));
+   const i=document.createElement('input');i.id='ccName';i.maxLength=14;i.value=d.name;
+   i.setAttribute('aria-label','Nombre');
+   i.oninput=()=>{d.name=i.value;ccNameManual=i.value.trim().length>0};
+   ccFlechitas(fila,selector,nombres,d.name,op=>{
+    d.name=op.id;ccNameManual=false;renderCharCreate();
+   },i);
+  }else if(selector.id==='sexo'){
+   const cambiarSexo=(sex)=>{if(d.sex===sex)return;d.sex=sex;
+    d.hairStyle=NUEVO.cabello[sex][0].id;d.bottomStyle=NUEVO.prenda[sex][0].id;
+    if(!ccNameManual)d.name=ccRandomName(sex,d.name);
+    renderCharCreate()};
+   ccFlechitas(fila,selector,[{id:'M',n:'Masculino'},{id:'F',n:'Femenino'}],
+    d.sex,op=>cambiarSexo(op.id));
+  }else if(selector.id==='cabello'||selector.id==='camisa'||selector.id==='prenda'){
+   const lista=selector.id==='cabello'?NUEVO.cabello[d.sex]
+    :selector.id==='camisa'?NUEVO.camisa:NUEVO.prenda[d.sex];
+   const campo=selector.id==='cabello'?'hairStyle'
+    :selector.id==='camisa'?'shirtStyle':'bottomStyle';
+   ccFlechitas(fila,selector,lista,d[campo],op=>{d[campo]=op.id;renderCharCreate()});
+  }else{
+   const lista=selector.paleta().map(col=>({id:col,n:col}));
+   ccFlechitas(fila,selector,lista,d[selector.campo],op=>{
+    d[selector.campo]=op.id;renderCharCreate();
+   },ccValorColor(d[selector.campo]));
+  }
+ });
+ /* Mi unico selector de colores, siempre a la derecha: pinta la
+    ultima capa de color que toque con flechitas o etiqueta. */
+ const activa=CC_SELECTORS.find(x=>x.id===ccColorLayer&&x.campo)
+  ||CC_SELECTORS.find(x=>x.id==='piel');
+ activa.paleta().forEach(col=>{
+  const b=document.createElement('button');
+  b.className='cc-swatch'+(d[activa.campo]===col?' sel':'');
+  b.style.background=col;b.dataset.color=col;b.dataset.selector=activa.id;
+  b.setAttribute('aria-label','Color '+activa.n+' '+col);
+  b.onclick=()=>{d[activa.campo]=col;renderCharCreate()};
+  cols.appendChild(b);
+ });
 }
 function charCreateRandom(){
  const d=borradorActivo(),pick=a=>a[(Math.random()*a.length)|0];

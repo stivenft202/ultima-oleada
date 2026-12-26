@@ -253,7 +253,7 @@ let chestOpenAt=null;
    si el inventario está lleno sale un tooltip encima del cartel. */
 let miniInv=null; /* {title,slots,onChange} */
 let chestSel=-1,chestDrag=null; /* seleccion y arrastre del contenedor */
-function chestKey(i,j){return (curCave?(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx):0)+','+i+','+j}
+function chestKey(i,j){return (curCave?caveFloorKey(curCave,curFloor):0)+','+i+','+j}
 function openMiniInv(title,slots,onChange){
  /* Contenedor de una partida vieja con dinero guardado: en
     supervivencia esa ranura se retira al abrirlo, sin sumar nada.
@@ -573,7 +573,7 @@ const INTERACTABLES={
    P.useT=.6;P.useKind='chest';M[j][i]=87;paintTile(i,j);sPickup();openChestInv(i,j);
  }},
  87:{use(i,j){openChestInv(i,j)}},
- 88:{use(i,j){if(!invCanAdd('key')){showSign('Inventario lleno',i*T+16,j*T);return}M[j][i]=82;paintTile(i,j);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[(curCave.guaranteed?curCave.idx+':'+curFloor:curCave.idx)+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
+ 88:{use(i,j){if(!invCanAdd('key')){showSign('Inventario lleno',i*T+16,j*T);return}M[j][i]=82;paintTile(i,j);invAdd('key',1);if(typeof chestState!=='undefined'&&curCave)chestState[caveFloorKey(curCave,curFloor)+','+i+','+j]='key';sPickup();showSign('Llave de cobre',i*T+16,j*T)}},
  85:{use(i,j){M[j][i]=82;paintTile(i,j);
    if(gameMode==='supervivencia'){if(invCanAdd('cristalCuarzo'))invAdd('cristalCuarzo',1);sPickup('cristalCuarzo');itemFeed('cristalCuarzo',1);showSign('Cristal de cuarzo',i*T+16,j*T)}
    else{money+=15;sPickup('money');showSign('Cristal: $15',i*T+16,j*T)}}},
@@ -581,7 +581,7 @@ const INTERACTABLES={
  92:{use(i,j){toggleDoorAt(i,j)}},
  93:{use(i,j){toggleDoorAt(i,j)}},
  98:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(Math.abs(px-i)+Math.abs(py-j)!==1)return;if(inCave){if(caveDownLadder&&caveDownLadder[0]===i&&caveDownLadder[1]===j)descendCave();return}for(const c of CAVES){if(c.l1[0]===i&&c.l1[1]===j){enterCave(c.idx,1);return}if(c.l2&&c.l2[0]===i&&c.l2[1]===j){enterCave(c.idx,2);return}}}},
- 99:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1]){exitCave(2);return}if(!caveLadderBase||px!==caveLadderBase[0]||py!==caveLadderBase[1])return;if(curCave&&curCave.guaranteed&&curFloor>1)ascendCave();else exitCave(1)}},
+ 99:{use(i,j){const px=Math.floor(P.x/T),py=Math.floor(P.y/T);if(caveLadderBase2&&px===caveLadderBase2[0]&&py===caveLadderBase2[1]){exitCave(2);return}if(!caveLadderBase||px!==caveLadderBase[0]||py!==caveLadderBase[1])return;if(curCave&&curFloor>1)ascendCave();else exitCave(1)}},
  101:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:2+((Math.random()*4)|0)};ruinDirect(i,j,'cemento',ruinLoot[k].n,'Cemento aglutinante')}},
  102:{use(i,j){const k=ruinKey(i,j);if(!ruinLoot[k])ruinLoot[k]={n:3+((Math.random()*4)|0)};ruinDirect(i,j,'ladrillo',ruinLoot[k].n,'Ladrillos')}},
  103:{use(i,j){openRuinContainer(i,j,'caneca')}},
@@ -670,12 +670,12 @@ function drawLadderPrompt(cx,cy){const info=ladderPromptInfo();if(!info)return;c
 function tryCaveGather(chosen){
  if(!P||!inCave||typeof curGather==='undefined')return false;
  let best=chosen||null,bd=1e9;
- if(!best)for(const n of curGather){const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
+ if(!best)for(const n of curGather){const k=caveGatherKey(n.tx,n.ty);if(respawnGatherPending(k))continue;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<48&&d<bd){bd=d;best=n}}
  if(!best)return false;
  const item=best.kind==='arcilla'?'bloqueArcilla':best.kind;
  const n=best.kind==='piedra'?1+Math.floor(Math.random()*2):1;
  if(!invCanAdd(item)){showSign('INVENTARIO LLENO, DEBES DESCARTAR ALGO');return true}
- invAdd(item,n);respawnScheduleGather('cave'+(curCave?curCave.idx:0)+':'+best.tx+','+best.ty,'cueva',best.kind);
+ invAdd(item,n);respawnScheduleGather(caveGatherKey(best.tx,best.ty),'cueva',best.kind);
  P.useT=.3;P.useKind='pick';sPickup(item);itemFeed(item,n);return true;
 }
 function tryGatherNode(chosen){
@@ -766,7 +766,7 @@ function interactTarget(){
   if(dist<48)cand('botinSuelo',dist,pk.x,pk.y-10,()=>tryPickupGround(pk));
  }
  if(inCave&&typeof curGather!=='undefined')for(const n of curGather){
-  const k='cave'+(curCave?curCave.idx:0)+':'+n.tx+','+n.ty;
+  const k=caveGatherKey(n.tx,n.ty);
   if(respawnGatherPending(k))continue;
   const dist=Math.hypot(P.x-n.x,P.y-n.y);
   if(dist<48)cand('recoleccionCueva',dist,n.x,n.y-10,()=>tryCaveGather(n));

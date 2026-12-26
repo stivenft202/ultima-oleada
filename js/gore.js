@@ -7,7 +7,13 @@
    gotas de forma determinista a partir de su semilla (mismo aspecto en
    cada cuadro, sin parpadeo). Tope 2000 (se descarta la más vieja). */
 let decals=[];
-function stamp(x,y,r,col){if(decals.length>=2000)decals.shift();decals.push({x:Math.round(x),y:Math.round(y),r:r,col:col,s:(Math.random()*2147483646|0)+1})}
+const STAMP_NEGRAS=['#1c1c1c','#2a2a2a','#333333','#24211c','#33302a'];
+function stamp(x,y,r,col){
+ /* Grieta negra de explosion solo en suelo: si el centro cae en
+    agua (mar, rio, lago) no se estampa nada. */
+ if(STAMP_NEGRAS.includes(col)&&typeof waterPx==='function'&&waterPx(x,y))return;
+ if(decals.length>=2000)decals.shift();
+ decals.push({x:Math.round(x),y:Math.round(y),r:r,col:col,s:(Math.random()*2147483646|0)+1})}
 /* Gotitas de sangre sobre el jugador cuando lo atacan (realismo). */
 function playerDroplets(){for(let i=0;i<5;i++)Pa.push({x:P.x+rr(-6,6),y:P.y-12+rr(-8,4),vx:rr(-15,15),vy:rr(10,50),l:rr(.25,.5),c:i%2?'#c0283a':'#8a1020',s:2})}
 const _paFree=[];function paNew(x,y,vx,vy,l,c,s,k){const p=_paFree.pop()||{};p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.l=l;p.c=c;p.s=s;p.k=k;return p}

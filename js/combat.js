@@ -11,13 +11,13 @@ function padTopRoot(){if(typeof document==='undefined')return null;
  for(const id of ['overwritePop','splitPop','splitMenu','furnaceQtyPop','invCtx','charCtx','godInvCtx','discardPop'])if(vis(id))return{id,el:vis(id)};
  for(const id of ['storageMenu','flagMenu','campfireMenu'])if(vis(id))return{id,el:vis(id)};
  if(padOptionsOpen())return{id:'iconos',el:null};
- for(const id of ['deadText','bigMap','chestInv','safeLock','sleepWin','barrilWin','armarioWin','cocinaWin','furnaceWin','workbenchWin','yunqueWin','storageWin','paintWin','floorPaintWin','survSave','godInv','godTp','godDay','godZomb','testOpts','inventory','timePanel','wxWheel'])if(vis(id))return{id,el:vis(id)}; /* mi pantalla de muerte en supervivencia tambien es ventana para mi mando, aunque no lleve la clase .ov */
+ for(const id of ['deadText','bigMap','chestInv','safeLock','sleepWin','bedDesignWin','barrilWin','armarioWin','cocinaWin','furnaceWin','workbenchWin','yunqueWin','storageWin','paintWin','floorPaintWin','survSave','godInv','godTp','godDay','godZomb','testOpts','inventory','timePanel','wxWheel'])if(vis(id))return{id,el:vis(id)}; /* mi pantalla de muerte en supervivencia tambien es ventana para mi mando, aunque no lleve la clase .ov */
  const ovs=[...document.querySelectorAll('.ov')].filter(r=>padElVisible(r));
  if(ovs.length){const el=ovs[ovs.length-1];return{id:el.id||'ov',el}}
  return null}
 const PAD_CELL_SEL='button,input[type=range],.mode-opt,.shop-card,.surv-slot,.char-opt,.inv-slot,.char-slot,.craft-row,.cocina-row,.furnace-slot,.storage-slot,.stat-box>div,#charStats>div,[id^="barrilMini-"]';
 function padFocusables(){const root=padTopRoot();if(!root)return[];
- if(root.id==='iconos'){const out=[];for(const id of ['moveBtn','dismantleBtn','repairWallBtn','paintBtn']){const e=$(id);if(e&&padElVisible(e))out.push(e)}return out}
+ if(root.id==='iconos'){const out=[];for(const id of ['moveBtn','dismantleBtn','bedDesignBtn','repairWallBtn','paintBtn']){const e=$(id);if(e&&padElVisible(e))out.push(e)}return out}
  if(!root.el||!root.el.querySelectorAll)return[];
  const out=[...root.el.querySelectorAll(PAD_CELL_SEL)].filter(el=>!el.disabled&&padElVisible(el));
  /* Con mi inventario abierto mi barra rapida de abajo tambien es
@@ -32,7 +32,7 @@ function padFocusables(){const root=padTopRoot();if(!root)return[];
    inventario) recupero la misma ranura y no salto a la primera. */
 function padElKey(el){if(!el)return'';if(el.id)return'#'+el.id;
  const d=el.dataset||{};const parts=[el.className&&el.className.baseVal!==undefined?'svg':(''+(el.className||'')).replace(/pad-focus|hover|sel|active|empty|dim|falta|chest-sel|ss-recent/g,'').trim()];
- for(const k of ['inv','godinv','id','chest','from','idx','recipe','receta','item','key','cat','tab','slot','paint'])if(d[k]!==undefined)parts.push(k+'='+d[k]);
+ for(const k of ['inv','godinv','id','chest','from','idx','recipe','receta','item','key','cat','tab','slot','paint','selector','arrow','color'])if(d[k]!==undefined)parts.push(k+'='+d[k]);
  if(el.getAttribute&&el.getAttribute('aria-label'))parts.push('al='+el.getAttribute('aria-label'));
  /* Mi creador, mi armario y mi tienda se redibujan tras cada A y
     mis flechitas, muestras de color y tarjetas no llevan id: sin
@@ -117,6 +117,15 @@ function padCursorCandidate(){padCursorInit();if(typeof document==='undefined'||
  const cand=t.closest(PAD_CELL_SEL+',.slot,.inv-cat,.inv-tab,.god-cat,.storage-tab');
  return cand&&padElVisible(cand)&&!cand.disabled?cand:null}
 function padCursorHover(){const cand=padCursorCandidate();PD.cursorEl=cand;
+ /* Con mis iconos de muro o baldosa abiertos con X, si llevo mi
+    cursor libre sobre otro muro o baldosa de alrededor mio, la
+    seleccion se pasa a ese: asi elijo el tramo que quiero desmontar,
+    pintar o reparar sin cerrar los iconos. Sobre los iconos mismos
+    no cambio nada, para poder usarlos con A. */
+ if(typeof dismantlePadOpts!=='undefined'&&dismantlePadOpts&&typeof dismantleTarget!=='undefined'&&dismantleTarget&&
+    (typeof dismantleKind==='undefined'||dismantleKind==='wall'||dismantleKind==='floor')&&!cand){
+  const w=padCursorWallFloorTarget();
+  if(w&&(w.tx!==dismantleTarget[0]||w.ty!==dismantleTarget[1]||w.kind!==dismantleKind)&&typeof padShowWallFloorOptions==='function')padShowWallFloorOptions(w)}
  if(typeof document!=='undefined'&&document.elementFromPoint){const t=document.elementFromPoint(PD.cursorX,PD.cursorY);
   try{_mouseOverUI=!!(t&&t.closest&&t.closest('button,input,select,textarea,.slot,.inv-slot,.god-inv-slot,#inventory,#hotbar,.hud,#bigMap'))}catch(e){}
   if(t&&typeof MouseEvent!=='undefined'&&t.dispatchEvent){try{const ev=new MouseEvent('mousemove',{bubbles:true,clientX:PD.cursorX,clientY:PD.cursorY});ev.__padCursor=true;t.dispatchEvent(ev)}catch(e){}}}
@@ -285,7 +294,7 @@ function padConfirm(){const cand=padCursorCandidate();
  return false}
 /* Mi objeto de base al lado o al frente: el mismo que usa mi accion A. */
 function padBaseTarget(){if(st!=='play'||!P||P.dead||typeof placedInteractTarget!=='function')return null;try{return placedInteractTarget()}catch(e){return null}}
-function padOptionsOpen(){const visEl=id=>{const e=$(id);return!!(e&&!e.hidden&&e.style.display!=='none'&&padElVisible(e))};return visEl('dismantleBtn')||visEl('moveBtn')||visEl('paintBtn')||visEl('storageMenu')||visEl('flagMenu')||visEl('campfireMenu')}
+function padOptionsOpen(){const visEl=id=>{const e=$(id);return!!(e&&!e.hidden&&e.style.display!=='none'&&padElVisible(e))};return visEl('dismantleBtn')||visEl('moveBtn')||visEl('bedDesignBtn')||visEl('paintBtn')||visEl('storageMenu')||visEl('flagMenu')||visEl('campfireMenu')}
 /* Con X muestro los iconos de clic derecho de mi objeto de base:
    desmontar, mover y los demas de cada objeto, reusando mis menus.
    MOVER queda seleccionado por defecto, flechitas entre iconos,
@@ -304,7 +313,23 @@ function padShowBaseOptions(t){if(!t)return false;const tx=t.obj.tx,ty=t.obj.ty;
    igual que con clic derecho en modo construir, y X no recarga mi
    arma estando junto a ellos. Busco primero hacia donde miro y
    luego el vecino mas cercano; mi baldosa bajo mis pies tambien. */
+/* Mi cursor libre del mando tambien selecciona los muros y baldosas
+   de alrededor mio, igual que mi mouse con clic derecho: si el cursor
+   esta sobre un muro, puerta o baldosa a 2 tiles o menos, ese es el
+   elegido, aunque no sea el que tengo enfrente. La parte alta del
+   sprite del muro cae en el tile de arriba, asi que tambien miro el
+   tile de abajo del cursor, como con el mouse. */
+function padCursorWallFloorTarget(){if(st!=='play'||!P||P.dead||typeof M==='undefined'||typeof buildTileAtMouse!=='function')return null;
+ const[tx,ty]=buildTileAtMouse();const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
+ const cheb=(x,y)=>Math.max(Math.abs(x-ptx),Math.abs(y-pty));
+ let t=M[ty]&&M[ty][tx];
+ if(!(t===90||t===91||t===92||t===93)){const bt=M[ty+1]&&M[ty+1][tx];
+  if((bt===90||bt===91||bt===92||bt===93)&&cheb(tx,ty+1)<=2)return{kind:'wall',tx,ty:ty+1}}
+ else if(cheb(tx,ty)<=2)return{kind:'wall',tx,ty};
+ if(cheb(tx,ty)<=1&&typeof floorAt==='function'){const ft=floorAt(tx,ty);if(ft)return{kind:'floor',tx,ty,ft}}
+ return null}
 function padWallFloorTarget(){if(st!=='play'||!P||P.dead||typeof M==='undefined')return null;
+ const bajoCursor=padCursorWallFloorTarget();if(bajoCursor)return bajoCursor;
  const ptx=Math.floor(P.x/T),pty=Math.floor(P.y/T);
  const ang=(typeof P.dir8==='number')?(-Math.PI/2+P.dir8*Math.PI/4):(typeof aim!=='undefined'?aim:0);
  const fx=ptx+Math.round(Math.cos(ang)),fy=pty+Math.round(Math.sin(ang));
@@ -363,18 +388,18 @@ function padPlaceClick(){ /* pongo el objeto donde esta mi cursor libre */
  try{_mouseOverUI=false}catch(e){}
  PD.placeClick=true;md=1}
 /* Giro mi objeto pegado al cursor con LB y RB, igual que con coma
-   y punto: cama, mesa, puerta, muro, baldosa y mi mesa o cama al
+   y punto: muro, cama, mesa, puerta y baldosa y mi mesa o cama al
    moverlas. LB y RB no me quitan el objeto del cursor ni cambian
    de ranura mientras estoy colocando. */
 function padRotatePlaceable(d){
+ if(typeof buildMode!=='undefined'&&buildMode&&typeof cycleBuildRot==='function'){cycleBuildRot(d);return true}
  if(typeof mesaMode!=='undefined'&&mesaMode){mesaRot=1-mesaRot;return true}
  if(typeof moveObj!=='undefined'&&moveObj&&moveObj.kind==='mesa'){mesaRot=1-mesaRot;return true}
  if(typeof moveObj!=='undefined'&&moveObj&&moveObj.kind==='bed'){bedRot=1-bedRot;return true}
  if(typeof bedMode!=='undefined'&&bedMode){bedRot=1-bedRot;return true}
  if(typeof doorMode!=='undefined'&&doorMode){doorRot=(doorRot+(d>0?1:2))%3;doorRotManual=true;
   if(typeof buildTileAtMouse==='function'){const[_gtx,_gty]=buildTileAtMouse();doorGhostTile=_gtx+','+_gty}return true}
- if(typeof buildMode!=='undefined'&&buildMode){if(typeof cycleBuildRot==='function')cycleBuildRot(d);return true}
- if(typeof floorMode!=='undefined'&&floorMode){floorRot=(floorRot+(d>0?1:4))%5;return true}
+  if(typeof floorMode!=='undefined'&&floorMode){floorRot=(floorRot+(d>0?1:4))%5;return true}
  return false}
 /* B es mi clic derecho: quita el objeto del cursor sin colocarlo. */
 function padCancelPlaceable(){if(typeof moveObj!=='undefined'&&moveObj){if(typeof cancelMove==='function')cancelMove();else moveObj=null;return true}
@@ -418,6 +443,7 @@ function padCloseWindow(){const vis=id=>{const e=$(id);return e&&!e.hidden};
  if(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen){closeFurnaceWin();return true}
  if(typeof cocinaWinOpen!=='undefined'&&cocinaWinOpen){closeKitchenWin();return true}
  if(typeof storageWinOpen!=='undefined'&&storageWinOpen){closeStorageWin();return true}
+ if(typeof bedDesignWinOpen!=='undefined'&&bedDesignWinOpen){closeBedDesignWin();return true}
  if(typeof paintWinOpen!=='undefined'&&paintWinOpen){closePaintWin();return true}
  if(typeof floorPaintWinOpen!=='undefined'&&floorPaintWinOpen){closeFloorPaintWin();return true}
  if(vis('survSave')){const b=$('btnSurvBack');if(b)b.click();else $('survSave').hidden=true;return true}
@@ -431,18 +457,20 @@ function padCloseWindow(){const vis=id=>{const e=$(id);return e&&!e.hidden};
  if(vis('options')){$('btnOptionsBack').click();return true}
  if(vis('help')){$('btnHelpBack').click();return true}
  if(vis('biome')){$('biomeBack').click();return true}
+ if(vis('charCreate')){const b=$('ccBack');if(b)b.click();return true}
  if(vis('saveConfirm')){$('btnCancelExit').click();return true}
  if(vis('save')){const b=$('btnNoSave');if(b)b.click();return true}
  if(vis('shop')){if(typeof closeShop==='function')closeShop();else{st='play';$('shop').hidden=true}return true}
  if(st==='pause'||vis('pause')){if(typeof closePause==='function')closePause();else pause();return true}
  if(st==='dead'||vis('dead')||vis('deadText')){const b=vis('deadText')?$('btnDeadMenu2'):$('btnDeadMenu');if(b)b.click();return true}
+ if(vis('menu')||vis('exit'))return true; /* en mi raíz la B no hace nada: no cierro mi juego por error */
  if(padCancelPlaceable())return true;
  if(typeof constructMode!=='undefined'&&constructMode){if(typeof exitConstructMode==='function')exitConstructMode();else constructMode=false;return true}
  if(typeof buildMode!=='undefined'&&buildMode){buildMode=false;return true}
  return false}
 function padBack(){return padCloseWindow()}
 function padWindowOpen(){const vis=id=>{const e=$(id);return e&&!e.hidden};
- return!!(st!=='play'||padOptionsOpen()||(typeof bigMapOpen!=='undefined'&&bigMapOpen)||(typeof invOpen!=='undefined'&&invOpen)||(typeof miniInv!=='undefined'&&miniInv)||(typeof safeLockOpen!=='undefined'&&safeLockOpen)||(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)||(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)||(typeof armarioWinOpen!=='undefined'&&armarioWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof cocinaWinOpen!=='undefined'&&cocinaWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof paintWinOpen!=='undefined'&&paintWinOpen)||(typeof floorPaintWinOpen!=='undefined'&&floorPaintWinOpen)||(typeof discardOpen!=='undefined'&&discardOpen)||vis('survSave')||vis('overwritePop')||vis('godInv')||vis('godTp')||vis('godDay')||vis('godZomb')||vis('testOpts')||vis('invCtx')||vis('charCtx')||vis('godInvCtx')||vis('godQty')||vis('splitPop')||vis('splitMenu')||vis('furnaceQtyPop'))}
+ return!!(st!=='play'||padOptionsOpen()||(typeof bigMapOpen!=='undefined'&&bigMapOpen)||(typeof invOpen!=='undefined'&&invOpen)||(typeof miniInv!=='undefined'&&miniInv)||(typeof safeLockOpen!=='undefined'&&safeLockOpen)||(typeof sleepWinOpen!=='undefined'&&sleepWinOpen)||(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)||(typeof armarioWinOpen!=='undefined'&&armarioWinOpen)||(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)||(typeof furnaceWinOpen!=='undefined'&&furnaceWinOpen)||(typeof cocinaWinOpen!=='undefined'&&cocinaWinOpen)||(typeof storageWinOpen!=='undefined'&&storageWinOpen)||(typeof bedDesignWinOpen!=='undefined'&&bedDesignWinOpen)||(typeof paintWinOpen!=='undefined'&&paintWinOpen)||(typeof floorPaintWinOpen!=='undefined'&&floorPaintWinOpen)||(typeof discardOpen!=='undefined'&&discardOpen)||vis('survSave')||vis('overwritePop')||vis('godInv')||vis('godTp')||vis('godDay')||vis('godZomb')||vis('testOpts')||vis('invCtx')||vis('charCtx')||vis('godInvCtx')||vis('godQty')||vis('splitPop')||vis('splitMenu')||vis('furnaceQtyPop'))}
 function pad(){let g=null;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads)if(p&&p.connected){g=p;break}}catch(e){}
  if(PD.placeClick){PD.placeClick=false;md=0}
  if(!g){PD.x=PD.y=PD.rx=PD.ry=PD.fire=PD.run=0;PD.connected=false;PD.prev={};PD.prevRaw=[];padCursorHide();if(typeof document!=='undefined'&&document.body)document.body.classList.remove('pad-connected');if(typeof renderPadStatus==='function')renderPadStatus();return}
@@ -658,5 +686,5 @@ function shoot(){if(P&&((P.caidoT>0)||(P.boaT>0))&&!P.dead)return; /* caido o en
  const _ox=_mz?_mz.x:P.x+Math.cos(aim)*14,_oy=_mz?_mz.y:P.y-12+Math.sin(aim)*14;
  for(let k=0;k<w.pel;k++){const a=aim+rr(-w.spread,w.spread),c=Math.cos(a),s=Math.sin(a);const off=w.pel===2?(k===0?-2.5:2.5):0;
   Bu.push({x:_ox-s*off,y:_oy+c*off,vx:c*w.spd,vy:s*w.spd,l:.8,dmg:effDmg(P.wi),pierce:w.pierce||0,hit:[],w:P.wi,boom:w.boom||0,ignite:w.ignite||0});}
- P.fl=.06;P.rec=[.45,1,.3,.8][P.wi]||.4;shake=w.pel>1?5:3;playShot(P.wi);
+ P.fl=.06;P.rec=[.45,1,.3,.8][P.wi]||.4;shake=w.pel>1?5:3;playShot(P.wi);if(typeof abejasDisparo==='function')abejasDisparo(P.wi,_ox,_oy);
  Pa.push({x:P.x,y:P.y-12,vx:-Math.sin(aim)*50+rr(-20,20),vy:Math.cos(aim)*50,l:.4,c:'#d9b13b',s:2});Pa.push({x:P.x+Math.cos(aim+1.57)*6,y:P.y-12+Math.sin(aim+1.57)*6,vx:Math.cos(aim+1.57)*60+rr(-20,20),vy:Math.sin(aim+1.57)*60+30,l:.45,c:'#d9b13b',s:1,k:'c'});if(!P.ammo&&!godMode&&P.wi!==11)reload()} /* el lanzacohetes no recarga solo al disparar: espera la R  */

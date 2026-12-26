@@ -230,3 +230,12 @@ Recorte 8-10 s de la escucha previa HQ, normalizado y con fundidos
 Yunque (martilleo al abrir el yunque): "Blacksmith Hammer" de Kastenfrosch, Freesound 521972
   https://freesound.org/people/Kastenfrosch/sounds/521972/ — Creative Commons 0 (CC0), uso comercial permitido.
   Verificado el 2026-12-23; preview convertida a OGG (yunque_martillo.ogg).
+
+
+Abejas del panal (zumbido en bucle): "Intense Angry Bee Swarm (stereo)"
+de RealSquink, Freesound 788025,
+https://freesound.org/people/RealSquink/sounds/788025/
+Licencia: Creative Commons 0 (CC0 1.0), uso comercial sin credito
+obligatorio, verificada el 2026-12-25 en la pagina de Freesound.
+Recorte 25-37 s de la escucha previa HQ, loop de 11 s con crossfade
+de 1 s, filtros suaves y normalizado (abejas_zumbido.ogg).

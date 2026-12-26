@@ -1,5 +1,4 @@
 #hotbar{position:absolute;bottom:calc(3 * var(--u));left:50%;transform:translateX(-50%);display:flex;gap:calc(.6 * var(--u));pointer-events:auto;z-index:15}
-#wrap:has(#inventory:not([hidden])) #hotbar .slot-num{display:none}
 .slot{width:calc(4.5 * var(--u));height:calc(4.5 * var(--u));background:linear-gradient(180deg,var(--ink),var(--brown-900));border:calc(.2 * var(--u)) solid var(--brown-300);box-shadow:inset 0 calc(.2 * var(--u)) calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 80%,transparent),inset 0 calc(-.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 7%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .slot canvas{width:calc(3.8 * var(--u));height:calc(2.4 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated}
 .slot.empty{opacity:.45;cursor:default}
@@ -9,10 +8,10 @@
 #hbGhost{position:absolute;width:calc(4.5 * var(--u));height:calc(4.5 * var(--u));pointer-events:none;opacity:.65;z-index:90;display:flex;align-items:center;justify-content:center;border:calc(.2 * var(--u)) solid var(--gold);background:color-mix(in srgb,var(--brown-900) 53%,transparent);transform:translate(-50%,-50%)}
 #hbGhost canvas{width:calc(3.8 * var(--u));height:calc(2.4 * var(--u));image-rendering:crisp-edges;image-rendering:pixelated;background:transparent}
 .slot.sel{border-color:var(--gold);box-shadow:0 0 0 calc(.2 * var(--u)) var(--gold),0 0 calc(1 * var(--u)) color-mix(in srgb,var(--gold) 53%,transparent)}
-.slot .sel-arrow{position:absolute;left:50%;transform:translateX(-50%);top:calc(-1.5 * var(--u));width:0;height:0;border-left:calc(1 * var(--u)) solid transparent;border-right:calc(1 * var(--u)) solid transparent;border-top:calc(1.2 * var(--u)) solid var(--gold);display:none}
+.slot .sel-arrow{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + .3 * var(--u));width:0;height:0;border-left:calc(.9 * var(--u)) solid transparent;border-right:calc(.9 * var(--u)) solid transparent;border-bottom:calc(1.1 * var(--u)) solid var(--gold);display:none;pointer-events:none}
 .slot.sel .sel-arrow{display:block}
 .slot .hb-count{position:absolute;right:calc(.3 * var(--u));bottom:calc(.2 * var(--u));font-size:var(--fs-8);color:var(--gold);text-shadow:calc(.1 * var(--u)) calc(.1 * var(--u)) 0 var(--brown-900)}
-.slot .slot-num{position:absolute;left:50%;transform:translateX(-50%);top:calc(-3 * var(--u));font-size:var(--fs-12);color:var(--parchment-light);text-shadow:calc(.15 * var(--u)) calc(.15 * var(--u)) 0 var(--brown-900);pointer-events:none}
+.slot .slot-num{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 1.65 * var(--u));font-size:var(--fs-12);line-height:1;color:var(--parchment-light);text-shadow:none;pointer-events:none}
 #discardPop{position:absolute;z-index:22;background:linear-gradient(180deg,var(--brown-700),var(--brown-900));border:calc(.25 * var(--u)) solid var(--gold-dark);border-radius:calc(.5 * var(--u));padding:calc(.6 * var(--u)) calc(.9 * var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(.5 * var(--u));transform:translate(-50%,-100%);box-shadow:0 calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 67%,transparent),inset 0 calc(.2 * var(--u)) 0 color-mix(in srgb,var(--parchment-light) 13%,transparent);white-space:nowrap;pointer-events:auto;font-family:var(--font-desc);font-weight:600;text-shadow:none}
 #discardPop{min-width:calc(13 * var(--u))}
 #discardPopHead{display:flex;align-items:center;justify-content:space-between;width:100%;gap:calc(1 * var(--u));border-bottom:calc(.15 * var(--u)) solid color-mix(in srgb,var(--gold-dark) 40%,transparent);padding-bottom:calc(.4 * var(--u))}
@@ -255,7 +254,7 @@
 /* Las ranuras azules 1 y 2 van del mismo tamano que las demas y
    alineadas en horizontal con ellas; conservan el contorno azul
    acero y la separacion del bloque 3-8. */
-#wrap #hotbar{bottom:calc(3 * var(--u));align-items:center}
+#wrap #hotbar{bottom:calc(4.6 * var(--u));align-items:center}
 #wrap #hbTip{bottom:calc(9.9 * var(--u))}
 #hotbar .slot.hand{width:calc(4.8 * var(--u));height:calc(4.8 * var(--u));border:calc(.34 * var(--u)) solid var(--steel);box-shadow:inset 0 0 0 calc(.12 * var(--u)) color-mix(in srgb,var(--steel) 55%,white),inset 0 calc(.2 * var(--u)) calc(.4 * var(--u)) color-mix(in srgb,var(--brown-900) 80%,transparent)}
 #hotbar .slot.hand:nth-child(2){margin-right:calc(1.7 * var(--u))}
@@ -315,3 +314,16 @@
    texto que se salia por fuera de la ventana. Vale igual para mi
    inventario normal y mi inventario DIOS, que comparten cartel. */
 #wrap #invTip{z-index:35}
+
+/* Con un solo item requerido centro el item y achico un poco
+   mi ventanita en cualquier ventana que la use. */
+#craftTip.ct1{width:calc(15 * var(--u));min-width:calc(15 * var(--u));min-height:calc(16.5 * var(--u))}
+#craftTip.ct1 .craft-tip-grid{flex:1;align-content:center;justify-items:center}
+#craftTip.ct1 .craft-tip-item{margin:auto}
+
+/* Numeritos de ranura limpios: solo negrita, sin fondo ni sombra. */
+#hotbar .slot .slot-num{top:calc(100% + 1.55 * var(--u));min-width:0;padding:0;background:transparent;border:0;border-radius:0;color:var(--parchment-light);font-family:var(--font-desc);font-size:calc(1.35 * var(--u));font-weight:800;line-height:1;text-align:center;text-shadow:none}
+#hotbar .slot.hand:not(.sel) .slot-num{color:var(--parchment-light)}
+#hotbar .slot.sel .slot-num{background:transparent;border:0;color:var(--gold)}
+#hotbar .slot.empty{opacity:1;background:rgba(26,13,5,.55);border-color:color-mix(in srgb,var(--brown-300) 65%,transparent)}
+#hotbar .slot.hand.empty{border-color:color-mix(in srgb,var(--steel) 70%,transparent)}

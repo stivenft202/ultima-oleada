@@ -10,7 +10,7 @@
    cambia la velocidad del reloj y esos tiempos duran en proporción
    menos tiempo real, como debe ser en un día más corto. */
 const DAY_RATE=1440/1080; /* min de juego por segundo real */
-let gameMin=420,clockVisible=true,weather='sunny',wxT=25,Wx=[],wxAcc=0;
+let gameMin=360, /* mi partida nueva empieza a las 6:00 am */clockVisible=true,weather='sunny',wxT=25,Wx=[],wxAcc=0;
 let thunderT=rr(8,18),flash=0,bolt=null;let wxWheelOpen=false,timePanelOpen=false,wxWheelFrom='play',timePrevSt='play',timeEditH=7,timeEditM=0;
 function fmtTime(){return String(Math.floor(gameMin/60)%24).padStart(2,'0')+':'+String(Math.floor(gameMin)%60).padStart(2,'0')}
 /* ---------- CLIMA CON ESTACIONES INTERNAS ----------
@@ -101,7 +101,7 @@ function seedWx(){wxAcc=0;if(typeof inCave!=='undefined'&&inCave){Wx.length=0;ha
     como estaba (siembra de una), no comparte este fundido. */
  let wn=0;for(let i=0;i<Wx.length;i++){if(Wx[i].k!=='s')Wx[wn++]=Wx[i];else _wxFree.push(Wx[i])}Wx.length=wn;
  if(weather!=='rain'||rainCat<3)hailFallN=0}
-function dayLight(){const h=gameMin/60,KF=[[0,.78,0],[1,.92,0],[5,.92,0],[6,.92,0],[7,.3,.16],[9,.06,.04],[12,0,0],[17,0,0],[18,.18,.18],[20,.55,.06],[22,.78,0],[24,.78,0]];let a=KF[0],b=KF[KF.length-1];for(let i=0;i<KF.length-1;i++){if(h>=KF[i][0]&&h<=KF[i+1][0]){a=KF[i];b=KF[i+1];break}}const t=(h-a[0])/((b[0]-a[0])||1),te=t*t*(3-2*t);return{dark:a[1]+(b[1]-a[1])*te,warm:a[2]+(b[2]-a[2])*te}}
+function dayLight(){const h=gameMin/60,KF=[[0,.78,0],[1,.92,0],[5,.92,0],[6,.38,.18],[7,.08,.06],[9,.06,.04] /* amanecer: a las 6 ya aclara, a las 7 es de dia */,[12,0,0],[17,0,0],[18,.18,.18],[20,.55,.06],[22,.78,0],[24,.78,0]];let a=KF[0],b=KF[KF.length-1];for(let i=0;i<KF.length-1;i++){if(h>=KF[i][0]&&h<=KF[i+1][0]){a=KF[i];b=KF[i+1];break}}const t=(h-a[0])/((b[0]-a[0])||1),te=t*t*(3-2*t);return{dark:a[1]+(b[1]-a[1])*te,warm:a[2]+(b[2]-a[2])*te}}
 /* ---------- RUEDA DE CLIMA Y PANEL DE HORA — modo DIOS (barra) ---------- */
 /* Se abren desde la barra DIOS; el juego se pausa mientras la rueda o
    el panel están abiertos, para que los enemigos no molesten. */
@@ -129,4 +129,4 @@ function openTimePanel(){if(!godMode||timePanelOpen||wxWheelOpen)return;if(typeo
 function closeTimePanel(apply){if(!timePanelOpen)return;if(!apply)gameMin=timeOrigMin;else if(typeof cricketsForceTonight==='function')cricketsForceTonight(); /* si pongo la hora a mano entre 20:00 y 02:00, fuerzo los grillos de esta noche */timePanelOpen=false;$('timePanel').hidden=true;st=timePrevSt}
 function makeBolt(){let x=rr(40,VW-40),y=0;const pts=[[x,y]];while(y<VH*.45){y+=rr(18,30);x+=rr(-22,22);x=Math.max(10,Math.min(VW-10,x));pts.push([x,y])}return pts}
 const reload=()=>{if(st==='play'&&P.rl<=0&&P.wi!==4&&!(P.boaT>0)){ /* enroscado: no recargo */const w=WP[P.wi];if(P.ammo<effMag(P.wi)&&(godMode||resOf(P.wi)>0)){P.rl=effRel(P.wi);P.rlTot=P.rl;/* Cohete (3 s) y lanzallamas (2 s): la recarga va por RELOJ REAL, igual que su sonido, aunque bajen los FPS (el dt del juego se topa a 0,05 y la alargaba) */P.rlEndT=(P.wi===10||P.wi===11)?performance.now()+P.rl*1000:0;P.rlLastT=performance.now();playReload(P.wi)}else if(P.ammo<effMag(P.wi)){playNoAmmo();toast(gameMode==='supervivencia'?'SIN MUNICIÓN DE '+w.n:'SIN MUNICIÓN — compra en la tienda')}}};
-const pause=()=>{if(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)return;if(typeof armarioWinOpen!=='undefined'&&armarioWinOpen)return;if(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)return;if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return;if(typeof hideDismantle==='function')hideDismantle();if(st==='play')openPause();else if(st==='pause'){if(!$('controls').hidden||!$('options').hidden||!$('help').hidden)backToPause();else closePause()}};
+const pause=()=>{if(typeof barrilWinOpen!=='undefined'&&barrilWinOpen)return;if(typeof armarioWinOpen!=='undefined'&&armarioWinOpen)return;if(typeof workbenchWinOpen!=='undefined'&&workbenchWinOpen)return;if(typeof paintWinOpen!=='undefined'&&paintWinOpen)return; /* con mi ventanita de pintar abierta el mundo ya esta en pausa: no apilo el menu de pausa encima */if(typeof storageWinOpen!=='undefined'&&storageWinOpen)return;if(typeof hideDismantle==='function')hideDismantle();if(st==='play')openPause();else if(st==='pause'){if(!$('controls').hidden||!$('options').hidden||!$('help').hidden)backToPause();else closePause()}};
